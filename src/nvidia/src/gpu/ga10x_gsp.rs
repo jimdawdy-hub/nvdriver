@@ -1399,6 +1399,16 @@ pub struct StaticInfo {
     pub heap_limit: u64,
 }
 
+impl StaticInfo {
+    /// GB206 schedules userspace work on COPY4. On GA102 this engine is reserved.
+    pub fn user_engine_exposed(&self, chip: u32, engine: u32, copy4_runlist: bool) -> bool {
+        if engine >= 96 || engine == 0x26 || (engine == 0xd && (chip != 0x1b6 || !copy4_runlist)) {
+            return false;
+        }
+        self.engine_caps[(engine / 32) as usize] & (1 << (engine % 32)) != 0
+    }
+}
+
 /// NV2080_CTRL_FIFO_GET_DEVICE_INFO_TABLE on the selected GSP-RM wire ABI.
 /// R580 has 16 engine data words, R620 has 18. The remaining 36 bytes follow them.
 pub struct FifoDeviceTable {

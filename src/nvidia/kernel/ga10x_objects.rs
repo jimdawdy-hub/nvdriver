@@ -1350,12 +1350,14 @@ pub(crate) fn kernel_view(g: &mut Ga10xGpu, cmd: u32, p: &mut [u8]) {
     if g.mem.info.engine_caps[0] == 0 {
         return;
     }
+    let chip = g.boot_id().chip_id;
+    let exposed = |engine| g.mem.info.user_engine_exposed(chip, engine, g.runlist_valid[0xd]);
     if cmd == 0x2080_0170 && p.len() >= 4 {
         let n = (fw::rd32(p, 0).unwrap_or(0) as usize).min((p.len() - 4) / 4);
         let mut k = 0usize;
         for i in 0..n {
             let t = fw::rd32(p, 4 + 4 * i).unwrap_or(0);
-            if g.mem.engine_exposed(t) {
+            if exposed(t) {
                 let _ = fw::wr32(p, 4 + 4 * k, t);
                 k += 1;
             }
@@ -1367,7 +1369,7 @@ pub(crate) fn kernel_view(g: &mut Ga10xGpu, cmd: u32, p: &mut [u8]) {
     } else if cmd == 0x2080_2a0a && p.len() >= 0x88 {
         let (mut present, mut rd, mut wr) = (0u64, None, None);
         for i in 0..64usize {
-            if i >= 10 || !g.mem.engine_exposed(9 + i as u32) {
+            if i >= 10 || !exposed(9 + i as u32) {
                 p[2 * i] = 0;
                 p[2 * i + 1] = 0;
                 continue;
