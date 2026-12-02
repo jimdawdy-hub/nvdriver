@@ -103,6 +103,14 @@ impl PageTableFormat {
         })
     }
 
+    /// UVM's mem_pte_maker supplies only cacheability to the architecture HAL.
+    pub const fn uvm_sysmem_pte(self, dma: u64, prot: Protection, cached: bool) -> u64 {
+        match self {
+            Self::V2 => mmu_v2::make_pte_4k(dma, false, prot, cached),
+            Self::V3 => mmu_v3::make_pte(Aperture::SystemCoherent, dma, prot, cached, true),
+        }
+    }
+
     /// Resolve one 4 KiB subpage of a 2 MiB leaf without changing its aperture, peer ID or protections.
     pub const fn split_2m_pte(self, large: u64, page: u16) -> Option<u64> {
         let shift = match self {

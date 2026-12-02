@@ -425,15 +425,8 @@ impl SysmemPageTree {
             .is_some_and(|pte| self.write_pte_4k(va, pte))
     }
 
-    fn map_page_4k(
-        &mut self,
-        va: u64,
-        phys: u64,
-        is_video: bool,
-        prot: Protection,
-        cached: bool,
-    ) -> bool {
-        self.map_page_4k_kind(va, phys, is_video, prot, cached, mmu_v2::PTE_KIND_PITCH)
+    fn map_uvm_sysmem_4k(&mut self, va: u64, dma: u64, prot: Protection, cached: bool) -> bool {
+        self.write_pte_4k(va, self.format.uvm_sysmem_pte(dma, prot, cached))
     }
 
     fn map_sked_reflected_4k(&mut self, va: u64) -> bool {
@@ -614,12 +607,13 @@ fn map_global_ctx_buffers(tree: &mut SysmemPageTree, globals: &[(u64, u64, u64);
         if va != 0 && phys != 0 && size != 0 {
             let pages = size / PAGE_4K;
             for i in 0..pages {
-                if !tree.map_page_4k(
+                if !tree.map_page_4k_kind(
                     va + i * PAGE_4K,
                     phys + i * PAGE_4K,
                     true,
                     Protection::ReadWriteAtomic,
                     true,
+                    mmu_v2::PTE_KIND_PITCH,
                 ) {
                     for j in 0..i {
                         tree.unmap_page_4k(va + j * PAGE_4K);
@@ -1124,12 +1118,13 @@ impl Backend for KernelUvmBackend {
         );
         let pages = resource.size / PAGE_4K;
         for i in 0..pages {
-            if !tree.map_page_4k(
+            if !tree.map_page_4k_kind(
                 va + i * PAGE_4K,
                 descriptor + i * PAGE_4K,
                 video,
                 Protection::ReadWriteAtomic,
                 true,
+                mmu_v2::PTE_KIND_PITCH,
             ) {
                 return Ok(status::NO_MEMORY);
             }
@@ -1231,7 +1226,7 @@ impl Backend for KernelUvmBackend {
             if slot.pool == pool_idx as u32 {
                 let va = base + u64::from(slot.index) * PAGE_4K;
                 let dma = unsafe { nv_rs_uvm_cpu_to_dma(tree.gpu_id, slot.cpu) };
-                if dma == 0 || !tree.map_page_4k(va, dma, false, protection, cached) {
+                if dma == 0 || !tree.map_uvm_sysmem_4k(va, dma, protection, cached) {
                     return Ok(status::NO_MEMORY);
                 }
             }
@@ -1371,7 +1366,7 @@ impl Backend for KernelUvmBackend {
                     if tree.active && tree.owner == owner {
                         let dma = unsafe { nv_rs_uvm_cpu_to_dma(tree.gpu_id, cpu) };
                         if dma == 0
-                            || !tree.map_page_4k(va, dma, false, Protection::ReadWriteAtomic, false)
+                            || !tree.map_uvm_sysmem_4k(va, dma, Protection::ReadWriteAtomic, false)
                         {
                             failed = true;
                             break;
@@ -1499,7 +1494,7 @@ impl Backend for KernelUvmBackend {
             if phys == 0 {
                 return Ok(status::INVALID_ADDRESS);
             }
-            if !tree.map_page_4k(va, phys, false, Protection::ReadWriteAtomic, false) {
+            if !tree.map_uvm_sysmem_4k(va, phys, Protection::ReadWriteAtomic, false) {
                 return Ok(status::NO_MEMORY);
             }
         }
@@ -1667,16 +1662,12 @@ impl FaultPageMapper for ManagedFaultMapper {
                                 }
                             }
                             if contiguous {
-                                let pte = tree.pte(
+                                let pte = tree.format.uvm_sysmem_pte(
                                     base_dma,
-                                    Aperture::SystemCoherent,
                                     Protection::ReadWriteAtomic,
                                     false,
-                                    mmu_v2::PTE_KIND_PITCH,
                                 );
-                                if pte.is_some_and(|pte| {
-                                    tree.write_pte_2m(aligned_va, pte) == HugeMapResult::Mapped
-                                }) {
+                                if tree.write_pte_2m(aligned_va, pte) == HugeMapResult::Mapped {
                                     mapped_any = true;
                                     if is_faulting {
                                         mapped_faulting = true;
@@ -1689,8 +1680,7 @@ impl FaultPageMapper for ManagedFaultMapper {
                     }
                 }
                 let dma = unsafe { nv_rs_uvm_cpu_to_dma(tree.gpu_id, cpu) };
-                if dma != 0 && tree.map_page_4k(va, dma, false, Protection::ReadWriteAtomic, false)
-                {
+                if dma != 0 && tree.map_uvm_sysmem_4k(va, dma, Protection::ReadWriteAtomic, false) {
                     mapped_any = true;
                     if is_faulting {
                         mapped_faulting = true;
