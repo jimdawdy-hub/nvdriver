@@ -506,6 +506,22 @@ fn can_address(environment: &Environment, gpu: &GpuProperties, address: u64, siz
     end < first || address >= outer
 }
 
+#[test]
+fn gb206_uvm_ranges_follow_the_cpu_canonical_rule_for_57_bit_gpus() {
+    let gpu = GpuProperties::gb20x(0, [0; 16]);
+    for cpu_va_bits in [48, 57] {
+        let env = Environment {
+            cpu_va_bits,
+            ..Environment::PROPRIETARY_BUILD
+        };
+        assert!(can_address(&env, &gpu, (1 << 56) - 4096, 4096));
+        assert!(!can_address(&env, &gpu, (1 << 56) - 4096, 8192));
+        assert!(!can_address(&env, &gpu, 1 << 56, 4096));
+        assert!(!can_address(&env, &gpu, 0xff00_0000_0000_0000 - 4096, 4096));
+        assert!(can_address(&env, &gpu, 0xff00_0000_0000_0000, 4096));
+    }
+}
+
 impl<const R: usize, const C: usize> VaSpace<R, C> {
     pub const fn new(flags: u64) -> Self {
         Self {

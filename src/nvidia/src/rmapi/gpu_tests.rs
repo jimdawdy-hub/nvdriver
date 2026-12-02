@@ -135,6 +135,38 @@ fn device_block(client: u32) -> [u8; 56] {
 }
 
 #[test]
+fn gb206_process_spaces_match_the_stock_context_ranges() {
+    use super::vaspace;
+    let mut node = Box::new(Node::new());
+    let mut gpu = v100(0);
+    gpu.card.pci_info.device_id = 0x2d04;
+    let mut facts = GpuFacts::new(0x1b60_00a1, 0x2d04_10de, 0, 0xa1);
+    facts.page_table_format = crate::uvm::page_table::PageTableFormat::V3;
+    gpu.facts = Some(facts);
+    node.gpus.add(gpu).unwrap();
+    node.gpu_open(0).unwrap();
+    let who = caller(0, false, 1);
+    let client = root(&mut node, &who);
+    let (st, device) = alloc(&mut node, &who, client, CLASS_DEVICE, &device_block(client));
+    assert_eq!(st, 0);
+    // R615 cuCtxCreate on both GB206 devices, GPU_NEW index with vaSize = 0.
+    for (flags, base, size) in [
+        (0x48u32, 0x1000u64, 0x1ff_ffff_ffff_f000u64),
+        (0, 0x500_0000, 0x1ff_ffff_fb00_0000),
+    ] {
+        let mut params = [0; vaspace::PARAMS_BYTES];
+        params[4..8].copy_from_slice(&flags.to_le_bytes());
+        params[40..48].copy_from_slice(&base.to_le_bytes());
+        let (st, handle) = alloc(&mut node, &who, device, vaspace::CLASS_VASPACE, &params);
+        assert_eq!(st, 0);
+        let space = node.classes.space(client, handle).unwrap();
+        assert_eq!((space.start, space.size()), (base, size));
+        assert_eq!(space.externally_owned, flags != 0);
+        assert!(node.classes.space(client ^ 1, handle).is_none());
+    }
+}
+
+#[test]
 fn gb206_compute_and_graphics_objects_reach_the_firmware_allocation_path() {
     let mut node = Box::new(Node::new());
     let mut gpu = v100(0);
@@ -3329,7 +3361,7 @@ fn wave9_r620_resized_controls_and_multigen_gsp_ucode_names() {
             cache_instance: Some(0),
             watchdog: crate::rmapi::providers::kernel_rc::Requests::default(),
             va_mode: 0,
-            va_plain: false,
+            plain_va_format: None,
         })
         .unwrap();
     node.classes
@@ -3343,7 +3375,7 @@ fn wave9_r620_resized_controls_and_multigen_gsp_ucode_names() {
             cache_instance: Some(1),
             watchdog: crate::rmapi::providers::kernel_rc::Requests::default(),
             va_mode: 0,
-            va_plain: false,
+            plain_va_format: None,
         })
         .unwrap();
     let mut ctrl_gv = [0u8; 32];

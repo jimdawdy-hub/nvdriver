@@ -647,7 +647,7 @@ fn publish_facts(gpu_id: u32) {
     unsafe { nv_rs_rmapi_node_lock() };
     if let Some(g) = get(gpu_id) {
         let (base, last, uuid) = (g.mem.info.heap_base, g.mem.client_last, g.mem.info.uuid);
-        unsafe { crate::rmapi_node::ga10x_facts(gpu_id, base, last, uuid) };
+        unsafe { crate::rmapi_node::ga10x_facts(gpu_id, base, last, uuid, g.mem.format) };
     }
     unsafe { nv_rs_rmapi_node_unlock() };
 }
