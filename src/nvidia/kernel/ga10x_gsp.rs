@@ -1093,9 +1093,8 @@ impl Ga10xGsp {
     // ---- RPC transport (nouveau r535/rpc.c) ----
     #[inline(never)]
     fn push(&mut self, function: u32, payload: &[u8], rpc_seq: u32) -> Result<(), i32> {
-        // 620.7x firmware only accepts MCTP+NVDM elements, 580 firmware only the legacy element header;
-        // `gsp_abi` selects which, as it does for the boot transport.
-        let abi = crate::gsp_bringup::gsp_abi();
+        // The loaded ELF determines how the firmware reads each queue element.
+        let abi = self.fw_release.rpc_abi();
         if payload.len() > fw::max_rpc_payload(abi) {
             return Err(E2BIG);
         }
@@ -1164,7 +1163,7 @@ impl Ga10xGsp {
         if !poll_sleep(timeout_us, || self.msgq_used() >= 1) {
             return Ok(None);
         }
-        let abi = crate::gsp_bringup::gsp_abi();
+        let abi = self.fw_release.rpc_abi();
         let hdr = fw::element_header_bytes(abi);
         let q = self.queues;
         let rptr = self.shm.rd32(&self.dma, q.msgq_read_ptr()) % q.count;
@@ -1206,7 +1205,7 @@ impl Ga10xGsp {
     /// transport stops (`running` off), since the read pointer cannot be placed again.
     #[inline(never)]
     fn drop_message(&mut self, rptr: u32, head: &[u8]) -> Result<Option<fw::RpcReply>, i32> {
-        let abi = crate::gsp_bringup::gsp_abi();
+        let abi = self.fw_release.rpc_abi();
         let q = self.queues;
         let elem_pages = fw::element_pages(head, abi).unwrap_or(0);
         let (length, function) = match fw::parse_reply_abi(head, abi) {
