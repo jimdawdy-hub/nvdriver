@@ -285,24 +285,18 @@ impl Ga10xMem {
     /// tables go back.
     #[inline(never)]
     pub fn bar1_identity(&mut self) -> Result<(), i32> {
-        let len = self
-            .bar1_size
-            .min(fw::align_up(self.info.fb_length, 512 << 20));
-        let n_pd0 = (len >> 29) as usize; // one PD0 (256 x 2 MiB) per 512 MiB
-        if n_pd0 == 0 || len > (512 << 30) {
-            return Err(EINVAL);
-        }
+        let (len, n_pd0) = fw::bar1_layout(self.bar1_size, self.info.fb_length).ok_or(EINVAL)?;
         let root = self.info.bar1_pde;
         let old = self.rd64(root);
         let pd2 = self.alloc(0x1000, 0x1000);
         let pd1 = self.alloc(0x1000, 0x1000);
-        let pd0 = self.alloc((n_pd0 as u64) << 12, 0x1000);
+        let pd0 = self.alloc(n_pd0 << 12, 0x1000);
         let (Some(pd2), Some(pd1), Some(pd0)) = (pd2, pd1, pd0) else {
             for p in [pd2, pd1].into_iter().flatten() {
                 self.free(p, 0x1000);
             }
             if let Some(p) = pd0 {
-                self.free(p, (n_pd0 as u64) << 12);
+                self.free(p, n_pd0 << 12);
             }
             return Err(ENOMEM);
         };
@@ -311,7 +305,7 @@ impl Ga10xMem {
             self.wr64(pd0 + (va >> 21) * 16, pte_vid(va));
             va += 2 << 20;
         }
-        for i in 0..n_pd0 as u64 {
+        for i in 0..n_pd0 {
             self.wr64(pd1 + 8 * i, pde_vid(pd0 + (i << 12)));
         }
         self.wr64(pd2, pde_vid(pd1));
@@ -321,7 +315,7 @@ impl Ga10xMem {
         if let Err(e) = r {
             self.wr64(root, old);
             let _ = self.tlb_invalidate(0);
-            self.free(pd0, (n_pd0 as u64) << 12);
+            self.free(pd0, n_pd0 << 12);
             self.free(pd1, 0x1000);
             self.free(pd2, 0x1000);
             crate::ga10x_gsp::error(

@@ -1281,6 +1281,13 @@ pub struct StaticInfo {
     pub heap_limit: u64,
 }
 
+/// Mapped BAR1 bytes and 512 MiB directories, limited to complete 2 MiB pages in VRAM.
+pub fn bar1_layout(aperture: u64, fb_bytes: u64) -> Option<(u64, u64)> {
+    let len = aperture.min(fb_bytes) & !((2 << 20) - 1);
+    // One PD1 has 512 PD0 pointers, each covering 512 MiB.
+    (len != 0 && len <= (256 << 30)).then_some((len, len.div_ceil(512 << 20)))
+}
+
 fn hex_digit(c: u8) -> Option<u8> {
     match c {
         b'0'..=b'9' => Some(c - b'0'),
