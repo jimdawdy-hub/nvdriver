@@ -824,13 +824,13 @@ fn golden_run(
             return fail(g, b"golden: client (status)\0", st);
         }
     }
-    for (parent, object, class, len) in [
-        (GOLD_CLIENT, GOLD_DEVICE, 0x80u32, 0x38usize),
-        (GOLD_DEVICE, GOLD_SUBDEV, 0x2080, 4),
-        (GOLD_DEVICE, GOLD_VAS, 0x90f1, 0x38),
+    for (parent, object, class) in [
+        (GOLD_CLIENT, GOLD_DEVICE, 0x80),
+        (GOLD_DEVICE, GOLD_SUBDEV, 0x2080),
+        (GOLD_DEVICE, GOLD_VAS, 0x90f1),
     ] {
-        let p = &mut pb.get()[..len];
-        fw::zero(p);
+        let p = fw::golden_child_params(g.firmware_abi(), GOLD_CLIENT, class, pb.get())
+            .map_err(|_| EINVAL)?;
         let st = g.rm_alloc(GOLD_CLIENT, parent, object, class, p)?;
         if st != 0 {
             return fail(g, b"golden: device / subdevice / VA space (status)\0", st);

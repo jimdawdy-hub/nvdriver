@@ -1464,6 +1464,30 @@ pub const fn interrupt_table_bytes(abi: GspAbiVersion) -> usize {
 
 pub const DEVICE_CLASSLIST_BYTES: usize = 4 + 200 * 4;
 
+/// Parameters of the private device, subdevice and VA space used to build the golden image.
+pub fn golden_child_params(
+    abi: GspAbiVersion,
+    client: u32,
+    class: u32,
+    scratch: &mut [u8],
+) -> Result<&mut [u8]> {
+    let bytes = match class {
+        0x80 | 0x90f1 => 0x38,
+        0x2080 => 4,
+        _ => return Err(Error::Unsupported),
+    };
+    let params = span_mut(scratch, 0, bytes)?;
+    zero(params);
+    if abi == GspAbiVersion::R620 {
+        match class {
+            0x80 => wr32(params, 4, client)?, // hClientShare owns this device's address space
+            0x90f1 => wr32(params, 4, 1 << 13)?, // PTETABLE_HEAP_MANAGED
+            _ => {}
+        }
+    }
+    Ok(params)
+}
+
 /// Select the private golden channel and GR object from NV0080_CTRL_GPU_GET_CLASSLIST_V2.
 pub fn golden_classes_from_device(params: &[u8], gfx_capabilities: u32) -> Result<(u32, u32)> {
     let count = rd32(params, 0)? as usize;
