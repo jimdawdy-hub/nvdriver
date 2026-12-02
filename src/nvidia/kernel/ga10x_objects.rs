@@ -1083,8 +1083,8 @@ fn ptimer(g: &Ga10xGpu) -> u64 {
     }
 }
 
-/// `NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN`: `NV_CTRL_VF_DOORBELL` RUNLIST_ID (22:16) | VECTOR (11:0) = ChID
-/// (`kfifoGenerateWorkSubmitTokenHal_GA100`). As `kchannelNotifyWorkSubmitToken`, the token also goes into the
+/// `NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN` returns the chip's usermode doorbell token.
+/// As in `kchannelNotifyWorkSubmitToken`, the token also goes into the
 /// channel's error notifier, `NvNotification` slot `NV_CHANNELGPFIFO_NOTIFICATION_TYPE_WORK_SUBMIT_TOKEN` (1):
 /// timeStamp (PTIMER ns), info32 = token, info16 = 0, status = IN_PROGRESS | 0x7fff, the status written last. libcuda
 /// reads the token there and rings the doorbell only once it has it.
@@ -1101,7 +1101,11 @@ pub(crate) fn work_submit_token(g: &mut Ga10xGpu, client: u32, object: u32) -> O
     if engine >= g.runlist.len() || !g.runlist_valid[engine] {
         return None;
     }
-    let token = u32::from(g.runlist[engine]) << 16 | (ch.chid & 0xfff);
+    let token = fw::usermode_work_submit_token(
+        g.boot_id().arch_family()?,
+        u32::from(g.runlist[engine]),
+        ch.chid,
+    )?;
     if ch.err != 0 {
         // NvNotification slot 1: timeStamp, info32, then info16 + status (written last)
         let ns = ptimer(g);

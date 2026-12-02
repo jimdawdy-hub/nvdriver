@@ -89,8 +89,12 @@ fn retained_channel_uses_its_own_registers_and_gpu_doorbell_layout() {
         .unwrap();
     assert_eq!(
         (gb.chram, gb.doorbell, gb.token, gb.clear_token),
-        (0x409aac, 0xbb0090, 0x4902ab, 0x4902ab)
+        (0x409aac, 0xbb0090, 0x404902ab, 0x404902ab)
     );
+    for family in [ArchFamily::Hopper, ArchFamily::Blackwell1] {
+        let old = engine.submission(family, 0x2ab, bar0_size).unwrap();
+        assert_eq!((old.token, old.clear_token), (0x4902ab, 0x4902ab));
+    }
     let ga = engine
         .submission(ArchFamily::Ampere, 0x2ab, bar0_size)
         .unwrap();
@@ -110,4 +114,33 @@ fn retained_channel_uses_its_own_registers_and_gpu_doorbell_layout() {
     }
     .submission(ArchFamily::Ampere, 0, bar0_size)
     .is_none());
+}
+
+#[test]
+fn usermode_work_tokens_follow_the_doorbell_on_each_chip() {
+    use nv_rs_core::gpu::{chip_arch::ArchFamily, ga10x_gsp::usermode_work_submit_token};
+    // Stock GB206 returns these values for owned channels on GR and both copy runlists.
+    for (runlist, chid, expected) in [(0, 2, 0x40000002), (13, 6, 0x400d0006), (16, 3, 0x40100003)]
+    {
+        assert_eq!(
+            usermode_work_submit_token(ArchFamily::Blackwell2, runlist, chid),
+            Some(expected)
+        );
+    }
+    assert_eq!(
+        usermode_work_submit_token(ArchFamily::Blackwell1, 13, 6),
+        Some(0xd0006)
+    );
+    assert_eq!(
+        usermode_work_submit_token(ArchFamily::Rubin, 13, 6),
+        Some(0x400d0006)
+    );
+    assert_eq!(
+        usermode_work_submit_token(ArchFamily::Blackwell2, 128, 0),
+        None
+    );
+    assert_eq!(
+        usermode_work_submit_token(ArchFamily::Blackwell2, 0, 4096),
+        None
+    );
 }
