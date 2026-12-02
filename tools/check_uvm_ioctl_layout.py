@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Structure layouts of the /dev/nvidia-uvm ioctl interface, computed by the C compiler
-from the open-source nvidia-uvm headers of 580.178.04 (evidence class [S]).
+from tagged open-source nvidia-uvm headers (evidence class [S]).
 
 Reads the routing table of uvm.c (UVM_ROUTE_CMD_* lines of uvm_ioctl), compiles a
 program that prints the size of every parameter structure, the offset of its rmStatus
@@ -10,12 +10,12 @@ Writes target/uvm/ioctl-layout.txt, which `uvm::ioctl` is tested against.
 Two source trees are compiled and must agree: the reference tree of the analysis and, when
 present, the tree the loaded module was built from (/usr/src/nvidia-srv-580.178.04).
 """
+import argparse
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,16 +57,22 @@ def routes(uvm_c):
     return [(name, check == "INIT", storage == "ALLOC") for storage, check, name in found]
 
 
-def layout(uvm, include):
+def layout(uvm, include, abi="580"):
     table = routes((uvm / "uvm.c").read_text())
-    assert len(table) == 45, len(table)
+    expected = 45 if abi == "580" else 42
+    assert len(table) == expected, (abi, len(table), expected)
+    fields = dict(FIELDS)
+    if abi != "580":
+        fields["UVM_FREE"] = ("base", "rmStatus")
+        fields["UVM_UNREGISTER_CHANNEL"] = ("hClient", "hChannel", "rmStatus")
+        fields["UVM_IS_DMA_BUF_IMPORT_SUPPORTED"] = ("dmaBufImportSupported", "rmStatus")
     program = ['#include <stdio.h>', '#include <stddef.h>', '#include "uvm_linux_ioctl.h"',
                'int main(void) {']
     for name, check, heap in table:
         program.append(
             f'printf("ioctl %x {name} %zx %zx {int(check)} {int(heap)}\\n", (unsigned){name}, '
             f'sizeof({name}_PARAMS), offsetof({name}_PARAMS, rmStatus));')
-        for field in FIELDS.get(name, ()):
+        for field in fields.get(name, ()):
             program.append(
                 f'printf("field {name} {field} %zx %zx\\n", offsetof({name}_PARAMS, {field}), '
                 f'sizeof((({name}_PARAMS *)0)->{field}));')
@@ -90,17 +96,26 @@ def layout(uvm, include):
 
 
 def main():
-    text = layout(REFERENCE / "nvidia-uvm", REFERENCE / "common/inc")
-    trees = ["reference"]
-    if INSTALLED.exists():
+    parser = argparse.ArgumentParser(description="Compile the public UVM userspace ioctl layout")
+    parser.add_argument("--kernel-open", type=Path, help="kernel-open directory of the tagged NVIDIA source")
+    parser.add_argument("--abi", choices=["580", "615", "620"], default="580")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    if args.abi != "580" and args.kernel_open is None:
+        parser.error("--kernel-open must identify the source of the selected release")
+    reference = args.kernel_open or REFERENCE
+    text = layout(reference / "nvidia-uvm", reference / "common/inc", args.abi)
+    trees = [str(reference) if args.kernel_open else "reference"]
+    if not args.kernel_open and INSTALLED.exists():
         assert layout(INSTALLED / "nvidia-uvm", INSTALLED / "common/inc") == text, \
             "the installed and the reference source disagree"
         trees.append("installed")
     text = ("# /dev/nvidia-uvm ioctl layouts from the public source; see "
             "tools/check_uvm_ioctl_layout.py\n" + text)
-    target = ROOT / "target/uvm/ioctl-layout.txt"
+    name = "ioctl-layout.txt" if args.abi == "580" else f"ioctl-layout-{args.abi}.txt"
+    target = ROOT / "target/uvm" / name
     target.parent.mkdir(parents=True, exist_ok=True)
-    if "--check" in sys.argv:
+    if args.check:
         assert target.read_text() == text, "layout record differs from the checked copy"
     else:
         target.write_text(text)

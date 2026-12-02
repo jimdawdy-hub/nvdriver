@@ -3125,3 +3125,83 @@ fn r615_free_and_channel_release_accept_the_exact_short_userspace_buffers() {
     assert_eq!(caps[0], 0);
     assert_eq!(ioctl::get32(&caps, 4), 0);
 }
+
+#[test]
+fn r615_initialize_can_disable_pageable_access_without_disabling_va_space_mm() {
+    let env = Environment {
+        user_abi: ioctl::UserAbi::R615,
+        ..MM_ENV
+    };
+    let (mut file, mut mock) = (TestFile::open(), Mock::default());
+    assert_eq!(
+        call_in(
+            &env,
+            &mut file,
+            &mut mock,
+            ioctl::UVM_INITIALIZE,
+            &[(0, &4u64.to_le_bytes())]
+        )
+        .0,
+        0
+    );
+    let (status, cap) = call_in(
+        &env,
+        &mut file,
+        &mut mock,
+        ioctl::UVM_PAGEABLE_MEM_ACCESS,
+        &[],
+    );
+    assert_eq!(status, 0);
+    assert_eq!(cap[0], 0);
+    let mut mm = TestFile::open();
+    let mut block = [0u8; 8];
+    assert_eq!(
+        mm.ioctl(
+            &env,
+            &mut mock,
+            ioctl::UVM_MM_INITIALIZE,
+            &mut block,
+            MmTarget::Other(&mut file)
+        ),
+        Ok(0)
+    );
+    assert_eq!(ioctl::get32(&block, 4), 0);
+}
+
+#[test]
+#[ignore = "needs NV_RS_UVM_COMPACT_LAYOUT from tools/check_uvm_ioctl_layout.py --abi 615 or 620"]
+fn compact_user_routes_match_the_public_headers() {
+    let layout =
+        std::fs::read_to_string(std::env::var("NV_RS_UVM_COMPACT_LAYOUT").unwrap()).unwrap();
+    let mut matched = 0;
+    for line in layout.lines() {
+        let fields: Vec<_> = line.split_whitespace().collect();
+        match fields.as_slice() {
+            ["ioctl", cmd, name, size, status, init, heap] => {
+                let command = u32::from_str_radix(cmd, 16).unwrap();
+                let r = ioctl::user_route(ioctl::UserAbi::R615, command).unwrap();
+                assert_eq!(r.name, *name);
+                assert_eq!(r.size, usize::from_str_radix(size, 16).unwrap(), "{name}");
+                assert_eq!(
+                    r.status,
+                    usize::from_str_radix(status, 16).unwrap(),
+                    "{name}"
+                );
+                assert_eq!(
+                    (r.needs_va_space, r.heap),
+                    (*init == "1", *heap == "1"),
+                    "{name}"
+                );
+                matched += 1;
+            }
+            ["constant", "UVM_INIT_FLAGS_MASK", mask] => {
+                assert_eq!(
+                    ioctl::UserAbi::R615.init_flags_mask(),
+                    u64::from_str_radix(mask, 16).unwrap()
+                );
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(matched, 42);
+}
