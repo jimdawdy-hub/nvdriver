@@ -538,7 +538,21 @@ NV_STATUS nvUvmInterfaceSessionCreate(uvmGpuSessionHandle *session, UvmPlatformI
 
 	if (!session || !platformInfo)
 		return NV_ERR_INVALID_ARGUMENT;
+#ifdef NV_RS_UVM_R615
+	{
+		NvBool legacy_platform[2];
+
+		st = nv_rs_uvm_iface_session_create(&h, legacy_platform);
+		if (st == NV_OK) {
+			*platformInfo = (UvmPlatformInfo) {
+				.atsSupported = legacy_platform[0],
+				.confComputingEnabled = legacy_platform[1],
+			};
+		}
+	}
+#else
 	st = nv_rs_uvm_iface_session_create(&h, platformInfo);
+#endif
 	if (st == NV_OK)
 		*session = (uvmGpuSessionHandle)u2h(h);
 	return st;
@@ -714,6 +728,11 @@ NV_STATUS nvUvmInterfaceGetP2PCaps(uvmGpuDeviceHandle device1,
 				   uvmGpuDeviceHandle device2,
 				   UvmGpuP2PCapsParams *p2pCapsParams)
 {
+#ifdef NV_RS_UVM_R615
+	static_assert(offsetof(UvmGpuP2PCapsParams, bar1PcieAtomics) == 64);
+	if (p2pCapsParams)
+		memset(p2pCapsParams, 0, sizeof(*p2pCapsParams));
+#endif
 	return nv_rs_uvm_iface_get_p2p_caps(h2u(device1), h2u(device2), p2pCapsParams);
 }
 EXPORT_SYMBOL(nvUvmInterfaceGetP2PCaps);
@@ -948,6 +967,10 @@ NV_STATUS nvUvmInterfaceGetGpuInfo(const NvProcessorUuid *gpuUuid,
 {
 	if (!gpuUuid || !pGpuClientInfo || !pGpuInfo)
 		return NV_ERR_INVALID_ARGUMENT;
+#ifdef NV_RS_UVM_R615
+	static_assert(offsetof(UvmGpuInfo, gpuArchIsZeroFb) == 240);
+	memset(pGpuInfo, 0, sizeof(*pGpuInfo));
+#endif
 	return nv_rs_uvm_iface_get_gpu_info(gpuUuid->uuid, pGpuClientInfo, pGpuInfo);
 }
 EXPORT_SYMBOL(nvUvmInterfaceGetGpuInfo);

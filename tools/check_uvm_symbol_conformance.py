@@ -3,9 +3,9 @@
 
 Checks:
 1. Every undefined symbol in stock nvidia-uvm.ko that is provided by stock nvidia.ko
-   (all 76 nvUvmInterface* symbols) is exported by kernel-open/uvm_bridge/nvidia_rs_uvm_bridge.ko.
+   is exported by kernel-open/uvm_bridge/nvidia_rs_uvm_bridge.ko.
 2. Every CONFIG_MODVERSIONS CRC in stock nvidia-uvm.ko matches nvidia_rs_uvm_bridge.ko's
-   Module.symvers 76/76 (so stock nvidia-uvm.ko loads cleanly without --force).
+   Module.symvers.
 3. Every nv_rs_uvm_iface_* symbol imported by nvidia_rs_uvm_bridge.ko is defined in
    kernel-open/nvidia/nv-rust.o_binary and exported by kernel-open/nvidia_rs.ko with
    matching CRC (76/76).
@@ -94,7 +94,9 @@ def main() -> int:
 
     _, stock_uvm_und = parse_elf_symbols(stock_uvm_ko)
     stock_nv_def, _ = parse_elf_symbols(stock_nv_ko)
-    required_uvm_syms = sorted(stock_uvm_und & stock_nv_def)
+    uvm_version = run("modinfo", "-F", "version", str(stock_uvm_ko)).strip()
+    uvm_imports = {s for s in stock_uvm_und if s.startswith("nvUvmInterface")}
+    required_uvm_syms = sorted(uvm_imports | (stock_uvm_und & stock_nv_def))
 
     stock_uvm_crcs = parse_modversions(stock_uvm_ko)
     bridge_symvers = parse_symvers(BRIDGE_SYMVERS)
@@ -120,10 +122,14 @@ def main() -> int:
         if bridge_modvers.get(s) != nv_rs_symvers.get(s)
     ]
     nv_rs_direct_uvm_collisions = sorted(s for s in nv_rs_symvers if s.startswith("nvUvmInterface"))
-    required_uvm_iface_syms = [s for s in required_uvm_syms if s.startswith("nvUvmInterface")]
+    known_import_count = {"580.178.04": 76, "615.71.09": 79}.get(uvm_version)
 
     checks = {
-        "stock_uvm_required_symbol_count_76": len(required_uvm_iface_syms) == 76,
+        "stock_uvm_imports_match_target": (
+            uvm_imports <= stock_nv_def
+            and len(uvm_imports) >= 76
+            and (known_import_count is None or len(uvm_imports) == known_import_count)
+        ),
         "all_stock_uvm_symbols_exported_by_bridge": len(missing_bridge_exports) == 0,
         "all_stock_uvm_modversions_crcs_match": len(crc_mismatches) == 0,
         "all_76_rust_ffi_handlers_linked_and_exported": (
@@ -138,6 +144,7 @@ def main() -> int:
 
     report = {
         "passed": passed,
+        "stock_uvm_version": uvm_version,
         "stock_uvm_ko": str(stock_uvm_ko),
         "stock_nvidia_ko": str(stock_nv_ko),
         "required_symbol_count": len(required_uvm_syms),
