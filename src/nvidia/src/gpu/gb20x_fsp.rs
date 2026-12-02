@@ -250,20 +250,29 @@ pub fn launch(
     })?;
     let head = read(io, MSG_HEAD)?;
     let tail = read(io, MSG_TAIL)?;
-    if head != 0 || tail != 16 {
+    // R620's RM channel has 1 KiB. TAIL points at the last DWORD and
+    // the EMEM channel address always starts at zero, independent of HEAD.
+    let length = tail
+        .checked_sub(head)
+        .and_then(|offset| offset.checked_add(4))
+        .ok_or(INVALID)?;
+    if length > 1024 || (head | tail) & 3 != 0 {
         return Err(INVALID);
     }
     io.write32(EMEM_CTRL, 1 << 25)?;
     let mut reply = [0; 5];
-    for word in &mut reply {
-        *word = io.read32(EMEM_DATA)?;
+    for i in 0..length / 4 {
+        let word = io.read32(EMEM_DATA)?;
+        if let Some(slot) = reply.get_mut(i as usize) {
+            *slot = word;
+        }
     }
-    if read(io, EMEM_CTRL)? & 0xfffc != 20 {
-        return Err(INVALID);
-    }
-    io.write32(MSG_TAIL, 0)?;
-    io.write32(MSG_HEAD, 0)?;
-    if reply[0] & 0xc000_0000 != 0xc000_0000
+    let cursor = read(io, EMEM_CTRL)? & 0xfffc;
+    io.write32(MSG_TAIL, head)?;
+    io.write32(MSG_HEAD, head)?;
+    if cursor != length
+        || length < 20
+        || reply[0] & 0xc000_0000 != 0xc000_0000
         || reply[1] & !0x80 != mctp_create_nvdm_header(RESPONSE)
         || reply[3] != u32::from(COT)
     {
