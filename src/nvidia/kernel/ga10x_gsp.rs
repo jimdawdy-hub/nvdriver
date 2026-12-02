@@ -1880,6 +1880,9 @@ impl Ga10xGsp {
     #[inline(never)]
     fn boot(&mut self) -> Result<(), i32> {
         self.gsprm_load()?;
+        if self.r620_gb20x_release().is_some() && self.boot_id.implementation == 6 {
+            self.set_gb206_boot_time()?;
+        }
         self.bootloader_load()?;
         self.program_sysmem_flush()?;
         self.libos_init()?;

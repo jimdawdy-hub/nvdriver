@@ -1,7 +1,8 @@
 //! Proprietary580 selected GV100 PF time programming and StateInitLocked.
 //! Static timer vtable+168=059663; selected HAL+190=059661. The latter is
 //! not the empty public-source counterpart. StateLoad/event restoration is a
-//! separate required operation and is not implemented by this module.
+//! separate required operation and is not implemented by this module. R620
+//! GB206 uses the GH100 secure-counter offset path during signed GSP boot.
 use super::{super::registers::RegisterIo, ExecutedStatus};
 use core::sync::atomic::{AtomicU32, Ordering};
 use nv_rs_abi::NvStatus;
@@ -12,6 +13,40 @@ pub const CONTROL: u32 = 0x9430;
 pub struct SystemTime {
     pub seconds: u32,
     pub microseconds: u32,
+}
+impl SystemTime {
+    fn nanoseconds(self) -> u64 {
+        (u64::from(self.seconds) * 1_000_000 + u64::from(self.microseconds)) * 1000
+    }
+}
+
+/// R620 GB206 PF uses tmrSetCurrentTime_GH100 after the FSP reports boot complete.
+/// The secure counter remains free-running. A write to the low offset latches both words.
+pub fn set_gb206_system_time(io: &mut impl RegisterIo, time: SystemTime) -> Result<u64, NvStatus> {
+    const SECURE_LO: u32 = 0x0011_8f54;
+    const SECURE_HI: u32 = 0x0011_8f58;
+    const OFFSET_LO: u32 = 0x0011_8df4;
+    const OFFSET_HI: u32 = 0x0011_8df8;
+
+    let wall = time.nanoseconds();
+    let mut high = io.read32(SECURE_HI)?;
+    // The low word takes over four seconds to wrap. Bound retries on broken MMIO.
+    for _ in 0..8 {
+        let low = io.read32(SECURE_LO)?;
+        let next_high = io.read32(SECURE_HI)?;
+        if high == next_high {
+            let secure = (u64::from(high) << 32) | u64::from(low);
+            if secure >= wall {
+                return Err(NvStatus(0x40));
+            }
+            let offset = wall - secure;
+            io.write32(OFFSET_HI, (offset >> 32) as u32)?;
+            io.write32(OFFSET_LO, (offset as u32) | 1)?;
+            return Ok(offset);
+        }
+        high = next_high;
+    }
+    Err(NvStatus(0x65))
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Diagnostic {
@@ -65,7 +100,7 @@ pub fn program_time<I: Io>(io: &mut I) -> Result<ExecutedStatus, NvStatus> {
     let time = io.system_time()?;
     // Both original inputs are widened before multiplication. A scripted
     // noncanonical useconds input is not silently normalized or truncated.
-    let ns = (u64::from(time.seconds) * 1_000_000 + u64::from(time.microseconds)) * 1000;
+    let ns = time.nanoseconds();
     io.write32(super::TIME_HI, (ns >> 32) as u32)?;
     io.write32(super::TIME_LO, ns as u32)?;
     Ok(ExecutedStatus::completed(NvStatus::OK))
