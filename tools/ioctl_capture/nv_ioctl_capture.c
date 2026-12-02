@@ -12,6 +12,7 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -47,6 +48,19 @@ static size_t r615_uvm_size(unsigned long request) {
     }
 #undef UVM_SIZE
 }
+#ifdef NV_CAPTURE_R615_ALLOC
+static unsigned r615_alloc_size(const unsigned char *top, size_t size) {
+    uint32_t klass, flags = 0;
+    if (size != 32 && size != 48) return 0;
+    if (size == 48) memcpy(&flags, top + 36, sizeof flags);
+    if (flags != 0) return 0;  // NVOS64 FINN payloads have a different representation.
+    memcpy(&klass, top + 12, sizeof klass);
+    switch (klass) {
+#include "r615_alloc_sizes.h"
+        default: return 0;
+    }
+}
+#endif
 #else
 #define TOP_CAP 1024
 #endif
@@ -92,7 +106,17 @@ int ioctl(int fd, unsigned long req, ...) {
 
     if (!out) {
         const char *path = getenv("NV_CAPTURE_OUT");
+#ifdef NV_CAPTURE_R615
+        if (path) {
+            int fd_out = open(path, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+            if (fd_out >= 0) {
+                out = fdopen(fd_out, "a");
+                if (!out) close(fd_out);
+            }
+        }
+#else
         out = fopen(path ? path : "/dev/stderr", "a");
+#endif
         if (out) setvbuf(out, NULL, _IOFBF, 1 << 16);
     }
     unsigned type = (req >> 8) & 0xff, nr = req & 0xff;
@@ -117,6 +141,10 @@ int ioctl(int fd, unsigned long req, ...) {
             uint32_t l = 0;
             memcpy(&pptr, top_in + 16, 8);
             memcpy(&l, top_in + len_offset, sizeof l);
+#ifdef NV_CAPTURE_R615_ALLOC
+            if (nr == 0x2b && l == 0 && pptr != 0 && top_in_n == size)
+                l = r615_alloc_size(top_in, size);
+#endif
             plen = l > sizeof pin ? sizeof pin : l;
         }
     }
