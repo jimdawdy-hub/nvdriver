@@ -57,6 +57,12 @@ fn external_offsets_reach_boot_metadata() {
     assert!(prepare_gsp_boot(&gsp, &cfg, &mut meta, GspAbiVersion::R620).is_err());
     prepare_gsp_boot_with_ucode(&gsp, &cfg, &mut meta, GspAbiVersion::R620, Some(ucode)).unwrap();
     assert_eq!(meta.size_of_bootloader, ucode.image.len() as u64);
+    assert_eq!(meta.pmu_reserved_size, 9 << 20);
+    assert_eq!(meta.vga_workspace_size, 128 << 10);
+    assert_eq!(meta.frts_size, 1 << 20);
+    assert_eq!(meta.non_wpr_heap_size, 0x135_0000);
+    assert_eq!(meta.gsp_fw_heap_size, 178 << 20);
+    assert_eq!(meta.paging_config, 0);
     assert_eq!(
         (
             meta.bootloader_code_offset,
@@ -82,4 +88,19 @@ fn discrete_blackwell_requires_an_external_descriptor_for_r620() {
             .image,
         &raw
     );
+}
+
+#[test]
+fn gb206_flush_uses_a_byte_address_in_fbhub() {
+    use nv_rs_core::gpu::ga10x_gsp::gb20x_sysmem_flush;
+    assert_eq!(
+        gb20x_sysmem_flush(0x000a_bcde_1234_5000).unwrap(),
+        [(0x8a_1d5c, 0xabcde), (0x8a_1d58, 0x1234_5000)]
+    );
+    assert_eq!(
+        gb20x_sysmem_flush(0).unwrap(),
+        [(0x8a_1d5c, 0), (0x8a_1d58, 0)]
+    );
+    assert!(gb20x_sysmem_flush(1 << 52).is_err());
+    assert!(gb20x_sysmem_flush(0x1001).is_err());
 }

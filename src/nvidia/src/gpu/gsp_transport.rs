@@ -789,7 +789,7 @@ pub fn prepare_gsp_boot_with_ucode(
     let fwimage_bytes = fwimage.len() as u64;
     let signature_bytes = signature.len() as u64;
     let radix3 = GspRadix3Layout::compute(fwimage_bytes).ok_or(NvStatus(0x5b))?;
-    let params = crate::gpu::gsp_boot::wpr_params_for_profile(&profile, false);
+    let params = crate::gpu::gsp_boot::physical_wpr_params(&profile, abi);
     let gsp_fw_heap_size = calculate_wpr_heap_size(
         cfg.fb_size,
         0,
