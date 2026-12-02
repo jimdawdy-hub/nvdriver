@@ -77,7 +77,7 @@ impl<'a> FmcImage<'a> {
         }
         let names = section(strhdr)?;
         let (mut image, mut hash, mut key, mut sig) = (None, None, None, None);
-        for hdr in table[80..].chunks_exact(40) {
+        for hdr in table[80..].as_chunks::<40>().0 {
             if rd32(hdr, 4)? != 1 || rd32(hdr, 8)? != 0xfff0_0102 {
                 return Err(Error::BadLayout);
             }
@@ -233,11 +233,8 @@ pub fn launch(
     })?;
     io.write32(FMC_ERROR, 0)?;
     io.write32(EMEM_CTRL, 1 << 24)?;
-    for word in packet.chunks_exact(4) {
-        io.write32(
-            EMEM_DATA,
-            u32::from_le_bytes([word[0], word[1], word[2], word[3]]),
-        )?;
+    for &word in packet.as_chunks::<4>().0 {
+        io.write32(EMEM_DATA, u32::from_le_bytes(word))?;
     }
     if read(io, EMEM_CTRL)? & 0xfffc != packet.len() as u32 {
         return Err(INVALID);
