@@ -1,16 +1,14 @@
-//! GA10x kernel-side memory for a GPU run by GSP-RM 580.178.04.
+//! Kernel-side video memory and page tables for discrete GPUs run by GSP-RM.
 //!
 //! With GSP-RM, NVIDIA's kernel side keeps client video memory, page tables and CPU mappings; GSP-RM keeps the
 //! engines. This is that memory side (NVIDIA: `gpu_gspclient.c`, `kern_bus_gm107.c`, `kern_gmmu_tu102.c`; nouveau
 //! `r535_bar_bar1_init`, `r535_mmu_vaspace_new`):
 //!  - facts from `GET_GSP_STATIC_INFO`: the FB regions, GSP-RM's BAR1 / BAR2 root page directories, its internal
 //!    client / device / subdevice, the GPU UUID, the engines exposed;
-//!  - video memory reached through the BAR0 window (`NV_PBUS_BAR0_WINDOW` 0x1700, 1 MiB at BAR0 0x700000;
-//!    `kbusSetBAR0WindowVidOffset_GM107` is still the GA102 path);
+//!  - video memory reached through the BAR0 PRAMIN window, selected by PBUS on GA102 or XAL on GB206;
 //!  - an allocator for kernel-side objects at the top of the client heap (page tables, instance blocks, context
 //!    buffers): 4 KiB pages, first fit in a bitmap, returned with their objects;
-//!  - the BAR1 window: video memory 1:1 under GSP-RM's BAR1 root, 2 MiB pages (MMU format version 2: PDE =
-//!    address >> 4 | aperture << 1, a 2 MiB PTE in the low half of a 16-byte PDE0 entry = address >> 4 | valid);
+//!  - the BAR1 window maps complete 2 MiB VRAM pages under the GPU's MMU v2 or v3 root;
 //!  - TLB invalidates through `NV_VIRTUAL_FUNCTION_PRIV_MMU_INVALIDATE` (`kgmmuCommitTlbInvalidate_TU102`);
 //!  - VA spaces whose page tables the kernel side owns, with GSP-RM's server-reserved range.
 //!
@@ -18,7 +16,11 @@
 use core::ffi::c_void;
 
 use crate::ga10x_gsp::{Bytes, Regs, EINVAL, EIO, ENOMEM, ENOSPC, ETIMEDOUT};
-use nv_rs_core::gpu::ga10x_gsp as fw;
+use nv_rs_core::gpu::{
+    chip_arch::{ArchFamily, BootId},
+    ga10x_gsp as fw,
+};
+use nv_rs_core::uvm::{mmu_v3::Aperture, page_table::PageTableFormat, va_space::Protection};
 
 unsafe extern "C" {
     fn nv_rs_ga10x_bar0_fill32(pci: *mut c_void, offset: u64, value: u32, count: u32) -> i32;
@@ -42,22 +44,18 @@ const INTERNAL_PAGES: usize = (INTERNAL_BYTES >> 12) as usize;
 pub(crate) const SPLIT_VAS_START: u64 = 0x1_0000_0000;
 pub(crate) const SPLIT_VAS_SIZE: u64 = 0x2000_0000;
 
-/// MMU v2 PDE to video memory: address 53:8 = pa >> 12 (pa >> 4), aperture 2:1 = 1.
-pub(crate) const fn pde_vid(pa: u64) -> u64 {
-    (pa >> 4) | 0x2
-}
-
-/// MMU v2 PTE to video memory: valid, aperture 0, kind 0 (pitch).
-pub(crate) const fn pte_vid(pa: u64) -> u64 {
-    (pa >> 4) | 0x1
-}
-
 /// The memory side of one GA10x GPU. Valid all-zero.
 pub(crate) struct Ga10xMem {
     pub regs: Regs,
     pub info: fw::StaticInfo,
     pub bar1_phys: u64,
     pub bar1_size: u64,
+    pub format: PageTableFormat,
+    window_register: u32,
+    window_mask: u32,
+    bar1_tables: u64,
+    bar1_tables_bytes: u64,
+    bar1_saved_entry: u64,
     /// User video memory nvdriver's allocator hands out: [heap_base, client_last].
     pub client_last: u64,
     pub int_floor: u64,
@@ -75,18 +73,32 @@ impl Ga10xMem {
         &mut self,
         pci: *mut c_void,
         info: fw::StaticInfo,
+        boot_id: BootId,
         bar1_phys: u64,
         bar1_size: u64,
     ) -> Result<(), i32> {
+        let profile = boot_id.profile().ok_or(EINVAL)?;
+        self.format = PageTableFormat::for_mmu(profile.mmu_format).ok_or(EINVAL)?;
+        (self.window_register, self.window_mask) = match profile.family {
+            // kbusWriteBAR0WindowBase_GB100 + kbusConstructXalApertures_GH100.
+            // XAL 0x10f000 + NV_XAL_EP_ZB_BAR0_WINDOW 0xd40, BASE 22:0.
+            ArchFamily::Blackwell1 | ArchFamily::Blackwell2 if profile.boot42_impl < 0xb => {
+                (0x10_fd40, 0x7f_ffff)
+            }
+            ArchFamily::Hopper => (0x10_fd40, 0x3f_ffff),
+            _ if self.format == PageTableFormat::V2 => (PBUS_BAR0_WINDOW, u32::MAX),
+            _ => return Err(EINVAL),
+        };
         self.regs = Regs(pci);
         self.info = info;
         self.bar1_phys = bar1_phys;
         self.bar1_size = bar1_size;
-        let heap = info.heap_limit - info.heap_base + 1;
+        let heap_end = info.heap_limit.checked_add(1).ok_or(EINVAL)?;
+        let heap = heap_end.checked_sub(info.heap_base).ok_or(EINVAL)?;
         if heap < 2 * INTERNAL_BYTES {
             return Err(ENOSPC);
         }
-        self.int_top = (info.heap_limit + 1) & !0x1f_ffff;
+        self.int_top = heap_end & !0x1f_ffff;
         self.int_floor = self.int_top - INTERNAL_BYTES;
         self.client_last = self.int_floor - 1;
         let p = crate::ga10x_gsp::alloc_zeroed(INTERNAL_PAGES / 8).cast::<u64>();
@@ -98,6 +110,9 @@ impl Ga10xMem {
     }
 
     pub fn fini(&mut self) {
+        if self.bar1_tables != 0 {
+            let _ = self.restore_bar1();
+        }
         if !self.map.is_null() {
             crate::ga10x_gsp::free(self.map.cast());
             self.map = core::ptr::null_mut();
@@ -108,10 +123,11 @@ impl Ga10xMem {
 
     /// Points the 1 MiB window at `fb` (64 KiB steps); returns the BAR0 offset of `fb`.
     fn window(&self, fb: u64) -> u32 {
-        let want = (fb >> 16) as u32; // TARGET (25:24) 0: video memory
-        if self.regs.rd(PBUS_BAR0_WINDOW) != want {
-            self.regs.wr(PBUS_BAR0_WINDOW, want);
-            let _ = self.regs.rd(PBUS_BAR0_WINDOW);
+        let current = self.regs.rd(self.window_register);
+        let want = (current & !self.window_mask) | ((fb >> 16) as u32 & self.window_mask);
+        if current != want {
+            self.regs.wr(self.window_register, want);
+            let _ = self.regs.rd(self.window_register);
         }
         PRAMIN + (fb & 0xffff) as u32
     }
@@ -287,87 +303,80 @@ impl Ga10xMem {
     pub fn bar1_identity(&mut self) -> Result<(), i32> {
         let (len, n_pd0) = fw::bar1_layout(self.bar1_size, self.info.fb_length).ok_or(EINVAL)?;
         let root = self.info.bar1_pde;
-        let old = self.rd64(root);
-        let pd2 = self.alloc(0x1000, 0x1000);
-        let pd1 = self.alloc(0x1000, 0x1000);
-        let pd0 = self.alloc(n_pd0 << 12, 0x1000);
-        let (Some(pd2), Some(pd1), Some(pd0)) = (pd2, pd1, pd0) else {
-            for p in [pd2, pd1].into_iter().flatten() {
-                self.free(p, 0x1000);
-            }
-            if let Some(p) = pd0 {
-                self.free(p, n_pd0 << 12);
-            }
-            return Err(ENOMEM);
-        };
-        let mut va = 0u64;
-        while va < len {
-            self.wr64(pd0 + (va >> 21) * 16, pte_vid(va));
-            va += 2 << 20;
+        if self.bar1_tables != 0
+            || root & 7 != 0
+            || root
+                .checked_add(8)
+                .is_none_or(|end| end > self.info.fb_length)
+        {
+            return Err(EINVAL);
         }
-        for i in 0..n_pd0 {
-            self.wr64(pd1 + 8 * i, pde_vid(pd0 + (i << 12)));
-        }
-        self.wr64(pd2, pde_vid(pd1));
-        self.wr64(root, pde_vid(pd2));
-        let _ = self.rd32(root);
-        let r = self.tlb_invalidate(0).and_then(|()| self.bar1_check());
-        if let Err(e) = r {
-            self.wr64(root, old);
-            let _ = self.tlb_invalidate(0);
-            self.free(pd0, n_pd0 << 12);
-            self.free(pd1, 0x1000);
-            self.free(pd2, 0x1000);
-            crate::ga10x_gsp::error(
-                self.regs.0,
-                b"BAR1 window: check failed, taken back (error)\0",
-                e as u64,
-                0,
-                0,
-                0,
-            );
+        // The middle levels cover at least 256 GiB. Only PD0 needs multiple pages.
+        let upper_pages = self.format.dir_shifts().len() as u64 - 2;
+        let bytes = (upper_pages + n_pd0) << 12;
+        let base = self.alloc(bytes, 0x1000).ok_or(ENOMEM)?;
+        self.format
+            .write_bar1_tables(base, len, n_pd0, |p, e| self.wr64(p, e));
+        self.bar1_saved_entry = self.rd64(root);
+        self.bar1_tables = base;
+        self.bar1_tables_bytes = bytes;
+        self.wr64(root, self.format.directory(base, true));
+        let _ = self.rd64(root);
+        if let Err(e) = self.tlb_invalidate(0).and_then(|()| self.bar1_check(len)) {
+            let _ = self.restore_bar1();
             return Err(e);
         }
         self.bar1_mapped = len;
         crate::ga10x_gsp::note(
             self.regs.0,
-            b"BAR1 window: VRAM 1:1 (bytes, PD2, PD1, PD0)\0",
+            b"BAR1 identity (bytes, root, tables, table bytes)\0",
             len,
-            pd2,
-            pd1,
-            pd0,
+            root,
+            base,
+            bytes,
         );
         Ok(())
     }
 
-    /// A word written through the BAR0 window reads back through BAR1, and the other way round.
+    fn restore_bar1(&mut self) -> Result<(), i32> {
+        self.bar1_mapped = 0;
+        self.wr64(self.info.bar1_pde, self.bar1_saved_entry);
+        let _ = self.rd64(self.info.bar1_pde);
+        // If a GPU can still see the old translation, reserve its pages until teardown.
+        self.tlb_invalidate(0)?;
+        self.free(self.bar1_tables, self.bar1_tables_bytes);
+        self.bar1_tables = 0;
+        Ok(())
+    }
+
+    /// Verify the same VRAM word through both BARs, preserving its contents.
     #[inline(never)]
-    fn bar1_check(&self) -> Result<(), i32> {
-        let va = self.info.heap_base + 0x1000;
+    fn bar1_check(&self, mapped_bytes: u64) -> Result<(), i32> {
+        let va = self.info.heap_base.checked_add(0xfff).ok_or(EINVAL)? & !0xfff;
+        let end = va.checked_add(0x1000).ok_or(EINVAL)?;
+        if end > mapped_bytes || end - 1 > self.client_last {
+            return Err(ENOSPC);
+        }
         let pci = self.regs.0;
         if unsafe { nv_rs_pci_bar1_map(pci, va, 0x1000) } != 0 {
             return Err(EIO);
         }
-        self.wr32(va, 0x6a10_2b1a);
-        let (mut got, mut flush) = (0u32, 0u32);
-        unsafe {
-            nv_rs_pci_bar1_read32(pci, 0, &mut got);
-            nv_rs_pci_bar1_write32(pci, 4, 0x51de_0ba1);
-            nv_rs_pci_bar1_read32(pci, 4, &mut flush);
-            nv_rs_pci_bar1_unmap(pci);
-        }
-        let back = self.rd32(va + 4);
-        self.wr32(va, 0);
-        self.wr32(va + 4, 0);
-        crate::ga10x_gsp::note(
-            pci,
-            b"BAR1 check: window->BAR1, BAR1->window (want 6a102b1a, 51de0ba1)\0",
-            u64::from(got),
-            u64::from(back),
-            0,
-            0,
-        );
-        if got == 0x6a10_2b1a && back == 0x51de_0ba1 {
+        let original = self.rd32(va);
+        let test = !original;
+        self.wr32(va, test);
+        let _ = self.rd32(va);
+        let mut got = 0;
+        let matched = unsafe {
+            nv_rs_pci_bar1_read32(pci, 0, &mut got) == 0
+                && got == test
+                && nv_rs_pci_bar1_write32(pci, 0, original) == 0
+                && nv_rs_pci_bar1_read32(pci, 0, &mut got) == 0
+                && got == original
+        } && self.rd32(va) == original;
+        unsafe { nv_rs_pci_bar1_unmap(pci) };
+        self.wr32(va, original);
+        let _ = self.rd32(va);
+        if matched {
             Ok(())
         } else {
             Err(EIO)
@@ -376,80 +385,90 @@ impl Ga10xMem {
 
     // ---- VA spaces the kernel side manages ----
 
-    /// The page directories of a new kernel-managed VA space down to the PD0 that covers GSP-RM's reserved range,
-    /// and `NV90F1_CTRL_VASPACE_COPY_SERVER_RESERVED_PDES_PARAMS` (0xb8 bytes) for them: levels PD3 0x20 bytes
-    /// (shift 47), PD2 / PD1 / PD0 0x1000 bytes (38 / 29 / 21), video memory, 2 MiB pages, as NVIDIA's kernel side
-    /// sent them on this card. `pd[0]` is the root.
+    /// Build the directories covering GSP-RM's reserved range and describe them to COPY_SERVER_RESERVED_PDES.
     #[inline(never)]
-    pub fn vas_server_pdes(&mut self, params: &mut [u8], pd: &mut [u64; 4]) -> Result<(), i32> {
-        const SHIFT: [u32; 4] = [47, 38, 29, 21];
-        const SIZE: [u64; 4] = [0x20, 0x1000, 0x1000, 0x1000];
+    pub fn vas_server_pdes(&mut self, params: &mut [u8], pd: &mut [u64; 5]) -> Result<(), i32> {
+        let shifts = self.format.dir_shifts();
         let va = SPLIT_VAS_START;
         if params.len() < 0xb8 {
             return Err(EINVAL);
         }
-        for i in 0..4 {
+        for i in 0..shifts.len() {
             match self.alloc(0x1000, 0x1000) {
                 Some(p) => pd[i] = p,
                 None => {
-                    for &p in pd[..i].iter() {
+                    for &p in &pd[..i] {
                         self.free(p, 0x1000);
                     }
                     return Err(ENOMEM);
                 }
             }
         }
-        // PD3[48:47] -> PD2, PD2[46:38] -> PD1, PD1[37:29] -> PD0 (PD0's entries are GSP-RM's)
-        for i in 0..3 {
-            let index = (va >> SHIFT[i]) & if i == 0 { 0x3 } else { 0x1ff };
-            self.wr64(pd[i] + 8 * index, pde_vid(pd[i + 1]));
-        }
         fw::zero(&mut params[..0xb8]);
         let w = |p: &mut [u8], o: usize, v: u64| fw::wr64(p, o, v).map_err(|_| EINVAL);
         w(params, 0x08, 0x20_0000)?;
         w(params, 0x10, va)?;
         w(params, 0x18, va + SPLIT_VAS_SIZE - 1)?;
-        fw::wr32(params, 0x20, 4).map_err(|_| EINVAL)?;
-        for i in 0..4 {
-            let l = 0x28 + 24 * i;
-            w(params, l, pd[i])?;
-            w(params, l + 8, SIZE[i])?;
+        fw::wr32(params, 0x20, shifts.len() as u32).map_err(|_| EINVAL)?;
+        for (depth, &shift) in shifts.iter().enumerate() {
+            if depth + 1 < shifts.len() {
+                let slot = u64::from(self.format.dir_index(va, depth));
+                self.wr64(
+                    pd[depth] + 8 * slot,
+                    self.format.directory(pd[depth + 1], true),
+                );
+            }
+            let size = if depth == 0 {
+                u64::from(self.format.root_entries()) * 8
+            } else {
+                0x1000
+            };
+            let l = 0x28 + 24 * depth;
+            w(params, l, pd[depth])?;
+            w(params, l + 8, size)?;
             fw::wr32(params, l + 16, 1).map_err(|_| EINVAL)?;
-            fw::wr32(params, l + 20, SHIFT[i]).map_err(|_| EINVAL)?;
+            fw::wr32(params, l + 20, shift).map_err(|_| EINVAL)?;
         }
         Ok(())
     }
 
-    /// The child table an MMU v2 directory entry points to, made (zeroed, from the kernel-side area) when absent.
-    #[inline(never)]
-    fn pde_child(&mut self, table: u64, off: u64) -> Option<u64> {
-        let e = self.rd64(table + off);
-        if (e >> 1) & 3 != 0 {
-            return Some(((e >> 8) & ((1 << 46) - 1)) << 12);
-        }
-        let child = self.alloc(0x1000, 0x1000)?;
-        self.wr64(table + off, pde_vid(child));
-        Some(child)
-    }
-
-    /// Maps one 4 KiB page at `va` in the kernel-managed space with root `root` (PD3): PD3 (4 x 8 B, VA 48:47), PD2
-    /// (512 x 8 B, 46:38), PD1 (512 x 8 B, 37:29), PD0 (256 x 16 B, 28:21; the small-page table in the upper 8
-    /// bytes), PT (512 x 8 B, 20:12). `sys`: coherent system memory.
+    /// Map a page under a kernel-owned directory. Never descend through a large leaf or a sysmem PDE.
     #[inline(never)]
     pub fn map4k(&mut self, root: u64, va: u64, pa: u64, sys: bool) -> Result<(), i32> {
-        let pd2 = self.pde_child(root, ((va >> 47) & 3) * 8).ok_or(ENOMEM)?;
-        let pd1 = self
-            .pde_child(pd2, ((va >> 38) & 0x1ff) * 8)
-            .ok_or(ENOMEM)?;
-        let pd0 = self
-            .pde_child(pd1, ((va >> 29) & 0x1ff) * 8)
-            .ok_or(ENOMEM)?;
-        let pt = self
-            .pde_child(pd0, ((va >> 21) & 0xff) * 16 + 8)
-            .ok_or(ENOMEM)?;
-        // PTE: valid, aperture 0 video / 2 coherent system (+ VOL), address 53:8, kind 0
-        let pte = (pa >> 4) | 1 | if sys { (2 << 1) | (1 << 3) } else { 0 };
-        self.wr64(pt + ((va >> 12) & 0x1ff) * 8, pte);
+        let mut table = root;
+        let dirs = self.format.dir_shifts().len();
+        for depth in 0..dirs {
+            let slot = u64::from(self.format.dir_index(va, depth));
+            let double = depth + 1 == dirs;
+            let mut pos = table + slot * if double { 16 } else { 8 };
+            let mut e = self.rd64(pos);
+            if e & 1 != 0 {
+                return Err(EINVAL);
+            }
+            if double {
+                pos += 8;
+                e = self.rd64(pos);
+            }
+            table = if let Some(p) = self.format.video_child(e, false) {
+                p
+            } else if e & 7 == 0 {
+                let child = self.alloc(0x1000, 0x1000).ok_or(ENOMEM)?;
+                self.wr64(pos, self.format.directory(child, true));
+                child
+            } else {
+                return Err(EINVAL);
+            };
+        }
+        let aperture = if sys {
+            Aperture::SystemCoherent
+        } else {
+            Aperture::Video
+        };
+        let pte = self
+            .format
+            .pte(pa, aperture, Protection::ReadWriteAtomic, !sys, 0)
+            .ok_or(EINVAL)?;
+        self.wr64(table + ((va >> 12) & 0x1ff) * 8, pte);
         Ok(())
     }
 

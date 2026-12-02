@@ -282,7 +282,7 @@ pub(crate) fn vas_kernel_side(
         .position(|v| v.handle == 0)
         .ok_or(ENOSPC)?;
     let mut p = crate::ga10x_mem::params(0xb8)?;
-    let mut pd = [0u64; 4];
+    let mut pd = [0u64; 5];
     g.mem.vas_server_pdes(&mut p.get()[..0xb8], &mut pd)?;
     let st = match g.rm_control(client, object, 0x90f1_0106, &mut p.get()[..0xb8]) {
         Ok(st) => st,
@@ -310,26 +310,24 @@ fn free_tree(g: &mut Ga10xGpu, table: u64, level: u32) {
     if table < g.mem.int_floor || table >= g.mem.int_top {
         return;
     }
-    let (entries, stride) = match level {
-        0 => (4u64, 8u64),
-        1 | 2 => (512, 8),
-        3 => (256, 16),
-        _ => (0, 0),
-    };
-    for i in 0..entries {
-        let off = i * stride;
-        // PD0: the small-page table pointer is the upper half; the lower half is a big-page table or a 2 MiB PTE
-        let halves: &[u64] = if level == 3 { &[0, 8] } else { &[0] };
-        for &h in halves {
-            let e = g.mem.rd64(table + off + h);
-            if e & 1 != 0 || (e >> 1) & 3 == 0 {
-                continue; // a PTE, or nothing
+    let depth = level as usize;
+    let dirs = g.mem.format.dir_shifts().len();
+    if depth < dirs {
+        let double = depth + 1 == dirs;
+        let stride = if double { 16 } else { 8 };
+        for i in 0..u64::from(g.mem.format.entries(depth)) {
+            let pos = table + i * stride;
+            let first = g.mem.rd64(pos);
+            if first & 1 != 0 {
+                continue;
             }
-            let child = ((e >> 8) & ((1 << 46) - 1)) << 12;
-            if level < 3 {
+            if let Some(child) = g.mem.format.video_child(first, double) {
                 free_tree(g, child, level + 1);
-            } else if child >= g.mem.int_floor && child < g.mem.int_top {
-                g.mem.free(child, 0x1000);
+            }
+            if double {
+                if let Some(child) = g.mem.format.video_child(g.mem.rd64(pos + 8), false) {
+                    free_tree(g, child, level + 1);
+                }
             }
         }
     }
@@ -1328,7 +1326,7 @@ pub(crate) fn set_page_directory(
     let mut p = [0u8; 0x20];
     let e = |_| EINVAL;
     fw::wr64(&mut p, 0, root).map_err(e)?;
-    fw::wr32(&mut p, 0x08, 4).map_err(e)?;
+    fw::wr32(&mut p, 0x08, u32::from(g.mem.format.root_entries())).map_err(e)?;
     fw::wr32(&mut p, 0x0c, (1 << 3) | u32::from(sysmem)).map_err(e)?;
     fw::wr32(&mut p, 0x10, vas).map_err(e)?;
     fw::wr32(&mut p, 0x18, 1).map_err(e)?;

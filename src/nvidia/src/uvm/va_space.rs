@@ -91,6 +91,16 @@ pub struct GpuProperties {
 }
 
 impl GpuProperties {
+    /// R615 uvm_blackwell.c and the GB200 override in uvm_hal.c.
+    pub const fn gb20x(id: u8, uuid: [u8; 16]) -> Self {
+        Self {
+            va_bits: super::mmu_v3::NUM_VA_BITS as u8,
+            max_channel_va: 1 << 57,
+            page_sizes: super::mmu_v3::HOPPER_PAGE_SIZES,
+            ..Self::volta(id, uuid)
+        }
+    }
+
     /// A Volta GPU without NUMA onlining (`uvm_volta.c`, `uvm_pascal_mmu.c`): 49 VA bits,
     /// channel VAs below 1 << 40, no post-L2 compression, 4K, 64K and 2M pages.
     pub const fn volta(id: u8, uuid: [u8; 16]) -> Self {
