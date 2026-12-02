@@ -381,7 +381,8 @@ impl OsMemory for TestOs {
     fn match_offset(&mut self, _: OsToken, _: u64) -> Option<u64> {
         Some(0)
     }
-    fn add_context(&mut self, _: &MappingContext) -> NvStatus {
+    fn add_context(&mut self, context: &MappingContext) -> NvStatus {
+        self.map_access = context.protection;
         status::OK
     }
     fn lock_user_pages(&mut self, _: u64, _: u64, _: bool) -> Result<OsToken, NvStatus> {
@@ -3504,6 +3505,36 @@ fn nonstall_indexes() {
     ] {
         assert!(!event::nonstall_engine_exists(index), "{index}");
     }
+}
+
+#[test]
+fn gb206_cuda_maps_the_shared_data_object_read_only() {
+    let mut world = World::new();
+    *world.node.gpus.facts_mut(GPU).unwrap() = GpuFacts::new(0x1b60_00a1, 0x2d04_10de, 0, 0xa1);
+    let shared = 0x5c00_0087;
+    assert_eq!(
+        world.alloc(SUBDEVICE, shared, 0xde, &[0; 8]).0,
+        status::OK.0
+    );
+    let mut query = [0; 12];
+    put(&mut query, 0, shared);
+    put(&mut query, 4, 0x0008_0001);
+    let (result, reply) = world.control(world.client, memory::CMD_ADDR_SPACE_TYPE, &query);
+    assert_eq!((result, word(&reply, 8)), (0, memory::ADDR_SPACE_SYSMEM));
+    let mut map = [0u8; 56];
+    put(&mut map, 0, world.client);
+    put(&mut map, 4, SUBDEVICE);
+    put(&mut map, 8, shared);
+    put(&mut map, 24, 3184);
+    put(&mut map, 44, 0x0008_0001);
+    put(&mut map, 48, 5);
+    let who = world.who;
+    let (rc, reply, _) = world.call(&who, escape::RM_MAP_MEMORY, true, &map, &[], &mut []);
+    assert_eq!(
+        (rc, word(&reply, 40), word(&reply, 44)),
+        (0, 0, 0x0308_8001)
+    );
+    assert_eq!(world.os.map_access, 1);
 }
 
 #[test]
