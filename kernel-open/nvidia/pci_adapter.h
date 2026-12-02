@@ -26,6 +26,8 @@ int nv_rs_pci_dma_acquire(struct nv_rs_pci *pci, unsigned int bits);
 int nv_rs_pci_widen_dma(struct nv_rs_pci *pci, unsigned int bits);
 void nv_rs_pci_dma_release(struct nv_rs_pci *pci);
 int nv_rs_pci_bus_master(struct nv_rs_pci *pci, bool enable);
+bool nv_rs_pci_firmware_dma_retained(struct nv_rs_pci *pci);
+void nv_rs_pci_mark_firmware_dma_retained(struct nv_rs_pci *pci);
 /* Process-context metadata lookup only; acquires/releases the target PCI ref.
  * Inputs stay wide until validated, before PCI_DEVFN can truncate them. */
 int nv_rs_pci_function_present(struct nv_rs_pci *pci, u32 domain, u32 bus,

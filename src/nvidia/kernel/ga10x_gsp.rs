@@ -26,6 +26,8 @@ unsafe extern "C" {
     fn nv_rs_pci_read32_irq(pci: *mut c_void, offset: u64, value: *mut u32) -> i32;
     fn nv_rs_pci_write32_irq(pci: *mut c_void, offset: u64, value: u32) -> i32;
     fn nv_rs_pci_bus_master(pci: *mut c_void, enable: bool) -> i32;
+    fn nv_rs_pci_firmware_dma_retained(pci: *mut c_void) -> bool;
+    fn nv_rs_pci_mark_firmware_dma_retained(pci: *mut c_void);
     fn nv_rs_pci_widen_dma(pci: *mut c_void, bits: u32) -> i32;
     fn nv_rs_os_busy_us(microseconds: u32);
     fn nv_rs_os_sleep_us(microseconds: u32);
@@ -2390,13 +2392,17 @@ impl Ga10xGsp {
             // IOVA is left for a later flush (a fault under a translating IOMMU)
             if self.sysmem_flush.live && self.rd(0) != u32::MAX && self.set_sysmem_flush(0).is_err() {
                 self.error(b"flush target still programmed: retaining DMA\0", self.sysmem_flush.addr(), 0, 0, 0);
-                self.release_os();
-                return;
+            } else {
+                self.free_all();
+                if self.dma_open && self.dma.close_in_place().is_ok() {
+                    self.dma_open = false;
+                }
             }
-            self.free_all();
-            if self.dma_open && self.dma.close_in_place().is_ok() {
-                self.dma_open = false;
-            }
+        }
+        if self.dma_open && self.uses_signed_fmc() {
+            // Opens share this PCI binding. Do not submit a second boot while
+            // the FSP may still access memory from the first one.
+            unsafe { nv_rs_pci_mark_firmware_dma_retained(self.pci) };
         }
         self.release_os();
     }
@@ -2404,6 +2410,9 @@ impl Ga10xGsp {
 
 /// Boots GSP-RM on the GA102 at `pci`. On failure everything is undone (as far as the hardware allows).
 pub(crate) fn boot(pci: *mut c_void) -> Result<Heap<Ga10xGsp>, i32> {
+    if unsafe { nv_rs_pci_firmware_dma_retained(pci) } {
+        return Err(EBUSY);
+    }
     // Safety: every field of Ga10xGsp is valid all-zero (integers, bools, raw pointers, `LinuxDma` = no context).
     let mut h = unsafe { Heap::<Ga10xGsp>::zeroed() }.ok_or(ENOMEM)?;
     let g = h.get();
