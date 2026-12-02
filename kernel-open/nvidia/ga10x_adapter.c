@@ -107,10 +107,11 @@ struct nv_rs_ga10x_pci_info {
     u64 page_size;
     u32 domain;
     u32 link_cap;
-    u8 is_passthru;
-    u8 pad2[7];
+    u8 is_passthru, is_primary;
+    u8 pad2[6];
 };
 
+static bool nv_rs_ga10x_is_primary(struct pci_dev *pdev);
 int nv_rs_ga10x_pci_info(struct nv_rs_pci *pci, struct nv_rs_ga10x_pci_info *out);
 int nv_rs_ga10x_pci_info(struct nv_rs_pci *pci, struct nv_rs_ga10x_pci_info *out)
 {
@@ -141,6 +142,7 @@ int nv_rs_ga10x_pci_info(struct nv_rs_pci *pci, struct nv_rs_ga10x_pci_info *out
     out->dev_id = pci_dev_id(pdev);
     out->max_user_va = TASK_SIZE;
     out->page_size = PAGE_SIZE;
+    out->is_primary = nv_rs_ga10x_is_primary(pdev);
     out->domain = (u32)pci_domain_nr(pdev->bus);
     pcie_capability_read_dword(pdev, PCI_EXP_LNKCAP, &out->link_cap);
 #ifdef CONFIG_X86

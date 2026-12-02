@@ -275,7 +275,7 @@ pub struct SystemInfo<'a> {
     pub gpu_phys_fb_addr: u64,
     pub gpu_phys_inst_addr: u64,
     pub gpu_phys_io_addr: u64,
-    /// `domain << 16 | bus << 8 | device << 3 | function`, as `nvDomainBusDeviceFunc`.
+    /// `gpuEncodeDomainBusDevice` packs the domain at 63:32, the bus at 15:8 and the slot at 7:0.
     pub domain_bus_device_func: u64,
     pub host_arch: u32,
     pub host_os_type: u32,
@@ -397,6 +397,15 @@ pub fn write_message(
 /// `NVGMC_SC_*` static-info keys the GSP returns in the `GMCAPI_CMD_GSP_INIT` reply, read from
 /// `interface/gmcapi/gmcapi_gsp_config.h` (620.73.04).
 pub mod sc_key {
+    pub const FB_REGION_COUNT: u16 = 0x0010;
+    pub const FB_REGION_FLAGS: u16 = 0x0012;
+    pub const FB_REGION_TAG: u16 = 0x0013;
+    pub const MISC_FEATURES: u16 = 0x1001;
+    pub const FB_REGION_BASE: u16 = 0x1011;
+    pub const FB_REGION_LIMIT: u16 = 0x1012;
+    pub const FB_REGION_RESERVED: u16 = 0x1013;
+    pub const ENGINE_MASK: u16 = 0x1100;
+    pub const GPU_GID_SHA1: u16 = 0x2002;
     pub const VBIOS_REVISION: u16 = 0x0052;
     pub const INTERNAL_CLIENT_HANDLE: u16 = 0x0ff0;
     pub const INTERNAL_DEVICE_HANDLE: u16 = 0x0ff1;
@@ -486,9 +495,9 @@ impl NvkvValue<'_> {
 ///
 /// Returns the number of instruction slots consumed; an unknown opcode or a value that runs past
 /// `words` is an error, matching `nvkvDecode`'s refusal of malformed buffers.
-pub fn decode<F>(words: &[u64], mut f: F) -> Result<usize>
+pub fn decode<'a, F>(words: &'a [u64], mut f: F) -> Result<usize>
 where
-    F: FnMut(u16, u16, NvkvValue<'_>),
+    F: FnMut(u16, u16, NvkvValue<'a>),
 {
     let mut at = 0usize;
     while at < words.len() {
@@ -546,6 +555,40 @@ where
     Ok(at)
 }
 
+// nvkvDecode invokes its key handler once per successive key of a SEQ instruction.
+fn each_key<'a>(words: &'a [u64], mut visit: impl FnMut(u16, u16, NvkvValue<'a>)) -> Result<()> {
+    let mut bad = false;
+    decode(words, |key, index, value| {
+        let count = match value {
+            NvkvValue::Seq32 { count, .. } | NvkvValue::Seq64 { count, .. } => count,
+            _ => {
+                visit(key, index, value);
+                return;
+            }
+        };
+        if count > usize::from(u16::MAX - key) + 1 {
+            bad = true;
+            return;
+        }
+        for i in 0..count {
+            let scalar = match value {
+                NvkvValue::Seq32 { .. } => NvkvValue::Imm32(value.u32_at(i).unwrap_or(0)),
+                NvkvValue::Seq64 { words, .. } => NvkvValue::Seq64 {
+                    words: &words[i..=i],
+                    count: 1,
+                },
+                _ => unreachable!(),
+            };
+            visit(key + i as u16, index, scalar);
+        }
+    })?;
+    if bad {
+        Err(Error::BadLayout)
+    } else {
+        Ok(())
+    }
+}
+
 /// The subset of `GspStaticConfigInfo` (`gsp_static_config.h`) this driver consumes after
 /// `GMCAPI_CMD_GSP_INIT`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -572,7 +615,7 @@ pub struct GspStaticInfo {
 pub fn decode_static_info(words: &[u64], name_out: &mut [u8]) -> Result<GspStaticInfo> {
     let mut info = GspStaticInfo::default();
     let mut entries = 0usize;
-    decode(words, |key, _index, value| {
+    each_key(words, |key, _index, value| {
         entries += 1;
         match key {
             sc_key::GPU_NAME_STRING => info.gpu_name_len = value.copy_bytes(name_out),
@@ -594,6 +637,153 @@ pub fn decode_static_info(words: &[u64], name_out: &mut [u8]) -> Result<GspStati
         }
     })?;
     info.entries = entries;
+    Ok(info)
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FbRegion {
+    base: u64,
+    limit: u64,
+    reserved: u64,
+    flags: u32,
+    tag: u32,
+    seen: u8,
+}
+
+/// Converts the authenticated GSP's static parameters into the kernel RM's allocator inputs.
+/// `regions` is caller-owned scratch to keep this path off the small kernel stack.
+#[inline(never)]
+pub fn runtime_static_info(
+    words: &[u64],
+    fb_bound: u64,
+    regions: &mut [FbRegion; 16],
+) -> Result<super::ga10x_gsp::StaticInfo> {
+    use super::ga10x_gsp::StaticInfo;
+    let base = decode_static_info(words, &mut [])?;
+    if base.fb_length == 0
+        || base.fb_length > fb_bound
+        || base.internal_client == 0
+        || base.internal_device == 0
+        || base.internal_subdevice == 0
+    {
+        return Err(Error::BadLayout);
+    }
+    let mut info = StaticInfo {
+        fb_length: base.fb_length,
+        bar1_pde: base.bar1_pde_base,
+        bar2_pde: base.bar2_pde_base,
+        client: base.internal_client,
+        device: base.internal_device,
+        subdevice: base.internal_subdevice,
+        ..StaticInfo::default()
+    };
+    let mut count = 0;
+    let mut bar1_present = false;
+    let mut bad = false;
+    for region in regions.iter_mut() {
+        *region = FbRegion::default();
+    }
+    each_key(words, |key, index, v| {
+        match key {
+            sc_key::FB_REGION_COUNT => count = v.u32_at(0).unwrap_or(u32::MAX) as usize,
+            sc_key::BAR1_PDE_BASE => bar1_present = v.u64_at(0).is_some(),
+            sc_key::FB_REGION_BASE
+            | sc_key::FB_REGION_LIMIT
+            | sc_key::FB_REGION_RESERVED
+            | sc_key::FB_REGION_FLAGS
+            | sc_key::FB_REGION_TAG => {
+                let Some(r) = regions.get_mut(usize::from(index)) else {
+                    bad = true;
+                    return;
+                };
+                match key {
+                    sc_key::FB_REGION_BASE => {
+                        r.base = v.u64_at(0).unwrap_or(u64::MAX);
+                        r.seen |= 1;
+                    }
+                    sc_key::FB_REGION_LIMIT => {
+                        r.limit = v.u64_at(0).unwrap_or(u64::MAX);
+                        r.seen |= 2;
+                    }
+                    sc_key::FB_REGION_RESERVED => {
+                        r.reserved = v.u64_at(0).unwrap_or(u64::MAX);
+                        r.seen |= 4;
+                    }
+                    sc_key::FB_REGION_FLAGS => {
+                        r.flags = v.u32_at(0).unwrap_or(u32::MAX);
+                        r.seen |= 8;
+                    }
+                    _ => {
+                        r.tag = v.u32_at(0).unwrap_or(u32::MAX);
+                        r.seen |= 16;
+                    }
+                }
+            }
+            sc_key::GPU_GID_SHA1 => {
+                if let NvkvValue::Array8 { words, count: 16 } = v {
+                    let mut id = [0; 16];
+                    id[..8].copy_from_slice(&words[0].to_le_bytes());
+                    id[8..].copy_from_slice(&words[1].to_le_bytes());
+                    info.uuid = Some(id);
+                }
+            }
+            sc_key::MISC_FEATURES => info.split_vas = v.u64_at(0).unwrap_or(0) & (1 << 7) != 0,
+            sc_key::ENGINE_MASK => {
+                // _NV_ENGINE_MAPPINGS in R620 gpu_engine_type.c: start of each RM engine range.
+                const ENGINE_START: [u8; 21] = [
+                    0, 1, 9, 29, 37, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 62, 64,
+                ];
+                for ty in usize::from(index)..ENGINE_START.len() - 1 {
+                    let Some(mask) = v.u64_at(ty - usize::from(index)) else {
+                        break;
+                    };
+                    let first = ENGINE_START[ty];
+                    for instance in 0..ENGINE_START[ty + 1] - first {
+                        if mask & (1u64 << instance) != 0 {
+                            let engine = usize::from(first + instance);
+                            info.engine_caps[engine / 32] |= 1 << (engine % 32);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    })?;
+    if bad || count == 0 || count > regions.len() {
+        return Err(Error::BadLayout);
+    }
+    let mut best = 0;
+    for r in &regions[..count] {
+        if r.seen != 31 || r.flags & 4 != 0 || r.tag != 0 || r.limit >= fb_bound {
+            continue;
+        }
+        let Some(last) = r.limit.checked_sub(r.reserved) else {
+            continue;
+        };
+        if last <= r.base {
+            continue;
+        }
+        let size = last - r.base + 1;
+        if size > best {
+            best = size;
+            info.heap_base = r.base;
+            info.heap_limit = last;
+        }
+    }
+    if best == 0 {
+        return Err(Error::NotFound);
+    }
+    // The BAR1 identity map writes this page. It must be firmware-owned and outside the
+    // allocator range, including when the firmware explicitly names physical address zero.
+    let root_page = info.bar1_pde;
+    let last = root_page.checked_add(4095).ok_or(Error::BadLayout)?;
+    if !bar1_present
+        || root_page & 4095 != 0
+        || last >= fb_bound
+        || (root_page <= info.heap_limit && info.heap_base <= last)
+    {
+        return Err(Error::BadLayout);
+    }
     Ok(info)
 }
 
@@ -632,6 +822,70 @@ pub fn parse_message(bytes: &[u8]) -> Result<Received<'_>> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn r620_static_reply_preserves_binary_uuid_and_excludes_the_reserved_heap() {
+        // Values are in the on-wire instruction order, including region index 1.
+        let words = [
+            instruction(NVKV_OPCODE_SEQ32, sc_key::INTERNAL_CLIENT_HANDLE, 3),
+            2 << 32 | 1,
+            3,
+            instruction(NVKV_OPCODE_SEQ64, sc_key::FB_LENGTH, 4),
+            0x400000,
+            0x10000,
+            0x2fffff,
+            0x2000,
+            instruction(NVKV_OPCODE_IMM32, sc_key::FB_REGION_COUNT, 2),
+            instruction(NVKV_OPCODE_SEQ32, sc_key::FB_REGION_FLAGS, 2),
+            0,
+            instruction(NVKV_OPCODE_SEQ64, sc_key::FB_REGION_BASE, 3) | (1 << 16),
+            0,
+            0x3fffff,
+            0,
+            instruction(NVKV_OPCODE_SEQ32, sc_key::FB_REGION_FLAGS, 2) | (1 << 16),
+            1 << 32,
+            instruction(NVKV_OPCODE_ARRAY8, sc_key::GPU_GID_SHA1, 16),
+            0x020001,
+            0x0300,
+            instruction(5, sc_key::ENGINE_MASK, 2) | (1 << 16),
+            1,
+            3,
+            instruction(NVKV_OPCODE_SEQ64, sc_key::BAR1_PDE_BASE, 2),
+            0x3f0000,
+            0x3e0000,
+        ];
+        let mut regions = [FbRegion::default(); 16];
+        let info = runtime_static_info(&words, 0x400000, &mut regions).unwrap();
+        assert_eq!((info.heap_base, info.heap_limit), (0x10000, 0x2fdfff));
+        assert_eq!((info.client, info.device, info.subdevice), (1, 2, 3));
+        assert_eq!(
+            info.uuid.unwrap(),
+            [1, 0, 2, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0]
+        );
+        assert_eq!(info.engine_caps[0], (1 << 1) | (3 << 9));
+        assert_eq!((info.bar1_pde, info.bar2_pde), (0x3f0000, 0x3e0000));
+        let mut protected = words;
+        protected[10] = 4;
+        assert!(runtime_static_info(&protected, 0x400000, &mut regions).is_err());
+        assert!(runtime_static_info(&words, 0x200000, &mut regions).is_err());
+    }
+
+    #[test]
+    fn static_info_decodes_a_packed_sequence_of_handles() {
+        use super::*;
+        let mut words = [0u64; 3];
+        Nvkv::new(&mut words).seq32(sc_key::INTERNAL_CLIENT_HANDLE, &[0x123, 0x124, 0x125]);
+        let info = decode_static_info(&words, &mut []).unwrap();
+        assert_eq!(
+            (
+                info.internal_client,
+                info.internal_device,
+                info.internal_subdevice
+            ),
+            (0x123, 0x124, 0x125)
+        );
+    }
+
     use super::*;
 
     fn sample_si() -> SystemInfo<'static> {
