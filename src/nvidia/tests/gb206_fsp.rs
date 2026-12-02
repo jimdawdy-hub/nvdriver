@@ -166,8 +166,10 @@ fn cot_write_and_completion_follow_the_fsp_queue_protocol() {
         let mut expected = vec![(0x14dc, 0), (0x8f2ac0, 1 << 24)];
         expected.extend(
             packet
-                .chunks_exact(4)
-                .map(|w| (0x8f2ac4, u32::from_le_bytes(w.try_into().unwrap()))),
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|&w| (0x8f2ac4, u32::from_le_bytes(w))),
         );
         expected.extend([
             (0x8f2c04, 864),
