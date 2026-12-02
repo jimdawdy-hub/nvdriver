@@ -1379,6 +1379,14 @@ pub struct FifoDeviceTable {
     stride: usize,
 }
 
+/// Parameter size of NV2080_CTRL_CMD_INTERNAL_INTR_GET_KERNEL_TABLE.
+pub const fn interrupt_table_bytes(abi: GspAbiVersion) -> usize {
+    match abi {
+        GspAbiVersion::R580 => 0x840,
+        GspAbiVersion::R620 => 0x850,
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FifoEngineInfo {
     pub engine: u32,
@@ -1433,6 +1441,8 @@ impl FifoEngineInfo {
 }
 
 impl FifoDeviceTable {
+    pub const PAGE_ENTRIES: u32 = 32;
+
     pub const fn for_abi(abi: GspAbiVersion) -> Self {
         Self {
             stride: match abi {
@@ -1443,7 +1453,7 @@ impl FifoDeviceTable {
     }
 
     pub const fn bytes(&self) -> usize {
-        12 + 32 * self.stride
+        12 + Self::PAGE_ENTRIES as usize * self.stride
     }
 
     pub fn parse(
@@ -1454,7 +1464,7 @@ impl FifoDeviceTable {
         span(params, 0, self.bytes())?;
         let count = rd32(params, 4)?;
         let more = rd8(params, 8)?;
-        if count > 32 || more > 1 || (more == 1 && count == 0) {
+        if count > Self::PAGE_ENTRIES || more > 1 {
             return Err(Error::BadLayout);
         }
         for i in 0..count as usize {

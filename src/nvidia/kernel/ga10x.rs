@@ -251,7 +251,7 @@ impl Ga10xGpu {
 
     /// A control on GSP-RM's internal subdevice (the kernel side's own queries); RM errors as `EREMOTEIO`.
     #[inline(never)]
-    fn internal_control(&mut self, cmd: u32, params: &mut [u8]) -> Result<(), i32> {
+    pub(crate) fn internal_control(&mut self, cmd: u32, params: &mut [u8]) -> Result<(), i32> {
         let (c, s) = (self.mem.info.client, self.mem.info.subdevice);
         match self.rm_control(c, s, cmd, params)? {
             0 => Ok(()),
@@ -373,15 +373,17 @@ impl Ga10xGpu {
         let table = fw::FifoDeviceTable::for_abi(crate::gsp_bringup::gsp_abi());
         let mut p = crate::ga10x_mem::params(table.bytes())?;
         let mut base = 0;
+        let mut engines = 0u64;
         loop {
             let b = p.get();
             fw::zero(b);
             fw::wr32(b, 0, base).map_err(|_| EINVAL)?;
             self.internal_control(0x2080_1112, b)?;
-            let (count, more) = table
+            let (_, more) = table
                 .parse(b, |e| {
                     let t = e.engine as usize;
                     if t < self.runlist.len() && e.runlist < 128 {
+                        engines |= 1u64 << t;
                         self.runlist[t] = e.runlist as u8;
                         self.runlist_valid[t] = true;
                         self.chram_pri[t] = e.chram_pri;
@@ -392,18 +394,18 @@ impl Ga10xGpu {
             if !more {
                 break;
             }
-            base += count;
+            base += fw::FifoDeviceTable::PAGE_ENTRIES;
             if base >= 256 {
                 return Err(EINVAL);
             }
         }
         ga10x_gsp::note(
             self.pci,
-            b"runlists: GR0, CE2, CE3\0",
+            b"runlists: GR0, CE2, CE3, present engine mask\0",
             u64::from(self.runlist[1]),
             u64::from(self.runlist[0xb]),
             u64::from(self.runlist[0xc]),
-            0,
+            engines,
         );
         Ok(())
     }
