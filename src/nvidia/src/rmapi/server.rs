@@ -657,7 +657,10 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         objects: &mut O,
     ) -> NvStatus {
         // serverAllocApiCopyIn (_nv056291rm): class and parameter rules come first.
-        let expected = match super::channel_params::allocation_parameter_size(request.class, pointer_nonnull) {
+        let expected = match super::channel_params::allocation_parameter_size(
+            request.class,
+            pointer_nonnull,
+        ) {
             Ok(size) => size as usize,
             Err(status) => return status,
         };

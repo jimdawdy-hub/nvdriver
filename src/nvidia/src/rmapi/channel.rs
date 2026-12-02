@@ -1430,7 +1430,11 @@ impl<A: RmAlloc> Table<A> {
             let mut group_params = [0u8; GROUP_PARAMS];
             put(&mut group_params, 0, error);
             put(&mut group_params, 8, space_handle);
-            put(&mut group_params, 12, word(request.params, layout.tail(0x16c)));
+            put(
+                &mut group_params,
+                12,
+                word(request.params, layout.tail(0x16c)),
+            );
             let result = self.group_alloc(
                 engine,
                 resolver,
