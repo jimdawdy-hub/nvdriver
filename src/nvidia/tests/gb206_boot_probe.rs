@@ -10,12 +10,13 @@ use nv_rs_core::gpu::{
 use std::{env, fs, path::PathBuf};
 
 fn firmware(relative: &str) -> Vec<u8> {
-    let root = PathBuf::from(env::var_os("VM104_FIRMWARE").unwrap());
+    let root =
+        PathBuf::from(env::var_os("NVDRIVER_FIRMWARE_ROOT").expect("set NVDRIVER_FIRMWARE_ROOT"));
     fs::read(root.join(relative)).unwrap()
 }
 
 #[test]
-#[ignore = "requires NVIDIA 620.73.04 firmware under VM104_FIRMWARE"]
+#[ignore = "requires NVIDIA 620.73.04 production firmware"]
 fn signed_bootloader_descriptor() {
     let bytes = firmware("nvidia/gb206/gsp/bootloader-620.73.04.bin");
     let (image, code, data, manifest) = parse_riscv_bootloader(&bytes).unwrap();
@@ -26,9 +27,9 @@ fn signed_bootloader_descriptor() {
 }
 
 #[test]
-#[ignore = "requires NVIDIA 620.73.04 firmware under VM104_FIRMWARE"]
+#[ignore = "requires NVIDIA 620.73.04 production firmware"]
 fn external_offsets_reach_boot_metadata() {
-    let boot_id = BootId::from_pmc_boot(0x1b60_00a1, 0x1b60_0000);
+    let boot_id = BootId::from_pmc_boot(0x1b60_00a1, 0x1b6a_1000);
     let family = GspFirmwareChipFamily::from_boot_id(&boot_id);
     assert_eq!(family, GspFirmwareChipFamily::Gb20x);
     let release = GspFwRelease::V620_73_04;
