@@ -29,6 +29,39 @@ unsafe extern "C" {
 }
 
 impl Ga10xGsp {
+    pub(super) fn load_r620_ucodes(&mut self) -> Result<(), i32> {
+        let path = self.fw_release.gb20x_ucodes_path().ok_or(EINVAL)?;
+        let blob = unsafe { crate::gsp_bringup::LoadedGspFirmware::request_path(self.pci, path) }?;
+        let bytes = blob.bytes();
+        let (entries, fingerprint) =
+            nv_rs_core::gpu::gsp_image::ucodes_header(bytes).ok_or(EINVAL)?;
+        let scratch = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
+        stage_radix3(
+            &mut self.dma,
+            &mut self.ucodes_radix3,
+            &mut self.ucodes_runs,
+            bytes,
+            scratch,
+        )?;
+        self.ucodes_len = bytes.len() as u64;
+        self.note(
+            b"R620 external microcode (radix3 DMA, bytes, entries, fingerprint)\0",
+            self.ucodes_radix3.addr(),
+            self.ucodes_len,
+            u64::from(entries),
+            fingerprint,
+        );
+        Ok(())
+    }
+
+    pub(super) fn release_r620_ucodes(&mut self) {
+        self.ucodes_radix3.free(&mut self.dma);
+        for run in &mut self.ucodes_runs {
+            run.free(&mut self.dma);
+        }
+        self.ucodes_len = 0;
+    }
+
     pub(crate) fn boot_static_info(&self) -> Option<fw::StaticInfo> {
         self.r620_static_info
     }
@@ -49,9 +82,12 @@ impl Ga10xGsp {
             dma,
             instance,
             self.wpr.paging_config & (1 << 5) == 0,
+            self.ucodes_radix3.addr(),
+            self.ucodes_len,
         )
         .map_err(fw_errno)?;
         self.rmargs.write(&mut self.dma, 0, rmargs)?;
+        self.check_r620_boot_dma()?;
         self.r620_queue = QueueState {
             tx: 0,
             rx: 0,
@@ -68,6 +104,53 @@ impl Ga10xGsp {
             msgq_v2::STATUS_BYTES as u64,
             instance.into(),
         );
+        Ok(())
+    }
+
+    /// Walk the LibOS RMARGS pointer and the command/status PTEs from the coherent DMA
+    /// allocations. This also identifies a corrupt handoff before FSP owns any of the memory.
+    #[inline(never)]
+    fn check_r620_boot_dma(&mut self) -> Result<(), i32> {
+        let mut region = [0; fw::LIBOS_ARG_BYTES];
+        let offset = (fw::GB20X_R620_LOGS.len() * fw::LIBOS_ARG_BYTES) as u64;
+        self.libos.read(&mut self.dma, offset, &mut region)?;
+        let rmargs = fw::rd64(&region, 8).map_err(fw_errno)?;
+        if fw::rd64(&region, 0).map_err(fw_errno)? != fw::libos_id8(b"RMARGS")
+            || rmargs != self.rmargs.addr()
+            || fw::rd64(&region, 16).map_err(fw_errno)? != GSP_PAGE
+        {
+            return Err(EIO);
+        }
+        let scratch = unsafe { core::slice::from_raw_parts_mut(self.elem, msgq_v2::PAGE + 200) };
+        let (ptes, args) = scratch.split_at_mut(msgq_v2::PAGE);
+        self.rmargs.read(&mut self.dma, 0, args)?;
+        self.shm.read(&mut self.dma, 0, ptes)?;
+        let (cmd, status) = msgq_v2::queue_header_addresses(args, ptes).map_err(fw_errno)?;
+        let ucodes = fw::rd64(args, 152).map_err(fw_errno)?;
+        let bytes = fw::rd64(args, 160).map_err(fw_errno)?;
+        self.note(
+            b"R620 boot DMA readback (RMARGS, command, status, external radix3)\0",
+            rmargs,
+            cmd,
+            status,
+            ucodes,
+        );
+        if cmd != self.shm.addr() + msgq_v2::CMD_OFFSET as u64
+            || status != self.shm.addr() + msgq_v2::STATUS_OFFSET as u64
+            || ucodes != self.ucodes_radix3.addr()
+            || bytes != self.ucodes_len
+        {
+            return Err(EIO);
+        }
+        let mut header = [0; 32];
+        self.shm
+            .read(&mut self.dma, msgq_v2::CMD_OFFSET as u64, &mut header)?;
+        if fw::rd16(&header, 0).map_err(fw_errno)? != 2
+            || fw::rd32(&header, 4).map_err(fw_errno)? != msgq_v2::CMD_BYTES as u32
+            || fw::rd32(&header, 12).map_err(fw_errno)? != msgq_v2::CMD_COUNT
+        {
+            return Err(EIO);
+        }
         Ok(())
     }
 
@@ -121,6 +204,19 @@ impl Ga10xGsp {
                 return Ok(());
             }
             if now_ns() >= end {
+                self.log_r620_firmware_state();
+                if let Err(e) = self.check_r620_boot_dma() {
+                    self.error(
+                        b"R620 queue handoff readback changed (errno)\0",
+                        i64::from(e) as u64,
+                        0,
+                        0,
+                        0,
+                    );
+                }
+                let (cmd, stat) = self.r620_cursors();
+                self.error(b"R620 queue link (command tail|head, status tail|head, expected status DMA, RMARGS DMA)\0",
+                    cmd, stat, self.shm.addr() + msgq_v2::STATUS_OFFSET as u64, self.rmargs.addr());
                 self.error(
                     b"R620 status queue link timed out (major, bytes, data offset, slots)\0",
                     u64::from(fw::rd16(&header, 0).unwrap_or(0)),
@@ -436,6 +532,8 @@ impl Ga10xGsp {
             info.client.into(),
         );
         self.r620_static_info = Some(info);
+        // R620 kgspSendInitRpcs drops pExternalBindata after a validated boot response.
+        self.release_r620_ucodes();
         Ok(())
     }
 }

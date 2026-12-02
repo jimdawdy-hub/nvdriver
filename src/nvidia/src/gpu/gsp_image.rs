@@ -25,6 +25,13 @@ pub enum GspFwRelease {
 }
 
 impl GspFwRelease {
+    pub const fn gb20x_ucodes_path(self) -> Option<&'static str> {
+        match self {
+            Self::V580_178_04 => None,
+            Self::V620_70_06 => Some("nvidia/620.70.06/ucodes_ga10x.bin"),
+            Self::V620_73_04 => Some("nvidia/620.73.04/ucodes_ga10x.bin"),
+        }
+    }
     /// RPC framing spoken by the firmware whose ELF version was selected and checked.
     pub const fn rpc_abi(self) -> GspAbiVersion {
         match self {
@@ -50,6 +57,17 @@ impl GspFwRelease {
             Self::V620_73_04 => "620.73.04",
         }
     }
+}
+
+/// BINDATA_UCODES_BIN_HEADER in R620 bin_data_pvt.h. Firmware checks the
+/// per-release package fingerprint against its own microcode table.
+pub fn ucodes_header(data: &[u8]) -> Option<(u32, u64)> {
+    if data.len() <= 24 || data.get(..8)? != b"NVUCODES" || data.get(8..12)? != 1u32.to_le_bytes() {
+        return None;
+    }
+    let count = u32::from_le_bytes(data[12..16].try_into().ok()?);
+    let fingerprint = u64::from_le_bytes(data[16..24].try_into().ok()?);
+    (count != 0).then_some((count, fingerprint))
 }
 
 /// The releases a session speaking `abi` may load, preferred first. R620 carries both
