@@ -1,0 +1,138 @@
+use nv_rs_core::gpu::gb20x_fsp::{boot_arguments, FmcImage, ARG_BYTES, COT_PACKET_BYTES};
+
+fn firmware() -> Vec<u8> {
+    let root = std::env::var_os("NVDRIVER_FIRMWARE_ROOT").expect("set NVDRIVER_FIRMWARE_ROOT");
+    std::fs::read(std::path::Path::new(&root).join("nvidia/gb202/gsp/fmc-620.73.04.bin")).unwrap()
+}
+
+#[test]
+fn boot_args_match_r620_wpr_and_libos_fields() {
+    let mut args = [0xff; ARG_BYTES];
+    boot_arguments(&mut args, 0x1_1234_5000, 0x2_abc0_1000).unwrap();
+    let mut expected = [0; 256];
+    expected[..6].copy_from_slice(b"FMC \x00\x01");
+    expected[64..68].copy_from_slice(&1u32.to_le_bytes());
+    expected[68..72].copy_from_slice(&256u32.to_le_bytes());
+    expected[72..80].copy_from_slice(&0x1_1234_5000u64.to_le_bytes());
+    expected[92] = 1;
+    expected[128..132].copy_from_slice(&2u32.to_le_bytes());
+    expected[136..144].copy_from_slice(&0x2_abc0_1000u64.to_le_bytes());
+    assert_eq!(args, expected);
+    assert!(boot_arguments(&mut args, 0x3000, 0x3000).is_err());
+}
+
+#[test]
+#[ignore = "requires NVIDIA 620.73.04 production firmware"]
+fn signed_fmc_cot_uses_only_the_extracted_sections() {
+    let bytes = firmware();
+    let fmc = FmcImage::parse(&bytes).unwrap();
+    assert_eq!(fmc.image, &bytes[580..]);
+    let mut packet = [0xff; COT_PACKET_BYTES];
+    fmc.boot_packet(&mut packet, 0x1_1234_5000, 0x2_abc0_1000, 0x90_0000)
+        .unwrap();
+    let mut expected = [0; 868];
+    expected[..4].copy_from_slice(&0xc000_0001u32.to_le_bytes());
+    expected[4..8].copy_from_slice(&0x1410_de7eu32.to_le_bytes());
+    expected[8..10].copy_from_slice(&2u16.to_le_bytes());
+    expected[10..12].copy_from_slice(&860u16.to_le_bytes());
+    expected[12..20].copy_from_slice(&0x1_1234_5000u64.to_le_bytes());
+    expected[32..40].copy_from_slice(&0x92_0000u64.to_le_bytes());
+    expected[40..44].copy_from_slice(&0x10_0000u32.to_le_bytes());
+    expected[44..92].copy_from_slice(&bytes[336..384]);
+    expected[92..189].copy_from_slice(&bytes[480..577]);
+    expected[476..572].copy_from_slice(&bytes[384..480]);
+    expected[860..868].copy_from_slice(&0x2_abc0_1000u64.to_le_bytes());
+    assert_eq!(expected, packet);
+
+    let mut damaged = bytes;
+    damaged[580] ^= 0x80;
+    assert!(FmcImage::parse(&damaged).is_err());
+    assert!(FmcImage::parse(&damaged[..291]).is_err());
+}
+
+#[derive(Default)]
+struct Fsp {
+    ready: bool,
+    response: bool,
+    device_error: u32,
+    ctrl: u32,
+    reads: usize,
+    writes: Vec<(u32, u32)>,
+}
+
+impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
+    fn read32(&mut self, reg: u32) -> Result<u32, nv_rs_abi::NvStatus> {
+        Ok(match reg {
+            0xad00bc if self.ready => 0xff,
+            0xad00bc | 0x8f2c00 | 0x8f2c04 | 0x8f2c80 | 0x110040 | 0x14dc => 0,
+            0x8f2c84 => u32::from(self.response) * 16,
+            0x8f2ac0 => self.ctrl,
+            0x8f2ac4 => {
+                let words = [0xc0000001, 0x1510de7e, 0, 0x14, self.device_error];
+                let next = words[self.reads];
+                self.reads += 1;
+                self.ctrl += 4;
+                next
+            }
+            0x1100f4 => 1,
+            _ => panic!("unexpected MMIO read {reg:x}"),
+        })
+    }
+    fn write32(&mut self, reg: u32, value: u32) -> Result<(), nv_rs_abi::NvStatus> {
+        self.writes.push((reg, value));
+        match reg {
+            0x8f2ac0 => self.ctrl = value,
+            0x8f2ac4 => self.ctrl += 4,
+            0x8f2c00 => self.response = true,
+            0x8f2c80 => self.response = false,
+            0x14dc | 0x8f2c04 | 0x8f2c84 => (),
+            _ => panic!("unexpected MMIO write {reg:x}"),
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn cot_write_and_completion_follow_the_fsp_queue_protocol() {
+    use nv_rs_core::gpu::gb20x_fsp::{launch, BootState};
+    let mut packet = [0x41; COT_PACKET_BYTES];
+    packet[860..].copy_from_slice(&0x4000u64.to_le_bytes());
+    let mut fsp = Fsp::default();
+    let mut state = BootState::Idle;
+    assert!(launch(&mut fsp, &packet, 0x4000, &mut state, || {}).is_err());
+    assert_eq!(state, BootState::Idle);
+    assert!(fsp.writes.is_empty());
+
+    for code in [0, 0x27] {
+        let mut fsp = Fsp {
+            ready: true,
+            device_error: code,
+            ..Default::default()
+        };
+        let mut state = BootState::Idle;
+        let outcome = launch(&mut fsp, &packet, 0x4000, &mut state, || {});
+        assert_eq!(outcome.is_ok(), code == 0);
+        assert_eq!(
+            state,
+            if code == 0 {
+                BootState::Booted
+            } else {
+                BootState::Rejected(code)
+            }
+        );
+        let mut expected = vec![(0x14dc, 0), (0x8f2ac0, 1 << 24)];
+        expected.extend(
+            packet
+                .chunks_exact(4)
+                .map(|w| (0x8f2ac4, u32::from_le_bytes(w.try_into().unwrap()))),
+        );
+        expected.extend([
+            (0x8f2c04, 864),
+            (0x8f2c00, 0),
+            (0x8f2ac0, 1 << 25),
+            (0x8f2c84, 0),
+            (0x8f2c80, 0),
+        ]);
+        assert_eq!(fsp.writes, expected);
+    }
+}
