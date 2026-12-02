@@ -66,6 +66,28 @@ impl Ga10xGsp {
         self.r620_static_info
     }
 
+    pub(super) fn set_gb206_boot_time(&self) -> Result<(), i32> {
+        use nv_rs_core::gpu::{gb20x_fsp, timer::init::set_gb206_system_time};
+        let mut io = PciRegIo(self.pci);
+        if let Err(status) = gb20x_fsp::wait_for_secure_boot(&mut io, || sleep_us(1000)) {
+            self.error(
+                b"FSP boot readiness failed (status)\0",
+                status.0.into(), 0, 0, 0,
+            );
+            return Err(if status.0 == 0x65 { ETIMEDOUT } else { EIO });
+        }
+        let time = crate::clock::LinuxClock.system_time();
+        // kgspInitRm_IMPL continues even if the timer offset cannot be set.
+        match set_gb206_system_time(&mut io, time) {
+            Ok(offset) => self.note(b"GB206 system timer offset (ns)\0", offset, 0, 0, 0),
+            Err(status) => self.note(
+                b"GB206 system timer unavailable (status)\0",
+                status.0.into(), 0, 0, 0,
+            ),
+        }
+        Ok(())
+    }
+
     pub(super) fn init_r620_queues(&mut self) -> Result<(), i32> {
         let dma = self.shm.addr();
         let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };

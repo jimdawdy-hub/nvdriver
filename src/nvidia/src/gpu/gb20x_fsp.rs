@@ -215,6 +215,18 @@ fn wait<I: RegisterIo>(
     Err(TIMEOUT)
 }
 
+pub fn wait_for_secure_boot(
+    io: &mut impl RegisterIo,
+    mut sleep: impl FnMut(),
+) -> core::result::Result<(), NvStatus> {
+    wait(
+        io,
+        &mut sleep,
+        5000,
+        |io| Ok(read(io, SECURE_BOOT)? == 0xff),
+    )
+}
+
 /// The device may read both DMA buffers as soon as QUEUE_TAIL is written. Keep
 /// that state even when writing QUEUE_HEAD or receiving the response fails.
 pub fn launch(
@@ -234,12 +246,7 @@ pub fn launch(
     {
         return Err(NvStatus::INVALID_ARGUMENT);
     }
-    wait(
-        io,
-        &mut sleep,
-        5000,
-        |io| Ok(read(io, SECURE_BOOT)? == 0xff),
-    )?;
+    wait_for_secure_boot(io, &mut sleep)?;
     wait(io, &mut sleep, 1000, |io| {
         Ok(
             read(io, CMD_HEAD)? == read(io, CMD_TAIL)?

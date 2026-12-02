@@ -95,6 +95,7 @@ struct Fsp {
     suspend_reads: usize,
     boot_mailbox: std::collections::VecDeque<u32>,
     cpu_control: u32,
+    secure_clock_reads: std::collections::VecDeque<(u32, u32)>,
     ctrl: u32,
     reads: usize,
     writes: Vec<(u32, u32)>,
@@ -103,6 +104,11 @@ struct Fsp {
 impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
     fn read32(&mut self, reg: u32) -> Result<u32, nv_rs_abi::NvStatus> {
         Ok(match reg {
+            0x118f58 | 0x118f54 => {
+                let (expected, sample) = self.secure_clock_reads.pop_front().unwrap();
+                assert_eq!(reg, expected);
+                sample
+            }
             0xad00bc if self.ready => 0xff,
             0xad00bc | 0x8f2c00 | 0x8f2c04 | 0x14dc => 0,
             0x8f2c80 => self.reply_head,
@@ -136,11 +142,61 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
             0x8f2ac4 => self.ctrl += 4,
             0x8f2c00 => self.response = true,
             0x8f2c80 => self.response = false,
-            0x14dc | 0x8f2c04 | 0x8f2c84 | 0x110080 => (),
+            0x14dc | 0x8f2c04 | 0x8f2c84 | 0x110080 | 0x118df8 | 0x118df4 => (),
             _ => panic!("unexpected MMIO write {reg:x}"),
         }
         Ok(())
     }
+}
+
+#[test]
+fn gb206_cold_boot_sets_wall_clock_offset_from_a_consistent_secure_timer_sample() {
+    use nv_rs_core::gpu::timer::init::{set_gb206_system_time, SystemTime};
+    let mut fsp = Fsp {
+        secure_clock_reads: [
+            (0x118f58, 1),
+            (0x118f54, u32::MAX),
+            (0x118f58, 2), // the low word wrapped
+            (0x118f54, 2),
+            (0x118f58, 2),
+        ]
+        .into(),
+        ..Default::default()
+    };
+    let time = SystemTime {
+        seconds: 16,
+        microseconds: 32,
+    };
+    assert_eq!(set_gb206_system_time(&mut fsp, time), Ok(0x1_b9ad_1cfe));
+    assert!(fsp.secure_clock_reads.is_empty());
+    assert_eq!(fsp.writes, [(0x118df8, 1), (0x118df4, 0xb9ad_1cff)]);
+
+    for secure_low in [1_000, 1_001] {
+        let time = SystemTime {
+            seconds: 0,
+            microseconds: 1,
+        };
+        fsp.secure_clock_reads = [(0x118f58, 0), (0x118f54, secure_low), (0x118f58, 0)].into();
+        fsp.writes.clear();
+        assert_eq!(
+            set_gb206_system_time(&mut fsp, time),
+            Err(nv_rs_abi::NvStatus(0x40))
+        );
+        assert!(fsp.secure_clock_reads.is_empty());
+        assert!(fsp.writes.is_empty());
+    }
+    // A device that never returns a stable high word must not trap this kernel thread.
+    fsp.secure_clock_reads.push_back((0x118f58, 0));
+    for high in 1..=8 {
+        fsp.secure_clock_reads
+            .extend([(0x118f54, 0), (0x118f58, high)]);
+    }
+    assert_eq!(
+        set_gb206_system_time(&mut fsp, time),
+        Err(nv_rs_abi::NvStatus(0x65))
+    );
+    assert!(fsp.secure_clock_reads.is_empty());
+    assert!(fsp.writes.is_empty());
 }
 
 #[test]
