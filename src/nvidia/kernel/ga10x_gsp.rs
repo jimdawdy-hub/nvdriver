@@ -394,6 +394,9 @@ pub(crate) struct Ga10xGsp {
     boot_code: u32,
     boot_data: u32,
     boot_manifest: u32,
+    fmc_image: DmaBuf,
+    fmc_args: DmaBuf,
+    fmc_state: nv_rs_core::gpu::gb20x_fsp::BootState,
     sig: DmaBuf,
     sig_len: u64,
     radix3: DmaBuf,
@@ -1930,7 +1933,10 @@ impl Ga10xGsp {
                 }
             }
         }
-        if self.is_fmc_boot() {
+        if self.uses_signed_fmc() {
+            let release = self.r620_gb20x_release().ok_or(EINVAL)?;
+            self.boot_signed_fmc(release)?;
+        } else if self.is_fmc_boot() {
             // Hopper (GH100) & Blackwell (GB10x/GB20x): FMC BootROM handshake (`_nv041419rm` / `_nv041222rm`).
             let mut io = PciRegIo(self.pci);
             nv_rs_core::gpu::gsp_boot::reset_gsp_falcon_gh100(&mut io).map_err(|_| EIO)?;
@@ -2056,12 +2062,152 @@ impl Ga10xGsp {
         );
     }
 
+    fn uses_signed_fmc(&self) -> bool {
+        self.fw_family == nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily::Gb20x
+            && crate::gsp_bringup::gsp_abi() == nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620
+    }
+
+    #[inline(never)]
+    fn boot_signed_fmc(
+        &mut self,
+        release: nv_rs_core::gpu::gsp_image::GspFwRelease,
+    ) -> Result<(), i32> {
+        use nv_rs_core::gpu::{gb20x_fsp as fsp, gsp_image::GspFwRelease};
+        let name = match release {
+            GspFwRelease::V620_70_06 => "nvidia/gb202/gsp/fmc-620.70.06.bin",
+            GspFwRelease::V620_73_04 => "nvidia/gb202/gsp/fmc-620.73.04.bin",
+            _ => return Err(EOPNOTSUPP),
+        };
+        let (data, size, handle) = self.request_fw_path(name)?;
+        let result: Result<Bytes, i32> = (|| {
+            let fmc = fsp::FmcImage::parse(unsafe { core::slice::from_raw_parts(data, size) })
+                .map_err(fw_errno)?;
+            self.fmc_image
+                .alloc_into(&mut self.dma, fmc.image.len() as u64)?;
+            self.fmc_image.write(&mut self.dma, 0, fmc.image)?;
+            self.fmc_args
+                .alloc_into(&mut self.dma, fsp::ARG_BYTES as u64)?;
+            let mut packet = Bytes::zeroed(fsp::COT_PACKET_BYTES)?;
+            let args = &mut packet.get()[..fsp::ARG_BYTES];
+            fsp::boot_arguments(args, self.wpr_meta.addr(), self.libos.addr()).map_err(fw_errno)?;
+            self.fmc_args.write(&mut self.dma, 0, args)?;
+            fmc.boot_packet(
+                packet.get(),
+                self.fmc_image.addr(),
+                self.fmc_args.addr(),
+                self.wpr.pmu_reserved_size,
+            )
+            .map_err(fw_errno)?;
+            self.dma
+                .flush_backing(&self.fmc_args.backing)
+                .map_err(|e| e.0)?;
+            Ok(packet)
+        })();
+        unsafe { nv_rs_firmware_release(handle) };
+        let mut packet = result?;
+        self.note(
+            b"FSP starting signed FMC (image, args, WPR, LibOS)\0",
+            self.fmc_image.addr(),
+            self.fmc_args.addr(),
+            self.wpr_meta.addr(),
+            self.libos.addr(),
+        );
+        if let Err(status) = fsp::launch(
+            &mut PciRegIo(self.pci),
+            packet.get(),
+            self.fmc_args.addr(),
+            &mut self.fmc_state,
+            || sleep_us(1000),
+        ) {
+            let (stage, response) = match self.fmc_state {
+                fsp::BootState::Idle => (0, 0),
+                fsp::BootState::Submitted => (1, 0),
+                fsp::BootState::Rejected(code) => (2, code),
+                fsp::BootState::Accepted => (3, 0),
+                fsp::BootState::Booted => (4, 0),
+            };
+            self.error(
+                b"FSP signed FMC failed (stage, status, FSP error, FMC scratch)\0",
+                stage,
+                u64::from(status.0),
+                u64::from(response),
+                u64::from(self.rd(fsp::FMC_ERROR)),
+            );
+            if self.fmc_state == fsp::BootState::Accepted {
+                self.error(
+                    b"FMC boot registers (mailbox0, mailbox1, HWCFG2)\0",
+                    u64::from(self.frd(GSP, 0x040)),
+                    u64::from(self.frd(GSP, 0x044)),
+                    u64::from(self.frd(GSP, 0x0f4)),
+                    0,
+                );
+            }
+            return Err(if status.0 == 0x65 { ETIMEDOUT } else { EIO });
+        }
+        Ok(())
+    }
+
+    #[inline(never)]
+    fn unload_signed_fmc(&mut self) -> bool {
+        use nv_rs_core::gpu::gb20x_fsp::{wait_for_shutdown, BootState};
+        if self.fmc_state == BootState::Idle {
+            return true;
+        }
+        if self.fmc_state != BootState::Booted {
+            self.error(
+                b"FSP owns boot DMA, completion unknown: preserving buffers\0",
+                0,
+                0,
+                0,
+                0,
+            );
+            return false;
+        }
+        if self.running {
+            if let Err(e) = self.gmc_suspend() {
+                self.error(b"R620 GSP suspend submission failed\0", e as u64, 0, 0, 0);
+                return false;
+            }
+        }
+        let mut io = PciRegIo(self.pci);
+        let result = wait_for_shutdown(
+            &mut io,
+            self.running,
+            || {
+                let handled = self.recv(0).and_then(|message| match message {
+                    Some(m) => self.event(&m),
+                    None => Ok(()),
+                });
+                handled.map_err(|e| {
+                    self.error(b"R620 GSP suspend message failed\0", e as u64, 0, 0, 0);
+                    nv_rs_abi::NvStatus(0x25)
+                })
+            },
+            || sleep_us(1000),
+        );
+        if let Err(status) = result {
+            self.error(
+                b"R620 GSP shutdown unconfirmed (status, mailbox, CPUCTL), preserving DMA\0",
+                u64::from(status.0),
+                u64::from(self.frd(GSP, 0x040)),
+                u64::from(self.frd(GSP, RV + 0x388)),
+                0,
+            );
+            return false;
+        }
+        self.running = false;
+        true
+    }
+
     // ---- unload ----
 
     /// GSP-RM unload, FWSEC-SB, Booter Unload; then both falcons are reset. Returns whether the falcons are known
     /// to be stopped (only then may the system memory they used be freed).
     #[inline(never)]
     fn unload(&mut self) -> bool {
+        if self.uses_signed_fmc() {
+            return self.unload_signed_fmc();
+        }
         if self.rd(0) == u32::MAX {
             self.error(b"unload: BAR0 reads all-ones (device gone)\0", 0, 0, 0, 0);
             self.running = false;
@@ -2139,6 +2285,8 @@ impl Ga10xGsp {
         }
         for b in [
             &mut self.boot,
+            &mut self.fmc_image,
+            &mut self.fmc_args,
             &mut self.sig,
             &mut self.radix3,
             &mut self.wpr_meta,
