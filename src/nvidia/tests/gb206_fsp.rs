@@ -86,6 +86,7 @@ struct Fsp {
     reply_head: u32,
     reply_extra: u32,
     suspend_reads: usize,
+    boot_mailbox: std::collections::VecDeque<u32>,
     cpu_control: u32,
     ctrl: u32,
     reads: usize,
@@ -106,7 +107,7 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
                     0
                 }
             }
-            0x110040 => 0,
+            0x110040 => self.boot_mailbox.pop_front().unwrap_or(0),
             0x111388 => self.cpu_control,
             0x8f2c84 => self.reply_head + u32::from(self.response) * (16 + self.reply_extra),
             0x8f2ac0 => self.ctrl,
@@ -241,4 +242,23 @@ fn cot_reply_consumes_the_entire_packet_and_acknowledges_its_head() {
     launch(&mut fsp, &packet, 0x4000, &mut state, || {}).unwrap();
     assert_eq!(fsp.reads, 8);
     assert!(fsp.writes.ends_with(&[(0x8f2c84, 0x40), (0x8f2c80, 0x40)]));
+}
+
+#[test]
+fn a_mailbox_error_after_lockdown_release_does_not_start_gsp_rm() {
+    use nv_rs_core::gpu::gb20x_fsp::{launch, BootState};
+    let mut packet = [0; COT_PACKET_BYTES];
+    packet[860..].copy_from_slice(&0x4000u64.to_le_bytes());
+    let mut fsp = Fsp {
+        ready: true,
+        boot_mailbox: [0, 0xcb].into(),
+        ..Default::default()
+    };
+    let mut state = BootState::Idle;
+    assert_eq!(
+        launch(&mut fsp, &packet, 0x4000, &mut state, || {}),
+        Err(nv_rs_abi::NvStatus(0x55))
+    );
+    assert_eq!(state, BootState::Accepted);
+    assert!(fsp.boot_mailbox.is_empty());
 }
