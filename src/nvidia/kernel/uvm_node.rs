@@ -1749,6 +1749,17 @@ pub unsafe extern "C" fn nv_rs_uvm_file_init(file: *mut UvmFile) -> i32 {
     }
 }
 
+fn user_abi() -> ioctl::UserAbi {
+    unsafe extern "C" {
+        fn nv_rs_uvm_compact_abi() -> bool;
+    }
+    if unsafe { nv_rs_uvm_compact_abi() } {
+        ioctl::UserAbi::R615
+    } else {
+        ioctl::UserAbi::R580
+    }
+}
+
 /// Returns 0 and writes `size` for a known UVM ioctl, 1 for `UVM_DEINITIALIZE` (no copy),
 /// or `-ENOSYS` for an unknown command.
 ///
@@ -1764,7 +1775,7 @@ pub unsafe extern "C" fn nv_rs_uvm_route_size(command: u32, size: *mut usize) ->
             ptr::write(size, 0);
             return 1;
         }
-        match ioctl::route_of(command) {
+        match ioctl::user_route(user_abi(), command) {
             Some(route) => {
                 ptr::write(size, route.size);
                 0
@@ -1811,7 +1822,10 @@ pub unsafe extern "C" fn nv_rs_uvm_file_ioctl(
         let mut backend = KernelUvmBackend;
         *ptr::addr_of_mut!(CURRENT_UVM_FILE) = file as usize;
         let rc = match (&mut *file).ioctl(
-            &Environment::PROPRIETARY_BUILD,
+            &Environment {
+                user_abi: user_abi(),
+                ..Environment::PROPRIETARY_BUILD
+            },
             &mut backend,
             command,
             slice,
@@ -1834,7 +1848,7 @@ pub unsafe extern "C" fn nv_rs_uvm_route_status_offset(command: u32, offset: *mu
         if offset.is_null() {
             return EINVAL;
         }
-        match ioctl::route_of(command) {
+        match ioctl::user_route(user_abi(), command) {
             Some(route) => {
                 ptr::write(offset, route.status);
                 0

@@ -5,7 +5,7 @@
 obj-m += nvidia_rs_uvm_bridge.o
 nvidia_rs_uvm_bridge-y := uvm_bridge.o
 
-NV_RS_UVM_ABI ?= $(firstword $(subst ., ,$(shell modinfo -k $(KERNELRELEASE) -F version nvidia-uvm 2>/dev/null)))
+include $(src)/../uvm_abi.mk
 ifeq ($(NV_RS_UVM_ABI),615)
 ccflags-y += -DNV_RS_UVM_R615
 endif

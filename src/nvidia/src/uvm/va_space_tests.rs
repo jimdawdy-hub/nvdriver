@@ -3037,3 +3037,91 @@ fn managed_policy_tracking_prefetch_and_range_group_migration() {
         .ranges()
         .all(|r| !matches!(r.kind, RangeKind::Managed { .. })));
 }
+
+#[test]
+fn r615_free_and_channel_release_accept_the_exact_short_userspace_buffers() {
+    let env = Environment {
+        user_abi: ioctl::UserAbi::R615,
+        ..ENV
+    };
+    let (mut file, mut mock) = ready();
+    let base = 0x400000u64;
+    assert_eq!(
+        range(
+            &mut file,
+            &mut mock,
+            ioctl::UVM_CREATE_EXTERNAL_RANGE,
+            base,
+            4 * PAGE_SIZE_4K
+        ),
+        0
+    );
+    let mut free = [0xff; 16];
+    put64(&mut free, 0, base);
+    assert_eq!(
+        file.ioctl(
+            &env,
+            &mut mock,
+            ioctl::UVM_FREE,
+            &mut free,
+            MmTarget::NotUvm
+        ),
+        Ok(0)
+    );
+    assert_eq!(ioctl::get32(&free, 8), 0);
+    assert_eq!(
+        file.ioctl(
+            &env,
+            &mut mock,
+            ioctl::UVM_FREE,
+            &mut free,
+            MmTarget::NotUvm
+        ),
+        Ok(0)
+    );
+    assert_eq!(ioctl::get32(&free, 8), status::INVALID_ADDRESS.0);
+
+    assert_eq!(
+        register_channel(&mut file, &mut mock, &UUID_A, 0x84, 0, 0),
+        0
+    );
+    let mut unregister = [0xff; 12];
+    put32(&mut unregister, 0, 0xc1d0_0001);
+    put32(&mut unregister, 4, 0x84);
+    assert_eq!(
+        file.ioctl(
+            &env,
+            &mut mock,
+            ioctl::UVM_UNREGISTER_CHANNEL,
+            &mut unregister,
+            MmTarget::NotUvm
+        ),
+        Ok(0)
+    );
+    assert_eq!(ioctl::get32(&unregister, 8), 0);
+    assert_eq!(
+        file.ioctl(
+            &env,
+            &mut mock,
+            ioctl::UVM_UNREGISTER_CHANNEL,
+            &mut unregister,
+            MmTarget::NotUvm
+        ),
+        Ok(0)
+    );
+    assert_eq!(ioctl::get32(&unregister, 8), status::INVALID_CHANNEL.0);
+
+    let mut caps = [0xff; 8];
+    assert_eq!(
+        file.ioctl(
+            &env,
+            &mut mock,
+            ioctl::UVM_IS_DMA_BUF_IMPORT_SUPPORTED,
+            &mut caps,
+            MmTarget::NotUvm
+        ),
+        Ok(0)
+    );
+    assert_eq!(caps[0], 0);
+    assert_eq!(ioctl::get32(&caps, 4), 0);
+}

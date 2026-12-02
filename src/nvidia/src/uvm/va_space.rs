@@ -41,6 +41,7 @@ pub fn is_cpu_uuid(uuid: &[u8; 16]) -> bool {
 /// Properties of the running system the handlers depend on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Environment {
+    pub user_abi: ioctl::UserAbi,
     /// `uvm_va_space_mm_enabled_system()`: `UVM_CAN_USE_MMU_NOTIFIERS()` and the module
     /// parameter `uvm_enable_va_space_mm`.
     pub va_space_mm: bool,
@@ -56,6 +57,7 @@ impl Environment {
     /// The module of the proprietary package on x86-64 with four-level paging:
     /// `UVM_CAN_USE_MMU_NOTIFIERS()` is 0 in its `uvm_linux.h`.
     pub const PROPRIETARY_BUILD: Self = Self {
+        user_abi: ioctl::UserAbi::R580,
         va_space_mm: false,
         pageable_memory: false,
         cpu_va_bits: 48,
@@ -1085,17 +1087,19 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
 
     /// `uvm_api_free` -> `uvm_free`.
     fn free(&mut self, backend: &mut impl Backend, block: &[u8]) -> Result<NvStatus, Unavailable> {
-        let (base, length) = (get64(block, 0), get64(block, 8));
-        if range_invalid(base, length, PAGE_SIZE_4K) {
-            return Ok(status::INVALID_ADDRESS);
-        }
+        let base = get64(block, 0);
         let Some(index) = self.find(base) else {
             return Ok(status::INVALID_ADDRESS);
         };
         let Some(range) = self.ranges[index] else {
             return Ok(status::INVALID_ADDRESS);
         };
-        if range.start != base || range.end != base + length - 1 {
+        if range.start != base {
+            return Ok(status::INVALID_ADDRESS);
+        }
+        let length = range.end - base + 1;
+        // R580 takes (base, length); R615+ frees the registered range starting at base.
+        if block.len() == 0x18 && get64(block, 8) != length {
             return Ok(status::INVALID_ADDRESS);
         }
         match range.kind {
@@ -1660,7 +1664,8 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
         backend: &mut impl Backend,
         block: &[u8],
     ) -> Result<NvStatus, Unavailable> {
-        let (client, object) = (get32(block, 0x10), get32(block, 0x14));
+        let handles = if block.len() == 12 { 0 } else { 0x10 };
+        let (client, object) = (get32(block, handles), get32(block, handles + 4));
         let Some(index) = self.channels.iter().position(|channel| {
             channel
                 .as_ref()
@@ -2256,7 +2261,7 @@ impl<const R: usize, const C: usize> File<R, C> {
             return Ok(0);
         }
         // uvm_test_ioctl without uvm_enable_builtin_tests.
-        let Some(route) = ioctl::route_of(command) else {
+        let Some(route) = ioctl::user_route(environment.user_abi, command) else {
             return Ok(-errno::ENOSYS);
         };
         if block.len() != route.size {
@@ -2423,7 +2428,7 @@ impl<const R: usize, const C: usize> KernelFile<R, C> {
         if command == ioctl::UVM_DEINITIALIZE {
             return Ok(0);
         }
-        let Some(route) = ioctl::route_of(command) else {
+        let Some(route) = ioctl::user_route(environment.user_abi, command) else {
             return Ok(-errno::ENOSYS);
         };
         if block.len() != route.size {
@@ -2739,6 +2744,14 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
             }
             ioctl::UVM_UNMAP_EXTERNAL => self.unmap_external(backend, block)?,
             ioctl::UVM_FREE => self.free(backend, block)?,
+            ioctl::UVM_IS_DMA_BUF_IMPORT_SUPPORTED => {
+                block[0] = 0;
+                status::OK
+            }
+            ioctl::UVM_QUERY_RESIDENCY
+            | ioctl::UVM_IMPORT_DMA_BUF
+            | ioctl::UVM_MAP_DMA_BUF
+            | ioctl::UVM_UNMAP_DMA_BUF => status::NOT_SUPPORTED,
             ioctl::UVM_VALIDATE_VA_RANGE => self.validate_va_range(block),
             ioctl::UVM_MAP_DYNAMIC_PARALLELISM_REGION => {
                 self.map_sked_reflected(environment, backend, block)?
