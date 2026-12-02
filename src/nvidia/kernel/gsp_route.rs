@@ -14,6 +14,7 @@ use crate::ga10x::{self, Ga10xGpu};
 use crate::ga10x_objects as objs;
 use crate::rmapi_node::Node;
 use nv_rs_core::gpu::ga10x_gsp as fw;
+use nv_rs_core::rmapi::channel_params::ChannelLayout;
 
 unsafe extern "C" {
     fn nv_rs_ga10x_note(
@@ -852,7 +853,9 @@ fn post_alloc(
             // back to the caller: the context share's subcontext id, a channel's ChID only (the kernel-side fields
             // of NV_CHANNEL_ALLOC_PARAMS stay ours, as with NVIDIA's kernel side)
             if is_gsp_channel_class(class) {
-                wr(params, 0x84, rd(p, 0x84));
+                let layout = ChannelLayout::from_size(p.len())?;
+                let cid = layout.tail(0x84);
+                wr(params, cid, rd(p, cid));
             } else if class == 0x9067 {
                 wr(params, 8, rd(p, 8));
             }
@@ -947,7 +950,7 @@ fn free_memory_users(client: u32, owner: u64, object: u32) -> Option<u32> {
     None
 }
 
-/// `AMPERE_CHANNEL_GPFIFO_A`: USERD = hUserdMemory[0] (+0x20) + userdOffset[0] (+0x40), which must be video memory
+/// GPFIFO channel: USERD = hUserdMemory[0] + userdOffset[0], which must be video memory
 /// with the 512-byte USERD inside it; the error notifier = hObjectError (+0), its first system-memory page.
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
@@ -960,11 +963,14 @@ fn channel(
     class: u32,
     p: &mut [u8],
 ) -> Result<u32, i32> {
-    let userd_off = u64::from(rd(p, 0x40)) | u64::from(rd(p, 0x44)) << 32;
+    let Some(layout) = ChannelLayout::from_size(p.len()) else {
+        return Ok(ST_INVALID_ARGUMENT);
+    };
+    let userd_off = fw::rd64(p, layout.tail(0x40)).map_err(|_| crate::ga10x_gsp::EINVAL)?;
     let userd = node
         .classes
         .memory
-        .find(client, rd(p, 0x20))
+        .find(client, rd(p, layout.userd_handles()))
         .map(|m| m.backing);
     let userd_pa = match userd {
         Some(nv_rs_core::rmapi::memory::Backing::Video { offset, bytes, .. })

@@ -3,7 +3,7 @@
 //! Raw userspace addresses are never dereferenced here. The adapter must enforce
 //! device-node, file-owner and caller security rules before providing buffers.
 //! Backend callbacks must enforce client/object ownership and command permissions.
-use crate::resources;
+use crate::rmapi::channel_params::allocation_parameter_size;
 use nv_rs_abi::{
     NvStatus, RmAlloc, RmControl, RmFree, Wire, RM_ALLOC_IOCTL, RM_CONTROL_IOCTL, RM_FREE_IOCTL,
 };
@@ -151,7 +151,7 @@ pub fn dispatch<B: RmBackend>(
             let status = if args.flags != 0 || args.rights != 0 {
                 NvStatus::NOT_SUPPORTED
             } else {
-                match resources::parameter_size(args.class, args.params != 0) {
+                match allocation_parameter_size(args.class, args.params != 0) {
                     Err(status) => status,
                     Ok(length) => {
                         let params = parameters(args.params, length as usize, nested)?;

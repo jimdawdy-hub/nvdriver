@@ -30,6 +30,7 @@
 use crate::fifo::{self, RamfcParameters, RamfcServices};
 use crate::mmu::ramin::Aperture;
 use crate::rmapi::channel_image::{self as image, Op, PdbWords};
+use crate::rmapi::channel_params::ChannelLayout;
 use crate::rmapi::memory::{Backing, OsMemory, OsToken};
 use crate::rmapi::slab::{DefaultAlloc, RmAlloc, Slab};
 use crate::rmapi::status;
@@ -1375,7 +1376,7 @@ impl<A: RmAlloc> Table<A> {
         }
     }
 
-    /// 0xc36f `NV_CHANNEL_ALLOC_PARAMS` (368 bytes). `owner_of` gives the isolation id of
+    /// 0xc36f `NV_CHANNEL_ALLOC_PARAMS`. `owner_of` gives the isolation id of
     /// a client (the file it was allocated through).
     pub fn channel_alloc(
         &mut self,
@@ -1387,6 +1388,7 @@ impl<A: RmAlloc> Table<A> {
         if request.params.len() < CHANNEL_PARAMS {
             return status::INVALID_ARGUMENT;
         }
+        let layout = ChannelLayout::from_size(request.params.len()).unwrap_or(ChannelLayout::R580);
         let flags = word(request.params, 0x14);
         // CHANNEL_TYPE must be PHYSICAL.
         if flags & CHANNEL_FLAG_TYPE != 0 {
@@ -1428,7 +1430,7 @@ impl<A: RmAlloc> Table<A> {
             let mut group_params = [0u8; GROUP_PARAMS];
             put(&mut group_params, 0, error);
             put(&mut group_params, 8, space_handle);
-            put(&mut group_params, 12, word(request.params, 0x16c));
+            put(&mut group_params, 12, word(request.params, layout.tail(0x16c)));
             let result = self.group_alloc(
                 engine,
                 resolver,
@@ -1596,8 +1598,8 @@ impl<A: RmAlloc> Table<A> {
         };
         // kchannelCreateUserdMemDesc_GV100 (Volta requires client-allocated hUserdMemory;
         // Maxwell/Pascal allocate 512-byte BAR1 USERD slots internally when hUserdMemory == 0).
-        let userd_memory = word(request.params, 0x20);
-        let userd_offset = quad(request.params, 0x40);
+        let userd_memory = word(request.params, layout.userd_handles());
+        let userd_offset = quad(request.params, layout.tail(0x40));
         let (base, userd) = if userd_memory == 0 {
             if matches!(request.class, CLASS_CHANNEL_MAXWELL | CLASS_CHANNEL_PASCAL) {
                 let slot_off = u64::from(id) * (fifo::USERD_BYTES as u64);
@@ -1656,8 +1658,8 @@ impl<A: RmAlloc> Table<A> {
             cleanup_rm_group(self, engine);
             return status::INSUFFICIENT_RESOURCES;
         };
-        // subDeviceId (+0x88): single-GPU device accepts 0 (broadcast) or 1 (subdevice 0).
-        if word(request.params, 0x88) > 1 {
+        // subDeviceId: single-GPU device accepts 0 (broadcast) or 1 (subdevice 0).
+        if word(request.params, layout.tail(0x88)) > 1 {
             engine.instance_free(request.gpu, id, instance);
             cleanup_rm_group(self, engine);
             return status::INVALID_ARGUMENT;
@@ -1743,10 +1745,10 @@ impl<A: RmAlloc> Table<A> {
             // kernel_channel.c:291: NVOS04_FLAGS_PRIVILEGED_CHANNEL_TRUE (bit 5).
             put(request.params, 0x14, flags | (1 << 5));
         }
-        put(request.params, 0x84, cid);
+        put(request.params, layout.tail(0x84), cid);
         // Reserved output fields: hPhysChannelGroup, internalFlags, the two notifier
         // descriptors, ProcessID, SubProcessID and the confidential-compute words.
-        for byte in request.params[0xf0..0x168].iter_mut() {
+        for byte in request.params[layout.tail(0xf0)..layout.tail(0x168)].iter_mut() {
             *byte = core::hint::black_box(0);
         }
         status::OK

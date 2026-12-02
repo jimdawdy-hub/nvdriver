@@ -95,9 +95,13 @@ pub(crate) struct Ga10xGpu {
 const SCRATCH_BYTES: usize = fw::MAX_ELEMENT_BYTES;
 
 impl Ga10xGpu {
+    pub(crate) fn firmware_abi(&self) -> nv_rs_core::gpu::gsp_rpc::GspAbiVersion {
+        unsafe { (*self.gsp).firmware_abi() }
+    }
+
     pub(crate) fn uses_gb206_gr0(&self) -> bool {
         self.boot_id().chip_id == 0x1b6
-            && unsafe { (*self.gsp).firmware_abi() } == nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620
+            && self.firmware_abi() == nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620
     }
 
     pub fn boot_id(&self) -> nv_rs_core::gpu::chip_arch::BootId {
@@ -370,7 +374,7 @@ impl Ga10xGpu {
     /// `0x20800a48` (`bPerSubctxHeaderSupported`) as in `kgraphicsLoadStaticInfo_KERNEL`. Then the global buffers.
     #[inline(never)]
     fn gr_buffer_info(&mut self) -> Result<(), i32> {
-        let table_bytes = fw::gr_static_info_bytes(unsafe { (*self.gsp).firmware_abi() });
+        let table_bytes = fw::gr_static_info_bytes(self.firmware_abi());
         let mut p = crate::ga10x_mem::params(table_bytes)?;
         self.internal_control(0x2080_0a32, &mut p.get()[..0x680])?;
         {
