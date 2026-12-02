@@ -406,7 +406,8 @@ impl Ga10xGpu {
         if unsafe { nv_rs_ga10x_pci_info(self.pci, &mut pci) } != 0 {
             return Err(ENODEV);
         }
-        self.mem.init(self.pci, info, pci.bar[1], pci.bar_len[1])?;
+        self.mem
+            .init(self.pci, info, self.boot_id(), pci.bar[1], pci.bar_len[1])?;
         ga10x_gsp::note(
             self.pci,
             b"heap split: user video memory to, kernel-side from, to\0",

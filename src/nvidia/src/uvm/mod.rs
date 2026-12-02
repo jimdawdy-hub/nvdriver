@@ -29,6 +29,7 @@ pub mod mmu_v1;
 pub mod mmu_v2;
 pub mod mmu_v3;
 pub mod objects;
+pub mod page_table;
 pub mod perf_heuristics;
 pub mod pushbuffer;
 pub mod replayable_faults;

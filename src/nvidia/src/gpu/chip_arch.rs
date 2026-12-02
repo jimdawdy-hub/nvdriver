@@ -136,7 +136,7 @@ pub enum MmuFormat {
     Ver1,
     /// Pascal / Volta / Turing / Ampere / Ada (5-level 49-bit VA).
     Ver2,
-    /// Hopper / Blackwell (5-level 57-bit VA, 512 MiB pages).
+    /// Hopper / Blackwell (6-level 57-bit VA, 512 MiB pages).
     Ver3,
 }
 

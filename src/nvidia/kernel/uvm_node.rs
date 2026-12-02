@@ -1,5 +1,5 @@
 //! Kernel FFI for `/dev/nvidia-rs-uvm` (`kernel-open/nvidia/uvm_node.c`),
-//! wrapping `nv_rs_core::uvm::va_space::KernelFile` and a 5-level GV100 sysmem
+//! wrapping `nv_rs_core::uvm::va_space::KernelFile` and a per-GPU sysmem
 //! GPU page-table walker (`SysmemPageTree`).
 use crate::kernel_vec::KernelVec;
 use crate::rmapi_node;
@@ -8,13 +8,13 @@ use core::{mem, ptr, slice};
 use nv_rs_abi::NvStatus;
 use nv_rs_core::uvm::gpu_ops::Unavailable;
 use nv_rs_core::uvm::ioctl::{self, MappingAttributes};
-use nv_rs_core::uvm::mmu_v2;
 use nv_rs_core::uvm::replayable_faults::{CoalescedFault, FaultMapResult, FaultPageMapper};
 use nv_rs_core::uvm::status;
 use nv_rs_core::uvm::va_space::{
     Backend, ChannelInfo, ChannelResource, Environment, GpuProperties, KernelFile, Protection,
     RmUserObject, Vma,
 };
+use nv_rs_core::uvm::{mmu_v2, mmu_v3::Aperture, page_table::PageTableFormat};
 
 unsafe extern "C" {
     fn nv_rs_uvm_dev_get(gpu_id: u32) -> *mut c_void;
@@ -68,8 +68,9 @@ struct PtPage {
     _level: u8,
 }
 
-/// Dynamically scaled 5-level GV100 sysmem GPU page-table tree (PDE3 -> PDE2 -> PDE1 -> PDE0 -> 4K PTE).
+/// DMA-coherent page tables owned by one GPU VA space.
 struct SysmemPageTree {
+    format: PageTableFormat,
     active: bool,
     globals_mapped: bool,
     token: u64,
@@ -89,6 +90,7 @@ struct SysmemPageTree {
 impl SysmemPageTree {
     const fn new() -> Self {
         Self {
+            format: PageTableFormat::V2,
             active: false,
             globals_mapped: false,
             token: 0,
@@ -123,6 +125,10 @@ impl SysmemPageTree {
     fn init(&mut self, token: u64, gpu_id: u32) -> bool {
         if self.active && self.token == token {
             return true;
+        }
+        #[cfg(not(nv_rs_edu_guest))]
+        {
+            self.format = crate::ga10x::get(gpu_id).map_or(PageTableFormat::V2, |g| g.mem.format);
         }
         self.dev = unsafe { nv_rs_uvm_dev_get(gpu_id) };
         if let Some(root) = self.alloc_page(u32::MAX, 0, 0) {
@@ -197,38 +203,62 @@ impl SysmemPageTree {
         let slice = self.pages.as_slice();
         let child_phys = slice[child].phys;
         let parent_cpu = slice[parent].cpu;
-        if level == 4 {
+        if usize::from(level) == self.format.dir_shifts().len() {
             // PDE0 entries are 16 bytes: low 8 B has IS_PDE (bit 0 = 0 for PDE),
             // upper 8 B points to the 4K PTE table. Clear low 8 B in case a 2M PTE
             // previously lived in this slot.
-            let pde = mmu_v2::make_dual_pde_small(child_phys, false);
+            let pde = self.format.directory(child_phys, false);
             let slot_off = u32::from(slot) * 16;
             unsafe {
                 nv_rs_uvm_write64(parent_cpu, slot_off, 0);
                 nv_rs_uvm_write64(parent_cpu, slot_off + 8, pde);
             }
         } else {
-            let pde = mmu_v2::make_single_pde(child_phys, false);
+            let pde = self.format.directory(child_phys, false);
             unsafe { nv_rs_uvm_write64(parent_cpu, u32::from(slot) * 8, pde) };
         }
         Some(child)
     }
 
-    /// Writes a 2 MiB huge-page PTE directly into PDE0 (depth 3, 16-byte slot:
-    /// low 64 bits = PTE with VALID=1/IS_PDE=0, high 64 bits = 0), matching
-    /// `uvm_pascal_mmu.c` `page_table_depth_pascal(UVM_PAGE_SIZE_2M) == 3`.
+    fn ensure_table(&mut self, va: u64, depth: usize) -> Option<usize> {
+        let mut table = 0;
+        for i in 0..depth {
+            table = self.find_or_alloc_child(table, self.format.dir_index(va, i), (i + 1) as u8)?;
+        }
+        Some(table)
+    }
+
+    fn existing_table(&self, va: u64, depth: usize) -> Option<usize> {
+        let mut table = 0;
+        for i in 0..depth {
+            table = self.find_child(table, self.format.dir_index(va, i))?;
+        }
+        Some(table)
+    }
+
+    fn pte(
+        &self,
+        phys: u64,
+        aperture: Aperture,
+        prot: Protection,
+        cached: bool,
+        kind: u64,
+    ) -> Option<u64> {
+        let pte = self.format.pte(phys, aperture, prot, cached, kind)?;
+        #[cfg(not(nv_rs_edu_guest))]
+        if self.format == PageTableFormat::V2 {
+            return Some(crate::gsp_route::ga10x_kind(self.gpu_id, pte));
+        }
+        Some(pte)
+    }
+
     fn write_pte_2m(&mut self, va: u64, pte: u64) -> HugeMapResult {
         if !self.active {
             return HugeMapResult::NoMemory;
         }
-        let (i3, i2, i1, i0, _) = mmu_v2::va_indices_4k(va);
-        let Some(p2) = self.find_or_alloc_child(0, i3, 1) else {
-            return HugeMapResult::NoMemory;
-        };
-        let Some(p1) = self.find_or_alloc_child(p2, i2, 2) else {
-            return HugeMapResult::NoMemory;
-        };
-        let Some(p0) = self.find_or_alloc_child(p1, i1, 3) else {
+        let depth = self.format.dir_shifts().len() - 1;
+        let i0 = self.format.dir_index(va, depth);
+        let Some(p0) = self.ensure_table(va, depth) else {
             return HugeMapResult::NoMemory;
         };
         if self.find_child(p0, i0).is_some() {
@@ -236,8 +266,6 @@ impl SysmemPageTree {
         }
         let slot_off = u32::from(i0) * 16;
         let p0_cpu = self.pages.as_slice()[p0].cpu;
-        #[cfg(not(nv_rs_edu_guest))]
-        let pte = crate::gsp_route::ga10x_kind(self.gpu_id, pte);
         unsafe {
             nv_rs_uvm_write64(p0_cpu, slot_off, pte);
             nv_rs_uvm_write64(p0_cpu, slot_off + 8, 0);
@@ -249,22 +277,11 @@ impl SysmemPageTree {
         if !self.active {
             return false;
         }
-        let (i3, i2, i1, i0, ip) = mmu_v2::va_indices_4k(va);
-        let Some(p2) = self.find_or_alloc_child(0, i3, 1) else {
-            return false;
-        };
-        let Some(p1) = self.find_or_alloc_child(p2, i2, 2) else {
-            return false;
-        };
-        let Some(p0) = self.find_or_alloc_child(p1, i1, 3) else {
-            return false;
-        };
-        let Some(pt) = self.find_or_alloc_child(p0, i0, 4) else {
+        let ip = ((va >> 12) & 0x1ff) as u16;
+        let Some(pt) = self.ensure_table(va, self.format.dir_shifts().len()) else {
             return false;
         };
         let pt_cpu = self.pages.as_slice()[pt].cpu;
-        #[cfg(not(nv_rs_edu_guest))]
-        let pte = crate::gsp_route::ga10x_kind(self.gpu_id, pte);
         unsafe { nv_rs_uvm_write64(pt_cpu, u32::from(ip) * 8, pte) };
         true
     }
@@ -278,10 +295,13 @@ impl SysmemPageTree {
         cached: bool,
         kind: u64,
     ) -> bool {
-        self.write_pte_4k(
-            va,
-            mmu_v2::make_pte_4k_kind(phys, is_video, prot, cached, kind),
-        )
+        let aperture = if is_video {
+            Aperture::Video
+        } else {
+            Aperture::SystemCoherent
+        };
+        self.pte(phys, aperture, prot, cached, kind)
+            .is_some_and(|pte| self.write_pte_4k(va, pte))
     }
 
     fn map_page_4k(
@@ -296,23 +316,23 @@ impl SysmemPageTree {
     }
 
     fn map_sked_reflected_4k(&mut self, va: u64) -> bool {
-        self.write_pte_4k(va, mmu_v2::make_sked_reflected_pte())
+        let pte = self.format.sked_pte();
+        #[cfg(not(nv_rs_edu_guest))]
+        let pte = if self.format == PageTableFormat::V2 {
+            crate::gsp_route::ga10x_kind(self.gpu_id, pte)
+        } else {
+            pte
+        };
+        self.write_pte_4k(va, pte)
     }
 
     fn unmap_page_4k(&self, va: u64) {
         if !self.active {
             return;
         }
-        let (i3, i2, i1, i0, ip) = mmu_v2::va_indices_4k(va);
-        if let Some(p2) = self.find_child(0, i3) {
-            if let Some(p1) = self.find_child(p2, i2) {
-                if let Some(p0) = self.find_child(p1, i1) {
-                    if let Some(pt) = self.find_child(p0, i0) {
-                        let pt_cpu = self.pages.as_slice()[pt].cpu;
-                        unsafe { nv_rs_uvm_write64(pt_cpu, u32::from(ip) * 8, 0) };
-                    }
-                }
-            }
+        if let Some(pt) = self.existing_table(va, self.format.dir_shifts().len()) {
+            let off = ((va >> 12) & 0x1ff) as u32 * 8;
+            unsafe { nv_rs_uvm_write64(self.pages.as_slice()[pt].cpu, off, 0) };
         }
     }
 
@@ -325,23 +345,18 @@ impl SysmemPageTree {
         while cur < length {
             let va = base + cur;
             if (va & (PAGE_2M - 1)) == 0 && (length - cur) >= PAGE_2M {
-                let (i3, i2, i1, i0, _) = mmu_v2::va_indices_4k(va);
-                if let Some(p2) = self.find_child(0, i3) {
-                    if let Some(p1) = self.find_child(p2, i2) {
-                        if let Some(p0) = self.find_child(p1, i1) {
-                            if let Some(pt) = self.find_child(p0, i0) {
-                                let pt_cpu = slice[pt].cpu;
-                                for ip in 0..512u32 {
-                                    unsafe { nv_rs_uvm_write64(pt_cpu, ip * 8, 0) };
-                                }
-                            } else {
-                                let slot_off = u32::from(i0) * 16;
-                                let p0_cpu = slice[p0].cpu;
-                                unsafe {
-                                    nv_rs_uvm_write64(p0_cpu, slot_off, 0);
-                                    nv_rs_uvm_write64(p0_cpu, slot_off + 8, 0);
-                                }
-                            }
+                let depth = self.format.dir_shifts().len() - 1;
+                let i0 = self.format.dir_index(va, depth);
+                if let Some(p0) = self.existing_table(va, depth) {
+                    if let Some(pt) = self.find_child(p0, i0) {
+                        for ip in 0..512u32 {
+                            unsafe { nv_rs_uvm_write64(slice[pt].cpu, ip * 8, 0) };
+                        }
+                    } else {
+                        let off = u32::from(i0) * 16;
+                        unsafe {
+                            nv_rs_uvm_write64(slice[p0].cpu, off, 0);
+                            nv_rs_uvm_write64(slice[p0].cpu, off + 8, 0);
                         }
                     }
                 }
@@ -408,7 +423,15 @@ fn map_peer_bar1(
             && (bus + cur) & (PAGE_2M - 1) == 0
             && length - cur >= PAGE_2M
         {
-            let pte = mmu_v2::make_pte_4k_kind(bus + cur, false, p, false, mmu_v2::PTE_KIND_PITCH);
+            let Some(pte) = tree.pte(
+                bus + cur,
+                Aperture::SystemCoherent,
+                p,
+                false,
+                mmu_v2::PTE_KIND_PITCH,
+            ) else {
+                return status::INVALID_ARGUMENT;
+            };
             match tree.write_pte_2m(base + cur, pte) {
                 HugeMapResult::Mapped => {
                     cur += PAGE_2M;
@@ -658,7 +681,16 @@ impl Backend for KernelUvmBackend {
         uuid: &[u8; 16],
         _rm: &RmUserObject,
     ) -> Result<Result<GpuProperties, NvStatus>, Unavailable> {
-        let minor = unsafe { rmapi_node::lookup_gpu_by_uuid(uuid) }.map_or(0, |(m, _)| m);
+        let Some((minor, _gpu_id)) = (unsafe { rmapi_node::lookup_gpu_by_uuid(uuid) }) else {
+            return Ok(Err(status::GPU_UUID_NOT_FOUND));
+        };
+        #[cfg(not(nv_rs_edu_guest))]
+        if let Some(g) = crate::ga10x::get(_gpu_id) {
+            if g.boot_id().arch_family() == Some(nv_rs_core::gpu::chip_arch::ArchFamily::Blackwell2)
+            {
+                return Ok(Ok(GpuProperties::gb20x(minor, *uuid)));
+            }
+        }
         Ok(Ok(GpuProperties::volta(minor, *uuid)))
     }
 
@@ -688,7 +720,15 @@ impl Backend for KernelUvmBackend {
         }
         let client = (gpu_va_space >> 32) as u32;
         let handle = gpu_va_space as u32;
-        Ok(unsafe { rmapi_node::set_vaspace_page_directory(client, handle, Some(tree.root_phys)) })
+        Ok(unsafe {
+            rmapi_node::set_vaspace_page_directory_full(
+                client,
+                handle,
+                Some(tree.root_phys),
+                u32::from(tree.format.root_entries()),
+                true,
+            )
+        })
     }
 
     fn destroy_gpu_va_space(&mut self, gpu_va_space: u64) -> Result<(), Unavailable> {
@@ -782,10 +822,13 @@ impl Backend for KernelUvmBackend {
             if is_video && (va & (PAGE_2M - 1)) == 0 && (length - cur) >= PAGE_2M {
                 let phys = token_or_vram + offset + cur;
                 if (phys & (PAGE_2M - 1)) == 0 {
-                    let pte = if is_peer_vram {
-                        mmu_v2::make_pte_peer_4k_kind(phys, peer_id, prot, cached, kind)
+                    let aperture = if is_peer_vram {
+                        Aperture::Peer(peer_id)
                     } else {
-                        mmu_v2::make_pte_4k_kind(phys, true, prot, cached, kind)
+                        Aperture::Video
+                    };
+                    let Some(pte) = tree.pte(phys, aperture, prot, cached, kind) else {
+                        return Ok(status::INVALID_ARGUMENT);
                     };
                     match tree.write_pte_2m(va, pte) {
                         HugeMapResult::Mapped => {
@@ -800,7 +843,9 @@ impl Backend for KernelUvmBackend {
             let page_idx = cur / PAGE_4K;
             let mapped = if is_peer_vram {
                 let phys = token_or_vram + offset + cur;
-                let pte = mmu_v2::make_pte_peer_4k_kind(phys, peer_id, prot, cached, kind);
+                let Some(pte) = tree.pte(phys, Aperture::Peer(peer_id), prot, cached, kind) else {
+                    return Ok(status::INVALID_ARGUMENT);
+                };
                 tree.write_pte_4k(va, pte)
             } else if is_video {
                 let phys = token_or_vram + offset + cur;
@@ -1449,14 +1494,16 @@ impl FaultPageMapper for ManagedFaultMapper {
                                 }
                             }
                             if contiguous {
-                                let pte = mmu_v2::make_pte_4k_kind(
+                                let pte = tree.pte(
                                     base_dma,
-                                    false,
+                                    Aperture::SystemCoherent,
                                     Protection::ReadWriteAtomic,
                                     false,
                                     mmu_v2::PTE_KIND_PITCH,
                                 );
-                                if tree.write_pte_2m(aligned_va, pte) == HugeMapResult::Mapped {
+                                if pte.is_some_and(|pte| {
+                                    tree.write_pte_2m(aligned_va, pte) == HugeMapResult::Mapped
+                                }) {
                                     mapped_any = true;
                                     if is_faulting {
                                         mapped_faulting = true;
