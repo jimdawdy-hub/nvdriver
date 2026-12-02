@@ -7,7 +7,8 @@
 // Per record: seq, tid, dev, request, nr, rc, errno, "in" (top-level struct before), "out" (after),
 // and for RM_CONTROL (0x2a) / RM_ALLOC (0x2b) the nested parameter buffer "pin"/"pout".
 // Nested pointers inside a parameter buffer are not followed. UVM requests carry no size in the
-// request number, so up to 512 readable bytes are dumped.
+// request number. The generic build dumps up to 512 readable bytes. The optional R615 build
+// (build_r615.sh) restricts UVM reads to the sizes of known public R615 structures.
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
@@ -20,6 +21,35 @@
 #include <sys/syscall.h>
 #include <sys/uio.h>
 #include <unistd.h>
+
+#ifdef NV_CAPTURE_R615
+#include "uvm_linux_ioctl.h"
+#define TOP_CAP (1u << 14)  // Linux x86_64 _IOC_SIZE is 14 bits.
+static size_t r615_uvm_size(unsigned long request) {
+#define UVM_SIZE(command) case command: return sizeof(command##_PARAMS)
+    switch (request) {
+        UVM_SIZE(UVM_INITIALIZE);
+        UVM_SIZE(UVM_MM_INITIALIZE);
+        UVM_SIZE(UVM_PAGEABLE_MEM_ACCESS);
+        UVM_SIZE(UVM_REGISTER_GPU);
+        UVM_SIZE(UVM_PAGEABLE_MEM_ACCESS_ON_GPU);
+        UVM_SIZE(UVM_REGISTER_GPU_VASPACE);
+        UVM_SIZE(UVM_UNREGISTER_GPU_VASPACE);
+        UVM_SIZE(UVM_REGISTER_CHANNEL);
+        UVM_SIZE(UVM_UNREGISTER_CHANNEL);
+        UVM_SIZE(UVM_CREATE_EXTERNAL_RANGE);
+        UVM_SIZE(UVM_MAP_EXTERNAL_ALLOCATION);
+        UVM_SIZE(UVM_FREE);
+        UVM_SIZE(UVM_MAP_DYNAMIC_PARALLELISM_REGION);
+        UVM_SIZE(UVM_ALLOC_SEMAPHORE_POOL);
+        UVM_SIZE(UVM_VALIDATE_VA_RANGE);
+        default: return 0;
+    }
+#undef UVM_SIZE
+}
+#else
+#define TOP_CAP 1024
+#endif
 
 static FILE *out;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
@@ -68,20 +98,25 @@ int ioctl(int fd, unsigned long req, ...) {
     unsigned type = (req >> 8) & 0xff, nr = req & 0xff;
     size_t size = (req >> 16) & 0x3fff;
     int is_rm = type == 'F';
+#ifdef NV_CAPTURE_R615
+    int is_uvm = strcmp(dev, "/dev/nvidia-uvm") == 0 || strcmp(dev, "/dev/nvidia-rs-uvm") == 0;
+    if (is_uvm) is_rm = 0;
+    size_t cap = is_uvm ? r615_uvm_size(req) : (is_rm ? size : 0);
+#else
     size_t cap = is_rm ? size : 512;
-    if (cap > 1024) cap = 1024;
+#endif
+    if (cap > TOP_CAP) cap = TOP_CAP;
 
-    static __thread unsigned char top_in[1024], top_out[1024], pin[1 << 16], pout[1 << 16];
+    static __thread unsigned char top_in[TOP_CAP], top_out[TOP_CAP], pin[1 << 16], pout[1 << 16];
     size_t top_in_n = 0, plen = 0;
     uint64_t pptr = 0;
     if (out) {
         top_in_n = safe_read(arg, top_in, cap);
-        if (is_rm && (nr == 0x2a || nr == 0x2b) && top_in_n >= 28) {
+        size_t len_offset = (nr == 0x2b && size >= 48) ? 32 : 24;
+        if (is_rm && (nr == 0x2a || nr == 0x2b) && top_in_n >= len_offset + sizeof(uint32_t)) {
             uint32_t l = 0;
             memcpy(&pptr, top_in + 16, 8);
-            if (nr == 0x2a) memcpy(&l, top_in + 24, 4);
-            else if (size >= 48) memcpy(&l, top_in + 32, 4);
-            else memcpy(&l, top_in + 24, 4);
+            memcpy(&l, top_in + len_offset, sizeof l);
             plen = l > sizeof pin ? sizeof pin : l;
         }
     }
