@@ -55,6 +55,8 @@ struct Fsp {
     ready: bool,
     response: bool,
     device_error: u32,
+    reply_head: u32,
+    reply_extra: u32,
     suspend_reads: usize,
     cpu_control: u32,
     ctrl: u32,
@@ -66,7 +68,8 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
     fn read32(&mut self, reg: u32) -> Result<u32, nv_rs_abi::NvStatus> {
         Ok(match reg {
             0xad00bc if self.ready => 0xff,
-            0xad00bc | 0x8f2c00 | 0x8f2c04 | 0x8f2c80 | 0x14dc => 0,
+            0xad00bc | 0x8f2c00 | 0x8f2c04 | 0x14dc => 0,
+            0x8f2c80 => self.reply_head,
             0x110040 if self.suspend_reads > 0 => {
                 self.suspend_reads -= 1;
                 if self.suspend_reads == 0 {
@@ -77,11 +80,11 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
             }
             0x110040 => 0,
             0x111388 => self.cpu_control,
-            0x8f2c84 => u32::from(self.response) * 16,
+            0x8f2c84 => self.reply_head + u32::from(self.response) * (16 + self.reply_extra),
             0x8f2ac0 => self.ctrl,
             0x8f2ac4 => {
                 let words = [0xc0000001, 0x1510de7e, 0, 0x14, self.device_error];
-                let next = words[self.reads];
+                let next = words.get(self.reads).copied().unwrap_or(0xabcdef01);
                 self.reads += 1;
                 self.ctrl += 4;
                 next
@@ -175,4 +178,21 @@ fn cot_write_and_completion_follow_the_fsp_queue_protocol() {
         ]);
         assert_eq!(fsp.writes, expected);
     }
+}
+
+#[test]
+fn cot_reply_consumes_the_entire_packet_and_acknowledges_its_head() {
+    use nv_rs_core::gpu::gb20x_fsp::{launch, BootState};
+    let mut packet = [0; COT_PACKET_BYTES];
+    packet[860..].copy_from_slice(&0x4000u64.to_le_bytes());
+    let mut fsp = Fsp {
+        ready: true,
+        reply_head: 0x40,
+        reply_extra: 12,
+        ..Default::default()
+    };
+    let mut state = BootState::Idle;
+    launch(&mut fsp, &packet, 0x4000, &mut state, || {}).unwrap();
+    assert_eq!(fsp.reads, 8);
+    assert!(fsp.writes.ends_with(&[(0x8f2c84, 0x40), (0x8f2c80, 0x40)]));
 }
