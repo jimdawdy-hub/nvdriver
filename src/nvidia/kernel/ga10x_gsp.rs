@@ -484,6 +484,10 @@ pub(crate) struct Ga10xGsp {
 }
 
 impl Ga10xGsp {
+    pub(super) fn firmware_abi(&self) -> nv_rs_core::gpu::gsp_rpc::GspAbiVersion {
+        self.fw_release.rpc_abi()
+    }
+
     fn new_into(g: &mut Self, pci: *mut c_void) {
         g.pci = pci;
         g.regs = Regs(pci);

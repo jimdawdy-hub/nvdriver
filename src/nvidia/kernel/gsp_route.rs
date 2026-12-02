@@ -454,6 +454,45 @@ pub(crate) fn pre(
                 return Some(0);
             }
         }
+        // kgrmgrCtrlRouteKGRWithDevice selects GR0 for every route on a non-MIG GB206.
+        0x2080_1201 | 0x0080_1104 if (cmd >> 16) == m.class && g.uses_gb206_gr0() => {
+            let n = (rd(params, 0) as usize).min(fw::R620_GR_INFO_COUNT);
+            let st = if fw::rd64(params, 8).unwrap_or(0) == 0 || n == 0 || nested.len() < n * 8 {
+                ST_INVALID_ARGUMENT
+            } else if !g.gr0_info_valid {
+                ST_NOT_SUPPORTED
+            } else {
+                let entries = scratch(n * 8);
+                fw::copy(entries, nested);
+                if fw::fill_gr_info(&g.gr0_info, n, entries).is_ok() {
+                    fw::copy(nested, entries);
+                    0
+                } else {
+                    ST_INVALID_ARGUMENT
+                }
+            };
+            wr(top, 28, st);
+            return Some(0);
+        }
+        0x2080_1228 | 0x0080_1110 if (cmd >> 16) == m.class && g.uses_gb206_gr0() => {
+            let n = rd(params, 0) as usize;
+            let max = match params.len() {
+                488 => 58,
+                528 => fw::R620_GR_INFO_COUNT,
+                _ => 0,
+            };
+            let st = if n == 0 || n > max {
+                ST_INVALID_ARGUMENT
+            } else if !g.gr0_info_valid {
+                ST_NOT_SUPPORTED
+            } else if fw::fill_gr_info(&g.gr0_info, n, &mut params[4..]).is_ok() {
+                0
+            } else {
+                ST_INVALID_ARGUMENT
+            };
+            wr(top, 28, st);
+            return Some(0);
+        }
         // NV2080_CTRL_CMD_GR_GET_INFO: its list is behind a user pointer (nested); GSP-RM gets GR_GET_INFO_V2
         // (0x20801228: count, 58 inline { index, data }, route info at +472; 488 bytes)
         0x2080_1201 if params.len() >= 32 => {
