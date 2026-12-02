@@ -65,6 +65,7 @@ pub(crate) struct Ga10xMem {
     pub int_peak: u64,
     /// VRAM [0, bar1_mapped) is at BAR1 [0, bar1_mapped).
     pub bar1_mapped: u64,
+    gb206_doorbell: bool,
 }
 
 impl Ga10xMem {
@@ -93,6 +94,7 @@ impl Ga10xMem {
         self.info = info;
         self.bar1_phys = bar1_phys;
         self.bar1_size = bar1_size;
+        self.gb206_doorbell = boot_id.chip_id == 0x1b6;
         let heap_end = info.heap_limit.checked_add(1).ok_or(EINVAL)?;
         let heap = heap_end.checked_sub(info.heap_base).ok_or(EINVAL)?;
         if heap < 2 * INTERNAL_BYTES {
@@ -313,29 +315,48 @@ impl Ga10xMem {
         }
         // The middle levels cover at least 256 GiB. Only PD0 needs multiple pages.
         let upper_pages = self.format.dir_shifts().len() as u64 - 2;
-        let bytes = (upper_pages + n_pd0) << 12;
+        let bytes = (upper_pages + n_pd0 + u64::from(self.gb206_doorbell)) << 12;
         let base = self.alloc(bytes, 0x1000).ok_or(ENOMEM)?;
         self.format
             .write_bar1_tables(base, len, n_pd0, |p, e| self.wr64(p, e));
+        let identity_len = if self.gb206_doorbell {
+            let Some(remaining) =
+                self.format
+                    .write_gb206_bar1_doorbell(base, len, n_pd0, |p, e| self.wr64(p, e))
+            else {
+                self.free(base, bytes);
+                return Err(EINVAL);
+            };
+            remaining
+        } else {
+            len
+        };
         self.bar1_saved_entry = self.rd64(root);
         self.bar1_tables = base;
         self.bar1_tables_bytes = bytes;
         self.wr64(root, self.format.directory(base, true));
         let _ = self.rd64(root);
-        if let Err(e) = self.tlb_invalidate(0).and_then(|()| self.bar1_check(len)) {
+        if let Err(e) = self
+            .tlb_invalidate(0)
+            .and_then(|()| self.bar1_check(identity_len))
+        {
             let _ = self.restore_bar1();
             return Err(e);
         }
-        self.bar1_mapped = len;
+        self.bar1_mapped = identity_len;
         crate::ga10x_gsp::note(
             self.regs.0,
             b"BAR1 identity (bytes, root, tables, table bytes)\0",
-            len,
+            identity_len,
             root,
             base,
             bytes,
         );
         Ok(())
+    }
+
+    pub(crate) fn usermode_bar1_base(&self) -> Option<u64> {
+        (self.gb206_doorbell && self.bar1_mapped != 0).then_some(self.bar1_mapped)
     }
 
     fn restore_bar1(&mut self) -> Result<(), i32> {

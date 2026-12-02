@@ -196,3 +196,55 @@ fn replacing_a_single_peer_page_keeps_neighbors_and_submission_attributes() {
         assert_eq!(format.split_2m_pte(large, 512), None);
     }
 }
+
+#[test]
+fn gb206_usermode_bar1_maps_only_unprivileged_message_pages() {
+    use std::collections::BTreeMap;
+    let format = PageTableFormat::V3;
+    let (len, dirs) = bar1_layout(256 << 20, 16 << 30).unwrap();
+    let root = 0x3_f010_0000;
+    let mut table = BTreeMap::new();
+    format.write_bar1_tables(root, len, dirs, |address, entry| {
+        table.insert(address, entry);
+    });
+    let end = format.write_gb206_bar1_doorbell(root, len, dirs, |address, entry| {
+        table.insert(address, entry);
+    });
+    assert_eq!(end, Some(len - 65536));
+    // Independently walk the device's last 2 MiB. The framebuffer precedes the
+    // 16 doorbell pages. A system page without SMSKED_MESSAGE is a different target.
+    let mut pd = root;
+    for shift in [47, 38, 29] {
+        pd = table[&(pd + (((len - 1) >> shift) & 511) * 8)] & 0x000f_ffff_ffff_f000;
+    }
+    let last = pd + (((len - 1) >> 21) & 255) * 16;
+    assert_eq!(table[&last] & 1, 0, "large leaf covers the doorbell");
+    let pt = table[&(last + 8)] & 0x000f_ffff_ffff_f000;
+    for index in 0..512 {
+        let expected = if index < 496 {
+            ((len - (2 << 20)) + index * 4096) | 0x81
+        } else {
+            (0x30000 + (index - 496) * 4096) | 0xf8d
+        };
+        assert_eq!(table[&(pt + index * 8)], expected, "subpage {index}");
+    }
+    assert_eq!(table[&(last - 16)], (len - (4 << 20)) | 0x81);
+    assert!(!table.contains_key(&(last + 16)));
+}
+
+#[test]
+fn gb206_usermode_bar1_rejects_invalid_table_geometry_before_writing() {
+    for (format, base, len, dirs) in [
+        (PageTableFormat::V2, 0x1000, 2 << 20, 1),
+        (PageTableFormat::V3, 0x1001, 2 << 20, 1),
+        (PageTableFormat::V3, u64::MAX - 4095, 2 << 20, 1),
+        (PageTableFormat::V3, 0x1000, 256 << 30, 1),
+        (PageTableFormat::V3, 0x1000, 512 << 30, 1024),
+    ] {
+        assert_eq!(
+            format
+                .write_gb206_bar1_doorbell(base, len, dirs, |_, _| panic!("unexpected PTE write")),
+            None
+        );
+    }
+}

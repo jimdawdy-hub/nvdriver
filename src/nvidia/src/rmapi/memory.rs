@@ -1262,6 +1262,21 @@ pub trait OsMemory {
         length: u64,
         descriptor: i32,
     ) -> Result<u64, NvStatus>;
+    /// The device has installed the unprivileged USERMODE message translation in BAR1.
+    fn has_usermode_bar1(&self, _gpu: u32) -> bool {
+        false
+    }
+    /// Map a byte range of that doorbell, relative to its start on the same device.
+    fn map_usermode_bar1(
+        &mut self,
+        _gpu: u32,
+        _offset: u64,
+        _length: u64,
+        _protection: u32,
+        _descriptor: i32,
+    ) -> Result<u64, NvStatus> {
+        Err(status::NOT_SUPPORTED)
+    }
     /// Hardware: the end of such a mapping.
     fn unmap_video(&mut self, gpu: u32, address: u64);
     /// Hardware: a CPU mapping of a BAR0 register window (`0xc361` usermode doorbell or
@@ -1272,7 +1287,7 @@ pub trait OsMemory {
         _gpu: u32,
         _offset: u64,
         _length: u64,
-        _write_only: bool,
+        _protection: u32,
         _descriptor: i32,
     ) -> Result<u64, NvStatus> {
         Err(status::NOT_SUPPORTED)
@@ -1365,8 +1380,10 @@ pub enum Backing {
     Register {
         offset: u64,
         bytes: u64,
-        write_only: bool,
+        protection: u32,
     },
+    /// GPU-local USERMODE messages reached via a dedicated BAR1 translation.
+    UsermodeBar1,
     /// Pages of the operating system.
     System {
         pages: OsToken,
@@ -1786,7 +1803,10 @@ impl<A: RmAlloc> Table<A> {
 /// Releases what an object holds, in the order the original calls the operating system.
 pub fn release(object: &Object, os: &mut dyn OsMemory) {
     match object.backing {
-        Backing::Video { .. } | Backing::Virtual { .. } | Backing::Register { .. } => {}
+        Backing::Video { .. }
+        | Backing::Virtual { .. }
+        | Backing::Register { .. }
+        | Backing::UsermodeBar1 => {}
         Backing::System {
             pages,
             contiguous,

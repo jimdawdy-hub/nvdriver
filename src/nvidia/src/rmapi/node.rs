@@ -741,15 +741,36 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 });
                 status::OK
             }
-            Backing::Video { offset: base, .. } => {
-                let address = match os.map_video(object.gpu, base + offset, length, descriptor) {
+            Backing::Video { .. } | Backing::UsermodeBar1 => {
+                let (address, caching) = match object.backing {
+                    Backing::Video { offset: base, .. } => {
+                        let Some(start) = base.checked_add(offset) else {
+                            return status::INVALID_BASE;
+                        };
+                        (os.map_video(object.gpu, start, length, descriptor), 2)
+                    }
+                    _ => (
+                        os.map_usermode_bar1(
+                            object.gpu,
+                            offset,
+                            length,
+                            memory::map_protection(flags),
+                            descriptor,
+                        ),
+                        1,
+                    ),
+                };
+                let address = match address {
                     Ok(address) => address,
                     Err(status) => return status,
                 };
                 top[32..40].copy_from_slice(&address.to_le_bytes());
-                // A BAR1 mapping is reflected and write-combined (observed on the original:
-                // the workload's request 0xc0000 comes back as 0x010d0000).
-                set_word(top, 44, flags & !(7 << 23) & !(3 << 15) | 2 << 23 | 2 << 15);
+                // Both are reflected PCI BAR1 mappings. USERMODE must be uncached.
+                set_word(
+                    top,
+                    44,
+                    flags & !(7 << 23) & !(3 << 15) | caching << 23 | 2 << 15,
+                );
                 let _ = self.classes.memory.add_mapping(memory::Mapping {
                     client,
                     memory: handle,
@@ -760,14 +781,18 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             }
             Backing::Register {
                 offset: base,
-                write_only,
+                protection,
                 ..
             } => {
+                let protection = protection & memory::map_protection(flags);
+                if protection == 0 {
+                    return status::INSUFFICIENT_PERMISSIONS;
+                }
                 let address = match os.map_register(
                     object.gpu,
                     base + offset,
                     length,
-                    write_only,
+                    protection,
                     descriptor,
                 ) {
                     Ok(address) => address,
@@ -806,7 +831,9 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             .map(|object| (object.gpu, object.backing))
         {
             Some((_, Backing::System { pages, .. })) => os.user_unmap(pages, mapping.address),
-            Some((gpu, Backing::Video { .. })) => os.unmap_video(gpu, mapping.address),
+            Some((gpu, Backing::Video { .. } | Backing::UsermodeBar1)) => {
+                os.unmap_video(gpu, mapping.address)
+            }
             Some((gpu, Backing::Register { .. })) => os.unmap_register(gpu, mapping.address),
             _ => {}
         }
@@ -879,6 +906,15 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 avail
             };
             match backing {
+                Backing::UsermodeBar1 => return status::NOT_SUPPORTED,
+                Backing::Register { .. }
+                    if self
+                        .server
+                        .object(client, handle)
+                        .is_some_and(|o| o.class == 0xc661) =>
+                {
+                    return status::INVALID_PARAMETER
+                }
                 Backing::System { pages, .. } | Backing::UserPages { pages, .. } => {
                     return engine.map_default_sysmem(
                         gpu,
