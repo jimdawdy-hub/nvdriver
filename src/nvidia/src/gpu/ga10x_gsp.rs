@@ -1281,6 +1281,58 @@ pub struct StaticInfo {
     pub heap_limit: u64,
 }
 
+/// NV2080_CTRL_FIFO_GET_DEVICE_INFO_TABLE on the selected GSP-RM wire ABI.
+/// R580 has 16 engine data words, R620 has 18. The remaining 36 bytes follow them.
+pub struct FifoDeviceTable {
+    stride: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FifoEngineInfo {
+    pub engine: u32,
+    pub runlist: u32,
+    pub runlist_pri: u32,
+    pub chram_pri: u32,
+}
+
+impl FifoDeviceTable {
+    pub const fn for_abi(abi: GspAbiVersion) -> Self {
+        Self {
+            stride: match abi {
+                GspAbiVersion::R580 => 100,
+                GspAbiVersion::R620 => 108,
+            },
+        }
+    }
+
+    pub const fn bytes(&self) -> usize {
+        12 + 32 * self.stride
+    }
+
+    pub fn parse(
+        &self,
+        params: &[u8],
+        mut engine: impl FnMut(FifoEngineInfo),
+    ) -> Result<(u32, bool)> {
+        span(params, 0, self.bytes())?;
+        let count = rd32(params, 4)?;
+        let more = rd8(params, 8)?;
+        if count > 32 || more > 1 || (more == 1 && count == 0) {
+            return Err(Error::BadLayout);
+        }
+        for i in 0..count as usize {
+            let record = 12 + i * self.stride;
+            engine(FifoEngineInfo {
+                engine: rd32(params, record + 2 * 4)?,
+                runlist: rd32(params, record + 3 * 4)?,
+                runlist_pri: rd32(params, record + 11 * 4)?,
+                chram_pri: rd32(params, record + 14 * 4)?,
+            });
+        }
+        Ok((count, more != 0))
+    }
+}
+
 /// Mapped BAR1 bytes and 512 MiB directories, limited to complete 2 MiB pages in VRAM.
 pub fn bar1_layout(aperture: u64, fb_bytes: u64) -> Option<(u64, u64)> {
     let len = aperture.min(fb_bytes) & !((2 << 20) - 1);
