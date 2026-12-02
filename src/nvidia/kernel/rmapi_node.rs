@@ -1993,7 +1993,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
             &mut pending,
         );
         #[cfg(not(nv_rs_edu_guest))]
-        if crate::ga10x::any_active() {
+        if crate::gsp_route::needs_post(escape, top) {
             crate::gsp_route::post(
                 &mut *node,
                 escape,

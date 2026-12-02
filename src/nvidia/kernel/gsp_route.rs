@@ -14,6 +14,7 @@ use crate::ga10x::{self, Ga10xGpu};
 use crate::ga10x_objects as objs;
 use crate::rmapi_node::Node;
 use nv_rs_core::gpu::ga10x_gsp as fw;
+use nv_rs_core::rmapi::channel::is_gsp_gr_class;
 use nv_rs_core::rmapi::channel_params::ChannelLayout;
 
 unsafe extern "C" {
@@ -46,28 +47,6 @@ const RMCTRL_INTERNAL: u32 = 0x80;
 #[inline]
 fn is_gsp_channel_class(class: u32) -> bool {
     matches!(class, 0xc46f | 0xc56f | 0xc86f | 0xc96f | 0xca6f)
-}
-
-/// Multi-generation GSP-RM GR compute / 3D classes (Turing through Blackwell).
-#[inline]
-fn is_gsp_gr_class(class: u32) -> bool {
-    matches!(
-        class,
-        0xc5c0
-            | 0xc6c0
-            | 0xc7c0
-            | 0xc9c0
-            | 0xcbc0
-            | 0xcdc0
-            | 0xcec0
-            | 0xc597
-            | 0xc697
-            | 0xc797
-            | 0xc997
-            | 0xcb97
-            | 0xcd97
-            | 0xce97
-    )
 }
 
 /// Multi-generation GSP-RM copy engine classes (Turing through Blackwell).
@@ -638,6 +617,11 @@ fn patch_fb_info_v2_heap(
     Ok(())
 }
 
+/// Graphics objects need a physical constructor even if firmware startup failed.
+pub(crate) fn needs_post(escape: u32, top: &[u8]) -> bool {
+    ga10x::any_active() || (escape == 0x2b && is_gsp_gr_class(rd(top, 12)))
+}
+
 /// After a successful native execution: device / subdevice allocations and frees mirrored into GSP-RM, and the
 /// GSP-RM objects of a GA10x GPU given their kernel-side parts. A GSP-RM failure is returned in the escape's status.
 #[inline(never)]
@@ -661,6 +645,9 @@ pub(crate) fn post(
             let (client, parent, object, class) = (rd(top, 0), rd(top, 4), rd(top, 8), rd(top, 12));
             if let Some(st) = post_alloc(node, client, parent, object, class, params, owner) {
                 if st != 0 {
+                    if is_gsp_gr_class(class) {
+                        node.discard_failed_gr_alloc(client, object);
+                    }
                     wr(top, st_off, st);
                 }
             }
@@ -815,6 +802,9 @@ fn post_alloc(
             || is_gsp_copy_class(c) =>
         {
             let Some(par) = find(client, parent) else {
+                if is_gsp_gr_class(c) {
+                    return Some(ST_INVALID_STATE);
+                }
                 // a GSP-RM placeholder without a GSP-RM parent: refuse it rather than leave a handle with no object
                 return node
                     .classes
@@ -822,7 +812,9 @@ fn post_alloc(
                     .filter(|e| ga10x::is_ga10x(e.gpu_id))
                     .map(|_| ST_INVALID_STATE);
             };
-            let g = ga10x::get(par.gpu)?;
+            let Some(g) = ga10x::get(par.gpu) else {
+                return Some(ST_INVALID_STATE);
+            };
             let len = params.len().min(0x400);
             let p = scratch(len);
             fw::copy(p, &params[..len]);

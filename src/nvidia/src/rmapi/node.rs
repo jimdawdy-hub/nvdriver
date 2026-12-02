@@ -306,6 +306,18 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         }
     }
 
+    /// Undo the host handle when the GSP graphics or compute constructor fails.
+    pub fn discard_failed_gr_alloc(&mut self, client: u32, object: u32) {
+        let mut bound = Bound {
+            classes: &mut self.classes,
+            gpus: &mut self.gpus,
+            os: &mut NoOs,
+            engine: &mut NoEngine,
+            nested: &mut [],
+        };
+        self.server.free_object(client, object, &mut bound);
+    }
+
     /// Resolves the target `gpu_id` for a GPU-scoped RM escape (`0x29`/`0x2a`/`0x2b`/`0x34`/`0x57`)
     /// so mixed Pre-GSP (e.g. GV100) + GSP-RM (e.g. Blackwell) hosts only forward escapes
     /// belonging to a GPU with an active GSP-RM session (#127).

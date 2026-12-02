@@ -135,6 +135,37 @@ fn device_block(client: u32) -> [u8; 56] {
 }
 
 #[test]
+fn gb206_compute_and_graphics_objects_reach_the_firmware_allocation_path() {
+    let mut node = Box::new(Node::new());
+    let mut gpu = v100(0);
+    gpu.card.pci_info.device_id = 0x2d04;
+    gpu.facts = Some(GpuFacts::new(0x1b60_00a1, 0x2d04_10de, 0, 0xa1));
+    node.gpus.add(gpu).unwrap();
+    node.gpu_open(0).unwrap();
+    let who = caller(0, false, 1);
+    let client = root(&mut node, &who);
+    let (st, device) = alloc(&mut node, &who, client, CLASS_DEVICE, &device_block(client));
+    assert_eq!(st, 0);
+    let (st, group) = alloc(&mut node, &who, device, 0xa06c, &[0; 20]);
+    assert_eq!(st, 0);
+    let (st, channel) = alloc(&mut node, &who, group, 0xc96f, &[0; 368]);
+    assert_eq!(st, 0);
+    for class in [0xcec0, 0xce97] {
+        let (st, object) = alloc(&mut node, &who, channel, class, &[0; 16]);
+        assert_eq!(st, 0, "host refused the device class {class:#x}");
+        assert_eq!(
+            node.classes.find(client, object).unwrap().kind,
+            Kind::BinaryApi
+        );
+        let resources = node.server.resource_count();
+        node.discard_failed_gr_alloc(client, object);
+        assert!(node.classes.find(client, object).is_none());
+        assert_eq!(node.server.resource_count(), resources - 1);
+        assert_ne!(alloc(&mut node, &who, device, class, &[0; 16]).0, 0);
+    }
+}
+
+#[test]
 fn device_node_open_attaches_and_last_close_frees_devices() {
     let mut node = Box::new(Node::new());
     node.gpus.add(v100(0)).unwrap();
