@@ -212,7 +212,7 @@ static GA10X_OPS: IrqCallbacks = IrqCallbacks {
     thread: ga10x_thread,
 };
 
-/// At boot: GSP-RM's kernel interrupt table (`NV2080_CTRL_CMD_INTERNAL_INTR_GET_KERNEL_TABLE` 0x20800a5c, 0x840
+/// At boot: GSP-RM's kernel interrupt table (`NV2080_CTRL_CMD_INTERNAL_INTR_GET_KERNEL_TABLE` 0x20800a5c, R580 0x840 / R620 0x850
 /// bytes: tableLen, table[128] of { u16 engineIdx; u32 pmcIntrMask, vectorStall, vectorNonStall }), the GR0
 /// (`MC_ENGINE_IDX_GR0` 84) and CE0..9 (15..24) non-stall vectors, then one MSI vector with our handler, nothing
 /// enabled until the first event is registered ([`arm`]).
@@ -226,15 +226,14 @@ pub(crate) fn setup(g: &mut Ga10xGpu) -> Result<(), i32> {
     if !unsafe { nv_rs_ga10x_events_enabled() } {
         return Ok(());
     }
-    let mut p = crate::ga10x_mem::params(0x840)?;
-    let (c, s) = (g.mem.info.client, g.mem.info.subdevice);
-    let st = g.rm_control(c, s, 0x2080_0a5c, &mut p.get()[..0x840])?;
-    if st != 0 {
-        return Err(crate::ga10x::status_to_errno(st));
-    }
+    let mut p = crate::ga10x_mem::params(fw::interrupt_table_bytes(crate::gsp_bringup::gsp_abi()))?;
+    g.internal_control(0x2080_0a5c, p.get())?;
     let b = p.get();
     let e = &mut g.ev;
-    let n = fw::rd32(b, 0).unwrap_or(0).min(128) as usize;
+    let n = fw::rd32(b, 0).map_err(|_| EINVAL)? as usize;
+    if n > 128 {
+        return Err(EINVAL);
+    }
     for i in 0..n {
         let r = 4 + 16 * i;
         let idx = fw::rd16(b, r).unwrap_or(0);

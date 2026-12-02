@@ -26,9 +26,30 @@ fn fifo_device_table_reads_second_engine_using_firmware_record_size() {
         bytes[4] = 33;
         assert!(table.parse(&bytes, |_| {}).is_err());
         bytes[4] = 0;
-        bytes[8] = 1;
+        bytes[8] = 2;
         assert!(table.parse(&bytes, |_| {}).is_err());
     }
+}
+
+#[test]
+fn fifo_can_advance_over_an_empty_device_window() {
+    for abi in [GspAbiVersion::R580, GspAbiVersion::R620] {
+        let table = FifoDeviceTable::for_abi(abi);
+        let mut window = vec![0; table.bytes()];
+        window[8] = 1;
+        assert_eq!(
+            table.parse(&window, |_| panic!("empty window")),
+            Ok((0, true))
+        );
+    }
+}
+
+#[test]
+fn nonstall_interrupt_control_uses_firmware_parameter_size() {
+    use nv_rs_core::gpu::ga10x_gsp::interrupt_table_bytes;
+
+    assert_eq!(interrupt_table_bytes(GspAbiVersion::R580), 0x840);
+    assert_eq!(interrupt_table_bytes(GspAbiVersion::R620), 0x850);
 }
 
 #[test]
