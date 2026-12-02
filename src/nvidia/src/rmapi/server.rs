@@ -299,6 +299,19 @@ pub fn control_info(cmd: u32) -> Option<&'static ControlMethod> {
     }
 }
 
+/// Method exported by the physical RM for a mirrored object.
+pub fn gsp_control_info(class: u32, cmd: u32, gb20x_r620_73: bool) -> Option<ControlMethod> {
+    let mut method = *control_info(cmd)?;
+    if gb20x_r620_73 && cmd == 0x2080_2a0c {
+        if class != super::gpu::CLASS_SUBDEVICE {
+            return None;
+        }
+        // R615 and R620 export the read-only CE_GET_LCE_SHIM_INFO on Subdevice with these flags.
+        method.flags = 0x149;
+    }
+    Some(method)
+}
+
 fn find_method(class: u32, cmd: u32) -> Option<&'static ControlMethod> {
     METHODS
         .binary_search_by(|method| (method.class, method.id).cmp(&(class, cmd)))

@@ -1,8 +1,22 @@
 use nv_rs_core::rmapi::{
     control_layout::{firmware_layout, R615Layout},
-    server::control_size_matches,
+    server::{control_size_matches, gsp_control_info},
     status,
 };
+
+#[test]
+fn copy_engine_topology_uses_the_export_of_the_bound_release() {
+    let query = 0x2080_2a0c;
+    let newer = gsp_control_info(0x2080, query, true).unwrap();
+    assert_eq!(
+        (newer.flags, newer.access_right, newer.param_size),
+        (0x149, 0, 12)
+    );
+    assert_eq!(gsp_control_info(0x2080, query, false).unwrap().flags, 0x145);
+    assert!(gsp_control_info(0x80, query, true).is_none());
+    let update = gsp_control_info(0x2080, 0x2080_2a0d, true).unwrap();
+    assert_eq!((update.flags, update.access_right), (0x4, 0));
+}
 
 #[test]
 fn both_control_planners_accept_only_released_discovery_sizes() {

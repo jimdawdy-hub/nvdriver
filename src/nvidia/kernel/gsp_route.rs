@@ -263,11 +263,11 @@ fn ensure_client(g: &mut Ga10xGpu, client: u32, owner: u64) -> bool {
 
 /// NVIDIA's kernel-side checks for a control before it goes to GSP-RM. `Err(status)` to answer with.
 #[inline(never)]
-fn validate(cmd: u32, params_len: usize) -> Result<(), u32> {
-    let Some(m) = nv_rs_core::rmapi::server::control_info(cmd) else {
+fn validate(class: u32, cmd: u32, params_len: usize, gb20x_r620_73: bool) -> Result<(), u32> {
+    let Some(m) = nv_rs_core::rmapi::server::gsp_control_info(class, cmd, gb20x_r620_73) else {
         return Err(ST_NOT_SUPPORTED);
     };
-    if !nv_rs_core::rmapi::server::method_size_matches(m, params_len as u32) {
+    if !nv_rs_core::rmapi::server::method_size_matches(&m, params_len as u32) {
         return Err(ST_INVALID_ARGUMENT);
     }
     if m.flags & RMCTRL_INTERNAL != 0 {
@@ -331,7 +331,7 @@ pub(crate) fn pre(
         return None;
     }
     let g = ga10x::get(m.gpu)?;
-    if let Err(st) = validate(cmd, params.len()) {
+    if let Err(st) = validate(m.class, cmd, params.len(), g.uses_gb20x_r620_73()) {
         if st == ST_NOT_SUPPORTED && nv_rs_core::rmapi::server::control_info(cmd).is_none() {
             trace(
                 b"control unknown to the tables: nvdriver's (object, command)\0",
@@ -540,7 +540,20 @@ pub(crate) fn pre(
     }
     if cmd == 0x2080_0170 || cmd == 0x2080_2a0a {
         // answers NVIDIA's kernel side shapes from GSP-RM's (the engines it exposes, CE roles)
+        let physical = (cmd == 0x2080_2a0a && params.len() >= 136 && unsafe {
+            nv_rs_ga10x_route_trace()
+        })
+        .then(|| (rd(params, 128), rd(params, 132)));
         objs::kernel_view(g, cmd, params);
+        if let Some((low, high)) = physical {
+            trace(
+                b"copy engines present (firmware low/high, host low/high)\0",
+                low,
+                high,
+                rd(params, 128),
+                rd(params, 132),
+            );
+        }
     } else if cmd == 0x2080_1303 && params.len() >= 4 {
         // NV2080_CTRL_CMD_FB_GET_INFO_V2: client VRAM lives in the kernel-side heap, so
         // HEAP_SIZE (0x09), LARGEST_FREE_REGION_SIZE_KB (0x12), and HEAP_FREE (0x16)
