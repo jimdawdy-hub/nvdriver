@@ -17,6 +17,7 @@ pub const EXPECTED_FW_VERSION_620_73: &str = "620.73.04";
 /// One GSP-RM firmware release: the `.fwversion` its containers carry and the
 /// `nvidia/<release>/` directory the stock driver loads them from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
 pub enum GspFwRelease {
     V580_178_04,
     V620_70_06,

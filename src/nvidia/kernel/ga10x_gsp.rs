@@ -16,7 +16,7 @@ use core::ptr::{self, NonNull};
 use crate::dma::LinuxDma;
 use nv_rs_core::dma::{Backend, Backing, DeviceMapping};
 use nv_rs_core::gpu::ga10x_gsp::{self as fw, function, GSP_PAGE};
-use nv_rs_core::gpu::gsp_image::GspFirmware;
+use nv_rs_core::gpu::gsp_image::{GspFirmware, GspFwRelease};
 use nv_rs_core::gpu::gsp_sequencer::Command;
 
 unsafe extern "C" {
@@ -91,7 +91,6 @@ const GSP: u32 = 0x11_0000;
 const SEC2: u32 = 0x84_0000;
 /// falcon2 / RISC-V registers: falcon base + 0x1000.
 const RV: u32 = 0x1000;
-const GSP_RM_VERSION: &str = "580.178.04";
 const QUEUE_BYTES: u64 = 0x4_0000;
 const IMAGE_RUN: u64 = 0x20_0000;
 const MAX_IMAGE_RUNS: usize = 48;
@@ -391,6 +390,7 @@ pub(crate) struct Ga10xGsp {
     fwsec_sb: Hs,
     frts: Hs,
     boot: DmaBuf,
+    boot_len: u64,
     boot_code: u32,
     boot_data: u32,
     boot_manifest: u32,
@@ -424,12 +424,19 @@ pub(crate) struct Ga10xGsp {
     seq_mismatch: u32,
     pub boot_id: nv_rs_core::gpu::chip_arch::BootId,
     pub fw_family: nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily,
+    fw_release: GspFwRelease,
 }
 
 impl Ga10xGsp {
     fn new_into(g: &mut Self, pci: *mut c_void) {
         g.pci = pci;
         g.regs = Regs(pci);
+        g.fw_release = GspFwRelease::V580_178_04;
+    }
+
+    fn r620_gb20x_release(&self) -> Option<GspFwRelease> {
+        (self.fw_family == nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily::Gb20x
+            && self.fw_release != GspFwRelease::V580_178_04).then_some(self.fw_release)
     }
 
     fn note(&self, what: &'static [u8], a: u64, b: u64, c: u64, d: u64) {
@@ -896,66 +903,38 @@ impl Ga10xGsp {
     // ---- GSP-RM image, bootloader, LibOS, queues ----
     #[inline(never)]
     fn bootloader_load(&mut self) -> Result<(), i32> {
-        if let Some(u) = nv_rs_core::gpu::gsp_ucode::bootloader_for(self.fw_family) {
-            self.boot.alloc_into(&mut self.dma, u.image.len() as u64)?;
-            self.boot.write(&mut self.dma, 0, u.image)?;
-            self.boot_code = u.code_offset;
-            self.boot_data = u.data_offset;
-            self.boot_manifest = u.manifest_offset;
-            return Ok(());
-        }
-        let path = nv_rs_core::gpu::gsp_ucode::bootloader_firmware_name(self.fw_family);
-        let (data, size, handle) = self.request_fw_path(path)?;
-        let bytes = unsafe { core::slice::from_raw_parts(data, size) };
-        let res = (|| {
-            let (img, code_off, data_off, manifest_off) =
-                fw::parse_riscv_bootloader(bytes).map_err(fw_errno)?;
-            self.boot.alloc_into(&mut self.dma, img.len() as u64)?;
-            self.boot.write(&mut self.dma, 0, img)?;
-            self.boot_code = code_off;
-            self.boot_data = data_off;
-            self.boot_manifest = manifest_off;
-            Ok(())
-        })();
-        unsafe { nv_rs_firmware_release(handle) };
-        res
+        use nv_rs_core::gpu::gsp_ucode;
+        let file;
+        let u = if let Some(u) = gsp_ucode::bootloader_for(self.fw_family) {
+            u
+        } else {
+            let name = gsp_ucode::bootloader_firmware_name_for_release(self.fw_family, self.fw_release);
+            file = unsafe { crate::gsp_bringup::LoadedGspFirmware::request_path(self.pci, name) }?;
+            gsp_ucode::external_bootloader(file.bytes(), self.fw_family, self.fw_release).map_err(fw_errno)?
+        };
+        self.boot_len = u.image.len() as u64;
+        self.boot.alloc_into(&mut self.dma, self.boot_len)?;
+        self.boot.write(&mut self.dma, 0, u.image)?;
+        self.boot_code = u.code_offset;
+        self.boot_data = u.data_offset;
+        self.boot_manifest = u.manifest_offset;
+        Ok(())
     }
     #[inline(never)]
     fn gsprm_load(&mut self) -> Result<(), i32> {
-        use nv_rs_core::gpu::gsp_image::{self, GspFwRelease};
-        // `ga10x_gsp.rs` speaks the 580.178.04 XOR-framed RPC protocol (`GspSystemInfo` 0x3a8,
-        // `GspStaticConfigInfo` 0x700), so request the 580.178.04 firmware matching `self.fw_family`
-        // directly (never cross-loading `gsp_ga10x.bin` on Turing/GA100/Hopper/Blackwell or R620).
-        let Some(name) = gsp_image::firmware_filename_cstr_for_release(
-            self.fw_family,
-            GspFwRelease::V580_178_04,
-        ) else {
-            self.error(b"gsp firmware: no 580.178.04 image for family\0", 0, 0, 0, 0);
-            return Err(EOPNOTSUPP);
+        use nv_rs_core::gpu::{gsp_boot::GspFirmwareChipFamily, gsp_rpc::GspAbiVersion};
+        let abi = if self.fw_family == GspFirmwareChipFamily::Gb20x {
+            crate::gsp_bringup::gsp_abi()
+        } else {
+            GspAbiVersion::R580
         };
-        let (mut data, mut size, mut handle) = (ptr::null(), 0usize, ptr::null_mut());
-        let rc = unsafe {
-            nv_rs_firmware_request(self.pci, name.as_ptr(), &mut data, &mut size, &mut handle)
-        };
-        if rc != 0 || data.is_null() {
-            let err = if rc != 0 { rc } else { EIO };
-            self.error(b"gsp firmware: request_firmware\0", err as u64, 0, 0, 0);
-            if !handle.is_null() {
-                unsafe { nv_rs_firmware_release(handle) };
-            }
-            return Err(err);
-        }
-        let r = self.gsprm_copy(unsafe { core::slice::from_raw_parts(data, size) });
-        unsafe { nv_rs_firmware_release(handle) };
-        r
+        let (file, release) = unsafe { crate::gsp_bringup::LoadedGspFirmware::request(self.pci, self.fw_family, abi) }?;
+        self.fw_release = release;
+        self.gsprm_copy(file.bytes())
     }
     #[inline(never)]
     fn gsprm_copy(&mut self, file: &[u8]) -> Result<(), i32> {
         let elf = GspFirmware::parse(file).map_err(|_| EINVAL)?;
-        if !elf.validate_version(GSP_RM_VERSION) {
-            self.error(b"gsp firmware: unsupported .fwversion (want 580.178.04)\0", 0, 0, 0, 0);
-            return Err(EINVAL);
-        }
         let image = elf.fwimage().ok_or(EINVAL)?;
         let profile = self.boot_id.profile().ok_or(EOPNOTSUPP)?;
         let sig = elf.signature_for(&profile, false).ok_or(EINVAL)?;
@@ -1817,11 +1796,11 @@ impl Ga10xGsp {
     #[inline(never)]
     fn boot(&mut self) -> Result<(), i32> {
         self.program_sysmem_flush()?;
-        self.bootloader_load()?;
         self.gsprm_load()?;
+        self.bootloader_load()?;
         self.libos_init()?;
         self.system_info()?;
-        let boot_len = self.boot.backing.bytes;
+        let boot_len = self.boot_len;
         self.layout
             .place_wpr2(boot_len, self.image_len)
             .map_err(fw_errno)?;
