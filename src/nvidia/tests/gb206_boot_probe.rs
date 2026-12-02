@@ -17,6 +17,24 @@ fn firmware(relative: &str) -> Vec<u8> {
 
 #[test]
 #[ignore = "requires NVIDIA 620.73.04 production firmware"]
+fn release_matched_external_ucodes_and_radix3_size() {
+    use nv_rs_core::gpu::{ga10x_gsp::Radix3, gsp_image::ucodes_header};
+    let release = GspFwRelease::V620_73_04;
+    let bytes = firmware(release.gb20x_ucodes_path().unwrap());
+    assert_eq!(bytes.len(), 56_128_512);
+    assert_eq!(ucodes_header(&bytes), Some((1223, 0x1d25_8e32_fe00_3951)));
+    assert_eq!(Radix3::new(bytes.len() as u64).unwrap().image_pages, 13_704);
+    assert_eq!(
+        GspFwRelease::V620_70_06.gb20x_ucodes_path(),
+        Some("nvidia/620.70.06/ucodes_ga10x.bin")
+    );
+    assert_eq!(GspFwRelease::V580_178_04.gb20x_ucodes_path(), None);
+    assert!(ucodes_header(&bytes[..24]).is_none());
+    assert!(ucodes_header(&firmware("nvidia/620.73.04/gsp_ga10x.bin")).is_none());
+}
+
+#[test]
+#[ignore = "requires NVIDIA 620.73.04 production firmware"]
 fn signed_bootloader_descriptor() {
     let bytes = firmware("nvidia/gb206/gsp/bootloader-620.73.04.bin");
     let (image, code, data, manifest) = parse_riscv_bootloader(&bytes).unwrap();

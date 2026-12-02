@@ -353,6 +353,42 @@ impl DmaBuf {
     }
 }
 
+/// Stage both GSP images in 2 MiB DMA runs described by the firmware's three-level page table.
+/// The caller owns all successfully allocated buffers even if a later allocation fails.
+#[inline(never)]
+fn stage_radix3(
+    dma: &mut LinuxDma,
+    table: &mut DmaBuf,
+    backing: &mut [DmaBuf],
+    image: &[u8],
+    scratch: &mut [u8],
+) -> Result<(u64, usize), i32> {
+    let r3 = fw::Radix3::new(image.len() as u64).map_err(fw_errno)?;
+    let runs = image.len().div_ceil(IMAGE_RUN as usize);
+    if runs > backing.len() {
+        return Err(E2BIG);
+    }
+    table.alloc_into(dma, r3.table_bytes())?;
+    let upper = &mut scratch[..2 * GSP_PAGE as usize];
+    fw::zero(upper);
+    r3.write_upper(upper, table.addr()).map_err(fw_errno)?;
+    table.write(dma, 0, upper)?;
+    let mut page = 0;
+    for (buf, chunk) in backing.iter_mut().zip(image.chunks(IMAGE_RUN as usize)) {
+        buf.alloc_into(dma, chunk.len() as u64)?;
+        buf.write(dma, 0, chunk)?;
+        let pages = (chunk.len() as u64).div_ceil(GSP_PAGE);
+        let ptes = &mut scratch[..(pages * 8) as usize];
+        let base = buf.addr();
+        for i in 0..pages {
+            fw::wr64(ptes, (i * 8) as usize, base + i * GSP_PAGE).map_err(fw_errno)?;
+        }
+        table.write(dma, r3.l2_entry(page), ptes)?;
+        page += pages;
+    }
+    Ok((page, runs))
+}
+
 /// A heavy-secure ucode ready to run: its image in system memory and where its signatures are.
 #[derive(Clone, Copy)]
 struct Hs {
@@ -417,6 +453,9 @@ pub(crate) struct Ga10xGsp {
     radix3: DmaBuf,
     image: [DmaBuf; MAX_IMAGE_RUNS],
     image_len: u64,
+    ucodes_radix3: DmaBuf,
+    ucodes_runs: [DmaBuf; MAX_IMAGE_RUNS],
+    ucodes_len: u64,
     wpr_meta: DmaBuf,
     libos: DmaBuf,
     logs: [DmaBuf; fw::GB20X_R620_LOGS.len()],
@@ -959,38 +998,9 @@ impl Ga10xGsp {
         let image = elf.fwimage().ok_or(EINVAL)?;
         let profile = self.boot_id.profile().ok_or(EOPNOTSUPP)?;
         let sig = elf.signature_for(&profile, false).ok_or(EINVAL)?;
-        let r3 = fw::Radix3::new(image.len() as u64).map_err(fw_errno)?;
-        let runs = (image.len() as u64).div_ceil(IMAGE_RUN) as usize;
-        if runs > MAX_IMAGE_RUNS {
-            return Err(E2BIG);
-        }
-        self.radix3.alloc_into(&mut self.dma, r3.table_bytes())?;
-        let table_dma = self.radix3.addr();
-        {
-            let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-            let upper = &mut elem[..2 * GSP_PAGE as usize];
-            fw::zero(upper);
-            r3.write_upper(upper, table_dma).map_err(fw_errno)?;
-            self.radix3.write(&mut self.dma, 0, upper)?;
-        }
-        // the image in 2 MiB runs; each run's pages into level 2 (one table page at a time)
-        let mut page = 0u64;
-        for run in 0..runs {
-            let off = run as u64 * IMAGE_RUN;
-            let len = (image.len() as u64 - off).min(IMAGE_RUN);
-            self.image[run].alloc_into(&mut self.dma, len)?;
-            let chunk = &image[off as usize..(off + len) as usize];
-            self.image[run].write(&mut self.dma, 0, chunk)?;
-            let base = self.image[run].addr();
-            let pages = len.div_ceil(GSP_PAGE);
-            let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-            let ptes = &mut elem[..(pages * 8) as usize];
-            for i in 0..pages {
-                fw::wr64(ptes, (i * 8) as usize, base + i * GSP_PAGE).map_err(fw_errno)?;
-            }
-            self.radix3.write(&mut self.dma, r3.l2_entry(page), ptes)?;
-            page += pages;
-        }
+        let scratch = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
+        let (page, runs) =
+            stage_radix3(&mut self.dma, &mut self.radix3, &mut self.image, image, scratch)?;
         self.image_len = image.len() as u64;
         self.sig_len = fw::align_up(sig.len() as u64, 256);
         self.sig.alloc_into(&mut self.dma, self.sig_len)?;
@@ -1064,6 +1074,7 @@ impl Ga10xGsp {
 
     #[inline(never)]
     fn libos_init_r620(&mut self) -> Result<(), i32> {
+        self.load_r620_ucodes()?;
         let mut log_dma = [0; fw::GB20X_R620_LOGS.len()];
         for (i, &(_, size)) in fw::GB20X_R620_LOGS.iter().enumerate() {
             let log = &mut self.logs[i];
@@ -2417,6 +2428,7 @@ impl Ga10xGsp {
     }
     #[inline(never)]
     fn free_all(&mut self) {
+        self.release_r620_ucodes();
         let dma = &mut self.dma;
         for hs in [
             &mut self.booter_load,

@@ -1,5 +1,5 @@
 //! R620 non-confidential GSP queues: gsp_init_args.h, msgq_priv.h and message_queue_cpu.c.
-use super::ga10x_gsp::{rd16, rd32, wr16, wr32, wr64, zero, Error, Result};
+use super::ga10x_gsp::{rd16, rd32, rd64, wr16, wr32, wr64, zero, Error, Result};
 use super::gsp_rpc::{
     mctp_create_nvdm_header, mctp_create_transport_header, GmcApiHeader, GMCAPI_HEADER_BYTES,
     MCTP_MAGIC, MSG_ELEM_HDR_620_NO_ENC, NVDM_TYPE_GMCAPI, NVDM_TYPE_RM_RPC,
@@ -33,8 +33,44 @@ pub fn write_headers(buf: &mut [u8], dma: u64) -> Result<()> {
     wr32(hdr, 16, PAGE as u32)
 }
 
+/// Resolve queue headers using the offsets and page addresses actually visible to firmware.
+pub fn queue_header_addresses(args: &[u8], ptes: &[u8]) -> Result<(u64, u64)> {
+    if rd32(args, 0)? != u32::from_le_bytes(*b"GSP ")
+        || rd16(args, 4)? != 200
+        || rd64(args, 24)? != rd64(ptes, 0)?
+    {
+        return Err(Error::BadLayout);
+    }
+    let entries = u64::from(rd32(args, 68)?);
+    if entries != PTE_COUNT as u64 {
+        return Err(Error::BadLayout);
+    }
+    let resolve = |field| {
+        let off = rd64(args, field)?;
+        if off % PAGE as u64 != 0 || off / PAGE as u64 >= entries {
+            return Err(Error::BadLayout);
+        }
+        let address = rd64(ptes, (off / PAGE as u64 * 8) as usize)?;
+        if address == 0 || address % PAGE as u64 != 0 {
+            return Err(Error::BadLayout);
+        }
+        Ok(address)
+    };
+    Ok((resolve(32)?, resolve(40)?))
+}
+
 /// All unused R620 GSP_ARGUMENTS_CACHED fields must be zero, including resume state.
-pub fn write_rm_args(buf: &mut [u8], dma: u64, gpu_instance: u32, dmem_stack: bool) -> Result<()> {
+pub fn write_rm_args(
+    buf: &mut [u8],
+    dma: u64,
+    gpu_instance: u32,
+    dmem_stack: bool,
+    ucodes_radix3: u64,
+    ucodes_size: u64,
+) -> Result<()> {
+    if ucodes_radix3 == 0 || ucodes_radix3 & (PAGE as u64 - 1) != 0 || ucodes_size == 0 {
+        return Err(Error::BadLayout);
+    }
     const SIZE: u16 = 200;
     let args = buf.get_mut(..usize::from(SIZE)).ok_or(Error::Truncated)?;
     zero(args);
@@ -50,7 +86,9 @@ pub fn write_rm_args(buf: &mut [u8], dma: u64, gpu_instance: u32, dmem_stack: bo
     wr32(args, 60, 4)?;
     wr32(args, 64, 12)?;
     wr32(args, 68, PTE_COUNT as u32)?;
-    wr32(args, 100, gpu_instance)
+    wr32(args, 100, gpu_instance)?;
+    wr64(args, 152, ucodes_radix3)?;
+    wr64(args, 160, ucodes_size)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -137,6 +175,16 @@ pub fn frame_gmc(
 mod tests {
 
     #[test]
+    fn gb206_init_args_advertise_required_external_microcode() {
+        let mut args = [0; 200];
+        write_rm_args(&mut args, 0x31200000, 0, true, 0x33000000, 56_128_512).unwrap();
+        // offsetof(GSP_ARGUMENTS_CACHED, bindataArgs) in NVIDIA's R620 ABI.
+        // A release-matched ucodes_ga10x.bin is 56,128,512 bytes for 620.73.04.
+        assert_eq!(rd64(&args, 152).unwrap(), 0x33000000);
+        assert_eq!(rd64(&args, 160).unwrap(), 56_128_512);
+    }
+
+    #[test]
     fn consumed_magic_keeps_its_slot_count_for_acknowledgement() {
         let mut buf = [0; 70];
         let n = frame_gmc(&mut buf, 0x10001, 1, 0, &[]).unwrap();
@@ -145,14 +193,13 @@ mod tests {
     }
 
     use super::*;
-    use crate::gpu::ga10x_gsp::rd64;
 
     #[test]
     fn r620_queue_boot_image() {
         let mut hdr = [0xa5; CMD_OFFSET + 32];
         let mut args = [0xa5; 200];
         write_headers(&mut hdr, 0x100000).unwrap();
-        write_rm_args(&mut args, 0x100000, 3, true).unwrap();
+        write_rm_args(&mut args, 0x100000, 3, true, 0x200000, 0x4000).unwrap();
         assert_eq!(rd64(&hdr, 192 * 8), Ok(0x1c0000));
         assert_eq!(&hdr[CMD_OFFSET..CMD_OFFSET + 4], &[2, 0, 0, 0]);
         assert_eq!(rd32(&hdr, CMD_OFFSET + 12), Ok(63));
@@ -164,7 +211,21 @@ mod tests {
         assert_eq!(rd32(&args, 48), Ok(24));
         assert_eq!(rd32(&args, 68), Ok(193));
         assert_eq!(rd32(&args, 100), Ok(3));
-        assert!(args[104..].iter().all(|&b| b == 0));
+        assert_eq!(
+            queue_header_addresses(&args, &hdr),
+            Ok((0x101000, 0x141000))
+        );
+        // The firmware follows the PTE, even if this status page is elsewhere in DMA space.
+        wr64(&mut hdr, STATUS_OFFSET / PAGE * 8, 0x9b00000).unwrap();
+        assert_eq!(
+            queue_header_addresses(&args, &hdr),
+            Ok((0x101000, 0x9b00000))
+        );
+        wr64(&mut args, 40, TOTAL_BYTES as u64).unwrap();
+        assert!(queue_header_addresses(&args, &hdr).is_err());
+        assert!(args[104..152].iter().chain(&args[168..]).all(|&b| b == 0));
+        assert!(write_rm_args(&mut args, 0x100000, 3, true, 0x200001, 0x4000).is_err());
+        assert!(write_rm_args(&mut args, 0x100000, 3, true, 0x200000, 0).is_err());
         assert!(write_headers(&mut hdr, u64::MAX).is_err());
     }
 
