@@ -72,6 +72,9 @@ pub(crate) struct Ga10xGpu {
     pub gr_align: [u32; GR_ENGINE_IDS],
     /// `NV2080_CTRL_GR_INFO_INDEX_MAX_SUBCTX_COUNT` (`0x20800a2a` engine 0 offset `0x164`).
     pub gr_max_subctx: u32,
+    /// GB206 has one physical GR instance. Keep its signed firmware's property table.
+    pub gr0_info: [u8; fw::R620_GR_INFO_COUNT * 8],
+    pub gr0_info_valid: bool,
     /// `NV2080_CTRL_CMD_INTERNAL_STATIC_KGR_GET_PER_SUBCTX_HEADER_SUPPORT` (`0x20800a48` engine 0).
     pub gr_per_subctx_header: bool,
     /// The GPU's global GR buffers by PROMOTE_CTX id: BUNDLE_CB 3, PAGEPOOL 4, ATTRIBUTE_CB 5, RTV_CB 6 (video
@@ -92,6 +95,11 @@ pub(crate) struct Ga10xGpu {
 const SCRATCH_BYTES: usize = fw::MAX_ELEMENT_BYTES;
 
 impl Ga10xGpu {
+    pub(crate) fn uses_gb206_gr0(&self) -> bool {
+        self.boot_id().chip_id == 0x1b6
+            && unsafe { (*self.gsp).firmware_abi() } == nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620
+    }
+
     pub fn boot_id(&self) -> nv_rs_core::gpu::chip_arch::BootId {
         if self.gsp.is_null() {
             return nv_rs_core::gpu::chip_arch::BootId::from_pmc_boot(0, 0);
@@ -315,7 +323,8 @@ impl Ga10xGpu {
     /// `0x20800a48` (`bPerSubctxHeaderSupported`) as in `kgraphicsLoadStaticInfo_KERNEL`. Then the global buffers.
     #[inline(never)]
     fn gr_buffer_info(&mut self) -> Result<(), i32> {
-        let mut p = crate::ga10x_mem::params(0xe80)?;
+        let table_bytes = fw::gr_static_info_bytes(unsafe { (*self.gsp).firmware_abi() });
+        let mut p = crate::ga10x_mem::params(table_bytes)?;
         self.internal_control(0x2080_0a32, &mut p.get()[..0x680])?;
         {
             let b = p.get();
@@ -325,11 +334,15 @@ impl Ga10xGpu {
             }
         }
         {
-            let b = &mut p.get()[..0xe80];
+            let b = p.get();
             fw::zero(b);
             let (c, s) = (self.mem.info.client, self.mem.info.subdevice);
             if self.rm_control(c, s, 0x2080_0a2a, b)? == 0 {
                 self.gr_max_subctx = fw::rd32(b, 0x164).unwrap_or(0);
+                if self.uses_gb206_gr0() {
+                    fw::copy(&mut self.gr0_info, b);
+                    self.gr0_info_valid = true;
+                }
             }
         }
         {
