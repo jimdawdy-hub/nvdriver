@@ -358,6 +358,38 @@ pub fn encode_system_info(si: &SystemInfo<'_>, out: &mut [u64]) -> usize {
     kv.len()
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PciPlatform {
+    pub device_control2: u32,
+    pub link_cap: u32,
+    pub completer_mask: u32,
+    pub hypervisor: u32,
+    pub virtual_config: u32,
+}
+
+/// Additional hardware facts and registry pairs in `_kgspEncodeSystemInfo`.
+pub fn encode_runtime_system_info(
+    si: &SystemInfo<'_>,
+    pci: &PciPlatform,
+    cfg: super::gsp_rpc::GspUnlockRegistryConfig,
+    out: &mut [u64],
+) -> usize {
+    let at = encode_system_info(si, out);
+    let mut kv = Nvkv { out, at };
+    kv.imm32(0x0020, pci.completer_mask);
+    kv.seq32(0x0051, &[pci.device_control2, pci.link_cap]);
+    kv.seq32(0x0040, &[pci.hypervisor, pci.virtual_config]);
+    let mut registry = |name: &[u8], value| {
+        kv.string8(0x3070, name.strip_suffix(&[0]).unwrap_or(name));
+        kv.imm32(0x3071, value);
+    };
+    for (name, value) in super::ga10x_gsp::REGISTRY {
+        registry(name, value);
+    }
+    cfg.visit_dwords(|name, value| registry(name.as_bytes(), value));
+    kv.len()
+}
+
 /// Writes a `GMCAPI_HEADER` followed by `payload` words, returning the byte length written.
 ///
 /// Header fields follow `gpuSendGmcRpc_KERNEL`: `command`, `size = payload bytes`,
@@ -822,6 +854,47 @@ pub fn parse_message(bytes: &[u8]) -> Result<Received<'_>> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn runtime_system_info_preserves_pcie_state_and_switches_peer_registry() {
+        let pci = PciPlatform {
+            device_control2: 0x0420,
+            link_cap: 0x6123,
+            completer_mask: 0x15,
+            hypervisor: 3,
+            virtual_config: 0x92,
+        };
+        let mut out = [0u64; 256];
+        for enabled in [false, true] {
+            let cfg = super::super::gsp_rpc::GspUnlockRegistryConfig {
+                enable_resizable_bar: false,
+                enable_dyn_bar1_p2p: enabled,
+                unpriv_profiling: false,
+                disable_ecc: false,
+            };
+            let words = encode_runtime_system_info(&SystemInfo::default(), &pci, cfg, &mut out);
+            let mut link = 0;
+            let mut hv = 0;
+            let mut peer_value = None;
+            let mut peer_name = false;
+            each_key(&out[..words], |key, _, v| match key {
+                0x0052 => link = v.u32_at(0).unwrap(),
+                0x0040 => hv = v.u32_at(0).unwrap(),
+                0x3070 => {
+                    let mut name = [0; 50];
+                    let n = v.copy_bytes(&mut name);
+                    peer_name = &name[..n] == b"RMDynBar1P2PEnable";
+                }
+                0x3071 if peer_name => {
+                    peer_value = v.u32_at(0);
+                    peer_name = false;
+                }
+                _ => {}
+            })
+            .unwrap();
+            assert_eq!((link, hv, peer_value), (0x6123, 3, enabled.then_some(1)));
+        }
+    }
 
     #[test]
     fn r620_static_reply_preserves_binary_uuid_and_excludes_the_reserved_heap() {

@@ -131,7 +131,12 @@ pub(crate) struct PciInfo {
     pub link_cap: u32,
     pub is_passthru: u8,
     pub is_primary: u8,
-    pub pad2: [u8; 6],
+    pub hypervisor: u8,
+    pub pad2: u8,
+    pub virtual_config: u16,
+    pub pad3: u16,
+    pub device_control2: u32,
+    pub device_cap2: u32,
 }
 
 // ---- logging: a static message and up to four values ----
