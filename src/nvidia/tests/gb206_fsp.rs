@@ -55,6 +55,8 @@ struct Fsp {
     ready: bool,
     response: bool,
     device_error: u32,
+    suspend_reads: usize,
+    cpu_control: u32,
     ctrl: u32,
     reads: usize,
     writes: Vec<(u32, u32)>,
@@ -64,7 +66,17 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
     fn read32(&mut self, reg: u32) -> Result<u32, nv_rs_abi::NvStatus> {
         Ok(match reg {
             0xad00bc if self.ready => 0xff,
-            0xad00bc | 0x8f2c00 | 0x8f2c04 | 0x8f2c80 | 0x110040 | 0x14dc => 0,
+            0xad00bc | 0x8f2c00 | 0x8f2c04 | 0x8f2c80 | 0x14dc => 0,
+            0x110040 if self.suspend_reads > 0 => {
+                self.suspend_reads -= 1;
+                if self.suspend_reads == 0 {
+                    0x8000_0000
+                } else {
+                    0
+                }
+            }
+            0x110040 => 0,
+            0x111388 => self.cpu_control,
             0x8f2c84 => u32::from(self.response) * 16,
             0x8f2ac0 => self.ctrl,
             0x8f2ac4 => {
@@ -89,6 +101,34 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
             _ => panic!("unexpected MMIO write {reg:x}"),
         }
         Ok(())
+    }
+}
+
+#[test]
+fn shutdown_waits_for_the_suspend_mailbox_and_a_real_riscv_halt() {
+    use nv_rs_core::gpu::gb20x_fsp::wait_for_shutdown;
+    let mut fsp = Fsp {
+        suspend_reads: 3,
+        cpu_control: 1 << 4,
+        ..Default::default()
+    };
+    let mut serviced = 0;
+    wait_for_shutdown(
+        &mut fsp,
+        true,
+        || {
+            serviced += 1;
+            Ok(())
+        },
+        || {},
+    )
+    .unwrap();
+    assert_eq!(serviced, 2);
+    for control in [1, u32::MAX, 0xbadf_4110] {
+        fsp.cpu_control = control;
+        assert!(
+            wait_for_shutdown(&mut fsp, false, || panic!("no suspend request"), || {}).is_err()
+        );
     }
 }
 

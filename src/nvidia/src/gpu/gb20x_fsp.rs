@@ -166,7 +166,7 @@ const CMD_HEAD: u32 = 0x008f_2c00;
 const CMD_TAIL: u32 = 0x008f_2c04;
 const MSG_HEAD: u32 = 0x008f_2c80;
 const MSG_TAIL: u32 = 0x008f_2c84;
-const FMC_ERROR: u32 = 0x0000_14dc; // NV_PBUS0_PRI_BASE + NV_PBUS_ZB_SW_SCRATCH(0x37)
+pub const FMC_ERROR: u32 = 0x0000_14dc; // NV_PBUS0_PRI_BASE + NV_PBUS_ZB_SW_SCRATCH(0x37)
 const INVALID: NvStatus = NvStatus(0x25);
 const TIMEOUT: NvStatus = NvStatus(0x65);
 
@@ -289,4 +289,30 @@ pub fn launch(
         sleep();
     }
     Err(TIMEOUT)
+}
+
+/// GSP-RM can request CPU work while suspending. ACR/FMC may keep using
+/// system memory after the suspend interrupt, until the RISC-V core halts.
+pub fn wait_for_shutdown(
+    io: &mut impl RegisterIo,
+    suspend_requested: bool,
+    mut process_message: impl FnMut() -> core::result::Result<(), NvStatus>,
+    mut sleep: impl FnMut(),
+) -> core::result::Result<(), NvStatus> {
+    use super::gsp_boot::riscv_reg::{NV_PGSP_FALCON_MAILBOX0, NV_PRISCV_RISCV_CPUCTL};
+    let readable = |v: u32| v & 0xffff_0000 != 0xbadf_0000;
+    if suspend_requested {
+        wait(io, &mut sleep, 5000, |io| {
+            let value = read(io, NV_PGSP_FALCON_MAILBOX0)?;
+            if readable(value) && value & 0x8000_0000 != 0 {
+                return Ok(true);
+            }
+            process_message()?;
+            Ok(false)
+        })?;
+    }
+    wait(io, &mut sleep, 5000, |io| {
+        let value = read(io, NV_PRISCV_RISCV_CPUCTL)?;
+        Ok(readable(value) && value & (1 << 4) != 0)
+    })
 }
