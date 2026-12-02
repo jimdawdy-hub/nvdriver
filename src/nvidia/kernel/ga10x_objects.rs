@@ -804,8 +804,11 @@ fn golden_run(
         gva[1] = 0x1_2500_0000;
     }
     let mut pb = crate::ga10x_mem::params(0x230)?;
-    let fail = |g: &Ga10xGpu, what: &'static [u8], st: u32| {
+    let fail = |g: &mut Ga10xGpu, what: &'static [u8], st: u32| {
         ga10x_gsp::error(g.pci, what, u64::from(st), 0, 0, 0);
+        if st == ST_NO_MEMORY {
+            g.log_golden_oom();
+        }
         Err(ga10x_gsp::EIO)
     };
     // client (NV0000_ALLOC_PARAMETERS: hClient, processID), device, subdevice, VA space

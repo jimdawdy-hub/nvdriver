@@ -836,6 +836,45 @@ pub const GB20X_R620_LOGS: [(u64, u64); 8] = [
 ];
 pub const GB20X_OOM_REPORT_SIZE: u64 = 16 * 1024;
 
+/// The first allocation failure published in R620's GSP_OOM_REPORT_SHARED.
+pub fn gb20x_oom_heap_sizes(report: &[u8]) -> Option<[u64; 4]> {
+    if rd32(report, 16).ok()? != 2
+        || rd64(report, 0).ok()? != 0xc0ff_ee00_0000_7903
+        || rd32(report, 8).ok()? != 1
+    {
+        return None;
+    }
+    Some([
+        rd64(report, 24).ok()?, // requested bytes
+        rd64(report, 32).ok()?, // heap size
+        rd64(report, 40).ok()?, // free bytes
+        rd64(report, 48).ok()?, // largest free block
+    ])
+}
+
+/// Read the packed site offset immediately before the last timestamp in a LibOS 3 ring.
+pub fn gb20x_last_log_site(
+    put: u64,
+    ring_bytes: u64,
+    task: u8,
+    mut read_word: impl FnMut(u64) -> Option<u64>,
+) -> Option<u32> {
+    if put < 2 || put == u64::MAX || ring_bytes < 24 || !ring_bytes.is_multiple_of(8) {
+        return None;
+    }
+    let slots = ring_bytes / 8 - 1;
+    let meta = read_word(8 * (1 + (put - 2) % slots))?;
+    let words = (meta >> 48) & 0xff;
+    if task == 0
+        || meta >> 56 != u64::from(task)
+        || !(2..=22.min(put).min(slots)).contains(&words)
+        || read_word(0)? != put
+    {
+        return None;
+    }
+    u32::try_from(meta & 0x0000_ffff_ffff_ffff).ok()
+}
+
 /// R620 kgspSetupLibosInitArgs: each log is contiguous, followed by RMARGS
 /// and the optional OOM report. The unused part of the argument page is zero.
 pub fn write_gb20x_libos_args(

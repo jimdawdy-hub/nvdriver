@@ -117,6 +117,12 @@ impl Ga10xGpu {
                 == Some(nv_rs_core::gpu::gsp_image::GspFwRelease::V620_73_04)
     }
 
+    pub(super) fn log_golden_oom(&mut self) {
+        if self.uses_gb20x_r620_73() {
+            unsafe { (*self.gsp).log_r620_resource_state() };
+        }
+    }
+
     /// Exact per-GPU `(main, pm, patch)` GR context buffer sizes matching 580.178.04
     /// `kgraphicsGetMainCtxBufferSize_IMPL` + `kgrctxAlloc{MainCtx,Pm,Patch}Buffer_IMPL`:
     /// `0x20800a32` (`gr_size[0]`, `gr_size[9]`, `gr_size[0x10]`), plus the per-subcontext header

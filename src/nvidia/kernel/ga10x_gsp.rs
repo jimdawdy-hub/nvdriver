@@ -2270,7 +2270,6 @@ impl Ga10xGsp {
     /// selectors, mailboxes, or log cursors. An all-ones cursor means DMA read failure.
     #[inline(never)]
     fn log_r620_firmware_state(&mut self) {
-        use nv_rs_core::gpu::gb20x_fsp::FMC_ERROR;
         if self.crash_report.live {
             self.note(
                 b"R620 CrashCat queue (DMA, bytes, first two words)\0",
@@ -2287,6 +2286,13 @@ impl Ga10xGsp {
             u64::from(self.frd(GSP, RV + 0x388)),
             u64::from(self.frd(GSP, 0x0f4)),
         );
+        self.log_r620_resource_state();
+    }
+
+    #[inline(never)]
+    pub(super) fn log_r620_resource_state(&mut self) {
+        use core::sync::atomic::{fence, Ordering};
+        use nv_rs_core::gpu::gb20x_fsp::FMC_ERROR;
         let mut oom = [0; 20];
         let (oom_state, oom_count) =
             if self.oom_report.live && self.oom_report.read(&mut self.dma, 0, &mut oom).is_ok() {
@@ -2304,6 +2310,22 @@ impl Ga10xGsp {
             u64::from(oom_state),
             u64::from(oom_count),
         );
+        if oom_state == 2 {
+            // The firmware publishes VALID after writing its first failure report.
+            fence(Ordering::Acquire);
+            let mut header = [0; 56];
+            if self.oom_report.read(&mut self.dma, 0, &mut header).is_ok() {
+                if let Some([requested, size, free, largest]) = fw::gb20x_oom_heap_sizes(&header) {
+                    self.note(
+                        b"R620 OOM bytes (requested, heap, free, largest block)\0",
+                        requested,
+                        size,
+                        free,
+                        largest,
+                    );
+                }
+            }
+        }
         let mut put = [u64::MAX; fw::GB20X_R620_LOGS.len()];
         for (dst, log) in put.iter_mut().zip(&self.logs) {
             let mut bytes = [0; 8];
@@ -2325,6 +2347,24 @@ impl Ga10xGsp {
             put[6],
             put[7],
         );
+        fence(Ordering::Acquire);
+        let [rm, kernel] = [(2, 3), (7, 1)].map(|(i, task)| {
+            let log = &self.logs[i];
+            fw::gb20x_last_log_site(put[i], fw::GB20X_R620_LOGS[i].1, task, |off| {
+                let mut word = [0; 8];
+                log.read(&mut self.dma, off, &mut word).ok()?;
+                Some(u64::from_le_bytes(word))
+            })
+        });
+        if rm.is_some() || kernel.is_some() {
+            self.note(
+                b"LibOS 3 last packed site (RM, KERNEL; -1 unavailable)\0",
+                rm.map_or(u64::MAX, u64::from),
+                kernel.map_or(u64::MAX, u64::from),
+                0,
+                0,
+            );
+        }
     }
 
     #[inline(never)]
