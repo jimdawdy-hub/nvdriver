@@ -18,6 +18,31 @@ use nv_rs_core::uvm::page_table::PageTableFormat;
 use nv_rs_core::uvm::va_space::Protection;
 
 #[test]
+fn uvm_owned_system_pages_use_the_architecture_memory_kind() {
+    for dma in [0x1_4321_0000, 0x1234_5678_9000] {
+        // R615 mem_pte_maker -> make_pte_hopper, with access counters at the HAL default.
+        for (prot, uncached, cached) in [
+            (Protection::ReadOnly, 0x66d, 0x665),
+            (Protection::ReadWrite, 0x64d, 0x645),
+            (Protection::ReadWriteAtomic, 0x60d, 0x605),
+        ] {
+            assert_eq!(
+                PageTableFormat::V3.uvm_sysmem_pte(dma, prot, false),
+                dma | uncached
+            );
+            assert_eq!(
+                PageTableFormat::V3.uvm_sysmem_pte(dma, prot, true),
+                dma | cached
+            );
+        }
+        assert_eq!(
+            PageTableFormat::V2.uvm_sysmem_pte(dma, Protection::ReadWriteAtomic, false),
+            (dma >> 4) | 0xd
+        );
+    }
+}
+
+#[test]
 fn gb206_directory_walk_preserves_high_va_and_leaf_address_bits() {
     let mmu = PageTableFormat::for_mmu(profile_for(0x1b, 6).unwrap().mmu_format).unwrap();
     assert_eq!(mmu.dir_shifts(), &[56, 47, 38, 29, 21]);
