@@ -212,7 +212,10 @@ pub fn launch(
     state: &mut BootState,
     mut sleep: impl FnMut(),
 ) -> core::result::Result<(), NvStatus> {
-    use super::gsp_boot::{poll_gh100_bcr_boot_done, riscv_reg::NV_PGSP_FALCON_HWCFG2};
+    use super::gsp_boot::{
+        poll_gh100_bcr_boot_done,
+        riscv_reg::{NV_PGSP_FALCON_HWCFG2, NV_PGSP_FALCON_MAILBOX0},
+    };
     if *state != BootState::Idle
         || packet.len() != COT_PACKET_BYTES
         || super::ga10x_gsp::rd64(packet, 860).ok() != Some(args_dma)
@@ -286,8 +289,8 @@ pub fn launch(
     })?;
     for _ in 0..5000 {
         if poll_gh100_bcr_boot_done(io, args_dma)? {
-            if read(io, FMC_ERROR)? != 0 {
-                return Err(INVALID);
+            if read(io, FMC_ERROR)? != 0 || read(io, NV_PGSP_FALCON_MAILBOX0)? != 0 {
+                return Err(NvStatus(0x55)); // NV_ERR_NOT_READY
             }
             *state = BootState::Booted;
             return Ok(());

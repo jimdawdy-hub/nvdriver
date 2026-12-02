@@ -2087,10 +2087,10 @@ impl Ga10xGsp {
                 return Err(EIO);
             }
         }
-        self.running = true;
         if let Some(release) = self.r620_gb20x_release() {
             self.init_gmc(release)?;
         } else {
+            self.running = true;
             self.wait_legacy_init(t0)?;
         }
         // the VBIOS copy is no longer needed (FWSEC-SB is built)

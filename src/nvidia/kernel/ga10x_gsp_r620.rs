@@ -418,6 +418,7 @@ impl Ga10xGsp {
     #[inline(never)]
     pub(super) fn init_gmc(&mut self, release: GspFwRelease) -> Result<(), i32> {
         self.link_r620_status()?;
+        self.running = true;
         let mut pci = PciInfo::default();
         if unsafe { nv_rs_ga10x_pci_info(self.pci, &mut pci) } != 0 {
             return Err(ENODEV);
