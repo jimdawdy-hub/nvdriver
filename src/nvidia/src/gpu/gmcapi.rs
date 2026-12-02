@@ -836,6 +836,9 @@ pub fn parse_message(bytes: &[u8]) -> Result<Received<'_>> {
         return Err(Error::Truncated);
     }
     let command = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+    if command & !(COMMAND_ID_MASK | COMMAND_FLAG_RESPONSE) != 0 {
+        return Err(Error::Unsupported);
+    }
     let size = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
     let mut seq = [0u8; 8];
     seq.copy_from_slice(&bytes[8..16]);
@@ -854,6 +857,14 @@ pub fn parse_message(bytes: &[u8]) -> Result<Received<'_>> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn invalid_command_flags_cannot_match_a_boot_reply() {
+        let mut bytes = [0u8; HEADER_BYTES];
+        bytes[0..4]
+            .copy_from_slice(&(CMD_GSP_INIT | COMMAND_FLAG_RESPONSE | (1 << 31)).to_le_bytes());
+        assert!(parse_message(&bytes).is_err());
+    }
 
     #[test]
     fn runtime_system_info_preserves_pcie_state_and_switches_peer_registry() {

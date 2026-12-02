@@ -1266,16 +1266,19 @@ impl Ga10xGsp {
             if left == 0 {
                 // which side stalled: GSP-RM not consuming commands, or replies not arriving
                 let q = self.queues;
-                let cmd_r = u64::from(self.shm.rd32(&self.dma, q.cmdq_read_ptr()));
-                let cmd_w = u64::from(self.shm.rd32(&self.dma, q.cmdq_write_ptr()));
-                let msg_r = u64::from(self.shm.rd32(&self.dma, q.msgq_read_ptr()));
-                let msg_w = u64::from(self.shm.rd32(&self.dma, q.msgq_write_ptr()));
+                let (cmd, msg) = if self.r620_gb20x_release().is_some() {
+                    self.r620_cursors()
+                } else {
+                    let rd = |off| u64::from(self.shm.rd32(&self.dma, off));
+                    (rd(q.cmdq_read_ptr()) << 32 | rd(q.cmdq_write_ptr()),
+                     rd(q.msgq_read_ptr()) << 32 | rd(q.msgq_write_ptr()))
+                };
                 self.error(
                     b"rpc timeout (fn, seq, cmdq r|w, msgq r|w)\0",
                     u64::from(function),
                     u64::from(seq),
-                    (cmd_r << 32) | cmd_w,
-                    (msg_r << 32) | msg_w,
+                    cmd,
+                    msg,
                 );
                 self.dump(b"rpc timeout regs\0");
                 self.mark_stale(function, seq);
