@@ -1593,6 +1593,20 @@ pub struct ChannelSubmission {
     pub clear_token: u32,
 }
 
+/// GB202-class and Rubin usermode doorbells require RUNLIST_DOORBELL_ENABLE in bit 30.
+pub fn usermode_work_submit_token(
+    family: super::chip_arch::ArchFamily,
+    runlist: u32,
+    chid: u32,
+) -> Option<u32> {
+    use super::chip_arch::ArchFamily;
+    if runlist > 0x7f || chid > 0xfff {
+        return None;
+    }
+    let enable = matches!(family, ArchFamily::Blackwell2 | ArchFamily::Rubin);
+    Some((u32::from(enable) << 30) | (runlist << 16) | chid)
+}
+
 impl FifoEngineInfo {
     pub fn submission(
         self,
@@ -1601,10 +1615,10 @@ impl FifoEngineInfo {
         bar0_bytes: u64,
     ) -> Option<ChannelSubmission> {
         use super::chip_arch::ArchFamily;
-        if self.runlist > 0x7f || chid > 0xfff || self.chram_pri == 0 {
+        if self.chram_pri == 0 {
             return None;
         }
-        let clear_token = self.runlist << 16 | chid;
+        let clear_token = usermode_work_submit_token(family, self.runlist, chid)?;
         let (doorbell, token) = match family {
             ArchFamily::Hopper | ArchFamily::Blackwell1 | ArchFamily::Blackwell2 => {
                 (0xb8_0000 + 0x3_0090, clear_token)
