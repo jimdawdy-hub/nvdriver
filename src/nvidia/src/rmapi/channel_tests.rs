@@ -351,6 +351,7 @@ impl Engine for RecordingEngine {
 /// channel code stores through a kernel mapping is kept.
 #[derive(Default)]
 pub(super) struct TestOs {
+    map_access: u32,
     tokens: u64,
     pub stored: BTreeMap<(OsToken, u64), Vec<u8>>,
 }
@@ -407,15 +408,31 @@ impl OsMemory for TestOs {
     fn map_video(&mut self, _: u32, _: u64, _: u64, _: i32) -> Result<u64, NvStatus> {
         Err(status::NO_MEMORY)
     }
+    fn has_usermode_bar1(&self, gpu: u32) -> bool {
+        gpu == GPU
+    }
+    fn map_usermode_bar1(
+        &mut self,
+        gpu: u32,
+        offset: u64,
+        _: u64,
+        protection: u32,
+        fd: i32,
+    ) -> Result<u64, NvStatus> {
+        self.map_access = protection;
+        assert_eq!((gpu, fd), (GPU, 5));
+        Ok(0x70fff0000 + offset)
+    }
     fn unmap_video(&mut self, _: u32, _: u64) {}
     fn map_register(
         &mut self,
         _: u32,
         offset: u64,
         _length: u64,
-        _write_only: bool,
+        protection: u32,
         _descriptor: i32,
     ) -> Result<u64, NvStatus> {
+        self.map_access = protection;
         Ok(0xec00_0000 + offset)
     }
     fn kernel_write(&mut self, _: u32, pages: OsToken, offset: u64, bytes: &[u8]) -> NvStatus {
@@ -3532,6 +3549,44 @@ fn gb206_usermode_default_maps_only_the_device_register_window() {
     }
 }
 
+#[test]
+fn gb206_usermode_bar1_reports_and_maps_a_bounded_uncached_doorbell() {
+    let mut world = World::new();
+    *world.node.gpus.facts_mut(GPU).unwrap() = GpuFacts::new(0x1b60_00a1, 0x2d04_10de, 0, 0xa1);
+    let usermode = 0x5c00_0086;
+    assert_eq!(world.alloc(SUBDEVICE, usermode, 0xc661, &[1, 0]).0, 0);
+    let mut query = [0; 12];
+    put(&mut query, 0, usermode);
+    let (result, reply) = world.control(world.client, memory::CMD_ADDR_SPACE_TYPE, &query);
+    assert_eq!((result, word(&reply, 8)), (0, memory::ADDR_SPACE_FBMEM));
+    let mut map = [0u8; 0x38];
+    put(&mut map, 0, world.client);
+    put(&mut map, 4, SUBDEVICE);
+    put(&mut map, 8, usermode);
+    map[16..24].copy_from_slice(&4096u64.to_le_bytes());
+    map[24..32].copy_from_slice(&4096u64.to_le_bytes());
+    put(&mut map, 44, 0x80002);
+    put(&mut map, 48, 5);
+    let who = world.who;
+    let (rc, reply, _) = world.call(&who, escape::RM_MAP_MEMORY, true, &map, &[], &mut []);
+    assert_eq!(
+        (rc, word(&reply, 40), word(&reply, 44)),
+        (0, 0, 0x0089_0002)
+    );
+    assert_eq!(
+        u64::from_le_bytes(reply[32..40].try_into().unwrap()),
+        0x70ff_f1000
+    );
+    assert_eq!(world.os.map_access, 2);
+    for (flags, expected) in [(0x80001, 1), (0x80000, 3)] {
+        put(&mut map, 44, flags);
+        let (_, reply, _) = world.call(&who, escape::RM_MAP_MEMORY, true, &map, &[], &mut []);
+        assert_eq!((word(&reply, 40), world.os.map_access), (0, expected));
+    }
+    map[16..24].copy_from_slice(&65536u64.to_le_bytes());
+    let (_, reply, _) = world.call(&who, escape::RM_MAP_MEMORY, true, &map, &[], &mut []);
+    assert_eq!(word(&reply, 40), status::INVALID_BASE.0);
+}
 #[test]
 fn register_windows_usermode_and_subdevice_master() {
     let mut world = World::new();

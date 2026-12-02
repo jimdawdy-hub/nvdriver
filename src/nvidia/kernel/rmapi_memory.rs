@@ -56,7 +56,7 @@ unsafe extern "C" {
         gpu_id: u32,
         offset: u64,
         length: u64,
-        write_only: bool,
+        protection: u32,
         descriptor: i32,
         address: *mut u64,
     ) -> u32;
@@ -64,6 +64,8 @@ unsafe extern "C" {
         gpu_id: u32,
         offset: u64,
         length: u64,
+        protection: u32,
+        caching: u32,
         descriptor: i32,
         address: *mut u64,
     ) -> u32;
@@ -208,16 +210,59 @@ impl OsMemory for KernelOs {
         length: u64,
         descriptor: i32,
     ) -> Result<u64, NvStatus> {
-        let mut address = 0u64;
         #[cfg(not(nv_rs_edu_guest))]
-        let bar1_offset = offset.wrapping_add(super::bar1_identity_base(gpu));
-        #[cfg(nv_rs_edu_guest)]
         let bar1_offset = {
-            let _ = gpu;
+            if let Some(g) = crate::ga10x::get(gpu) {
+                if offset
+                    .checked_add(length)
+                    .is_none_or(|end| end > g.mem.bar1_mapped)
+                {
+                    return Err(status::INVALID_LIMIT);
+                }
+            }
             offset
+                .checked_add(super::bar1_identity_base(gpu))
+                .ok_or(status::INVALID_BASE)?
         };
+        #[cfg(nv_rs_edu_guest)]
+        let bar1_offset = offset;
+        let mut address = 0;
         match unsafe {
-            nv_rs_rmapi_os_map_video(gpu, bar1_offset, length, descriptor, &mut address)
+            nv_rs_rmapi_os_map_video(gpu, bar1_offset, length, 3, 2, descriptor, &mut address)
+        } {
+            0 => Ok(address),
+            error => Err(NvStatus(error)),
+        }
+    }
+
+    #[cfg(not(nv_rs_edu_guest))]
+    fn has_usermode_bar1(&self, gpu: u32) -> bool {
+        crate::ga10x::get(gpu)
+            .and_then(|g| g.mem.usermode_bar1_base())
+            .is_some()
+    }
+
+    #[cfg(not(nv_rs_edu_guest))]
+    fn map_usermode_bar1(
+        &mut self,
+        gpu: u32,
+        offset: u64,
+        length: u64,
+        protection: u32,
+        descriptor: i32,
+    ) -> Result<u64, NvStatus> {
+        nv_rs_core::rmapi::memory::map_range(
+            nv_rs_core::uvm::page_table::GB206_VF_BYTES,
+            offset,
+            length,
+        )?;
+        let base = crate::ga10x::get(gpu)
+            .and_then(|g| g.mem.usermode_bar1_base())
+            .ok_or(status::NOT_SUPPORTED)?;
+        let start = base.checked_add(offset).ok_or(status::INVALID_BASE)?;
+        let mut address = 0;
+        match unsafe {
+            nv_rs_rmapi_os_map_video(gpu, start, length, protection, 1, descriptor, &mut address)
         } {
             0 => Ok(address),
             error => Err(NvStatus(error)),
@@ -230,13 +275,13 @@ impl OsMemory for KernelOs {
         gpu: u32,
         offset: u64,
         length: u64,
-        write_only: bool,
+        protection: u32,
         descriptor: i32,
     ) -> Result<u64, NvStatus> {
         let mut address = 0u64;
         // SAFETY: out pointer is a live local; node mutex is held.
         match unsafe {
-            nv_rs_rmapi_os_map_register(gpu, offset, length, write_only, descriptor, &mut address)
+            nv_rs_rmapi_os_map_register(gpu, offset, length, protection, descriptor, &mut address)
         } {
             0 => Ok(address),
             error => Err(NvStatus(error)),

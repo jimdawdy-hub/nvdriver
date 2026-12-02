@@ -24,6 +24,7 @@
 #include <linux/slab.h>
 #include <linux/uaccess.h>
 #include <linux/workqueue.h>
+#include <linux/overflow.h>
 #include <linux/version.h>
 #include <linux/vmalloc.h>
 #ifdef CONFIG_COMPAT
@@ -524,9 +525,9 @@ u32 nv_rs_rmapi_os_user_map(u64 token, u64 page_index, u32 page_offset, u64 *add
 u32 nv_rs_rmapi_os_match_offset(u64 token, u64 address, u64 *page_index);
 u32 nv_rs_rmapi_os_add_context(s32 descriptor, u32 protection, u64 token, u64 page_index,
                                u32 caching);
-u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, bool write_only, s32 descriptor,
+u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, u32 protection, s32 descriptor,
                                 u64 *address);
-u32 nv_rs_rmapi_os_map_video(u32 gpu_id, u64 offset, u64 length, s32 descriptor, u64 *address);
+u32 nv_rs_rmapi_os_map_video(u32 gpu_id, u64 offset, u64 length, u32 protection, u32 caching, s32 descriptor, u64 *address);
 u32 nv_rs_rmapi_os_kernel_write(u64 token, u64 offset, const u8 *bytes, size_t length);
 u32 nv_rs_rmapi_os_page_phys(u64 token, u64 page_index, u64 *phys);
 u32 nv_rs_rmapi_os_page_dma(u32 gpu_id, u64 token, u64 page_index, u64 *dma_out);
@@ -1059,14 +1060,14 @@ u32 nv_rs_rmapi_os_add_context(s32 descriptor, u32 protection, u64 token, u64 pa
 
 /* Attaches a BAR0 IO mapping context (0xc361 VOLTA_USERMODE_A or 0x90e6
  * GF100_SUBDEVICE_MASTER) to a device-node file and returns BAR0 + offset. */
-u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, bool write_only, s32 descriptor,
+u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, u32 protection, s32 descriptor,
                                 u64 *address)
 {
     struct file *target;
     struct nv_rs_rmapi_file *context;
     u64 io_phys = 0;
     u32 status = 0;
-    if (!address || !length || ((offset | length) & ~PAGE_MASK))
+    if (!address || !length || protection < 1 || protection > 3 || ((offset | length) & ~PAGE_MASK))
         return NV_RS_STATUS_INVALID_ARGUMENT;
     target = fget(descriptor);
     if (!target)
@@ -1082,7 +1083,7 @@ u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, bool write_o
         int rc;
         mutex_lock(&nv_rs_rmapi_alloc_lock);
         rc = nv_rs_file_map_insert_io(context->owner, io_phys, length,
-                                      write_only ? 2 : 1, 6);
+                                      protection, 6);
         mutex_unlock(&nv_rs_rmapi_alloc_lock);
         if (rc == 0)
             *address = io_phys;
@@ -1099,18 +1100,19 @@ u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, bool write_o
  * device-node file and returns BAR1 + offset. Sub-page lengths/offsets (e.g. 0x200-byte
  * Volta USERD) are rounded to enclosing pages for remap_pfn_range while returning the exact
  * BAR1 physical offset to the caller. */
-u32 nv_rs_rmapi_os_map_video(u32 gpu_id, u64 offset, u64 length, s32 descriptor, u64 *address)
+u32 nv_rs_rmapi_os_map_video(u32 gpu_id, u64 offset, u64 length, u32 protection, u32 caching, s32 descriptor, u64 *address)
 {
     struct file *target;
     struct nv_rs_rmapi_file *context;
     u64 aligned_off, aligned_len, io_phys = 0, user_addr = 0;
     u32 status = 0;
-    if (!address || !length)
+    if (!address || !length || protection < 1 || protection > 3 || (caching != 1 && caching != 2))
         return NV_RS_STATUS_INVALID_ARGUMENT;
     aligned_off = offset & PAGE_MASK;
-    aligned_len = PAGE_ALIGN((offset & ~PAGE_MASK) + length);
-    if (!aligned_len)
+    if (check_add_overflow(offset & ~PAGE_MASK, length, &aligned_len) ||
+        aligned_len > U64_MAX - (PAGE_SIZE - 1))
         return NV_RS_STATUS_INVALID_ARGUMENT;
+    aligned_len = PAGE_ALIGN(aligned_len);
     target = fget(descriptor);
     if (!target)
         return NV_RS_STATUS_INVALID_ARGUMENT;
@@ -1125,7 +1127,8 @@ u32 nv_rs_rmapi_os_map_video(u32 gpu_id, u64 offset, u64 length, s32 descriptor,
     } else {
         int rc;
         mutex_lock(&nv_rs_rmapi_alloc_lock);
-        rc = nv_rs_file_map_insert_io(context->owner, io_phys, aligned_len, 3, 2);
+        rc = nv_rs_file_map_insert_io(context->owner, io_phys, aligned_len,
+                                      protection, caching);
         mutex_unlock(&nv_rs_rmapi_alloc_lock);
         if (rc == 0)
             *address = user_addr;
@@ -1689,10 +1692,11 @@ static int nv_rs_rmapi_mmap(struct file *file, struct vm_area_struct *vma)
         spin_unlock_irqrestore(&nv_rs_rmapi_gpu_dev_lock, flags);
         if (!pci && !pdev)
             return -ENODEV;
-        if (!(mapping.protection & 2)) {
+        if (!(mapping.protection & 2))
             nv_rs_vm_flags_clear(vma, VM_WRITE | VM_MAYWRITE);
-            vma->vm_page_prot = vm_get_page_prot(vma->vm_flags);
-        }
+        if (!(mapping.protection & 1))
+            nv_rs_vm_flags_clear(vma, VM_READ | VM_MAYREAD);
+        vma->vm_page_prot = vm_get_page_prot(vma->vm_flags);
         if (mapping.caching == 2)
             vma->vm_page_prot = pgprot_writecombine(vma->vm_page_prot);
         else

@@ -4154,7 +4154,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         object: &ObjectRef,
         offset: u64,
         bytes: u64,
-        write_only: bool,
+        protection: u32,
     ) -> NvStatus {
         let Some(device) = self.device_above(object) else {
             return status::INVALID_OBJECT_PARENT;
@@ -4180,7 +4180,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 backing: Backing::Register {
                     offset,
                     bytes,
-                    write_only,
+                    protection,
                 },
                 p2p: 0,
                 duped: false,
@@ -4211,9 +4211,23 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             };
         }
         if bar1 {
-            return status::NOT_SUPPORTED;
+            if !self.os.has_usermode_bar1(device.gpu_id) {
+                return status::NOT_SUPPORTED;
+            }
+            return self.memory_entry(
+                object,
+                memory::Object {
+                    client: object.client,
+                    handle: object.handle,
+                    gpu: device.gpu_id,
+                    size: crate::uvm::page_table::GB206_VF_BYTES,
+                    backing: Backing::UsermodeBar1,
+                    p2p: 0,
+                    duped: false,
+                },
+            );
         }
-        self.register_window(object, 0xbb_0000, 0x1_0000, true)
+        self.register_window(object, 0xbb_0000, 0x1_0000, 3)
     }
 
     /// 0x40 (`memory::video`): frames of the GPU's physical memory allocator.
@@ -4501,7 +4515,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 .find(client, handle)
                 .map(|object| object.backing)
             {
-                Some(Backing::Video { .. }) => memory::ADDR_SPACE_FBMEM,
+                Some(Backing::Video { .. } | Backing::UsermodeBar1) => memory::ADDR_SPACE_FBMEM,
                 Some(Backing::Register { .. }) => memory::ADDR_SPACE_REGMEM,
                 Some(Backing::System { .. } | Backing::UserPages { .. }) => {
                     memory::ADDR_SPACE_SYSMEM
@@ -5029,9 +5043,9 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             memory::CLASS_SYSTEM => self.system_memory(object, params),
             memory::CLASS_VIRTUAL => self.virtual_memory(object, params),
             memory::CLASS_OS_DESCRIPTOR => self.os_descriptor_memory(object, params, scope),
-            memory::CLASS_USERMODE => self.register_window(object, 0x81_0000, 0x1_0000, true),
+            memory::CLASS_USERMODE => self.register_window(object, 0x81_0000, 0x1_0000, 2),
             // Turing / Ampere usermode window (`NV_VIRTUAL_FUNCTION + 0x30000`).
-            0xc461 | 0xc561 => self.register_window(object, 0xbb_0000, 0x1_0000, true),
+            0xc461 | 0xc561 => self.register_window(object, 0xbb_0000, 0x1_0000, 2),
             0xc661 => self.hopper_usermode(object, params),
             // `RM_USER_SHARED_DATA` (`0xde`): 16 KiB shared-data sysmem buffer.
             0xde => {
@@ -5041,7 +5055,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 put(&mut synth, 64, 0x4000);
                 self.system_memory(object, &mut synth)
             }
-            memory::CLASS_SUBDEVICE_MASTER => self.register_window(object, 0, 0x1000, false),
+            memory::CLASS_SUBDEVICE_MASTER => self.register_window(object, 0, 0x1000, 1),
             channel::CLASS_GROUP => self.channel_group(object, params, scope),
             channel::CLASS_SHARE => self.context_share(object, params),
             channel::CLASS_CHANNEL
@@ -5165,7 +5179,9 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 .drop_mappings(object.client, object.handle, |mapping| {
                     match memory.backing {
                         Backing::System { pages, .. } => os.user_unmap(pages, mapping.address),
-                        Backing::Video { .. } => os.unmap_video(memory.gpu, mapping.address),
+                        Backing::Video { .. } | Backing::UsermodeBar1 => {
+                            os.unmap_video(memory.gpu, mapping.address)
+                        }
                         Backing::Register { .. } => os.unmap_register(memory.gpu, mapping.address),
                         _ => {}
                     }
@@ -5382,7 +5398,9 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     8 => 0, // ATTRS2
                     9 => match mem.backing {
                         Backing::Video { .. } => 2, // ADDR_SPACE_FBMEM
-                        Backing::System { .. } | Backing::UserPages { .. } => 1, // ADDR_SPACE_SYSMEM
+                        Backing::System { .. }
+                        | Backing::UserPages { .. }
+                        | Backing::UsermodeBar1 => 1, // underlying ADDR_SYSMEM
                         _ => 0,
                     },
                     _ => return status::INVALID_ARGUMENT,

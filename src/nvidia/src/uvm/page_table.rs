@@ -5,6 +5,9 @@ use crate::uvm::mmu_v3::Aperture;
 use crate::uvm::va_space::Protection;
 use crate::uvm::{mmu_v2, mmu_v3};
 
+/// Size of the unprivileged NV_VIRTUAL_FUNCTION window used by GB206 USERMODE.
+pub const GB206_VF_BYTES: u64 = 0x10000;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum PageTableFormat {
@@ -153,6 +156,55 @@ impl PageTableFormat {
                 self.directory(base + ((i + 1) << 12), true),
             );
         }
+    }
+
+    /// Replace the last 64 KiB of a GB206 BAR1 identity map with the public VF
+    /// message window (kfifoConstructUsermodeMemdescs_GH100). The extra 4 KiB
+    /// table follows the identity directories. Returns the remaining VRAM extent.
+    pub fn write_gb206_bar1_doorbell(
+        self,
+        base: u64,
+        len: u64,
+        directories: u64,
+        mut write: impl FnMut(u64, u64),
+    ) -> Option<u64> {
+        if self != Self::V3
+            || base & 4095 != 0
+            || crate::gpu::ga10x_gsp::bar1_layout(len, len) != Some((len, directories))
+        {
+            return None;
+        }
+        let pd0 = base.checked_add(3 * 4096)?;
+        let small = pd0.checked_add(directories.checked_mul(4096)?)?;
+        small.checked_add(4096)?;
+        let last = pd0 + 16 * ((len >> 21) - 1);
+        let doorbell = len - GB206_VF_BYTES;
+        for page in 0..512 {
+            let va = len - (2 << 20) + page * 4096;
+            let pte = if va < doorbell {
+                self.pte(
+                    va,
+                    Aperture::Video,
+                    Protection::ReadWriteAtomic,
+                    true,
+                    mmu_v3::PTE_KIND_PITCH,
+                )?
+            } else {
+                // These are hardware messages at fixed unprivileged VF offsets.
+                self.pte(
+                    0x30000 + (va - doorbell),
+                    Aperture::SystemCoherent,
+                    Protection::ReadWriteAtomic,
+                    false,
+                    mmu_v3::PTE_KIND_SMSKED_MESSAGE,
+                )?
+            };
+            write(small + 8 * page, pte);
+        }
+        let [big, small] = mmu_v3::make_dual_pde(None, Some((small, true)), true);
+        write(last, big);
+        write(last + 8, small);
+        Some(doorbell)
     }
 
     pub const fn sked_pte(self) -> u64 {
