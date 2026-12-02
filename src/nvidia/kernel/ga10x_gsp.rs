@@ -2180,7 +2180,15 @@ impl Ga10xGsp {
                 .alloc_into(&mut self.dma, fsp::ARG_BYTES as u64)?;
             let mut packet = Bytes::zeroed(fsp::COT_PACKET_BYTES)?;
             let args = &mut packet.get()[..fsp::ARG_BYTES];
-            fsp::boot_arguments(args, self.wpr_meta.addr(), self.libos.addr()).map_err(fw_errno)?;
+            // Both DmaBufs are backed by dma_alloc_coherent. FMC must snoop
+            // the CPU writes to the LibOS page just as it does for WPR metadata.
+            fsp::boot_arguments(
+                args,
+                self.wpr_meta.addr(),
+                self.libos.addr(),
+                fsp::SysmemDmaTarget::Coherent,
+            )
+            .map_err(fw_errno)?;
             self.fmc_args.write(&mut self.dma, 0, args)?;
             fmc.boot_packet(
                 packet.get(),
