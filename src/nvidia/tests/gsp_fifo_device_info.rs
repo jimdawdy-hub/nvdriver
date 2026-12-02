@@ -2,6 +2,28 @@ use nv_rs_core::gpu::ga10x_gsp::{FifoDeviceTable, FifoEngineInfo};
 use nv_rs_core::gpu::gsp_rpc::GspAbiVersion;
 
 #[test]
+fn gb206_lists_its_firmware_reported_copy_engines() {
+    use nv_rs_core::gpu::ga10x_gsp::StaticInfo;
+
+    let mut info = StaticInfo::default();
+    // Both stock cards report COPY0, COPY4, COPY7 and allocate channel groups for COPY4 and COPY7.
+    info.engine_caps[0] = (1 << 9) | (1 << 13) | (1 << 16);
+    let ce_mask = |info: &StaticInfo, chip, copy4_runlist| {
+        (0..10).fold(0, |mask, i| {
+            mask | (u32::from(info.user_engine_exposed(chip, 9 + i, copy4_runlist)) << i)
+        })
+    };
+    assert_eq!(ce_mask(&info, 0x1b6, true), 0x91);
+    assert_eq!(ce_mask(&info, 0x1b6, false), 0x81);
+    assert_eq!(ce_mask(&info, 0x172, true), 0x81);
+    info.engine_caps[0] &= !(1 << 13);
+    assert_eq!(ce_mask(&info, 0x1b6, true), 0x81);
+    info.engine_caps[1] |= 1 << (0x26 - 32);
+    assert!(!info.user_engine_exposed(0x1b6, 0x26, true));
+    assert!(!info.user_engine_exposed(0x1b6, 96, true));
+}
+
+#[test]
 fn fifo_device_table_reads_second_engine_using_firmware_record_size() {
     for (abi, stride) in [(GspAbiVersion::R580, 100), (GspAbiVersion::R620, 108)] {
         let table = FifoDeviceTable::for_abi(abi);
