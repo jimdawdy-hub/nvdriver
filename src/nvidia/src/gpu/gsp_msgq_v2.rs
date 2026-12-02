@@ -91,6 +91,18 @@ pub fn write_rm_args(
     wr64(args, 160, ucodes_size)
 }
 
+/// GSP_ARGUMENTS_CACHED.rmStateMonitorBufferArgs is an optional contiguous 4 KiB page.
+pub fn write_rm_state_monitor(args: &mut [u8], dma: Option<u64>) -> Result<()> {
+    let region = args.get_mut(136..152).ok_or(Error::Truncated)?;
+    let (address, size) = match dma {
+        Some(address) if address & (PAGE as u64 - 1) != 0 => return Err(Error::BadLayout),
+        Some(address) => (address, PAGE as u64),
+        None => (0, 0),
+    };
+    wr64(region, 0, address)?;
+    wr64(region, 8, size)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StatusQueue {
     pub first: u32,

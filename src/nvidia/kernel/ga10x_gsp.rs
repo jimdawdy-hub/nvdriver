@@ -460,6 +460,7 @@ pub(crate) struct Ga10xGsp {
     libos: DmaBuf,
     logs: [DmaBuf; fw::GB20X_R620_LOGS.len()],
     oom_report: DmaBuf,
+    rm_state_monitor: DmaBuf,
     rmargs: DmaBuf,
     shm: DmaBuf,
     /// Persistent 4 KiB coherent DMA page programmed into `NV_PFB_NISO_FLUSH_SYSMEM_ADDR(_HI)`
@@ -1101,6 +1102,16 @@ impl Ga10xGsp {
         let args = unsafe { core::slice::from_raw_parts_mut(self.elem, GSP_PAGE as usize) };
         fw::write_gb20x_libos_args(args, &log_dma, self.rmargs.addr(), oom).map_err(fw_errno)?;
         self.libos.write(&mut self.dma, 0, args)?;
+        if self.boot_id.implementation == 6 {
+            // GB206 has no TDISP. kgspAllocRmStateMonitorBuffer uses a zeroed system page.
+            // The optional monitor stays owned by the GSP until shutdown, like RMARGS.
+            match self.rm_state_monitor.alloc_into(&mut self.dma, GSP_PAGE) {
+                Ok(()) => self.note(b"R620 RM state monitor (DMA, bytes)\0",
+                                    self.rm_state_monitor.addr(), GSP_PAGE, 0, 0),
+                Err(e) => self.note(b"R620 RM state monitor unavailable (errno)\0",
+                                    i64::from(e) as u64, 0, 0, 0),
+            }
+        }
         self.init_r620_queues()
     }
 
@@ -2459,6 +2470,7 @@ impl Ga10xGsp {
             &mut self.wpr_meta,
             &mut self.libos,
             &mut self.oom_report,
+            &mut self.rm_state_monitor,
             &mut self.rmargs,
             &mut self.shm,
             &mut self.sysmem_flush,

@@ -108,6 +108,11 @@ impl Ga10xGsp {
             self.ucodes_len,
         )
         .map_err(fw_errno)?;
+        msgq_v2::write_rm_state_monitor(
+            rmargs,
+            self.rm_state_monitor.live.then(|| self.rm_state_monitor.addr()),
+        )
+        .map_err(fw_errno)?;
         self.rmargs.write(&mut self.dma, 0, rmargs)?;
         self.check_r620_boot_dma()?;
         self.r620_queue = QueueState {
