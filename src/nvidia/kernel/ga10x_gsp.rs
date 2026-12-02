@@ -415,7 +415,8 @@ pub(crate) struct Ga10xGsp {
     image_len: u64,
     wpr_meta: DmaBuf,
     libos: DmaBuf,
-    logs: [DmaBuf; 3],
+    logs: [DmaBuf; fw::GB20X_R620_LOGS.len()],
+    oom_report: DmaBuf,
     rmargs: DmaBuf,
     shm: DmaBuf,
     /// Persistent 4 KiB coherent DMA page programmed into `NV_PFB_NISO_FLUSH_SYSMEM_ADDR(_HI)`
@@ -1001,6 +1002,10 @@ impl Ga10xGsp {
     #[inline(never)]
     fn libos_init(&mut self) -> Result<(), i32> {
         self.libos.alloc_into(&mut self.dma, GSP_PAGE)?;
+        self.queues = fw::Queues::new(QUEUE_BYTES);
+        if self.r620_gb20x_release().is_some() {
+            return self.libos_init_r620();
+        }
         let names: [&[u8]; 3] = [b"LOGINIT", b"LOGINTR", b"LOGRM"];
         let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
         let args = &mut elem[..GSP_PAGE as usize];
@@ -1020,14 +1025,7 @@ impl Ga10xGsp {
             fw::write_log_ptes(ptes, log_dma, fw::LIBOS_LOG_BYTES).map_err(fw_errno)?;
             self.logs[i].write(&mut self.dma, 0, ptes)?;
         }
-        self.queues = fw::Queues::new(QUEUE_BYTES);
-        let r620 = self.r620_gb20x_release().is_some();
-        let total = if r620 {
-            msgq_v2::TOTAL_BYTES as u64
-        } else {
-            self.queues.total_bytes()
-        };
-        self.shm.alloc_into(&mut self.dma, total)?;
+        self.shm.alloc_into(&mut self.dma, self.queues.total_bytes())?;
         self.rmargs.alloc_into(&mut self.dma, GSP_PAGE)?;
         fw::write_libos_arg(
             args,
@@ -1038,9 +1036,6 @@ impl Ga10xGsp {
         )
         .map_err(fw_errno)?;
         self.libos.write(&mut self.dma, 0, args)?;
-        if r620 {
-            return self.init_r620_queues();
-        }
         // the PTE array and the command queue header (the first 2 pages of the shared memory)
         let q = self.queues;
         let head = &mut elem[..(q.cmdq + GSP_PAGE) as usize];
@@ -1060,6 +1055,37 @@ impl Ga10xGsp {
             u64::from(q.count),
         );
         Ok(())
+    }
+
+    #[inline(never)]
+    fn libos_init_r620(&mut self) -> Result<(), i32> {
+        let mut log_dma = [0; fw::GB20X_R620_LOGS.len()];
+        for (i, &(_, size)) in fw::GB20X_R620_LOGS.iter().enumerate() {
+            let log = &mut self.logs[i];
+            log.alloc_into(&mut self.dma, size)?;
+            let addr = log.addr();
+            log_dma[i] = addr;
+            // _setupLogBufferBaremetal stores the buffer's own GPA after the
+            // put pointer. dma_alloc_coherent supplied a zeroed buffer.
+            log.write(&mut self.dma, 8, &addr.to_le_bytes())?;
+        }
+        self.rmargs.alloc_into(&mut self.dma, GSP_PAGE)?;
+        self.shm
+            .alloc_into(&mut self.dma, msgq_v2::TOTAL_BYTES as u64)?;
+        let oom = match self
+            .oom_report
+            .alloc_into(&mut self.dma, fw::GB20X_OOM_REPORT_SIZE)
+        {
+            Ok(()) => Some(self.oom_report.addr()),
+            Err(e) => {
+                self.note(b"LibOS OOM report unavailable (error)\0", e as u64, 0, 0, 0);
+                None
+            }
+        };
+        let args = unsafe { core::slice::from_raw_parts_mut(self.elem, GSP_PAGE as usize) };
+        fw::write_gb20x_libos_args(args, &log_dma, self.rmargs.addr(), oom).map_err(fw_errno)?;
+        self.libos.write(&mut self.dma, 0, args)?;
+        self.init_r620_queues()
     }
 
     // ---- RPC transport (nouveau r535/rpc.c) ----
@@ -2329,6 +2355,7 @@ impl Ga10xGsp {
             &mut self.radix3,
             &mut self.wpr_meta,
             &mut self.libos,
+            &mut self.oom_report,
             &mut self.rmargs,
             &mut self.shm,
             &mut self.sysmem_flush,

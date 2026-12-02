@@ -796,6 +796,47 @@ pub fn write_libos_arg(page: &mut [u8], index: usize, id8: u64, pa: u64, size: u
     wr8(page, o + 0x19, 1) // LIBOS_MEMORY_REGION_LOC_SYSMEM
 }
 
+/// Release-build registrations in R620 _kgspInitLibosLoggingStructures for a
+/// GB20x physical function (LibOS 3 with kernel logging).
+pub const GB20X_R620_LOGS: [(u64, u64); 8] = [
+    (libos_id8(b"LOGINIT"), 0x10000),
+    (libos_id8(b"LOGINTR"), 0x10000),
+    (libos_id8(b"LOGRM"), 0x10000),
+    (libos_id8(b"LOGMNOC"), 0x10000),
+    (libos_id8(b"LOGDBG"), 0x10000),
+    (libos_id8(b"LOGROOT"), 0x1000),
+    (libos_id8(b"LOGRMON"), 0x1000),
+    (libos_id8(b"LOGKRNL"), 0x10000),
+];
+pub const GB20X_OOM_REPORT_SIZE: u64 = 16 * 1024;
+
+/// R620 kgspSetupLibosInitArgs: each log is contiguous, followed by RMARGS
+/// and the optional OOM report. The unused part of the argument page is zero.
+pub fn write_gb20x_libos_args(
+    page: &mut [u8],
+    log_dma: &[u64; GB20X_R620_LOGS.len()],
+    rmargs: u64,
+    oom_report: Option<u64>,
+) -> Result<()> {
+    let page = span_mut(page, 0, GSP_PAGE as usize)?;
+    zero(page);
+    for (i, (&(id, size), &dma)) in GB20X_R620_LOGS.iter().zip(log_dma).enumerate() {
+        write_libos_arg(page, i, id, dma, size)?;
+    }
+    let idx = log_dma.len();
+    write_libos_arg(page, idx, libos_id8(b"RMARGS"), rmargs, GSP_PAGE)?;
+    if let Some(dma) = oom_report {
+        write_libos_arg(
+            page,
+            idx + 1,
+            libos_id8(b"OOMRPT"),
+            dma,
+            GB20X_OOM_REPORT_SIZE,
+        )?;
+    }
+    Ok(())
+}
+
 /// A LibOS log buffer: its first u64 is the put pointer; then the PTE of each of its pages.
 pub fn write_log_ptes(buf: &mut [u8], dma: u64, len: u64) -> Result<()> {
     for i in 0..len / GSP_PAGE {
