@@ -99,6 +99,12 @@ impl Ga10xGpu {
         unsafe { (*self.gsp).boot_id }
     }
 
+    pub fn uses_gb20x_r620_73(&self) -> bool {
+        !self.gsp.is_null()
+            && unsafe { (*self.gsp).r620_gb20x_release() }
+                == Some(nv_rs_core::gpu::gsp_image::GspFwRelease::V620_73_04)
+    }
+
     /// Exact per-GPU `(main, pm, patch)` GR context buffer sizes matching 580.178.04
     /// `kgraphicsGetMainCtxBufferSize_IMPL` + `kgrctxAlloc{MainCtx,Pm,Patch}Buffer_IMPL`:
     /// `0x20800a32` (`gr_size[0]`, `gr_size[9]`, `gr_size[0x10]`), plus the per-subcontext header
@@ -212,14 +218,25 @@ impl Ga10xGpu {
         params: &mut [u8],
     ) -> Result<u32, i32> {
         let h = RM_CONTROL_HEADER_BYTES;
-        let len = params.len();
+        let layout = if self.uses_gb20x_r620_73() {
+            nv_rs_core::rmapi::control_layout::firmware_layout(cmd, params.len())
+        } else {
+            None
+        };
+        let len = layout.map_or(params.len(), |l| l.firmware_size());
         let b = self.scratch(h + len)?;
         let w = |b: &mut [u8], o, v| fw::wr32(b, o, v).map_err(|_| EINVAL);
         w(b, 0, client)?;
         w(b, 4, object)?;
         w(b, 8, cmd)?;
         w(b, 16, len as u32)?;
-        fw::copy(&mut b[h..], params);
+        if let Some(layout) = layout {
+            if let Err(st) = layout.encode(params, &mut b[h..]) {
+                return Ok(st.0);
+            }
+        } else {
+            fw::copy(&mut b[h..], params);
+        }
         let (res, n) = self.rpc_scratch(function::GSP_RM_CONTROL, h + len)?;
         let b = unsafe { core::slice::from_raw_parts(self.scratch, SCRATCH_BYTES) };
         let st = if res != 0 {
@@ -227,7 +244,17 @@ impl Ga10xGpu {
         } else {
             fw::rd32(b, 12).unwrap_or(0x40)
         };
-        if st == 0 && len > 0 && n >= h + len {
+        if let Some(layout) = layout {
+            if st != 0 {
+                return Ok(st);
+            }
+            if n < h + len {
+                return Ok(nv_rs_core::rmapi::status::INVALID_DATA.0);
+            }
+            if let Err(st) = layout.decode(&b[h..h + len], params) {
+                return Ok(st.0);
+            }
+        } else if st == 0 && len > 0 && n >= h + len {
             fw::copy(params, &b[h..h + len]);
         }
         Ok(st)

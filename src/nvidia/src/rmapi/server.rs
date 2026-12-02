@@ -232,9 +232,12 @@ pub const fn is_null_command(cmd: u32) -> bool {
 pub const fn r620_resized_control(cmd: u32) -> Option<u32> {
     match cmd {
         0x0073_010c => Some(20),
+        0x0080_1110 | 0x2080_1228 => Some(528),
         0x2080_0102 => Some(588),
         0x2080_0110 => Some(68),
+        0x2080_012f => Some(1_824),
         0x2080_019f => Some(688),
+        0x2080_01a3 => Some(320),
         0x2080_121b => Some(10_264),
         0x2080_3002 => Some(27_704),
         0x2080_852e => Some(1_432),
@@ -245,14 +248,18 @@ pub const fn r620_resized_control(cmd: u32) -> Option<u32> {
     }
 }
 
-/// Returns `true` when `size` matches either the 580.178.04 table size, the 620.73.04
-/// resized control size, or the deprecated `0x101` (40-byte) build-version converter.
+pub fn method_size_matches(method: &ControlMethod, size: u32) -> bool {
+    method.param_size == size
+        || r620_resized_control(method.id) == Some(size)
+        || super::control_layout::firmware_layout(method.id, size as usize).is_some()
+}
+
+/// Accept only the exact size of a known release or the deprecated build-version converter.
 pub fn control_size_matches(cmd: u32, size: u32) -> bool {
     if cmd == client::CMD_BUILD_VERSION {
         return size == 40;
     }
-    control_info(cmd)
-        .is_some_and(|m| m.param_size == size || r620_resized_control(cmd) == Some(size))
+    control_info(cmd).is_some_and(|m| method_size_matches(m, size))
 }
 
 /// Static synthetic descriptors for controls handled outside the 580 class export table
@@ -1154,10 +1161,8 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         if self.clients[slot].is_some_and(|client| client.owner != caller.owner) {
             return ControlPlan::Done(status::INVALID_CLIENT);
         }
-        if control_info(request.cmd).is_some_and(|method| {
-            method.param_size != request.params_size
-                && r620_resized_control(request.cmd) != Some(request.params_size)
-        }) || (request.params_size != 0) != request.pointer_nonnull
+        if control_info(request.cmd).is_some_and(|m| !method_size_matches(m, request.params_size))
+            || (request.params_size != 0) != request.pointer_nonnull
         {
             return ControlPlan::Done(status::INVALID_ARGUMENT);
         }

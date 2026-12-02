@@ -287,9 +287,7 @@ fn validate(cmd: u32, params_len: usize) -> Result<(), u32> {
     let Some(m) = nv_rs_core::rmapi::server::control_info(cmd) else {
         return Err(ST_NOT_SUPPORTED);
     };
-    if m.param_size as usize != params_len
-        && nv_rs_core::rmapi::server::r620_resized_control(cmd) != Some(params_len as u32)
-    {
+    if !nv_rs_core::rmapi::server::method_size_matches(m, params_len as u32) {
         return Err(ST_INVALID_ARGUMENT);
     }
     if m.flags & RMCTRL_INTERNAL != 0 {
@@ -510,6 +508,11 @@ pub(crate) fn pre(
     // (or a transport error occurs); return real GSP-RM status codes (e.g. INVALID_ARGUMENT) directly.
     match r {
         Ok(0) => {}
+        Ok(ST_NOT_SUPPORTED) if g.uses_gb20x_r620_73() && matches!(cmd, 0x2080_012f | 0x2080_3002) => {
+            // The signed RM owns ECC and physical link state on this device.
+            wr(top, 28, ST_NOT_SUPPORTED);
+            return Some(0);
+        }
         Ok(ST_NOT_SUPPORTED) | Err(_) => return None,
         Ok(st) => {
             wr(top, 28, st);

@@ -491,7 +491,7 @@ impl Ga10xGsp {
         g.fw_release = GspFwRelease::V580_178_04;
     }
 
-    fn r620_gb20x_release(&self) -> Option<GspFwRelease> {
+    pub(super) fn r620_gb20x_release(&self) -> Option<GspFwRelease> {
         (self.fw_family == nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily::Gb20x
             && self.boot_id.arch_family() == Some(nv_rs_core::gpu::chip_arch::ArchFamily::Blackwell2)
             && self.fw_release != GspFwRelease::V580_178_04).then_some(self.fw_release)
