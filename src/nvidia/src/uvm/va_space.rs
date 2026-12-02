@@ -534,6 +534,12 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
         self.flags & ioctl::INIT_FLAGS_MULTI_PROCESS_SHARING_MODE == 0 && environment.va_space_mm
     }
 
+    fn pageable_access(&self, environment: &Environment) -> bool {
+        self.flags & ioctl::INIT_FLAGS_DISABLE_PAGEABLE_ACCESS == 0
+            && self.mm_enabled(environment)
+            && environment.pageable_memory
+    }
+
     pub fn ranges(&self) -> impl Iterator<Item = &Range> {
         self.ranges.iter().flatten()
     }
@@ -2196,11 +2202,11 @@ impl<const R: usize, const C: usize> File<R, C> {
     }
 
     /// `uvm_api_initialize`.
-    fn initialize(&mut self, flags: u64) -> NvStatus {
+    fn initialize(&mut self, flags: u64, abi: ioctl::UserAbi) -> NvStatus {
         match self {
             Self::Uninitialized => {
                 // uvm_va_space_create.
-                if flags & !ioctl::INIT_FLAGS_MASK != 0 {
+                if flags & !abi.init_flags_mask() != 0 {
                     return status::INVALID_ARGUMENT;
                 }
                 *self = Self::VaSpace(VaSpace::new(flags));
@@ -2275,7 +2281,7 @@ impl<const R: usize, const C: usize> File<R, C> {
         }
         if result == status::OK {
             result = match command {
-                ioctl::UVM_INITIALIZE => self.initialize(get64(block, 0)),
+                ioctl::UVM_INITIALIZE => self.initialize(get64(block, 0), environment.user_abi),
                 ioctl::UVM_MM_INITIALIZE => self.mm_initialize(environment, mm_target),
                 _ => {
                     let Self::VaSpace(va_space) = self else {
@@ -2444,7 +2450,7 @@ impl<const R: usize, const C: usize> KernelFile<R, C> {
                     let flags = get64(block, 0);
                     match self.kind {
                         0 => {
-                            if flags & !ioctl::INIT_FLAGS_MASK != 0 {
+                            if flags & !environment.user_abi.init_flags_mask() != 0 {
                                 status::INVALID_ARGUMENT
                             } else {
                                 self.va_space.flags = flags;
@@ -2617,7 +2623,7 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
         Ok(match command {
             ioctl::UVM_PAGEABLE_MEM_ACCESS => {
                 // uvm_va_space_pageable_mem_access_supported.
-                block[0] = u8::from(self.mm_enabled(environment) && environment.pageable_memory);
+                block[0] = u8::from(self.pageable_access(environment));
                 status::OK
             }
             ioctl::UVM_PAGEABLE_MEM_ACCESS_ON_GPU => {
@@ -2625,8 +2631,7 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
                 if self.gpu_by_uuid(&uuid(block, 0)).is_none() {
                     status::INVALID_DEVICE
                 } else {
-                    block[16] =
-                        u8::from(self.mm_enabled(environment) && environment.pageable_memory);
+                    block[16] = u8::from(self.pageable_access(environment));
                     status::OK
                 }
             }

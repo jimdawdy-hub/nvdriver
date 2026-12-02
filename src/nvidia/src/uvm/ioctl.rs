@@ -346,6 +346,17 @@ pub enum UserAbi {
     R615,
 }
 
+impl UserAbi {
+    pub const fn init_flags_mask(self) -> u64 {
+        match self {
+            Self::R580 => INIT_FLAGS_MASK,
+            Self::R615 => INIT_FLAGS_MASK | INIT_FLAGS_DISABLE_PAGEABLE_ACCESS,
+        }
+    }
+}
+
+pub const INIT_FLAGS_DISABLE_PAGEABLE_ACCESS: u64 = 4;
+
 pub const UVM_QUERY_RESIDENCY: u32 = 0x51;
 pub const UVM_IS_DMA_BUF_IMPORT_SUPPORTED: u32 = 0x52;
 pub const UVM_IMPORT_DMA_BUF: u32 = 0x53;
