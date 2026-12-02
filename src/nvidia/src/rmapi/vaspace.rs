@@ -31,6 +31,7 @@
 //! VA_INTERNAL_LIMIT (0x80, a limit below the internal range is refused); the default
 //! address space of a device made with VA flags or a VA size.
 use crate::rmapi::status;
+use crate::uvm::page_table::PageTableFormat;
 use nv_rs_abi::NvStatus;
 
 pub const CLASS_VASPACE: u32 = 0x90f1;
@@ -45,6 +46,14 @@ pub const PARAMS_BYTES: usize = 56;
 /// `NV0080_CTRL_DMA_ADV_SCHED_GET_VA_CAPS_PARAMS`.
 pub const VA_CAPS_BYTES: usize = 192;
 
+/// Keep the original GSP allocation request while the host constructor writes the client reply.
+pub fn allocation_input(escape: u32, top: &[u8], params: &[u8]) -> Option<[u8; PARAMS_BYTES]> {
+    if escape != super::escape::RM_ALLOC || top.get(12..16)? != CLASS_VASPACE.to_le_bytes() {
+        return None;
+    }
+    params.get(..PARAMS_BYTES)?.try_into().ok()
+}
+
 pub const FLAG_SHARED_MANAGEMENT: u32 = 0x4;
 pub const FLAG_EXTERNALLY_OWNED: u32 = 0x8;
 pub const FLAG_NVLINK_ATS: u32 = 0x10;
@@ -54,8 +63,8 @@ pub const FLAG_VA_INTERNAL_LIMIT: u32 = 0x80;
 pub const FLAG_ALLOW_ZERO_ADDRESS: u32 = 0x100;
 pub const FLAG_NVLINK_ATS_TEST: u32 = 0x4000;
 
-/// Last address of the 49-bit space of the version 2 format.
-pub const VA_LIMIT_MAX: u64 = (1 << 49) - 1;
+/// Last address of the original version 2 space.
+pub const VA_LIMIT_MAX: u64 = VaSpace::DEVICE_DEFAULT.limit;
 /// `gvaspaceGetReservedVaspaceBase`: where a space starts when the caller names no base.
 pub const VA_START_MIN: u64 = 0x10_0000;
 pub const SMALL_PAGE: u64 = 0x1000;
@@ -85,6 +94,7 @@ fn put_quad(params: &mut [u8], offset: usize, value: u64) {
 /// One address space (OBJGVASPACE): the range the client may use and how it is managed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct VaSpace {
+    pub format: PageTableFormat,
     /// OBJVASPACE `vasStart`.
     pub start: u64,
     /// OBJVASPACE `vasLimit`.
@@ -100,13 +110,18 @@ pub struct VaSpace {
 
 impl VaSpace {
     /// The space a device of VA mode 0 or 1 is constructed with (no flags, no size).
-    pub const DEVICE_DEFAULT: Self = Self {
-        start: VA_START_MIN,
-        limit: VA_LIMIT_MAX,
-        big_page: BIG_PAGE_64K,
-        externally_owned: false,
-        fault_capable: false,
-    };
+    pub const DEVICE_DEFAULT: Self = Self::device_default(PageTableFormat::V2);
+
+    pub const fn device_default(format: PageTableFormat) -> Self {
+        Self {
+            format,
+            start: VA_START_MIN,
+            limit: (1u64 << format.va_bits()) - 1,
+            big_page: BIG_PAGE_64K,
+            externally_owned: false,
+            fault_capable: false,
+        }
+    }
     pub const fn size(&self) -> u64 {
         self.limit - self.start + 1
     }
@@ -118,7 +133,15 @@ pub enum Constructed {
     /// A new space (index 0, `NV_VASPACE_ALLOCATION_INDEX_GPU_NEW`).
     New(VaSpace),
     /// A reference to the default space of the device (index 3).
-    DeviceDefault,
+    DeviceDefault(VaSpace),
+}
+
+impl Constructed {
+    pub fn space(self) -> VaSpace {
+        match self {
+            Self::New(space) | Self::DeviceDefault(space) => space,
+        }
+    }
 }
 
 /// `translateAllocFlagsToVASpaceFlags` for a caller without kernel privilege.
@@ -133,6 +156,16 @@ fn flags_refused(flags: u32) -> bool {
 /// success `vaBase` and `vaSize` of the block are rewritten; nothing else is.
 pub fn construct(
     params: &mut [u8],
+    device_mode: u32,
+    device_default: Option<&VaSpace>,
+) -> Result<Constructed, NvStatus> {
+    let format = device_default.map_or(PageTableFormat::V2, |space| space.format);
+    construct_for(params, format, device_mode, device_default)
+}
+
+pub(super) fn construct_for(
+    params: &mut [u8],
+    format: PageTableFormat,
     device_mode: u32,
     device_default: Option<&VaSpace>,
 ) -> Result<Constructed, NvStatus> {
@@ -172,9 +205,10 @@ pub fn construct(
                 return Err(status::ILLEGAL_ACTION);
             }
             // A limit of 0 asks for the whole space.
+            let max_limit = (1u64 << format.va_bits()) - 1;
             if limit == 0 {
-                limit = VA_LIMIT_MAX;
-            } else if limit > VA_LIMIT_MAX {
+                limit = max_limit;
+            } else if limit > max_limit {
                 return Err(status::INVALID_ARGUMENT);
             }
             let start = if base == 0 && flags & FLAG_ALLOW_ZERO_ADDRESS == 0 {
@@ -186,6 +220,7 @@ pub fn construct(
                 return Err(status::INVALID_ARGUMENT);
             }
             let space = VaSpace {
+                format,
                 start,
                 limit,
                 big_page: if big == 0 { BIG_PAGE_64K } else { big },
@@ -196,7 +231,7 @@ pub fn construct(
         }
         // The device's own space; a device of VA mode 2 has none.
         3 => match device_default {
-            Some(space) => (*space, Constructed::DeviceDefault),
+            Some(space) => (*space, Constructed::DeviceDefault(*space)),
             None => return Err(status::INVALID_STATE),
         },
         // The FLA space: kbusGetFlaVaspace is not supported on this chip.
@@ -218,7 +253,7 @@ pub fn va_caps(space: &VaSpace, params: &mut [u8]) -> NvStatus {
     }
     let entry_bytes = 8;
     // vaBitCount, pdeCoverageBitCount, num4KPageTableFormats.
-    put(params, 0, 49);
+    put(params, 0, space.format.va_bits());
     put(params, 4, 21);
     put(params, 8, 1);
     put(params, 12, space.big_page);
@@ -373,6 +408,57 @@ mod tests {
         put_quad(&mut params, 8, size);
         put_quad(&mut params, 40, base);
         params
+    }
+    #[test]
+    fn range_and_caps_follow_the_root_table_of_the_gpu() {
+        for (format, limit) in [
+            (PageTableFormat::V2, (1 << 49) - 1),
+            (PageTableFormat::V3, (1 << 57) - 1),
+        ] {
+            let mut top = block(0, 0, 4096, limit - 4095);
+            let space = construct_for(&mut top, format, 2, None).unwrap().space();
+            assert_eq!(space.limit, limit);
+            let mut too_long = block(0, 0, 4097, limit - 4095);
+            assert_eq!(
+                construct_for(&mut too_long, format, 2, None),
+                Err(status::INVALID_ARGUMENT)
+            );
+            let mut alias = block(3, 0, 0, 0);
+            let default = VaSpace::device_default(format);
+            assert_eq!(
+                construct_for(&mut alias, format, VAMODE_OPTIONAL, Some(&default)),
+                Ok(Constructed::DeviceDefault(default))
+            );
+            assert_eq!(quad(&alias, 40) + quad(&alias, 8) - 1, limit);
+            let mut caps = [0; VA_CAPS_BYTES];
+            assert_eq!(va_caps(&space, &mut caps), status::OK);
+            assert_eq!(word(&caps, 0), limit.ilog2() + 1);
+        }
+    }
+    #[test]
+    fn firmware_receives_the_requested_window_before_host_negotiation() {
+        let mut top = [0; 0x30];
+        put(&mut top, 12, CLASS_VASPACE);
+        for (size, base) in [(0, 0x1000), (0x40_0000, 0x20_0000)] {
+            let original = block(0, 0x48, size, base);
+            let mut host = original;
+            let firmware = allocation_input(super::super::escape::RM_ALLOC, &top, &host).unwrap();
+            let result = construct_for(&mut host, PageTableFormat::V3, 2, None).unwrap();
+            assert_eq!(firmware, original);
+            assert_eq!(quad(&host, 8), result.space().size());
+            assert_eq!(quad(&host, 40), result.space().start);
+        }
+        assert!(
+            allocation_input(super::super::escape::RM_CONTROL, &top, &[0; PARAMS_BYTES]).is_none()
+        );
+        assert!(
+            allocation_input(super::super::escape::RM_ALLOC, &top, &[0; PARAMS_BYTES - 1])
+                .is_none()
+        );
+        put(&mut top, 12, 0x80);
+        assert!(
+            allocation_input(super::super::escape::RM_ALLOC, &top, &[0; PARAMS_BYTES]).is_none()
+        );
     }
     #[test]
     fn workload_address_spaces() {

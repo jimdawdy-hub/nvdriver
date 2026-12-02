@@ -8,7 +8,7 @@ use crate::uvm::{mmu_v2, mmu_v3};
 /// Size of the unprivileged NV_VIRTUAL_FUNCTION window used by GB206 USERMODE.
 pub const GB206_VF_BYTES: u64 = 0x10000;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub enum PageTableFormat {
     V2 = 0,
@@ -36,6 +36,10 @@ impl PageTableFormat {
             Self::V2 => 4,
             Self::V3 => 2,
         }
+    }
+
+    pub const fn va_bits(self) -> u32 {
+        self.dir_shifts()[0] + self.root_entries().ilog2()
     }
 
     pub fn entries(self, depth: usize) -> u16 {

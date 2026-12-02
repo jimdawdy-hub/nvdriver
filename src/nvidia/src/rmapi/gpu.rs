@@ -75,6 +75,7 @@ use crate::rmapi::slab::{DefaultAlloc, RmAlloc, Slab};
 use crate::rmapi::status;
 use crate::rmapi::system::GpuTable;
 use crate::rmapi::vaspace::{self, Constructed, P2p, VaSpace};
+use crate::uvm::page_table::PageTableFormat;
 use nv_rs_abi::NvStatus;
 #[cfg(test)]
 extern crate std;
@@ -2456,6 +2457,8 @@ impl GrFloorsweeping {
 /// The register-derived fields are named with the routine that fills them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GpuFacts {
+    /// Format used by this device's process page-table walkers.
+    pub page_table_format: PageTableFormat,
     /// GPU+0xde0: PMC_BOOT_0 (BAR0 0x0), read by the attach.
     pub boot0: u32,
     /// GPU+0xcec: PCI device and vendor id, `_nv030601rm` from BAR0 0x88000.
@@ -2653,6 +2656,7 @@ impl Default for GpuProps {
 impl GpuFacts {
     pub const fn new(boot0: u32, device_id: u32, subsystem_id: u32, revision: u8) -> Self {
         Self {
+            page_table_format: PageTableFormat::V2,
             boot0,
             pci_device_id: device_id,
             pci_subsystem_id: subsystem_id,
@@ -3565,7 +3569,7 @@ pub struct Entry {
     /// VA mode of a device (`NV_DEVICE_ALLOCATION_VAMODE_*`).
     pub va_mode: u32,
     /// A device made without VA flags and sizes: its default address space is the plain one.
-    pub va_plain: bool,
+    pub plain_va_format: Option<PageTableFormat>,
 }
 
 /// Address spaces and ThirdPartyP2P objects a node can hold; a full table answers
@@ -3684,10 +3688,7 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
             .iter()
             .flatten()
             .find(|entry| entry.client == client && entry.handle == handle)
-            .map(|entry| match entry.space {
-                Constructed::New(space) => space,
-                Constructed::DeviceDefault => VaSpace::DEVICE_DEFAULT,
-            })
+            .map(|entry| entry.space.space())
     }
     /// The page directory recorded for an address space (`None`: none, or no such space).
     pub fn page_directory(&self, client: u32, handle: u32) -> Option<PageDir> {
@@ -3786,10 +3787,14 @@ impl<A: RmAlloc> Resolver for View<'_, A> {
     fn space(&self, client: u32, handle: u32) -> Result<SpaceInfo, NvStatus> {
         if handle == 0 {
             // The default space of the device; a device in MULTIPLE_VASPACES mode has none.
-            return match self.device {
-                Some(device) if device.va_mode != 2 && device.va_plain => Ok(SpaceInfo {
+            return match self
+                .device
+                .filter(|d| d.va_mode != 2)
+                .and_then(|d| d.plain_va_format)
+            {
+                Some(format) => Ok(SpaceInfo {
                     handle: 0,
-                    space: VaSpace::DEVICE_DEFAULT,
+                    space: VaSpace::device_default(format),
                     directory: None,
                 }),
                 _ => Err(status::INVALID_STATE),
@@ -3816,10 +3821,7 @@ impl<A: RmAlloc> Resolver for View<'_, A> {
             .ok_or(status::INVALID_STATE)?;
         Ok(SpaceInfo {
             handle,
-            space: match entry.space {
-                Constructed::New(space) => space,
-                Constructed::DeviceDefault => VaSpace::DEVICE_DEFAULT,
-            },
+            space: entry.space.space(),
             directory: entry.directory,
         })
     }
@@ -3909,6 +3911,10 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         if !self.gpus.accessible(gpu_id, scope.caller) {
             return status::INSUFFICIENT_PERMISSIONS;
         }
+        let format = self
+            .gpus
+            .facts_mut(gpu_id)
+            .map_or(PageTableFormat::V2, |f| f.page_table_format);
         self.classes.insert(Entry {
             client: object.client,
             handle: object.handle,
@@ -3919,7 +3925,8 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             cache_instance: self.gpus.instance_of(gpu_id).map(|instance| instance as u8),
             watchdog: Requests::default(),
             va_mode: get(params, 48),
-            va_plain: flags == 0 && va_size == 0 && va_start == 0 && va_limit == 0,
+            plain_va_format: (flags == 0 && va_size == 0 && va_start == 0 && va_limit == 0)
+                .then_some(format),
         })
     }
 
@@ -3951,7 +3958,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             cache_instance: device.cache_instance,
             watchdog: Requests::default(),
             va_mode: 0,
-            va_plain: false,
+            plain_va_format: None,
         })
     }
 
@@ -3964,18 +3971,26 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         else {
             return status::INVALID_OBJECT_PARENT;
         };
-        if !self
+        let Some(facts) = self
             .gpus
             .facts_mut(device.gpu_id)
-            .is_some_and(|facts| facts.boot0 != 0)
-        {
+            .filter(|facts| facts.boot0 != 0)
+        else {
+            return status::NOT_SUPPORTED;
+        };
+        let default = device
+            .plain_va_format
+            .map(VaSpace::device_default)
+            .filter(|_| device.va_mode != 2);
+        if get(params, 0) == 3 && device.va_mode != 2 && default.is_none() {
             return status::NOT_SUPPORTED;
         }
-        let default = (device.va_mode != 2 && device.va_plain).then_some(VaSpace::DEVICE_DEFAULT);
-        if get(params, 0) == 3 && device.va_mode != 2 && !device.va_plain {
-            return status::NOT_SUPPORTED;
-        }
-        let space = match vaspace::construct(params, device.va_mode, default.as_ref()) {
+        let space = match vaspace::construct_for(
+            params,
+            facts.page_table_format,
+            device.va_mode,
+            default.as_ref(),
+        ) {
             Ok(space) => space,
             Err(status) => return status,
         };
@@ -4111,10 +4126,10 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             if device.va_mode == 2 {
                 return status::INVALID_STATE;
             }
-            if !device.va_plain {
+            let Some(format) = device.plain_va_format else {
                 return status::NOT_SUPPORTED;
-            }
-            VaSpace::DEVICE_DEFAULT
+            };
+            VaSpace::device_default(format)
         } else {
             match self.classes.find(device.client, handle) {
                 None => return status::OBJECT_NOT_FOUND,
@@ -4371,7 +4386,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             if device.va_mode == 2 {
                 return status::INVALID_STATE;
             }
-            VaSpace::DEVICE_DEFAULT
+            VaSpace::device_default(device.plain_va_format.unwrap_or(PageTableFormat::V2))
         } else {
             match self.classes.find(object.client, handle) {
                 None => return status::OBJECT_NOT_FOUND,
@@ -4931,7 +4946,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             cache_instance: None,
             watchdog: Requests::default(),
             va_mode: 0,
-            va_plain: false,
+            plain_va_format: None,
         })
     }
 }
