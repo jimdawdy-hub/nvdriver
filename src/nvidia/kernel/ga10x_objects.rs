@@ -84,6 +84,8 @@ struct Chan {
     /// (`hObjectError`, 0 = none). The channel goes before either of them (`channel_using_memory`).
     userd_mem: u32,
     err_mem: u32,
+    /// The start of this channel's USERD record, checked when GSP accepted the channel.
+    userd_fb: u64,
 }
 
 #[derive(Clone, Copy)]
@@ -599,6 +601,7 @@ pub(crate) fn channel_alloc(
         c.inst = inst;
         c.err = if err_pa != 0 { err_token } else { 0 };
         c.userd_mem = fw::rd32(user, caller.userd_handles()).unwrap_or(0);
+        c.userd_fb = userd_pa;
         c.err_mem = if err_pa != 0 {
             fw::rd32(user, 0).unwrap_or(0)
         } else {
@@ -1136,6 +1139,70 @@ pub(crate) struct RetainedHardware {
     pub work_token: u32,
     pub clear_token: u32,
     pub max_subctx: u32,
+}
+
+/// Called under the RM node lock for a mirrored C96F channel owned by the caller on this GPU.
+#[inline(never)]
+pub(crate) fn trace_fifo_progress(
+    g: &mut Ga10xGpu,
+    node: &crate::rmapi_node::Node,
+    client: u32,
+    handle: u32,
+    poll: u8,
+) {
+    use fw::FifoProgressWord::{SavedRamfcGet, UserdPut};
+    use nv_rs_core::rmapi::memory::Backing;
+    unsafe extern "C" {
+        fn nv_rs_pci_read32(pci: *mut core::ffi::c_void, offset: u64, value: *mut u32) -> i32;
+    }
+    let Some(i) = g.objs.chan(client, handle) else {
+        return;
+    };
+    let ch = g.objs.chan[i];
+    let Some(t) = g.objs.tsg(client, ch.tsg) else {
+        return;
+    };
+    let engine = g.objs.tsg[t].engine.max(1) as usize;
+    let chram = g.chram_pri.get(engine).and_then(|&base| {
+        if !g.runlist_valid[engine] {
+            return None;
+        }
+        let offset = fw::gb206_chram_offset(base, ch.chid)?;
+        let mut raw = 0;
+        let status = unsafe { nv_rs_pci_read32(g.pci, u64::from(offset), &mut raw) };
+        (status == 0 && raw != u32::MAX).then_some(raw & 0x1ffe)
+    });
+    let put = node
+        .classes
+        .memory
+        .find(client, ch.userd_mem)
+        .and_then(|m| {
+            if m.gpu != g.gpu_id || m.duped {
+                return None;
+            }
+            let Backing::Video { offset, bytes, .. } = m.backing else {
+                return None;
+            };
+            g.mem
+                .read_fifo_progress(UserdPut, offset, m.size.min(bytes), ch.userd_fb)
+        });
+    let get = g
+        .mem
+        .read_fifo_progress(SavedRamfcGet, ch.inst, 0x1000, ch.inst);
+    let word = |value: Option<u32>| value.map_or(u64::MAX, u64::from);
+    let label = if poll == 1 {
+        b"FIFO poll 1 (chid, GPPut, CHRAM flags, saved GP_GET)\0" as &'static [u8]
+    } else {
+        b"FIFO poll 8 (chid, GPPut, CHRAM flags, saved GP_GET)\0"
+    };
+    ga10x_gsp::note(
+        g.pci,
+        label,
+        u64::from(ch.chid),
+        word(put),
+        word(chram),
+        word(get),
+    );
 }
 
 pub(crate) fn retained_hardware(

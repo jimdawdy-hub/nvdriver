@@ -516,6 +516,30 @@ pub(crate) fn pre(
         return None; // other controls with user pointers: nvdriver's own
     }
     let r = g.rm_control(client, object, cmd, params);
+    if r == Ok(0)
+        && cmd == 0x2080_1702
+        && m.class == 0x2080
+        && g.uses_gb206_gr0()
+        && unsafe { nv_rs_ga10x_route_trace() }
+    {
+        let mut channels = table()
+            .iter()
+            .filter(|c| {
+                c.used
+                    && c.gpu == m.gpu
+                    && c.owner == owner
+                    && c.client == client
+                    && c.class == 0xc96f
+            })
+            .peekable();
+        if channels.peek().is_some() {
+            if let Some(poll) = g.fifo_progress.sample(owner, client) {
+                for c in channels {
+                    objs::trace_fifo_progress(g, node, client, c.object, poll);
+                }
+            }
+        }
+    }
     trace(
         b"control -> GSP-RM (object, command, size, status)\0",
         object,

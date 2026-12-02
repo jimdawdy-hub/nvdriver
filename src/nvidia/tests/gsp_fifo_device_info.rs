@@ -144,3 +144,56 @@ fn usermode_work_tokens_follow_the_doorbell_on_each_chip() {
         None
     );
 }
+
+#[test]
+fn progress_samples_only_two_polls_from_the_same_live_client() {
+    use nv_rs_core::gpu::ga10x_gsp::FifoProgressPolls;
+
+    let mut polls = FifoProgressPolls::default();
+    assert_eq!(polls.sample(100, 0), None);
+    assert_eq!(polls.sample(0, 42), None);
+    assert_eq!(polls.sample(100, 42), Some(1));
+    for expected in 2..=100 {
+        assert_eq!(polls.sample(100, 7), None);
+        assert_eq!(polls.sample(200, 42), None);
+        assert_eq!(polls.sample(100, 42), (expected == 8).then_some(8));
+    }
+}
+
+#[test]
+fn fifo_progress_words_fit_the_owned_page_and_identity_aperture() {
+    use nv_rs_core::gpu::ga10x_gsp::{gb206_chram_offset, FifoProgressWord::*};
+
+    let base = 0x800000;
+    let len = 0x6000;
+    let aperture = 0xfff0000;
+    assert_eq!(
+        UserdPut.bar1_word(base, len, base + 0x2200, aperture),
+        Some((base + 0x2000, 0x28c))
+    );
+    assert_eq!(
+        SavedRamfcGet.bar1_word(base, 0x1000, base, aperture),
+        Some((base, 0x98))
+    );
+    assert_eq!(
+        SavedRamfcGet.bar1_word(aperture, 0x1000, aperture, aperture),
+        None
+    );
+    assert_eq!(UserdPut.bar1_word(base, len, base - 0x200, aperture), None);
+    assert_eq!(UserdPut.bar1_word(base, len, base + len, aperture), None);
+    assert_eq!(
+        UserdPut.bar1_word(base + 0x200, 0x200, base + 0x200, aperture),
+        None
+    );
+    assert_eq!(UserdPut.bar1_word(base, len, base + 1, aperture), None);
+    assert_eq!(
+        UserdPut.bar1_word(u64::MAX - 0xfff, 0x1000, u64::MAX - 0xfff, u64::MAX),
+        None
+    );
+    assert_eq!(gb206_chram_offset(0x409000, 8), Some(0x409020));
+    assert_eq!(gb206_chram_offset(0x409000, 2047), Some(0x40affc));
+    assert_eq!(gb206_chram_offset(0x409000, 2048), None);
+    assert_eq!(gb206_chram_offset(0, 0), None);
+    assert_eq!(gb206_chram_offset(1, 0), None);
+    assert_eq!(gb206_chram_offset(0xffff_fffc, 1), None);
+}

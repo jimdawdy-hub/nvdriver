@@ -359,6 +359,26 @@ impl Ga10xMem {
         (self.gb206_doorbell && self.bar1_mapped != 0).then_some(self.bar1_mapped)
     }
 
+    pub(crate) fn read_fifo_progress(
+        &self,
+        field: fw::FifoProgressWord,
+        base: u64,
+        bytes: u64,
+        record: u64,
+    ) -> Option<u32> {
+        let (page, offset) = field.bar1_word(base, bytes, record, self.bar1_mapped)?;
+        let pci = self.regs.0;
+        unsafe {
+            if nv_rs_pci_bar1_map(pci, page, 0x1000) != 0 {
+                return None;
+            }
+            let mut value = 0;
+            let status = nv_rs_pci_bar1_read32(pci, offset, &mut value);
+            nv_rs_pci_bar1_unmap(pci);
+            (status == 0).then_some(value)
+        }
+    }
+
     fn restore_bar1(&mut self) -> Result<(), i32> {
         self.bar1_mapped = 0;
         self.wr64(self.info.bar1_pde, self.bar1_saved_entry);

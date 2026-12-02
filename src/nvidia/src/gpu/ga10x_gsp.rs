@@ -1593,6 +1593,66 @@ pub struct ChannelSubmission {
     pub clear_token: u32,
 }
 
+/// The first and eighth interrupt-service calls from one file and client per GPU activation.
+#[derive(Default)]
+pub struct FifoProgressPolls {
+    owner: u64,
+    client: u32,
+    polls: u8,
+}
+
+impl FifoProgressPolls {
+    pub fn sample(&mut self, owner: u64, client: u32) -> Option<u8> {
+        if self.polls >= 8 || owner == 0 || client == 0 {
+            return None;
+        }
+        if self.polls == 0 {
+            self.owner = owner;
+            self.client = client;
+        } else if self.owner != owner || self.client != client {
+            return None;
+        }
+        self.polls += 1;
+        matches!(self.polls, 1 | 8).then_some(self.polls)
+    }
+}
+
+pub enum FifoProgressWord {
+    UserdPut,
+    SavedRamfcGet,
+}
+
+impl FifoProgressWord {
+    /// Map a whole CPU page only if it belongs to this allocation and the verified BAR1 identity range.
+    pub fn bar1_word(
+        self,
+        base: u64,
+        bytes: u64,
+        record: u64,
+        identity: u64,
+    ) -> Option<(u64, u64)> {
+        if record < base || record & 0x1ff != 0 {
+            return None;
+        }
+        let word = record.checked_add(match self {
+            Self::UserdPut => 0x8c,
+            Self::SavedRamfcGet => 0x98,
+        })?;
+        let page = word & !0xfff;
+        let end = page.checked_add(0x1000)?;
+        (page >= base && end <= base.checked_add(bytes)? && end <= identity)
+            .then_some((page, word - page))
+    }
+}
+
+/// GB202 NV_CHRAM_CHANNEL has 2048 entries of four bytes, relative to the engine's CHRAM_PRI_BASE.
+pub fn gb206_chram_offset(base: u32, chid: u32) -> Option<u32> {
+    if base == 0 || base & 3 != 0 || chid >= 2048 {
+        return None;
+    }
+    base.checked_add(4 * chid)
+}
+
 /// GB202-class and Rubin usermode doorbells require RUNLIST_DOORBELL_ENABLE in bit 30.
 pub fn usermode_work_submit_token(
     family: super::chip_arch::ArchFamily,
