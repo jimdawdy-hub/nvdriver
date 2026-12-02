@@ -1053,6 +1053,43 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_memory_cpu_unmap(va_space: u64, cpu_ptr
     }
 }
 
+/// Private ABI declared in nv_rs_uvm_submission.h. The addresses point into the owner's live BAR0 mapping.
+#[repr(C)]
+pub struct ChannelSubmissionInfo {
+    chram: u64,
+    doorbell: u64,
+    work_token: u32,
+    clear_token: u32,
+    max_subctx: u32,
+}
+
+#[cfg(not(nv_rs_edu_guest))]
+fn retained_hardware(
+    va_space: u64,
+    client: u32,
+    channel: u32,
+) -> Result<crate::ga10x_objects::RetainedHardware, u32> {
+    use nv_rs_core::rmapi::status;
+    unsafe extern "C" {
+        fn nv_rs_rmapi_node_lock();
+        fn nv_rs_rmapi_node_unlock();
+    }
+    let gpu = unsafe {
+        let _guard = LockGuard::acquire();
+        iface_mut()
+            .vas_hw_info(va_space)
+            .ok_or(status::INVALID_STATE.0)?
+            .0
+    };
+    // Do not hold the registry lock across a GSP control or GPU removal.
+    unsafe { nv_rs_rmapi_node_lock() };
+    let result = crate::ga10x::get(gpu)
+        .ok_or(status::NOT_SUPPORTED.0)
+        .and_then(|g| crate::ga10x_objects::retained_hardware(g, client, channel));
+    unsafe { nv_rs_rmapi_node_unlock() };
+    result
+}
+
 #[unsafe(no_mangle)]
 #[inline(never)]
 pub unsafe extern "C" fn nv_rs_uvm_iface_retain_channel(
@@ -1068,10 +1105,25 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_retain_channel(
     ctx_vram_out: *mut u64,
     ctx_size_out: *mut u64,
     uuid_out: *mut u8,
+    submission_out: *mut ChannelSubmissionInfo,
 ) -> u32 {
     unsafe {
         if retained_out.is_null() {
             return NvStatus::INVALID_ARGUMENT.0;
+        }
+        *retained_out = 0;
+        #[cfg(not(nv_rs_edu_guest))]
+        let hardware = if submission_out.is_null() {
+            None
+        } else {
+            match retained_hardware(va_space, user_client, user_channel) {
+                Ok(hw) => Some(hw),
+                Err(st) => return st,
+            }
+        };
+        #[cfg(nv_rs_edu_guest)]
+        if !submission_out.is_null() {
+            return nv_rs_core::rmapi::status::NOT_SUPPORTED.0;
         }
         let _guard = LockGuard::acquire();
         let iface = iface_mut();
@@ -1079,20 +1131,40 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_retain_channel(
             Ok(h) => {
                 *retained_out = h;
                 #[cfg(not(nv_rs_edu_guest))]
-                let ch_lookup = match crate::rmapi_node::lookup_channel(user_client, user_channel) {
-                    Ok(v) => Some(v),
-                    Err(st) if st == NvStatus(0x65) => {
-                        let _ = iface.release_channel(h);
-                        *retained_out = 0;
-                        return st.0;
+                let ch_lookup = if let Some(hw) = hardware.as_ref() {
+                    *submission_out = ChannelSubmissionInfo {
+                        chram: hw.chram,
+                        doorbell: hw.doorbell,
+                        work_token: hw.work_token,
+                        clear_token: hw.clear_token,
+                        max_subctx: hw.max_subctx,
+                    };
+                    Some((
+                        hw.runlist,
+                        hw.group,
+                        hw.chid,
+                        hw.instance,
+                        hw.ctx,
+                        hw.ctx_bytes,
+                    ))
+                } else {
+                    match crate::rmapi_node::lookup_channel(user_client, user_channel) {
+                        Ok(v) => Some(v),
+                        Err(st) if st == NvStatus(0x65) => {
+                            let _ = iface.release_channel(h);
+                            *retained_out = 0;
+                            return st.0;
+                        }
+                        Err(_) => None,
                     }
-                    Err(_) => None,
                 };
                 #[cfg(nv_rs_edu_guest)]
                 let ch_lookup: Option<(u32, u32, u32, u64, u64, u64)> = None;
                 let (runlist_id, group_id, chid, inst_addr, ctx_vram, ctx_size) =
                     ch_lookup.unwrap_or((0, 0, 0, 0, 0, 0));
                 let engine_type = if runlist_id == 0 { 1u32 } else { 2u32 };
+                #[cfg(not(nv_rs_edu_guest))]
+                let engine_type = hardware.as_ref().map_or(engine_type, |hw| hw.engine_type);
                 if !inst_base_out.is_null() {
                     *inst_base_out = inst_addr;
                 }
@@ -1109,10 +1181,10 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_retain_channel(
                     *engine_type_out = engine_type;
                 }
                 if !ctx_vram_out.is_null() {
-                    *ctx_vram_out = if runlist_id == 0 { ctx_vram } else { 0 };
+                    *ctx_vram_out = if engine_type == 1 { ctx_vram } else { 0 };
                 }
                 if !ctx_size_out.is_null() {
-                    *ctx_size_out = if runlist_id == 0 { ctx_size } else { 0 };
+                    *ctx_size_out = if engine_type == 1 { ctx_size } else { 0 };
                 }
                 if !uuid_out.is_null() {
                     let uuid = iface

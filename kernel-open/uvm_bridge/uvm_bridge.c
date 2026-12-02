@@ -4,6 +4,7 @@
  * Exports all 76 `nvUvmInterface*` symbols with exact 580.178.04 C prototypes
  * and Linux CONFIG_MODVERSIONS CRCs, forwarding every call into `nvidia_rs.ko`'s
  * Rust `nv_rs_uvm_iface_*` state machine. */
+#include "nv_rs_uvm_submission.h"
 #include <linux/dma-mapping.h>
 #include <linux/io.h>
 #include <linux/module.h>
@@ -63,7 +64,7 @@ extern u32 nv_rs_uvm_iface_dup_memory(u64 device, u32 user_client, u32 user_memo
 extern u32 nv_rs_uvm_iface_free_duped_handle(u64 device, u32 duped_handle);
 extern u32 nv_rs_uvm_iface_memory_cpu_map(u64 va_space, u64 gpu_va, u64 length, u64 *cpu_ptr_out);
 extern u32 nv_rs_uvm_iface_memory_cpu_unmap(u64 va_space, u64 cpu_ptr);
-extern u32 nv_rs_uvm_iface_retain_channel(u64 va_space, u32 user_client, u32 user_channel, u64 *retained_out, u64 *inst_base_out, u32 *runlist_out, u32 *chid_out, u32 *tsg_id_out, u32 *engine_type_out, u64 *ctx_vram_out, u64 *ctx_size_out, u8 *uuid_out);
+extern u32 nv_rs_uvm_iface_retain_channel(u64 va_space, u32 user_client, u32 user_channel, u64 *retained_out, u64 *inst_base_out, u32 *runlist_out, u32 *chid_out, u32 *tsg_id_out, u32 *engine_type_out, u64 *ctx_vram_out, u64 *ctx_size_out, u8 *uuid_out, struct nv_rs_uvm_submission *submission_out);
 extern u32 nv_rs_uvm_iface_bind_channel_resources(u64 retained_channel, const u32 *resource_ids, const u64 *resource_vas, u32 count);
 extern u32 nv_rs_uvm_iface_stop_channel(u64 retained_channel, bool immediate);
 extern u32 nv_rs_uvm_iface_release_channel(u64 retained_channel);
@@ -1366,13 +1367,19 @@ NV_STATUS nvUvmInterfaceRetainChannel(uvmGpuAddressSpaceHandle vaSpace,
 	u64 h = 0, inst_base = 0, ctx_vram = 0, ctx_size = 0;
 	u32 runlist = 0, chid = 0, tsg_id = 0, engine_type = 1;
 	u8 uuid[16] = { 0 };
+#ifdef NV_RS_UVM_R615
+	struct nv_rs_uvm_submission submission = { 0 };
+	struct nv_rs_uvm_submission *regs = &submission;
+#else
+	struct nv_rs_uvm_submission *regs = NULL;
+#endif
 	NV_STATUS st;
 
 	if (!retainedChannel || !channelInstanceInfo)
 		return NV_ERR_INVALID_ARGUMENT;
 	st = nv_rs_uvm_iface_retain_channel(h2u(vaSpace), hClient, hChannel, &h,
 					    &inst_base, &runlist, &chid, &tsg_id,
-					    &engine_type, &ctx_vram, &ctx_size, uuid);
+					    &engine_type, &ctx_vram, &ctx_size, uuid, regs);
 	if (st == NV_OK) {
 		*retainedChannel = u2h(h);
 		memset(channelInstanceInfo, 0, sizeof(*channelInstanceInfo));
@@ -1385,6 +1392,13 @@ NV_STATUS nvUvmInterfaceRetainChannel(uvmGpuAddressSpaceHandle vaSpace,
 		channelInstanceInfo->bTsgChannel = 1;
 		channelInstanceInfo->tsgId = tsg_id;
 		channelInstanceInfo->tsgMaxSubctxCount = 64;
+#ifdef NV_RS_UVM_R615
+		channelInstanceInfo->pChramChannelRegister = (volatile NvU32 *)(uintptr_t)submission.chram;
+		channelInstanceInfo->workSubmissionOffset = (volatile NvU32 *)(uintptr_t)submission.doorbell;
+		channelInstanceInfo->workSubmissionToken = (NvU32)submission.work_token;
+		channelInstanceInfo->clearFaultedToken = (NvU32)submission.clear_token;
+		channelInstanceInfo->tsgMaxSubctxCount = (NvU32)submission.max_subctx;
+#endif
 		channelInstanceInfo->channelEngineType = engine_type;
 		if (ctx_vram != 0 && ctx_size != 0) {
 			UvmGpuChannelResourceInfo *r = &channelInstanceInfo->resourceInfo[0];

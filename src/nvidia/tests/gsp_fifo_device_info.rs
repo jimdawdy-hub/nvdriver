@@ -30,3 +30,41 @@ fn fifo_device_table_reads_second_engine_using_firmware_record_size() {
         assert!(table.parse(&bytes, |_| {}).is_err());
     }
 }
+
+#[test]
+fn retained_channel_uses_its_own_registers_and_gpu_doorbell_layout() {
+    use nv_rs_core::gpu::chip_arch::ArchFamily;
+    let engine = FifoEngineInfo {
+        engine: 9,
+        runlist: 73,
+        runlist_pri: 0x428000,
+        chram_pri: 0x409000,
+    };
+    let bar0_size = 16u64 << 20;
+    let gb = engine
+        .submission(ArchFamily::Blackwell2, 0x2ab, bar0_size)
+        .unwrap();
+    assert_eq!(
+        (gb.chram, gb.doorbell, gb.token, gb.clear_token),
+        (0x409aac, 0xbb0090, 0x4902ab, 0x4902ab)
+    );
+    let ga = engine
+        .submission(ArchFamily::Ampere, 0x2ab, bar0_size)
+        .unwrap();
+    assert_eq!(
+        (ga.doorbell, ga.token, ga.clear_token),
+        (0x428090, 0x2ab, 0x4902ab)
+    );
+    assert!(engine
+        .submission(ArchFamily::Blackwell2, 0x1000, bar0_size)
+        .is_none());
+    assert!(engine
+        .submission(ArchFamily::Blackwell2, 0x2ab, 0xb00000)
+        .is_none());
+    assert!(FifoEngineInfo {
+        chram_pri: u32::MAX,
+        ..engine
+    }
+    .submission(ArchFamily::Ampere, 0, bar0_size)
+    .is_none());
+}

@@ -1139,6 +1139,105 @@ pub(crate) fn work_submit_token(g: &mut Ga10xGpu, client: u32, object: u32) -> O
     Some(token)
 }
 
+/// Snapshot for R615 nvUvmInterfaceRetainChannel, acquired under the RM node lock.
+pub(crate) struct RetainedHardware {
+    pub runlist: u32,
+    pub group: u32,
+    pub chid: u32,
+    pub instance: u64,
+    pub engine_type: u32,
+    pub ctx: u64,
+    pub ctx_bytes: u64,
+    pub chram: u64,
+    pub doorbell: u64,
+    pub work_token: u32,
+    pub clear_token: u32,
+    pub max_subctx: u32,
+}
+
+pub(crate) fn retained_hardware(
+    g: &mut Ga10xGpu,
+    client: u32,
+    handle: u32,
+) -> Result<RetainedHardware, u32> {
+    use nv_rs_core::rmapi::status;
+    unsafe extern "C" {
+        fn nv_rs_pci_bar0_info(
+            pci: *mut core::ffi::c_void,
+            mapping: *mut u64,
+            phys: *mut u64,
+            bytes: *mut u64,
+        ) -> i32;
+    }
+    let c = g
+        .objs
+        .chan(client, handle)
+        .ok_or(status::INVALID_CHANNEL.0)?;
+    let ch = g.objs.chan[c];
+    let group = g
+        .objs
+        .tsg(client, ch.tsg)
+        .ok_or(status::INVALID_CHANNEL.0)?;
+    let tsg = g.objs.tsg[group];
+    let engine = if tsg.engine == 0 { 1 } else { tsg.engine };
+    let t = engine as usize;
+    if !g.runlist_valid.get(t).copied().unwrap_or(false) {
+        return Err(status::INVALID_STATE.0);
+    }
+    let (mut mapping, mut phys, mut bytes) = (0, 0, 0);
+    if unsafe { nv_rs_pci_bar0_info(g.pci, &mut mapping, &mut phys, &mut bytes) } != 0
+        || mapping == 0
+    {
+        return Err(status::INVALID_DEVICE.0);
+    }
+    let fifo = fw::FifoEngineInfo {
+        engine,
+        runlist: u32::from(g.runlist[t]),
+        runlist_pri: g.runlist_pri[t],
+        chram_pri: g.chram_pri[t],
+    };
+    let family = g.boot_id().arch_family().ok_or(status::NOT_SUPPORTED.0)?;
+    let hw = fifo
+        .submission(family, ch.chid, bytes)
+        .ok_or(status::NOT_SUPPORTED.0)?;
+    // The TSG table slot is a software index. R615 needs its hardware TSG ID.
+    let mut group_info = [0u8; 4];
+    let st = g
+        .rm_control(client, ch.tsg, 0xa06c_0106, &mut group_info)
+        .map_err(|_| status::INVALID_STATE.0)?;
+    if st != 0 {
+        return Err(st);
+    }
+    let engine_type = match engine {
+        1..=8 => 1,
+        0x26 => 3,
+        _ => 2,
+    };
+    let (ctx, ctx_bytes) = if engine_type == 1 {
+        (tsg.ctx[0], tsg.ctx_size[0])
+    } else {
+        (0, 0)
+    };
+    Ok(RetainedHardware {
+        runlist: fifo.runlist,
+        group: u32::from_le_bytes(group_info),
+        chid: ch.chid,
+        instance: ch.inst,
+        engine_type,
+        ctx,
+        ctx_bytes,
+        chram: mapping
+            .checked_add(u64::from(hw.chram))
+            .ok_or(status::INVALID_STATE.0)?,
+        doorbell: mapping
+            .checked_add(u64::from(hw.doorbell))
+            .ok_or(status::INVALID_STATE.0)?,
+        work_token: hw.token,
+        clear_token: hw.clear_token,
+        max_subctx: g.gr_max_subctx,
+    })
+}
+
 /// UVM stops a channel before it unmaps the channel's context buffers (`uvm_va_space_destroy` ->
 /// `remove_gpu_va_space`). NVIDIA's UVM (`nvGpuOpsStopChannel`) sends `NVA06F_CTRL_CMD_STOP_CHANNEL` (0xa06f0112,
 /// bImmediate = 1) on the channel, then for a GR channel `NV2080_CTRL_CMD_GPU_EVICT_CTX` (0x2080012c: engineType GR0,

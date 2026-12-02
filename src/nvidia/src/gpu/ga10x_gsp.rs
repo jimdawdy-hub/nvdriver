@@ -1373,6 +1373,51 @@ pub struct FifoEngineInfo {
     pub chram_pri: u32,
 }
 
+/// R615 nvGpuOpsRetainChannel uses distinct submission and CLEAR_FAULTED tokens on Ampere/Ada.
+pub struct ChannelSubmission {
+    pub doorbell: u32,
+    pub chram: u32,
+    pub token: u32,
+    pub clear_token: u32,
+}
+
+impl FifoEngineInfo {
+    pub fn submission(
+        self,
+        family: super::chip_arch::ArchFamily,
+        chid: u32,
+        bar0_bytes: u64,
+    ) -> Option<ChannelSubmission> {
+        use super::chip_arch::ArchFamily;
+        if self.runlist > 0x7f || chid > 0xfff || self.chram_pri == 0 {
+            return None;
+        }
+        let clear_token = self.runlist << 16 | chid;
+        let (doorbell, token) = match family {
+            ArchFamily::Hopper | ArchFamily::Blackwell1 | ArchFamily::Blackwell2 => {
+                (0xb8_0000 + 0x3_0090, clear_token)
+            }
+            ArchFamily::Ampere | ArchFamily::Ada if self.runlist_pri != 0 => {
+                (self.runlist_pri.checked_add(0x90)?, chid)
+            }
+            _ => return None,
+        };
+        let chram = self.chram_pri.checked_add(4 * chid)?;
+        if [chram, doorbell]
+            .iter()
+            .any(|&offset| offset & 3 != 0 || u64::from(offset) + 4 > bar0_bytes)
+        {
+            return None;
+        }
+        Some(ChannelSubmission {
+            doorbell,
+            chram,
+            token,
+            clear_token,
+        })
+    }
+}
+
 impl FifoDeviceTable {
     pub const fn for_abi(abi: GspAbiVersion) -> Self {
         Self {
