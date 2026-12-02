@@ -1316,51 +1316,40 @@ impl Default for GspUnlockRegistryConfig {
     }
 }
 
-/// Encodes the default `nvdriver` GSP-RM unlock registry table into `out`.
+impl GspUnlockRegistryConfig {
+    /// The same module options feed the R580 registry table and the R620 system-info request.
+    pub fn visit_dwords(self, mut visit: impl FnMut(&'static str, u32)) {
+        if self.enable_resizable_bar {
+            visit("EnableResizableBar", 1);
+        }
+        if self.enable_dyn_bar1_p2p {
+            visit("RMDynBar1P2PEnable", 1);
+            visit("RMDisableFeatureDisablement", 1);
+            visit("RMForceP2PType", 2);
+        }
+        if self.unpriv_profiling {
+            visit("RMRestrictProfilingToAdminUsers", 0);
+        }
+        if self.disable_ecc {
+            visit("RMEnableEcc", 0);
+        }
+    }
+}
+
+/// Encodes the selected registry entries in the legacy packed-table format.
 pub fn pack_unlock_registry(cfg: GspUnlockRegistryConfig, out: &mut [u8]) -> Result<usize, Error> {
     let mut entries = [RegistryEntry {
         name: "",
         value: RegistryValue::Dword(0),
     }; 6];
-    let mut n = 0usize;
-    if cfg.enable_resizable_bar {
+    let mut n = 0;
+    cfg.visit_dwords(|name, dword| {
         entries[n] = RegistryEntry {
-            name: "EnableResizableBar",
-            value: RegistryValue::Dword(1),
+            name,
+            value: RegistryValue::Dword(dword),
         };
         n += 1;
-    }
-    if cfg.enable_dyn_bar1_p2p {
-        entries[n] = RegistryEntry {
-            name: "RMDynBar1P2PEnable",
-            value: RegistryValue::Dword(1),
-        };
-        n += 1;
-        entries[n] = RegistryEntry {
-            name: "RMDisableFeatureDisablement",
-            value: RegistryValue::Dword(1),
-        };
-        n += 1;
-        entries[n] = RegistryEntry {
-            name: "RMForceP2PType",
-            value: RegistryValue::Dword(2),
-        };
-        n += 1;
-    }
-    if cfg.unpriv_profiling {
-        entries[n] = RegistryEntry {
-            name: "RMRestrictProfilingToAdminUsers",
-            value: RegistryValue::Dword(0),
-        };
-        n += 1;
-    }
-    if cfg.disable_ecc {
-        entries[n] = RegistryEntry {
-            name: "RMEnableEcc",
-            value: RegistryValue::Dword(0),
-        };
-        n += 1;
-    }
+    });
     encode_packed_registry(&entries[..n], out)
 }
 

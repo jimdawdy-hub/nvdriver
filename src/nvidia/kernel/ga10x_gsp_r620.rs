@@ -22,6 +22,9 @@ enum Incoming {
 
 unsafe extern "C" {
     fn nv_rs_pci_gpu_id(pci: *mut c_void) -> u32;
+    fn nv_rs_dyn_bar1_p2p() -> bool;
+    fn nv_rs_unpriv_profiling() -> bool;
+    fn nv_rs_disable_ecc() -> bool;
 }
 
 impl Ga10xGsp {
@@ -349,7 +352,23 @@ impl Ga10xGsp {
         if !prefix.is_empty() || !suffix.is_empty() {
             return Err(EINVAL);
         }
-        let n = gmcapi::encode_system_info(&si, words);
+        let platform = gmcapi::PciPlatform {
+            device_control2: pci.device_control2,
+            link_cap: pci.link_cap,
+            // PCIe Device Capabilities 2 bit 7/8/9: 32-bit, 64-bit, 128-bit completer.
+            completer_mask: ((pci.device_cap2 >> 7) & 1) * 0x15
+                | ((pci.device_cap2 >> 8) & 1) * 0x2a
+                | ((pci.device_cap2 >> 9) & 1) * 0x40,
+            hypervisor: pci.hypervisor.into(),
+            virtual_config: pci.virtual_config.into(),
+        };
+        let cfg = gsp_rpc::GspUnlockRegistryConfig {
+            enable_resizable_bar: true,
+            enable_dyn_bar1_p2p: unsafe { nv_rs_dyn_bar1_p2p() },
+            unpriv_profiling: unsafe { nv_rs_unpriv_profiling() },
+            disable_ecc: unsafe { nv_rs_disable_ecc() },
+        };
+        let n = gmcapi::encode_runtime_system_info(&si, &platform, cfg, words);
         if n > words.len() {
             return Err(E2BIG);
         }

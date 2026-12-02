@@ -17,6 +17,7 @@
 #include <asm/video.h>
 #endif
 #ifdef CONFIG_X86
+#include <asm/hypervisor.h>
 #include <asm/tsc.h>
 #endif
 #include "pci_adapter.h"
@@ -108,7 +109,9 @@ struct nv_rs_ga10x_pci_info {
     u32 domain;
     u32 link_cap;
     u8 is_passthru, is_primary;
-    u8 pad2[6];
+    u8 hypervisor, pad2;
+    u16 virtual_config, pad3;
+    u32 device_control2, device_cap2;
 };
 
 static bool nv_rs_ga10x_is_primary(struct pci_dev *pdev);
@@ -143,11 +146,37 @@ int nv_rs_ga10x_pci_info(struct nv_rs_pci *pci, struct nv_rs_ga10x_pci_info *out
     out->max_user_va = TASK_SIZE;
     out->page_size = PAGE_SIZE;
     out->is_primary = nv_rs_ga10x_is_primary(pdev);
+    pcie_capability_read_dword(pdev, PCI_EXP_DEVCTL2, &out->device_control2);
+    pcie_capability_read_dword(pdev, PCI_EXP_DEVCAP2, &out->device_cap2);
     out->domain = (u32)pci_domain_nr(pdev->bus);
     pcie_capability_read_dword(pdev, PCI_EXP_LNKCAP, &out->link_cap);
+    out->hypervisor = 4; /* OS_HYPERVISOR_UNKNOWN */
 #ifdef CONFIG_X86
     out->is_passthru = boot_cpu_has(X86_FEATURE_HYPERVISOR) ? 1u : 0u;
+    if (hypervisor_is_type(X86_HYPER_KVM))
+        out->hypervisor = 3;
+    else if (hypervisor_is_type(X86_HYPER_MS_HYPERV))
+        out->hypervisor = 2;
+    else if (hypervisor_is_type(X86_HYPER_VMWARE))
+        out->hypervisor = 1;
+    else if (hypervisor_is_type(X86_HYPER_XEN_PV) || hypervisor_is_type(X86_HYPER_XEN_HVM))
+        out->hypervisor = 0;
 #endif
+    if (out->is_passthru) {
+        int cap = pci_find_capability(pdev, PCI_CAP_ID_VNDR);
+        /* The chipset's virtual configuration bits are optional. Linux bounds its capability walk. */
+        for (i = 0; cap && i < 48;
+             i++, cap = pci_find_next_capability(pdev, cap, PCI_CAP_ID_VNDR)) {
+            u32 header, data;
+            if (pci_read_config_dword(pdev, cap, &header) ||
+                pci_read_config_dword(pdev, cap + 4, &data))
+                continue;
+            if (((header >> 24) | ((data & 0xffff) << 8)) == 0x535442) {
+                out->virtual_config = data >> 16;
+                break;
+            }
+        }
+    }
     return 0;
 }
 
