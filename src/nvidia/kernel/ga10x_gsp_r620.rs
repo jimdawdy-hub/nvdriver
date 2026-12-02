@@ -188,6 +188,124 @@ impl Ga10xGsp {
         Ok(())
     }
 
+    /// Decode the first postmortem publication after the firmware has advertised our page.
+    #[inline(never)]
+    fn collect_r620_crashcat(&mut self) -> Result<(), i32> {
+        use nv_rs_core::gpu::crashcat::{
+            accept_gb206_group_a, decode_crashcat_packet, v1_packet, CrashCatCause,
+        };
+        use nv_rs_core::gpu::gsp_transport::{
+            GSP_CRASH_REPORT_BYTES, NV_PGSP_FALCON_MAILBOX0, NV_PGSP_FALCON_MAILBOX1,
+        };
+        if !self.crash_report.live
+            || self.wpr.size_of_crash_report as u64 != GSP_CRASH_REPORT_BYTES
+            || self.rd(0x590) != 0
+        {
+            return Ok(());
+        }
+        let mut regs = PciRegIo(self.pci);
+        if !accept_gb206_group_a(&mut regs, self.crash_report.addr()).map_err(|_| EINVAL)? {
+            return Ok(());
+        }
+        let end = now_ns() + 100_000_000;
+        let put = loop {
+            let put = regs.read32(NV_PGSP_FALCON_MAILBOX0).map_err(|_| EIO)?;
+            if put != 0 {
+                break put;
+            }
+            if now_ns() >= end {
+                return Err(ETIMEDOUT);
+            }
+            sleep_us(1000);
+        };
+        // Accepting group A initialized GET to zero, so this first publication cannot wrap.
+        let get = regs.read32(NV_PGSP_FALCON_MAILBOX1).map_err(|_| EIO)?;
+        if get != 0 || u64::from(put) >= GSP_CRASH_REPORT_BYTES || put & 7 != 0 {
+            return Err(EINVAL);
+        }
+        fence(Ordering::Acquire);
+        let capture = unsafe { core::slice::from_raw_parts_mut(self.elem, put as usize) };
+        self.crash_report.read(&mut self.dma, 0, capture)?;
+        let mut unread: &[u8] = capture;
+        let mut decoded = true;
+        while !unread.is_empty() {
+            let Ok((kind, size)) = v1_packet(unread) else {
+                decoded = false;
+                break;
+            };
+            let packet = &unread[..size];
+            let q = |offset| fw::rd64(packet, offset).unwrap_or(0);
+            match (kind, size) {
+                (0, 64) => {
+                    self.error(
+                        b"R620 CrashCat report (implementer, reporter ID, source ID, cause)\0",
+                        q(8),
+                        q(16),
+                        q(32),
+                        q(40),
+                    );
+                    if let Ok(report) = decode_crashcat_packet(packet) {
+                        let message: &'static [u8] = match report.cause {
+                            CrashCatCause::Panic => {
+                                b"LibOS 3 panic (task, reason, PC, source data)\0"
+                            }
+                            CrashCatCause::Exception => {
+                                b"LibOS 3 exception (task, cause, PC, source data)\0"
+                            }
+                            CrashCatCause::Timeout => {
+                                b"LibOS 3 timeout (task, reason, PC, source data)\0"
+                            }
+                            CrashCatCause::Watchdog => {
+                                b"LibOS 3 watchdog (task, reason, PC, source data)\0"
+                            }
+                            CrashCatCause::Unknown => {
+                                b"LibOS 3 unknown cause (task, reason, PC, source data)\0"
+                            }
+                        };
+                        self.error(
+                            message,
+                            u64::from(report.task_id),
+                            report.trap_cause,
+                            report.faulting_pc,
+                            q(56),
+                        );
+                    } else {
+                        self.error(
+                            b"R620 CrashCat report (PC, source data, reporter data, bytes)\0",
+                            q(48),
+                            q(56),
+                            q(24),
+                            u64::from(put),
+                        );
+                    }
+                }
+                (1, 64) => self.error(
+                    b"R620 CrashCat CSR (cause, EPC, trap value, status)\0",
+                    q(48),
+                    q(32),
+                    q(40),
+                    q(8),
+                ),
+                _ => self.note(
+                    b"R620 CrashCat packet (type, bytes)\0",
+                    u64::from(kind),
+                    size as u64,
+                    0,
+                    0,
+                ),
+            }
+            unread = &unread[size..];
+        }
+        // NVIDIA also retires a malformed publication to avoid repeating an invalid report.
+        regs.write32(NV_PGSP_FALCON_MAILBOX1, put)
+            .map_err(|_| EIO)?;
+        if decoded {
+            Ok(())
+        } else {
+            Err(EINVAL)
+        }
+    }
+
     /// GspStatusQueueInit waits for the firmware's own msgqTxCreate before sending GSP_INIT.
     fn link_r620_status(&mut self) -> Result<(), i32> {
         let end = now_ns() + 4_000_000_000;
@@ -205,6 +323,9 @@ impl Ga10xGsp {
             }
             if now_ns() >= end {
                 self.log_r620_firmware_state();
+                if let Err(e) = self.collect_r620_crashcat() {
+                    self.error(b"R620 CrashCat collection failed (errno)\0", i64::from(e) as u64, 0, 0, 0);
+                }
                 if let Err(e) = self.check_r620_boot_dma() {
                     self.error(
                         b"R620 queue handoff readback changed (errno)\0",

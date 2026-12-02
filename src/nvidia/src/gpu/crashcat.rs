@@ -3,9 +3,63 @@
 //! Decodes binary GSP-RM / PMU RISC-V CrashCat report packets (`NV_CRASHCAT_CAUSE_TYPE`,
 //! faulting `PC`, `partition`, `task`, and trap cause) into structured diagnostics for `dmesg`.
 
+use super::gsp_transport::{
+    GSP_CRASH_REPORT_BYTES, NV_PGSP_FALCON_MAILBOX0, NV_PGSP_FALCON_MAILBOX1,
+};
+use super::registers::RegisterIo;
 use nv_rs_abi::NvStatus;
 
-/// CrashCat packet magic signature (`"CCAT"` in little-endian).
+pub const GSP_FALCON_DEBUGINFO: u32 = 0x0011_0094;
+const LIBOS3: u64 = 0x4c49_424f_5333_2e31;
+const INVALID: NvStatus = NvStatus(0x25);
+
+/// Accept the two-register CrashCat wayfinder only for the caller's existing 4 KiB DMA page.
+pub fn accept_gb206_group_a(io: &mut impl RegisterIo, dma: u64) -> Result<bool, NvStatus> {
+    if dma == 0 || dma & (GSP_CRASH_REPORT_BYTES - 1) != 0 {
+        return Err(INVALID);
+    }
+    let wfl0 = io.read32(GSP_FALCON_DEBUGINFO)?;
+    if wfl0 != 0x0011_dead {
+        return Ok(false);
+    }
+    let high = io.read32(NV_PGSP_FALCON_MAILBOX1)?;
+    let low = io.read32(NV_PGSP_FALCON_MAILBOX0)?;
+    let wfl1 = (u64::from(high) << 32) | u64::from(low);
+    // SYSGPA, four 1 KiB units or one 4 KiB unit, zero reserved bits.
+    if wfl1 != (dma | 0xc8) && wfl1 != (dma | 0x10) {
+        return Err(INVALID);
+    }
+    // The producer reuses the mailboxes as PUT and GET after observing the WFL0 acknowledgement.
+    io.write32(NV_PGSP_FALCON_MAILBOX1, 0)?;
+    io.write32(NV_PGSP_FALCON_MAILBOX0, 0)?;
+    io.write32(GSP_FALCON_DEBUGINFO, wfl0 & !(7 << 20))?;
+    Ok(true)
+}
+
+/// Return the type and byte length of one published R620 CrashCat v1 packet.
+pub fn v1_packet(raw: &[u8]) -> Result<(u8, usize), NvStatus> {
+    let hdr = word(raw, 0)?;
+    if hdr & 0x000f_ffff != 0x0001_dead {
+        return Err(INVALID);
+    }
+    let shift = match (hdr >> 20) & 3 {
+        0 => 3,
+        1 => 10,
+        2 => 12,
+        _ => 16,
+    };
+    let size = 8 + ((((hdr >> 22) & 0x3ff) as usize + 1) << shift);
+    if size > raw.len() {
+        return Err(INVALID);
+    }
+    Ok(((hdr >> 32) as u8, size))
+}
+
+fn word(raw: &[u8], offset: usize) -> Result<u64, NvStatus> {
+    super::ga10x_gsp::rd64(raw, offset).map_err(|_| INVALID)
+}
+
+/// Signature of the older compact report representation.
 pub const CRASHCAT_MAGIC: u32 = 0x5441_4343;
 
 /// `NV_CRASHCAT_CAUSE_TYPE` classifications.
@@ -43,8 +97,40 @@ pub struct CrashCatReport {
     pub trap_val: u64,
 }
 
-/// Parses a 32-byte little-endian CrashCat header packet.
+/// Decode an R620 LibOS 3 report or the older compact representation.
 pub fn decode_crashcat_packet(raw: &[u8]) -> Result<CrashCatReport, NvStatus> {
+    if raw.starts_with(&0xdeadu16.to_le_bytes()) {
+        if v1_packet(raw)? != (0, 64) || word(raw, 8)? != LIBOS3 {
+            return Err(INVALID);
+        }
+        let source = word(raw, 32)?;
+        let reason = word(raw, 40)?;
+        let data = word(raw, 56)?;
+        let cause = match reason & 15 {
+            0 => CrashCatCause::Exception,
+            1 => CrashCatCause::Timeout,
+            2 => CrashCatCause::Panic,
+            3 => CrashCatCause::Watchdog,
+            _ => CrashCatCause::Unknown,
+        };
+        return Ok(CrashCatReport {
+            version: 1,
+            cause,
+            partition_id: source as u8,
+            task_id: (source >> 24) as u8,
+            faulting_pc: word(raw, 48)?,
+            trap_cause: if cause == CrashCatCause::Exception {
+                data
+            } else {
+                (reason >> 32) & 255
+            },
+            trap_val: if cause == CrashCatCause::Panic {
+                data
+            } else {
+                0
+            },
+        });
+    }
     if raw.len() < 32 {
         return Err(NvStatus(0x25)); // NV_ERR_INVALID_DATA
     }
