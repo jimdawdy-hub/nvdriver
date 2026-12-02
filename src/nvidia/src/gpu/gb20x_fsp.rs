@@ -297,6 +297,21 @@ pub fn launch(
     Err(TIMEOUT)
 }
 
+/// R620 kgspBootstrap_GH100 publishes the signed RM boot descriptor's
+/// appVersion after lockdown releases, then checks kflcnIsRiscvActive_GA102.
+pub fn publish_boot_version(
+    io: &mut impl RegisterIo,
+    app_version: u32,
+) -> core::result::Result<(), NvStatus> {
+    use super::gsp_boot::riscv_reg::{NV_PGSP_FALCON_OS, NV_PRISCV_RISCV_CPUCTL};
+    io.write32(NV_PGSP_FALCON_OS, app_version)?;
+    let control = read(io, NV_PRISCV_RISCV_CPUCTL)?;
+    if control & 0xffff_0000 == 0xbadf_0000 || control & (1 << 7) == 0 {
+        return Err(NvStatus(0x55)); // NV_ERR_NOT_READY
+    }
+    Ok(())
+}
+
 /// GSP-RM can request CPU work while suspending. ACR/FMC may keep using
 /// system memory after the suspend interrupt, until the RISC-V core halts.
 pub fn wait_for_shutdown(

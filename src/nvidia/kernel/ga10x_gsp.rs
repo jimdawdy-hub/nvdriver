@@ -407,6 +407,7 @@ pub(crate) struct Ga10xGsp {
     boot_code: u32,
     boot_data: u32,
     boot_manifest: u32,
+    boot_app_version: u32,
     fmc_image: DmaBuf,
     fmc_args: DmaBuf,
     fmc_state: nv_rs_core::gpu::gb20x_fsp::BootState,
@@ -934,6 +935,7 @@ impl Ga10xGsp {
         self.boot_code = u.code_offset;
         self.boot_data = u.data_offset;
         self.boot_manifest = u.manifest_offset;
+        self.boot_app_version = u.app_version;
         Ok(())
     }
     #[inline(never)]
@@ -2212,7 +2214,61 @@ impl Ga10xGsp {
             }
             return Err(if status.0 == 0x65 { ETIMEDOUT } else { EIO });
         }
-        Ok(())
+        let active = fsp::publish_boot_version(&mut PciRegIo(self.pci), self.boot_app_version);
+        self.log_r620_firmware_state();
+        active.map_err(|_| EIO)
+    }
+
+    /// Observe firmware-owned progress without changing its debug port, address
+    /// selectors, mailboxes, or log cursors. An all-ones cursor means DMA read failure.
+    #[inline(never)]
+    fn log_r620_firmware_state(&mut self) {
+        use nv_rs_core::gpu::gb20x_fsp::FMC_ERROR;
+        self.note(
+            b"R620 GSP firmware (mailbox0, mailbox1, RISC-V CPUCTL, HWCFG2)\0",
+            u64::from(self.frd(GSP, 0x040)),
+            u64::from(self.frd(GSP, 0x044)),
+            u64::from(self.frd(GSP, RV + 0x388)),
+            u64::from(self.frd(GSP, 0x0f4)),
+        );
+        let mut oom = [0; 20];
+        let (oom_state, oom_count) =
+            if self.oom_report.live && self.oom_report.read(&mut self.dma, 0, &mut oom).is_ok() {
+                (
+                    fw::rd32(&oom, 16).unwrap_or(u32::MAX),
+                    fw::rd32(&oom, 12).unwrap_or(u32::MAX),
+                )
+            } else {
+                (u32::MAX, u32::MAX)
+            };
+        self.note(
+            b"R620 firmware (FMC error, FALCON_OS, OOM state, OOM count)\0",
+            u64::from(self.rd(FMC_ERROR)),
+            u64::from(self.frd(GSP, 0x080)),
+            u64::from(oom_state),
+            u64::from(oom_count),
+        );
+        let mut put = [u64::MAX; fw::GB20X_R620_LOGS.len()];
+        for (dst, log) in put.iter_mut().zip(&self.logs) {
+            let mut bytes = [0; 8];
+            if log.live && log.read(&mut self.dma, 0, &mut bytes).is_ok() {
+                *dst = u64::from_le_bytes(bytes);
+            }
+        }
+        self.note(
+            b"LibOS 3 log put (INIT, INTR, RM, MNOC)\0",
+            put[0],
+            put[1],
+            put[2],
+            put[3],
+        );
+        self.note(
+            b"LibOS 3 log put (DBG, ROOT, RMON, KERNEL)\0",
+            put[4],
+            put[5],
+            put[6],
+            put[7],
+        );
     }
 
     #[inline(never)]

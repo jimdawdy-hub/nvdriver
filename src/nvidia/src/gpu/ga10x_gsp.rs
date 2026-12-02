@@ -1178,6 +1178,7 @@ pub(crate) fn parse_boot_ucode(bytes: &[u8]) -> Result<super::gsp_ucode::GspBoot
         data_offset: 0,
         manifest_offset: 0,
         version: 0,
+        app_version: 0,
     };
     // `nvfw_bin_hdr` (24 bytes, matching `parse_booter` and linux-firmware `bootloader-*.bin`):
     // +0 vendor_id (0x10de), +4 version (1), +8 total_size, +12 header_offset,
@@ -1199,6 +1200,7 @@ pub(crate) fn parse_boot_ucode(bytes: &[u8]) -> Result<super::gsp_ucode::GspBoot
         // `RM_RISCV_UCODE_DESC` sits at `hdr_off` (typically 0x18..0x6c, 84 bytes).
         if hdr_off != 0 && hdr_off.checked_add(0x34).is_some_and(|e| e <= data_off) {
             u.version = rd32(bytes, hdr_off)?;
+            u.app_version = rd32(bytes, hdr_off + 0x1c)?;
             if u.version >= 5 {
                 let manifest_offset = rd32(bytes, hdr_off + 0x20)?;
                 let data_offset = rd32(bytes, hdr_off + 0x28)?;
