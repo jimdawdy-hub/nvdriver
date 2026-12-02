@@ -398,7 +398,13 @@ pub(crate) unsafe fn lookup_gpu_by_uuid(uuid: &[u8; 16]) -> Option<(u8, u32)> {
     }
 }
 
-/// Cross-node lookup of `gpu_id` by device-node `minor` number.
+/// The registered minor is the GPU instance sent in R620's boot arguments.
+#[cfg(not(nv_rs_edu_guest))]
+pub(crate) unsafe fn minor_of_gpu_id(gpu_id: u32) -> Option<u32> {
+    unsafe { RMAPI_NODE_PTR.as_ref()?.gpus.minor_of(gpu_id) }
+}
+
+/// Looks up a registered GPU by its device-node minor.
 #[cfg(not(nv_rs_edu_guest))]
 pub(crate) unsafe fn gpu_id_of_minor(minor: u8) -> Option<u32> {
     unsafe {

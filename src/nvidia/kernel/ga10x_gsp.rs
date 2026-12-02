@@ -14,6 +14,9 @@ use core::ffi::c_void;
 use core::ptr::{self, NonNull};
 
 use crate::dma::LinuxDma;
+#[path = "ga10x_gsp_r620.rs"]
+mod r620;
+use nv_rs_core::gpu::gsp_msgq_v2 as msgq_v2;
 use nv_rs_core::dma::{Backend, Backing, DeviceMapping};
 use nv_rs_core::gpu::ga10x_gsp::{self as fw, function, GSP_PAGE};
 use nv_rs_core::gpu::gsp_image::{GspFirmware, GspFwRelease};
@@ -127,7 +130,8 @@ pub(crate) struct PciInfo {
     pub domain: u32,
     pub link_cap: u32,
     pub is_passthru: u8,
-    pub pad2: [u8; 7],
+    pub is_primary: u8,
+    pub pad2: [u8; 6],
 }
 
 // ---- logging: a static message and up to four values ----
@@ -382,6 +386,8 @@ pub(crate) struct Ga10xGsp {
     pub layout: fw::FbLayout,
     wpr: nv_rs_core::gpu::gsp_boot::GspFwWprMeta,
     queues: fw::Queues,
+    r620_queue: r620::QueueState,
+    r620_static_info: Option<fw::StaticInfo>,
     vb: fw::VbiosFwsec,
     fwsec: fw::Fwsec,
     vbios: *mut u8,
@@ -431,6 +437,7 @@ impl Ga10xGsp {
     fn new_into(g: &mut Self, pci: *mut c_void) {
         g.pci = pci;
         g.regs = Regs(pci);
+        g.r620_static_info = None;
         g.fw_release = GspFwRelease::V580_178_04;
     }
 
@@ -1009,8 +1016,13 @@ impl Ga10xGsp {
             self.logs[i].write(&mut self.dma, 0, ptes)?;
         }
         self.queues = fw::Queues::new(QUEUE_BYTES);
-        self.shm
-            .alloc_into(&mut self.dma, self.queues.total_bytes())?;
+        let r620 = self.r620_gb20x_release().is_some();
+        let total = if r620 {
+            msgq_v2::TOTAL_BYTES as u64
+        } else {
+            self.queues.total_bytes()
+        };
+        self.shm.alloc_into(&mut self.dma, total)?;
         self.rmargs.alloc_into(&mut self.dma, GSP_PAGE)?;
         fw::write_libos_arg(
             args,
@@ -1021,6 +1033,9 @@ impl Ga10xGsp {
         )
         .map_err(fw_errno)?;
         self.libos.write(&mut self.dma, 0, args)?;
+        if r620 {
+            return self.init_r620_queues();
+        }
         // the PTE array and the command queue header (the first 2 pages of the shared memory)
         let q = self.queues;
         let head = &mut elem[..(q.cmdq + GSP_PAGE) as usize];
@@ -1055,6 +1070,9 @@ impl Ga10xGsp {
         let len = fw::frame_element_abi(elem, function, payload, rpc_seq, self.cmdq_seq, abi)
             .map_err(fw_errno)?;
         self.cmdq_seq = self.cmdq_seq.wrapping_add(1);
+        if self.r620_gb20x_release().is_some() {
+            return self.send_v2_element(len);
+        }
         let q = self.queues;
         let cnt = q.count;
         let mut wptr = self.shm.rd32(&self.dma, q.cmdq_write_ptr());
@@ -1107,6 +1125,9 @@ impl Ga10xGsp {
     /// page count is no good) stops the transport: every later RPC fails with ENODEV until the GPU is torn down.
     #[inline(never)]
     fn recv(&mut self, timeout_us: u64) -> Result<Option<fw::RpcReply>, i32> {
+        if self.r620_gb20x_release().is_some() {
+            return self.recv_v2_rpc(timeout_us);
+        }
         if !poll_sleep(timeout_us, || self.msgq_used() >= 1) {
             return Ok(None);
         }
@@ -1813,7 +1834,9 @@ impl Ga10xGsp {
         self.bootloader_load()?;
         self.program_sysmem_flush()?;
         self.libos_init()?;
-        self.system_info()?;
+        if self.r620_gb20x_release().is_none() {
+            self.system_info()?;
+        }
         let boot_len = self.boot_len;
         self.layout
             .place_wpr2(boot_len, self.image_len)
@@ -2007,6 +2030,20 @@ impl Ga10xGsp {
             }
         }
         self.running = true;
+        if let Some(release) = self.r620_gb20x_release() {
+            self.init_gmc(release)?;
+        } else {
+            self.wait_legacy_init(t0)?;
+        }
+        // the VBIOS copy is no longer needed (FWSEC-SB is built)
+        if !self.vbios.is_null() {
+            unsafe { nv_rs_clock_store_free(self.vbios.cast()) };
+            self.vbios = ptr::null_mut();
+        }
+        Ok(())
+    }
+    #[inline(never)]
+    fn wait_legacy_init(&mut self, t0: u64) -> Result<(), i32> {
         let seq = u32::MAX; // GSP_INIT_DONE is an event; it carries no sequence of ours
         let mut none = [0u8; 0];
         match self.wait(
@@ -2037,13 +2074,9 @@ impl Ga10xGsp {
                 return Err(e);
             }
         }
-        // the VBIOS copy is no longer needed (FWSEC-SB is built)
-        if !self.vbios.is_null() {
-            unsafe { nv_rs_clock_store_free(self.vbios.cast()) };
-            self.vbios = ptr::null_mut();
-        }
         Ok(())
     }
+
     #[inline(never)]
     fn dump(&self, when: &'static [u8]) {
         self.error(
