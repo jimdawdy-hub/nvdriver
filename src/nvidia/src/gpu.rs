@@ -64,6 +64,7 @@ pub mod firmware_signature;
 pub mod firmware_unpack;
 pub mod ga10x_gsp;
 pub mod gmcapi;
+pub mod gsp_msgq_v2;
 pub mod gmmu_fault_buffer_size;
 pub mod gr_fecs_start;
 pub mod gr_golden;
