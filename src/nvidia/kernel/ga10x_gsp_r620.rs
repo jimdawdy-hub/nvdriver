@@ -11,6 +11,7 @@ pub(super) struct QueueState {
 }
 
 enum Incoming {
+    PreviouslyConsumed,
     Rpc(fw::RpcReply),
     Gmc {
         command: u32,
@@ -166,6 +167,10 @@ impl Ga10xGsp {
         if pages > used {
             return Err(EIO);
         }
+        if fw::rd32(&prefix, 0).map_err(fw_errno)? == gsp_rpc::MCTP_MAGIC_SEEN {
+            self.ack_status(tail.wrapping_add(pages))?;
+            return Ok(Some(Incoming::PreviouslyConsumed));
+        }
         let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, len - PREFIX) };
         let mut at = 0;
         for i in 0..pages {
@@ -196,12 +201,31 @@ impl Ga10xGsp {
                 payload: m.payload.len(),
             }
         };
-        let next = tail.wrapping_add(pages);
+        self.shm.write(
+            &mut self.dma,
+            slot_offset(0),
+            &gsp_rpc::MCTP_MAGIC_SEEN.to_le_bytes(),
+        )?;
+        self.ack_status(tail.wrapping_add(pages))?;
+        Ok(Some(received))
+    }
+
+    fn ack_status(&mut self, next: u32) -> Result<(), i32> {
         fence(Ordering::SeqCst);
-        regs.write32(gsp_rpc::NV_PGSP_MSGQ_TAIL_0, next)
+        PciRegIo(self.pci)
+            .write32(gsp_rpc::NV_PGSP_MSGQ_TAIL_0, next)
             .map_err(|_| EIO)?;
         self.r620_queue.rx = next;
-        Ok(Some(received))
+        Ok(())
+    }
+
+    pub(super) fn r620_cursors(&self) -> (u64, u64) {
+        let mut regs = PciRegIo(self.pci);
+        let mut reg = |addr| u64::from(regs.read32(addr).unwrap_or(u32::MAX));
+        (
+            reg(gsp_rpc::NV_PGSP_CMDQ_TAIL_0) << 32 | reg(gsp_rpc::NV_PGSP_QUEUE_HEAD_0),
+            reg(gsp_rpc::NV_PGSP_MSGQ_TAIL_0) << 32 | reg(gsp_rpc::NV_PGSP_QUEUE_TAIL_0),
+        )
     }
 
     fn other_gmc(&self, command: u32, sequence: u64, status: u32, payload: usize) {
@@ -227,7 +251,7 @@ impl Ga10xGsp {
                 self.other_gmc(command, sequence, status, payload);
                 Ok(None)
             }
-            None => Ok(None),
+            Some(Incoming::PreviouslyConsumed) | None => Ok(None),
         }
     }
 
@@ -254,6 +278,7 @@ impl Ga10xGsp {
                 return Err(ETIMEDOUT);
             }
             match self.recv_v2(left)? {
+                Some(Incoming::PreviouslyConsumed) => continue,
                 Some(Incoming::Rpc(m)) => {
                     self.event(&m)?;
                 }
@@ -380,7 +405,19 @@ impl Ga10xGsp {
             self.shm.addr(),
             self.r620_queue.tx.into(),
         );
-        let size = self.gmc_request(gmcapi::CMD_GSP_INIT, &request.get()[..n * 8], reply.get())?;
+        let size = self
+            .gmc_request(gmcapi::CMD_GSP_INIT, &request.get()[..n * 8], reply.get())
+            .map_err(|e| {
+                let (cmd, stat) = self.r620_cursors();
+                self.error(
+                    b"R620 GSP_INIT failed (errno, command tail|head, status tail|head)\0",
+                    i64::from(e) as u64,
+                    cmd,
+                    stat,
+                    0,
+                );
+                e
+            })?;
         if size == 0 || size % 8 != 0 {
             return Err(EIO);
         }

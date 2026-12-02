@@ -86,7 +86,7 @@ pub fn queued(head: u32, tail: u32, count: u32) -> Result<u32> {
 
 /// Type and size of an unencrypted message, from its first 24 bytes.
 pub fn prefix(buf: &[u8]) -> Result<(u8, usize)> {
-    if rd32(buf, 0)? != MCTP_MAGIC {
+    if !matches!(rd32(buf, 0)?, MCTP_MAGIC | super::gsp_rpc::MCTP_MAGIC_SEEN) {
         return Err(Error::BadMagic);
     }
     let size = rd32(buf, 4)? as usize;
@@ -135,6 +135,15 @@ pub fn frame_gmc(
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn consumed_magic_keeps_its_slot_count_for_acknowledgement() {
+        let mut buf = [0; 70];
+        let n = frame_gmc(&mut buf, 0x10001, 1, 0, &[]).unwrap();
+        buf[..4].copy_from_slice(&super::super::gsp_rpc::MCTP_MAGIC_SEEN.to_le_bytes());
+        assert_eq!(prefix(&buf), Ok((NVDM_TYPE_GMCAPI, n)));
+    }
+
     use super::*;
     use crate::gpu::ga10x_gsp::rd64;
 
