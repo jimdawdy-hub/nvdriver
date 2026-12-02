@@ -1097,6 +1097,14 @@ pub mod function {
 /// `GspSystemInfo` (580.178.04: 0x3a8 bytes).
 pub const SYSTEM_INFO_BYTES: usize = 0x3a8;
 
+/// GB20x dispatches to NVIDIA's `kmemsysProgramSysmemFlushBuffer_GB10B`.
+pub fn gb20x_sysmem_flush(addr: u64) -> Result<[(u32, u32); 2]> {
+    if addr & 0xff != 0 || addr >> 52 != 0 {
+        return Err(Error::BadLayout);
+    }
+    Ok([(0x8a_1d5c, (addr >> 32) as u32), (0x8a_1d58, addr as u32)])
+}
+
 /// Parses an external GSP RISC-V bootloader firmware blob: either an `nvfw_bin_hdr` + `RM_RISCV_UCODE_DESC`
 /// container (as packaged in linux-firmware `bootloader-580.bin`) or a raw flat RISC-V binary.
 ///

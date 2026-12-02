@@ -399,7 +399,29 @@ pub struct GspFamilyWprParams {
     pub has_tu102_debug_fuse: bool,
 }
 
-/// Returns the exact stock 580.178.04 `_nv005920rm` WPR2 & boot parameters for `profile`.
+/// Host-side allocations requested by the physical GPU's selected GSP firmware.
+pub fn physical_wpr_params(
+    profile: &super::chip_arch::ChipProfile,
+    abi: super::gsp_rpc::GspAbiVersion,
+) -> GspFamilyWprParams {
+    let mut p = wpr_params_for_profile(profile, false);
+    if abi == super::gsp_rpc::GspAbiVersion::R620
+        && profile.family == super::chip_arch::ArchFamily::Blackwell2
+        && matches!(profile.boot42_impl, 2 | 3 | 5 | 6 | 7)
+    {
+        // R620 GB20x PF HAL. The OS, RM base and reclaimed ucode contribute 7, 18 and 55 MiB.
+        p.heap_min_mb = 37;
+        p.heap_max_mb = 265;
+        p.heap_extra_bytes = (7 + 18 + 55) << 20;
+        p.frts_size = 1 << 20;
+        p.pmu_reserved_size = 9 << 20;
+        // 3 MiB GSP + 0x1040000 PMU surfaces + 4 KiB misc, rounded up to 64 KiB.
+        p.non_wpr_heap_size = 0x135_0000;
+    }
+    p
+}
+
+/// Returns the R580 WPR2 and boot parameters for a physical or vGPU host profile.
 pub const fn wpr_params_for_profile(
     profile: &super::chip_arch::ChipProfile,
     vgpu_host: bool,

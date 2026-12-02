@@ -433,6 +433,7 @@ impl Ga10xGsp {
 
     fn r620_gb20x_release(&self) -> Option<GspFwRelease> {
         (self.fw_family == nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily::Gb20x
+            && self.boot_id.arch_family() == Some(nv_rs_core::gpu::chip_arch::ArchFamily::Blackwell2)
             && self.fw_release != GspFwRelease::V580_178_04).then_some(self.fw_release)
     }
 
@@ -920,13 +921,15 @@ impl Ga10xGsp {
     #[inline(never)]
     fn gsprm_load(&mut self) -> Result<(), i32> {
         use nv_rs_core::gpu::{gsp_boot::GspFirmwareChipFamily, gsp_rpc::GspAbiVersion};
-        let abi = if self.fw_family == GspFirmwareChipFamily::Gb20x {
+        let abi = if self.fw_family == GspFirmwareChipFamily::Gb20x
+            && self.boot_id.arch_family() == Some(nv_rs_core::gpu::chip_arch::ArchFamily::Blackwell2) {
             crate::gsp_bringup::gsp_abi()
         } else {
             GspAbiVersion::R580
         };
         let (file, release) = unsafe { crate::gsp_bringup::LoadedGspFirmware::request(self.pci, self.fw_family, abi) }?;
         self.fw_release = release;
+        self.note(b"GSP firmware selected (ABI, family, bytes)\0", if abi == GspAbiVersion::R620 { 620 } else { 580 }, self.fw_family as u64, file.bytes().len() as u64, 0);
         self.gsprm_copy(file.bytes())
     }
     #[inline(never)]
@@ -1718,20 +1721,31 @@ impl Ga10xGsp {
         self.fw_family.boot_mode() == Some(nv_rs_core::gpu::gsp_boot::GspBootMode::Fmc)
     }
 
-    /// Programs a persistent 4 KiB coherent DMA page into `NV_PFB_NISO_FLUSH_SYSMEM_ADDR(_HI)`
-    /// (`0x100c40`/`0x100c10`, matching `kmemsysProgramSysmemFlushBuffer_GA100`) so `SYS_MEMBAR`
-    /// and GSP boot flushes never trigger strict-IOMMU (`AMD-Vi`/`DMAR`) `IO_PAGE_FAULT`.
+    /// Program (or clear) the GPU's coherent system-memory flush target.
+    fn set_sysmem_flush(&self, addr: u64) -> Result<(), i32> {
+        use nv_rs_core::gpu::registers::RegisterIo;
+        let writes = if self.r620_gb20x_release().is_some() {
+            fw::gb20x_sysmem_flush(addr).map_err(fw_errno)?
+        } else {
+            [(0x10_0c40, (addr >> 40) as u32), (0x10_0c10, (addr >> 8) as u32)]
+        };
+        let mut io = PciRegIo(self.pci);
+        for (reg, value) in writes {
+            io.write32(reg, value).map_err(|_| EIO)?;
+        }
+        Ok(())
+    }
+
     #[inline(never)]
     fn program_sysmem_flush(&mut self) -> Result<(), i32> {
         self.sysmem_flush.alloc_into(&mut self.dma, GSP_PAGE)?;
         let addr = self.sysmem_flush.addr();
-        self.wr(0x10_0c40, (addr >> 40) as u32);
-        self.wr(0x10_0c10, (addr >> 8) as u32);
+        self.set_sysmem_flush(addr)?;
         self.note(
-            b"sysmem flush buffer programmed (dma, hi, lo)\0",
+            b"sysmem flush buffer programmed (dma)\0",
             addr,
-            (addr >> 40) & 0xffff_ffff,
-            (addr >> 8) & 0xffff_ffff,
+            0,
+            0,
             0,
         );
         Ok(())
@@ -1792,9 +1806,9 @@ impl Ga10xGsp {
 
     #[inline(never)]
     fn boot(&mut self) -> Result<(), i32> {
-        self.program_sysmem_flush()?;
         self.gsprm_load()?;
         self.bootloader_load()?;
+        self.program_sysmem_flush()?;
         self.libos_init()?;
         self.system_info()?;
         let boot_len = self.boot_len;
@@ -1818,16 +1832,19 @@ impl Ga10xGsp {
         if self.is_fmc_boot() {
             use nv_rs_core::gpu::gsp_boot::{
                 calculate_wpr_heap_size, init_wpr_meta_gb10b, init_wpr_meta_gh100,
-                wpr_params_for_profile, Gh100WprInputs,
+                physical_wpr_params, Gh100WprInputs,
             };
             let profile = self.boot_id.profile().ok_or(EOPNOTSUPP)?;
-            let wp = wpr_params_for_profile(&profile, false);
+            let abi = if self.r620_gb20x_release().is_some() {
+                nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620
+            } else { nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580 };
+            let wp = physical_wpr_params(&profile, abi);
             let heap_size = calculate_wpr_heap_size(
                 self.layout.fb_size,
                 0,
                 wp.heap_min_mb,
                 wp.heap_max_mb,
-                wp.heap_max_mb,
+                if self.r620_gb20x_release().is_some() { u32::MAX } else { wp.heap_max_mb },
                 wp.heap_extra_bytes,
                 0,
             );
@@ -2163,9 +2180,10 @@ impl Ga10xGsp {
             }
             // the falcons are stopped: point the flush registers away from the page before it is freed, so no stale
             // IOVA is left for a later flush (a fault under a translating IOMMU)
-            if self.sysmem_flush.live && self.rd(0) != u32::MAX {
-                self.wr(0x10_0c10, 0);
-                self.wr(0x10_0c40, 0);
+            if self.sysmem_flush.live && self.rd(0) != u32::MAX && self.set_sysmem_flush(0).is_err() {
+                self.error(b"flush target still programmed: retaining DMA\0", self.sysmem_flush.addr(), 0, 0, 0);
+                self.release_os();
+                return;
             }
             self.free_all();
             if self.dma_open && self.dma.close_in_place().is_ok() {
@@ -2182,18 +2200,6 @@ pub(crate) fn boot(pci: *mut c_void) -> Result<Heap<Ga10xGsp>, i32> {
     let mut h = unsafe { Heap::<Ga10xGsp>::zeroed() }.ok_or(ENOMEM)?;
     let g = h.get();
     Ga10xGsp::new_into(g, pci);
-    // master's `gsp_abi` picks the firmware and the framing of gsp_bringup's path; this one boots GSP-RM 580.178.04
-    // (its .fwversion is checked) and speaks that ABI whatever `gsp_abi` says, so userspace must be 580.178.04
-    if crate::gsp_bringup::gsp_abi() != nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580 {
-        note(
-            pci,
-            b"GSP-RM 580.178.04 (gsp_abi is for gsp_bringup's path, not this one: userspace must be 580.178.04)\0",
-            0,
-            0,
-            0,
-            0,
-        );
-    }
     // GA10x addresses 47 bits. nvdriver's probe holds the device at 32 bits for its lifetime: widen the streaming
     // mask first, or the system memory of every client (mapped per page with the DMA API) would be bounced through
     // swiotlb. The coherent mask stays at the probe's width, so our own buffers come from below 4 GiB (a 47-bit context
