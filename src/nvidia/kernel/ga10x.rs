@@ -85,6 +85,8 @@ pub(crate) struct Ga10xGpu {
     /// Runlist of each RM engine type (`NV2080_ENGINE_TYPE`: GR0 1, COPY0.. 9..), from GSP-RM's device info.
     pub runlist: [u8; 0x40],
     pub runlist_valid: [bool; 0x40],
+    pub runlist_pri: [u32; 0x40],
+    pub chram_pri: [u32; 0x40],
 }
 
 const SCRATCH_BYTES: usize = fw::MAX_ELEMENT_BYTES;
@@ -365,32 +367,35 @@ impl Ga10xGpu {
         Ok(())
     }
 
-    /// `NV2080_CTRL_CMD_FIFO_GET_DEVICE_INFO_TABLE` (0x20801112): baseIndex, numEntries, bMore, then 32 entries of
-    /// { engineData[16] (RM_ENGINE_TYPE 2, RUNLIST 3), pbdmaIds[2], pbdmaFaultIds[2], numPbdmas, engineName[16] }.
+    /// Read all FIFO engines and their BAR0 offsets from this firmware's device table.
     #[inline(never)]
     fn device_info(&mut self) -> Result<(), i32> {
-        const LEN: usize = 0xc + 32 * 100;
-        let mut p = crate::ga10x_mem::params(LEN)?;
-        let mut base = 0u32;
-        for _ in 0..4 {
+        let table = fw::FifoDeviceTable::for_abi(crate::gsp_bringup::gsp_abi());
+        let mut p = crate::ga10x_mem::params(table.bytes())?;
+        let mut base = 0;
+        loop {
             let b = p.get();
             fw::zero(b);
             fw::wr32(b, 0, base).map_err(|_| EINVAL)?;
-            self.internal_control(0x2080_1112, &mut b[..LEN])?;
-            let n = fw::rd32(b, 4).unwrap_or(0).min(32);
-            for i in 0..n as usize {
-                let e = 0xc + 100 * i;
-                let t = fw::rd32(b, e + 8).unwrap_or(u32::MAX) as usize;
-                let rl = fw::rd32(b, e + 12).unwrap_or(0);
-                if t < self.runlist.len() {
-                    self.runlist[t] = rl as u8;
-                    self.runlist_valid[t] = true;
-                }
-            }
-            if fw::rd8(b, 8).unwrap_or(0) == 0 {
+            self.internal_control(0x2080_1112, b)?;
+            let (count, more) = table
+                .parse(b, |e| {
+                    let t = e.engine as usize;
+                    if t < self.runlist.len() && e.runlist < 128 {
+                        self.runlist[t] = e.runlist as u8;
+                        self.runlist_valid[t] = true;
+                        self.chram_pri[t] = e.chram_pri;
+                        self.runlist_pri[t] = e.runlist_pri;
+                    }
+                })
+                .map_err(|_| EINVAL)?;
+            if !more {
                 break;
             }
-            base += n;
+            base += count;
+            if base >= 256 {
+                return Err(EINVAL);
+            }
         }
         ga10x_gsp::note(
             self.pci,
