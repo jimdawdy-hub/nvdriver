@@ -3,6 +3,7 @@
  * all UVM ioctl and VA-space rules live in Rust (src/nvidia/src/uvm). */
 #include <linux/device.h>
 #include <linux/dma-mapping.h>
+#include <linux/pci.h>
 #include <linux/file.h>
 #include <linux/fs.h>
 #include <linux/hashtable.h>
@@ -60,6 +61,9 @@ static const struct file_operations nv_rs_uvm_fops;
 
 /* Coherent zeroed 4 KiB sysmem page helpers for the 5-level GV100 GPU page-table tree
  * and UVM semaphore pools, plus 16 KiB contiguous ring for GV100 replayable faults. */
+int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 resource, u64 bytes,
+                       u64 *dma_out, void **owner_out);
+void nv_rs_uvm_peer_unmap(void *local_dev, void *owner_dev, u64 dma, u64 bytes);
 void *nv_rs_uvm_dev_get(u32 gpu_id);
 void nv_rs_uvm_dev_put(void *dev_ptr);
 int nv_rs_uvm_alloc_pt_page_for_dev(void *dev_ptr, u64 *dma_out, void **cpu_out);
@@ -154,6 +158,51 @@ void *nv_rs_uvm_dev_get(u32 gpu_id)
     if (dev)
         nv_rs_rmapi_gpu_negotiate_dma(gpu_id, 47);
     return dev;
+}
+
+/* nv_dma_map_peer / nv_dma_map_mmio: the DMA address belongs to the requester,
+ * and is valid only until its matching unmap. Keep the owner's PCI device alive. */
+int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 resource, u64 bytes,
+                       u64 *dma_out, void **owner_out)
+{
+    struct device *dev = local_dev, *owner;
+    struct pci_dev *pdev;
+    resource_size_t start, end;
+    dma_addr_t dma;
+    int ret = -ERANGE;
+
+    if (!dev || !dma_out || !owner_out || !bytes || bytes > SIZE_MAX ||
+        !IS_ALIGNED(resource, PAGE_SIZE) || !IS_ALIGNED(bytes, PAGE_SIZE))
+        return -EINVAL;
+    owner = nv_rs_rmapi_gpu_device_get(owner_gpu);
+    if (!owner)
+        return -ENODEV;
+    if (dev == owner || !dev_is_pci(owner))
+        goto out_put;
+    pdev = to_pci_dev(owner);
+    start = pci_resource_start(pdev, 1);
+    end = pci_resource_end(pdev, 1);
+    if (!(pci_resource_flags(pdev, 1) & IORESOURCE_MEM) || !start ||
+        resource < start || resource > end || bytes - 1 > end - resource)
+        goto out_put;
+
+    dma = dma_map_resource(dev, resource, bytes, DMA_BIDIRECTIONAL, 0);
+    if (dma_mapping_error(dev, dma)) {
+        ret = -EIO;
+        goto out_put;
+    }
+    *dma_out = dma;
+    *owner_out = owner;
+    return 0;
+out_put:
+    put_device(owner);
+    return ret;
+}
+
+void nv_rs_uvm_peer_unmap(void *local_dev, void *owner_dev, u64 dma, u64 bytes)
+{
+    dma_unmap_resource(local_dev, (dma_addr_t)dma, bytes, DMA_BIDIRECTIONAL, 0);
+    put_device(owner_dev);
 }
 
 void nv_rs_uvm_dev_put(void *dev_ptr)

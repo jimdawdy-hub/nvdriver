@@ -124,3 +124,26 @@ fn bar1_tables_translate_both_edges_of_256_mib_and_leave_the_next_page_invalid()
             .all(|&p| (base..base + pages * 4096).contains(&p)));
     }
 }
+
+#[test]
+fn peer_pte_uses_requester_dma_address_with_checked_bar_window() {
+    use nv_rs_core::gpu::multi_gpu::PeerDmaWindow;
+    let w = PeerDmaWindow {
+        bar_phys: 0x6000_0000,
+        dma: 0x1_b000_0000,
+        bytes: 0x20000,
+    };
+    assert_eq!(w.address(0x6000_1000, 0x3000), Some(0x1_b000_1000));
+    assert_eq!(w.address(0x6001_f000, 4096), Some(0x1_b001_f000));
+    assert_eq!(w.address(0x5fff_f000, 4096), None);
+    assert_eq!(w.address(0x6001_f000, 8192), None);
+    assert_eq!(w.address(0x6000_0000, 0), None);
+    assert_eq!(
+        PeerDmaWindow {
+            dma: u64::MAX - 4095,
+            ..w
+        }
+        .address(0x6000_1000, 4096),
+        None
+    );
+}
