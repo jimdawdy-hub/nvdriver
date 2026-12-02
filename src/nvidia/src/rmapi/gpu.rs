@@ -4188,6 +4188,34 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         )
     }
 
+    /// HOPPER_USERMODE_A on GB206. The optional NV_HOPPER_USERMODE_A_PARAMS
+    /// selects a regular BAR0 doorbell or a separately translated BAR1 message window.
+    fn hopper_usermode(&mut self, object: &ObjectRef, params: &[u8]) -> NvStatus {
+        let Some(device) = self.device_above(object) else {
+            return status::INVALID_OBJECT_PARENT;
+        };
+        if !self
+            .gpus
+            .facts_mut(device.gpu_id)
+            .is_some_and(|gpu| matches!(gpu.arch(), [0x1b0, 6, _]))
+        {
+            return status::NOT_SUPPORTED;
+        }
+        let bar1 = params.first().is_some_and(|&flag| flag != 0);
+        if params.get(1).is_some_and(|&flag| flag != 0) {
+            // usrmodeConstruct_IMPL permits the privileged VF region only to kernel RM clients.
+            return if bar1 {
+                status::INSUFFICIENT_PERMISSIONS
+            } else {
+                status::INVALID_PARAMETER
+            };
+        }
+        if bar1 {
+            return status::NOT_SUPPORTED;
+        }
+        self.register_window(object, 0xbb_0000, 0x1_0000, true)
+    }
+
     /// 0x40 (`memory::video`): frames of the GPU's physical memory allocator.
     fn video_memory(&mut self, object: &ObjectRef, params: &mut [u8]) -> NvStatus {
         let Some(device) = self.device_above(object) else {
@@ -5004,6 +5032,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             memory::CLASS_USERMODE => self.register_window(object, 0x81_0000, 0x1_0000, true),
             // Turing / Ampere usermode window (`NV_VIRTUAL_FUNCTION + 0x30000`).
             0xc461 | 0xc561 => self.register_window(object, 0xbb_0000, 0x1_0000, true),
+            0xc661 => self.hopper_usermode(object, params),
             // `RM_USER_SHARED_DATA` (`0xde`): 16 KiB shared-data sysmem buffer.
             0xde => {
                 let mut synth = [0u8; memory::PARAMS];
