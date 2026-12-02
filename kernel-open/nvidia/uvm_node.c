@@ -64,6 +64,11 @@ static const struct file_operations nv_rs_uvm_fops;
 int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 resource, u64 bytes,
                        u64 *dma_out, void **owner_out);
 void nv_rs_uvm_peer_unmap(void *local_dev, void *owner_dev, u64 dma, u64 bytes);
+bool nv_rs_uvm_compact_abi(void);
+bool nv_rs_uvm_compact_abi(void)
+{
+    return IS_ENABLED(NV_RS_UVM_COMPACT_ABI);
+}
 void *nv_rs_uvm_dev_get(u32 gpu_id);
 void nv_rs_uvm_dev_put(void *dev_ptr);
 int nv_rs_uvm_alloc_pt_page_for_dev(void *dev_ptr, u64 *dma_out, void **cpu_out);

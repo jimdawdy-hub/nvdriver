@@ -339,6 +339,54 @@ pub const EXT_ROUTES: [Route; 28] = [
     route(0x7ff, "UVM_IS_8_SUPPORTED", 0x08, 0x04, true, false),
 ];
 
+/// Native /dev/nvidia-uvm layout selected for the installed CUDA userland.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UserAbi {
+    R580,
+    R615,
+}
+
+pub const UVM_QUERY_RESIDENCY: u32 = 0x51;
+pub const UVM_IS_DMA_BUF_IMPORT_SUPPORTED: u32 = 0x52;
+pub const UVM_IMPORT_DMA_BUF: u32 = 0x53;
+pub const UVM_MAP_DMA_BUF: u32 = 0x54;
+pub const UVM_UNMAP_DMA_BUF: u32 = 0x55;
+
+pub fn user_route(abi: UserAbi, command: u32) -> Option<Route> {
+    if abi == UserAbi::R615 {
+        let r = match command {
+            UVM_FREE => route(command, "UVM_FREE", 0x10, 0x08, true, false),
+            UVM_UNREGISTER_CHANNEL => {
+                route(command, "UVM_UNREGISTER_CHANNEL", 0x0c, 0x08, true, false)
+            }
+            UVM_QUERY_RESIDENCY => route(command, "UVM_QUERY_RESIDENCY", 0x50, 0x4c, true, false),
+            UVM_IS_DMA_BUF_IMPORT_SUPPORTED => route(
+                command,
+                "UVM_IS_DMA_BUF_IMPORT_SUPPORTED",
+                8,
+                4,
+                true,
+                false,
+            ),
+            UVM_IMPORT_DMA_BUF => route(command, "UVM_IMPORT_DMA_BUF", 0x18, 0x14, true, false),
+            UVM_MAP_DMA_BUF => route(command, "UVM_MAP_DMA_BUF", 0x28, 0x20, true, false),
+            UVM_UNMAP_DMA_BUF => route(command, "UVM_UNMAP_DMA_BUF", 0x28, 0x20, true, false),
+            // Removed legacy profiler operations. Their retired headers use different structure layouts.
+            UVM_ADD_SESSION
+            | UVM_REMOVE_SESSION
+            | UVM_ENABLE_COUNTERS
+            | UVM_MAP_COUNTER
+            | UVM_CREATE_EVENT_QUEUE
+            | UVM_REMOVE_EVENT_QUEUE
+            | UVM_MAP_EVENT_QUEUE
+            | UVM_EVENT_CTRL => return None,
+            _ => return route_of(command).copied(),
+        };
+        return Some(r);
+    }
+    route_of(command).copied()
+}
+
 pub fn route_of(command: u32) -> Option<&'static Route> {
     ROUTES
         .iter()

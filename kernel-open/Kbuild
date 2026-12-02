@@ -1,3 +1,8 @@
+include $(src)/uvm_abi.mk
+ifneq ($(filter 615 620,$(NV_RS_UVM_ABI)),)
+CFLAGS_nvidia/uvm_node.o += -DNV_RS_UVM_COMPACT_ABI=1
+endif
+
 # Diagnostic module only. Deliberately does not produce NVIDIA driver names.
 include $(src)/compat_probes.mk
 obj-m += nvidia_rs.o nvidia_rs_modeset.o nvidia_rs_peermem.o
