@@ -782,26 +782,19 @@ fn golden_run(
     client: &mut bool,
 ) -> Result<(), i32> {
     let (chan_class, gr_class) = g.golden_classes()?;
-    // VAs as NVIDIA's kernel side used: main, patch, bundle CB, pagepool, attribute CB, RTV, FECS event, priv access
-    // map (not mapped), unrestricted priv access map
-    const GID: [u16; 9] = [0, 2, 3, 4, 5, 6, 9, 10, 11];
-    const GVA: [u64; 9] = [
-        0x1_2002_0000,
-        0x1_201b_6000,
-        0x1_201b_b000,
-        0x1_2024_0000,
-        0x1_2100_0000,
-        0x1_2026_0000,
-        0x1_2001_0000,
-        0,
-        0x1_201c_0000,
-    ];
-    let mut gva = GVA;
-    if ctx[0] > GVA[1] - GVA[0] {
-        gva[0] = 0x1_2400_0000;
-    }
-    if ctx[2] > GVA[2] - GVA[1] {
-        gva[1] = 0x1_2500_0000;
+    let gva = fw::golden_buffer_vas(
+        g.firmware_abi(), ctx[0], ctx[2], &g.gr_global_size, &g.gr_align,
+    )
+    .map_err(|_| EINVAL)?;
+    if g.uses_gb206_gr0() {
+        ga10x_gsp::note(
+            g.pci,
+            b"golden: context buffer bytes (main, patch, attribute, RTV)\0",
+            ctx[0],
+            ctx[2],
+            g.gr_global_size[5],
+            g.gr_global_size[6],
+        );
     }
     let mut pb = crate::ga10x_mem::params(0x230)?;
     let fail = |g: &mut Ga10xGpu, what: &'static [u8], st: u32| {
@@ -841,11 +834,11 @@ fn golden_run(
         return fail(g, b"golden: VA space directories (status)\0", st);
     }
     // the buffers at their VAs, 4 KiB pages in the space's tables
-    for i in 0..9 {
+    for (i, id) in fw::GOLDEN_BUFFER_IDS.into_iter().enumerate() {
         if gva[i] == 0 {
             continue;
         }
-        let (pa, sz, sys) = match GID[i] {
+        let (pa, sz, sys) = match id {
             0 => (main, ctx[0], false),
             2 => (patch, ctx[2], false),
             id => (
@@ -909,8 +902,7 @@ fn golden_run(
         fw::wr32(p, 0x0c, GOLD_CLIENT).map_err(e)?;
         fw::wr32(p, 0x10, GOLD_CHAN).map_err(e)?;
         let mut n = 0usize;
-        for i in 0..9 {
-            let id = GID[i];
+        for (i, id) in fw::GOLDEN_BUFFER_IDS.into_iter().enumerate() {
             let (pa, sz) = match id {
                 0 => (main, ctx[0]),
                 2 => (patch, ctx[2]),

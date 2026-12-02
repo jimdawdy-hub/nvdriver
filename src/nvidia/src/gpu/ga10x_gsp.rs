@@ -1464,6 +1464,69 @@ pub const fn interrupt_table_bytes(abi: GspAbiVersion) -> usize {
 
 pub const DEVICE_CLASSLIST_BYTES: usize = 4 + 200 * 4;
 
+pub const GOLDEN_BUFFER_IDS: [u16; 9] = [0, 2, 3, 4, 5, 6, 9, 10, 11];
+
+/// Virtual addresses in the private golden channel, in PROMOTE_CTX entry order.
+pub fn golden_buffer_vas(
+    abi: GspAbiVersion,
+    main: u64,
+    patch: u64,
+    global_size: &[u64; 12],
+    engine_align: &[u32; 26],
+) -> Result<[u64; 9]> {
+    if abi == GspAbiVersion::R620 {
+        // This private VA space has no client mappings. Start above the server's split-VA range.
+        let mut cursor = 0x1_2001_0000u64;
+        let mut addresses = [0; 9];
+        let engines = [0, 0x10, 0x11, 0x12, 0x13, 0x14, 0x17, 0x18, 0x18];
+        for ((va, id), engine) in addresses.iter_mut().zip(GOLDEN_BUFFER_IDS).zip(engines) {
+            let size = match id {
+                0 => main,
+                2 => patch,
+                10 => continue, // initialized without a mapping on the private kernel channel
+                _ => global_size[usize::from(id)],
+            };
+            if size == 0 {
+                continue;
+            }
+            let bytes = size
+                .checked_next_multiple_of(GSP_PAGE)
+                .ok_or(Error::BadLayout)?;
+            let mut align = u64::from(engine_align[engine]).max(GSP_PAGE);
+            if !align.is_power_of_two() {
+                return Err(Error::BadLayout);
+            }
+            if id == 5 {
+                // dmaMapBuffer_GM107 applies DMA_ALLOC_VASPACE_SIZE_ALIGNED to the attribute CB.
+                align = align.max(bytes.checked_next_power_of_two().ok_or(Error::BadLayout)?);
+            }
+            *va = cursor
+                .checked_next_multiple_of(align)
+                .ok_or(Error::BadLayout)?;
+            cursor = va.checked_add(bytes).ok_or(Error::BadLayout)?;
+        }
+        return Ok(addresses);
+    }
+    let mut va = [
+        0x1_2002_0000,
+        0x1_201b_6000,
+        0x1_201b_b000,
+        0x1_2024_0000,
+        0x1_2100_0000,
+        0x1_2026_0000,
+        0x1_2001_0000,
+        0,
+        0x1_201c_0000,
+    ];
+    if main > va[1] - va[0] {
+        va[0] = 0x1_2400_0000;
+    }
+    if patch > va[2] - va[1] {
+        va[1] = 0x1_2500_0000;
+    }
+    Ok(va)
+}
+
 /// Parameters of the private device, subdevice and VA space used to build the golden image.
 pub fn golden_child_params(
     abi: GspAbiVersion,
