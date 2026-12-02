@@ -42,6 +42,7 @@ struct nv_rs_pci {
     unsigned int dma_bits;
     unsigned int dma_users;
     bool dma_widen_warned;
+    bool firmware_dma_retained;
 };
 static void nv_rs_pci_release(struct kref *ref)
 {
@@ -58,6 +59,15 @@ static void nv_rs_pci_release(struct kref *ref)
 bool nv_rs_pci_get(struct nv_rs_pci *p)
 {
     return p && kref_get_unless_zero(&p->refs);
+}
+bool nv_rs_pci_firmware_dma_retained(struct nv_rs_pci *p)
+{
+    return !p || READ_ONCE(p->firmware_dma_retained);
+}
+void nv_rs_pci_mark_firmware_dma_retained(struct nv_rs_pci *p)
+{
+    if (p)
+        WRITE_ONCE(p->firmware_dma_retained, true);
 }
 void nv_rs_pci_put(struct nv_rs_pci *p)
 {
