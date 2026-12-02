@@ -147,3 +147,27 @@ fn peer_pte_uses_requester_dma_address_with_checked_bar_window() {
         None
     );
 }
+
+#[test]
+fn replacing_a_single_peer_page_keeps_neighbors_and_submission_attributes() {
+    let base_pa = 0x1_8800_0000;
+    for format in [PageTableFormat::V2, PageTableFormat::V3] {
+        let large = format
+            .pte(base_pa, Aperture::Peer(2), Protection::ReadOnly, false, 0)
+            .unwrap();
+        for page in [0, 1, 257, 511] {
+            assert_eq!(
+                format.split_2m_pte(large, page),
+                format.pte(
+                    base_pa + u64::from(page) * 4096,
+                    Aperture::Peer(2),
+                    Protection::ReadOnly,
+                    false,
+                    0
+                )
+            );
+        }
+        assert_eq!(format.split_2m_pte(0, 1), None);
+        assert_eq!(format.split_2m_pte(large, 512), None);
+    }
+}

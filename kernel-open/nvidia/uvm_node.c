@@ -82,6 +82,7 @@ u64 nv_rs_uvm_cpu_to_phys(void *cpu_ptr);
 u64 nv_rs_uvm_cpu_to_dma(u32 gpu_id, void *cpu_ptr);
 void nv_rs_uvm_fault_poll_start(void);
 void nv_rs_uvm_fault_poll_stop(void);
+void nv_rs_uvm_link_pt(void *parent, u32 offset, u64 pde, bool dual);
 void nv_rs_uvm_write64(void *cpu_ptr, u32 offset, u64 val);
 void nv_rs_uvm_write32(void *cpu_ptr, u32 offset, u32 val);
 int nv_rs_uvm_insert_page(void *vma_ptr, u64 addr, void *cpu_ptr);
@@ -460,6 +461,22 @@ void nv_rs_uvm_free_pt_page(void *cpu_ptr)
         return;
     nv_rs_uvm_unmap_cpu_dma(cpu_ptr);
     free_page((unsigned long)cpu_ptr);
+}
+
+/* The GPU may walk a former large mapping until the final TLB invalidate. Publish
+ * the complete small table before switching the low word from leaf to directory. */
+void nv_rs_uvm_link_pt(void *parent, u32 offset, u64 pde, bool dual)
+{
+    u64 *entry = (u64 *)((u8 *)parent + offset);
+
+    dma_wmb();
+    if (dual) {
+        WRITE_ONCE(entry[1], pde);
+        dma_wmb();
+        WRITE_ONCE(entry[0], 0);
+    } else {
+        WRITE_ONCE(entry[0], pde);
+    }
 }
 
 void nv_rs_uvm_write64(void *cpu_ptr, u32 offset, u64 val)
