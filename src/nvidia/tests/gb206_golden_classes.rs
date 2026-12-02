@@ -1,4 +1,22 @@
-use nv_rs_core::gpu::ga10x_gsp::{golden_classes_from_device, Error};
+use nv_rs_core::gpu::ga10x_gsp::{golden_child_params, golden_classes_from_device, Error};
+use nv_rs_core::gpu::gsp_rpc::GspAbiVersion;
+
+#[test]
+fn golden_device_and_vas_match_r620_internal_client_allocations() {
+    let client = 0xc1e0_f001u32;
+    for (class, size, word) in [(0x80, 56, client), (0x2080, 4, 0), (0x90f1, 56, 1 << 13)] {
+        for abi in [GspAbiVersion::R620, GspAbiVersion::R580] {
+            let mut storage = [0x55; 64];
+            let mut expected = [0u8; 56];
+            if abi == GspAbiVersion::R620 && size >= 8 {
+                expected[4..8].copy_from_slice(&word.to_le_bytes());
+            }
+            let packet = golden_child_params(abi, client, class, &mut storage).unwrap();
+            assert_eq!(packet, &expected[..size], "{abi:?} class {class:#x}");
+            assert!(storage[size..].iter().all(|&b| b == 0x55));
+        }
+    }
+}
 
 fn class_list(classes: &[u32]) -> [u8; 804] {
     let mut params = [0; 804];
