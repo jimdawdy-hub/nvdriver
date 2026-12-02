@@ -3490,6 +3490,49 @@ fn nonstall_indexes() {
 }
 
 #[test]
+fn gb206_usermode_default_maps_only_the_device_register_window() {
+    let mut world = World::new();
+    *world.node.gpus.facts_mut(GPU).unwrap() = GpuFacts::new(0x1b60_00a1, 0x2d04_10de, 0, 0xa1);
+    let usermode = 0x5c00_0080;
+    assert_eq!(
+        world.alloc(SUBDEVICE, usermode, 0xc661, &[]).0,
+        status::OK.0
+    );
+    let mut query = [0; 12];
+    put(&mut query, 0, usermode);
+    let (result, reply) = world.control(world.client, memory::CMD_ADDR_SPACE_TYPE, &query);
+    assert_eq!((result, word(&reply, 8)), (0, memory::ADDR_SPACE_REGMEM));
+    for (length, result) in [(0x10000u64, status::OK), (0x11000, status::INVALID_LIMIT)] {
+        let mut map = [0u8; 0x38];
+        put(&mut map, 0, world.client);
+        put(&mut map, 4, SUBDEVICE);
+        put(&mut map, 8, usermode);
+        map[24..32].copy_from_slice(&length.to_le_bytes());
+        put(&mut map, 44, 0x80002);
+        put(&mut map, 48, 5);
+        let who = world.who;
+        let (rc, reply, _) = world.call(&who, escape::RM_MAP_MEMORY, true, &map, &[], &mut []);
+        assert_eq!((rc, word(&reply, 40)), (0, result.0));
+        if result == status::OK {
+            assert_eq!(
+                u64::from_le_bytes(reply[32..40].try_into().unwrap()),
+                0xecbb_0000
+            );
+            assert_eq!(word(&reply, 44), 0x0308_0002);
+        }
+    }
+    for (params, result) in [
+        ([0, 1], status::INVALID_PARAMETER),
+        ([1, 1], status::INSUFFICIENT_PERMISSIONS),
+    ] {
+        assert_eq!(
+            world.alloc(SUBDEVICE, usermode + 1, 0xc661, &params).0,
+            result.0
+        );
+    }
+}
+
+#[test]
 fn register_windows_usermode_and_subdevice_master() {
     let mut world = World::new();
     let client = world.client;

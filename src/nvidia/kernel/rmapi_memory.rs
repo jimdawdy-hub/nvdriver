@@ -53,6 +53,7 @@ unsafe extern "C" {
         caching: u32,
     ) -> u32;
     fn nv_rs_rmapi_os_map_register(
+        gpu_id: u32,
         offset: u64,
         length: u64,
         write_only: bool,
@@ -60,6 +61,7 @@ unsafe extern "C" {
         address: *mut u64,
     ) -> u32;
     fn nv_rs_rmapi_os_map_video(
+        gpu_id: u32,
         offset: u64,
         length: u64,
         descriptor: i32,
@@ -214,7 +216,9 @@ impl OsMemory for KernelOs {
             let _ = gpu;
             offset
         };
-        match unsafe { nv_rs_rmapi_os_map_video(bar1_offset, length, descriptor, &mut address) } {
+        match unsafe {
+            nv_rs_rmapi_os_map_video(gpu, bar1_offset, length, descriptor, &mut address)
+        } {
             0 => Ok(address),
             error => Err(NvStatus(error)),
         }
@@ -223,7 +227,7 @@ impl OsMemory for KernelOs {
     /// BAR0 register-window mapping (`0xc361` usermode doorbell, `0x90e6` PMC page).
     fn map_register(
         &mut self,
-        _gpu: u32,
+        gpu: u32,
         offset: u64,
         length: u64,
         write_only: bool,
@@ -232,7 +236,7 @@ impl OsMemory for KernelOs {
         let mut address = 0u64;
         // SAFETY: out pointer is a live local; node mutex is held.
         match unsafe {
-            nv_rs_rmapi_os_map_register(offset, length, write_only, descriptor, &mut address)
+            nv_rs_rmapi_os_map_register(gpu, offset, length, write_only, descriptor, &mut address)
         } {
             0 => Ok(address),
             error => Err(NvStatus(error)),
@@ -376,8 +380,12 @@ pub unsafe extern "C" fn nv_rs_dma_reg_find(
     dev_ptr: *mut c_void,
 ) -> *mut c_void {
     let slots = unsafe { &*ptr::addr_of!(DMA_MAP_SLOTS) };
-    DmaMapLedger::find(slots.as_slice(), alloc_ptr as usize, gpu_id, dev_ptr as usize)
-        as *mut c_void
+    DmaMapLedger::find(
+        slots.as_slice(),
+        alloc_ptr as usize,
+        gpu_id,
+        dev_ptr as usize,
+    ) as *mut c_void
 }
 
 #[unsafe(no_mangle)]
@@ -538,12 +546,13 @@ pub unsafe extern "C" fn nv_rs_gpu_slot_set_numa(minor: u32, status: i32) -> boo
 pub unsafe extern "C" fn nv_rs_gpu_slot_validate_bar0(
     minor: u32,
     generation: u32,
+    gpu_id: u32,
     offset: u64,
     length: u64,
     out_phys: *mut u64,
 ) -> bool {
     let ledger = unsafe { &*ptr::addr_of!(GPU_SLOTS) };
-    match ledger.validate_bar0_map(minor as usize, generation, offset, length) {
+    match ledger.validate_bar0_map(minor as usize, generation, gpu_id, offset, length) {
         Some(phys) => {
             if !out_phys.is_null() {
                 unsafe { *out_phys = phys };
@@ -558,6 +567,7 @@ pub unsafe extern "C" fn nv_rs_gpu_slot_validate_bar0(
 pub unsafe extern "C" fn nv_rs_gpu_slot_validate_bar1(
     minor: u32,
     generation: u32,
+    gpu_id: u32,
     aligned_off: u64,
     aligned_len: u64,
     raw_off: u64,
@@ -568,6 +578,7 @@ pub unsafe extern "C" fn nv_rs_gpu_slot_validate_bar1(
     match ledger.validate_bar1_map(
         minor as usize,
         generation,
+        gpu_id,
         aligned_off,
         aligned_len,
         raw_off,

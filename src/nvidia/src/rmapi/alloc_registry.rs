@@ -456,13 +456,25 @@ mod tests {
         assert!(ledger.is_live_gen(0, gen0));
         assert!(!ledger.is_live_gen(0, gen0 + 1));
         assert_eq!(
-            ledger.validate_bar0_map(0, gen0, 0x1000, 0x2000),
+            ledger.validate_bar0_map(0, gen0, 0xb300, 0x1000, 0x2000),
             Some(0xc000_1000)
         );
-        assert_eq!(ledger.validate_bar0_map(0, gen0, 0x100_0000, 0x1000), None);
         assert_eq!(
-            ledger.validate_bar1_map(0, gen0, 0x2000, 0x1000, 0x2200),
+            ledger.validate_bar0_map(0, gen0, 0xb300, 0x100_0000, 0x1000),
+            None
+        );
+        assert_eq!(
+            ledger.validate_bar1_map(0, gen0, 0xb300, 0x2000, 0x1000, 0x2200),
             Some((0x20_0000_2000, 0x20_0000_2200))
+        );
+        assert_eq!(ledger.validate_bar0_map(0, gen0, 0xb400, 0, 0x1000), None);
+        assert_eq!(
+            ledger.validate_bar1_map(0, gen0, 0xb400, 0, 0x1000, 0),
+            None
+        );
+        assert_eq!(
+            ledger.validate_bar1_map(0, gen0, 0xb300, 0, 0x1000, 0x1000),
+            None
         );
         assert!(ledger.set_numa_status(0, 2));
         assert_eq!(ledger.numa_status(0), 2);
@@ -471,7 +483,10 @@ mod tests {
         let gen1 = ledger.deactivate(0).unwrap();
         assert_eq!(gen1, gen0 + 1);
         assert!(!ledger.is_live_gen(0, gen0));
-        assert_eq!(ledger.validate_bar0_map(0, gen0, 0x1000, 0x1000), None);
+        assert_eq!(
+            ledger.validate_bar0_map(0, gen0, 0xb300, 0x1000, 0x1000),
+            None
+        );
         let gen_reused = ledger
             .activate(0, 0x0000_b400, 0xd000_0000, 0x100_0000, 0, 0)
             .unwrap();
@@ -690,25 +705,28 @@ impl GpuSlotLedger {
         &self,
         minor: usize,
         generation: u32,
+        gpu_id: u32,
         offset: u64,
         length: u64,
     ) -> Option<u64> {
         let s = self.slots.get(minor)?;
         if !s.live
             || s.generation != generation
+            || s.gpu_id != gpu_id
             || s.bar0 == 0
             || offset > s.bar0_size
             || length > s.bar0_size - offset
         {
             return None;
         }
-        Some(s.bar0 + offset)
+        s.bar0.checked_add(offset)
     }
 
     pub fn validate_bar1_map(
         &self,
         minor: usize,
         generation: u32,
+        gpu_id: u32,
         aligned_off: u64,
         aligned_len: u64,
         raw_off: u64,
@@ -716,12 +734,18 @@ impl GpuSlotLedger {
         let s = self.slots.get(minor)?;
         if !s.live
             || s.generation != generation
+            || s.gpu_id != gpu_id
             || s.bar1 == 0
             || aligned_off > s.bar1_size
             || aligned_len > s.bar1_size - aligned_off
+            || raw_off < aligned_off
+            || raw_off - aligned_off >= aligned_len
         {
             return None;
         }
-        Some((s.bar1 + aligned_off, s.bar1 + raw_off))
+        Some((
+            s.bar1.checked_add(aligned_off)?,
+            s.bar1.checked_add(raw_off)?,
+        ))
     }
 }
