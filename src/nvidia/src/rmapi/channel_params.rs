@@ -1,4 +1,4 @@
-//! NV_CHANNEL_ALLOC_PARAMS on the userspace and physical RM interfaces.
+//! GPFIFO channel, group and context-share allocations on the userspace and physical RM interfaces.
 use crate::gpu::{chip_arch::is_gpfifo_class, ga10x_gsp as fw, gsp_rpc::GspAbiVersion};
 use crate::{resources, rmapi::client::copy_driver_version};
 use nv_rs_abi::NvStatus;
@@ -8,13 +8,24 @@ pub enum ChannelLayout {
     R580,
     /// R615 and R620 add hHandleVASpace before the USERD handles and align the offsets to 8.
     R615,
+    R620,
 }
 
 impl ChannelLayout {
     pub const fn for_firmware(abi: GspAbiVersion) -> Self {
         match abi {
             GspAbiVersion::R580 => Self::R580,
-            GspAbiVersion::R620 => Self::R615,
+            GspAbiVersion::R620 => Self::R620,
+        }
+    }
+
+    fn for_userspace() -> Self {
+        let mut version = [0; 64];
+        let len = copy_driver_version(&mut version);
+        match &version[..len] {
+            b"615.71.09" => Self::R615,
+            b"620.73.04" => Self::R620,
+            _ => Self::R580,
         }
     }
 
@@ -29,7 +40,7 @@ impl ChannelLayout {
     pub const fn userd_handles(self) -> usize {
         match self {
             Self::R580 => 0x20,
-            Self::R615 => 0x24,
+            Self::R615 | Self::R620 => 0x24,
         }
     }
 
@@ -37,12 +48,47 @@ impl ChannelLayout {
     pub const fn tail(self, r580_offset: usize) -> usize {
         match self {
             Self::R580 => r580_offset,
-            Self::R615 => r580_offset + 8,
+            Self::R615 | Self::R620 => r580_offset + 8,
         }
     }
 
     pub const fn bytes(self) -> usize {
         self.tail(0x170)
+    }
+
+    pub const fn group_bytes(self) -> usize {
+        match self {
+            Self::R580 => 20,
+            Self::R615 => 28,
+            Self::R620 => 32,
+        }
+    }
+
+    pub const fn share_bytes(self) -> usize {
+        match self {
+            Self::R580 | Self::R615 => 12,
+            Self::R620 => 16,
+        }
+    }
+
+    /// These physical GPUs use client TSGs. GSP chooses the hardware ID and reports it via
+    /// GET_INFO. The vGPU plugin bit and kernel-only internalFlags stay clear.
+    pub fn copy_group(self, dst: &mut [u8], src: &[u8]) -> fw::Result<()> {
+        if !matches!(src.len(), 20 | 28 | 32) || dst.len() != self.group_bytes() {
+            return Err(fw::Error::BadLayout);
+        }
+        fw::zero(dst);
+        fw::copy(&mut dst[..16], &src[..16]);
+        Ok(())
+    }
+
+    pub fn copy_share(self, dst: &mut [u8], src: &[u8]) -> fw::Result<()> {
+        if !matches!(src.len(), 12 | 16) || dst.len() != self.share_bytes() {
+            return Err(fw::Error::BadLayout);
+        }
+        fw::zero(dst);
+        fw::copy(&mut dst[..12], &src[..12]);
+        Ok(())
     }
 
     /// _kchannelSendChannelAllocRpc starts with zeroes, then copies these public fields.
@@ -108,13 +154,14 @@ pub struct ChannelBacking {
 /// RM_ALLOC can omit the parameter size. Copy according to the installed userspace ABI.
 pub fn allocation_parameter_size(class: u32, pointer_nonnull: bool) -> Result<u32, NvStatus> {
     let size = resources::parameter_size(class, pointer_nonnull)?;
-    if size == ChannelLayout::R580.bytes() as u32 && u16::try_from(class).is_ok_and(is_gpfifo_class)
-    {
-        let mut version = [0; 64];
-        let len = copy_driver_version(&mut version);
-        if matches!(&version[..len], b"615.71.09" | b"620.73.04") {
-            return Ok(ChannelLayout::R615.bytes() as u32);
+    Ok(match class {
+        0xa06c => ChannelLayout::for_userspace().group_bytes() as u32,
+        0x9067 => ChannelLayout::for_userspace().share_bytes() as u32,
+        c if size == ChannelLayout::R580.bytes() as u32
+            && u16::try_from(c).is_ok_and(is_gpfifo_class) =>
+        {
+            ChannelLayout::for_userspace().bytes() as u32
         }
-    }
-    Ok(size)
+        _ => size,
+    })
 }
