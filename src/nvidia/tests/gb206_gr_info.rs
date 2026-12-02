@@ -39,16 +39,21 @@ fn gr0_uses_the_data_word_of_the_requested_firmware_slot() {
     assert_eq!(gr_static_info_bytes(GspAbiVersion::R580), 3712);
     assert_eq!(gr_static_info_bytes(GspAbiVersion::R620), 4032);
     let mut table = [0u8; R620_GR_INFO_COUNT * 8];
-    for (i, slot) in table.chunks_exact_mut(8).enumerate() {
+    for (i, slot) in table.as_chunks_mut::<8>().0.iter_mut().enumerate() {
         slot[..4].copy_from_slice(&(!i as u32).to_le_bytes());
         slot[4..].copy_from_slice(&(0xa50000 + i as u32).to_le_bytes());
     }
     let mut entries = [0x5au8; 24];
-    for (slot, index) in entries.chunks_exact_mut(8).zip([62u32, 0, 62]) {
+    for (slot, index) in entries
+        .as_chunks_mut::<8>()
+        .0
+        .iter_mut()
+        .zip([62u32, 0, 62])
+    {
         slot[..4].copy_from_slice(&index.to_le_bytes());
     }
     assert_eq!(fill_gr_info(&table, 3, &mut entries), Ok(()));
-    for (slot, index) in entries.chunks_exact(8).zip([62u32, 0, 62]) {
+    for (slot, index) in entries.as_chunks::<8>().0.iter().zip([62u32, 0, 62]) {
         assert_eq!(&slot[..4], &index.to_le_bytes());
         assert_eq!(&slot[4..], &(0xa50000 + index).to_le_bytes());
     }

@@ -3,7 +3,7 @@ use nv_rs_core::gpu::ga10x_gsp::{golden_classes_from_device, Error};
 fn class_list(classes: &[u32]) -> [u8; 804] {
     let mut params = [0; 804];
     params[..4].copy_from_slice(&(classes.len() as u32).to_le_bytes());
-    for (word, class) in params[4..].chunks_exact_mut(4).zip(classes) {
+    for (word, class) in params[4..].as_chunks_mut::<4>().0.iter_mut().zip(classes) {
         word.copy_from_slice(&class.to_le_bytes());
     }
     params
