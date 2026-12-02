@@ -1102,9 +1102,22 @@ pub const SYSTEM_INFO_BYTES: usize = 0x3a8;
 ///
 /// Returns `(image_bytes, code_offset, data_offset, manifest_offset)`.
 pub fn parse_riscv_bootloader(bytes: &[u8]) -> Result<(&[u8], u32, u32, u32)> {
+    let u = parse_boot_ucode(bytes)?;
+    Ok((u.image, u.code_offset, u.data_offset, u.manifest_offset))
+}
+
+pub(crate) fn parse_boot_ucode(bytes: &[u8]) -> Result<super::gsp_ucode::GspBootUcode<'_>> {
+    use super::gsp_ucode::GspBootUcode;
     if bytes.is_empty() {
         return Err(Error::Truncated);
     }
+    let mut u = GspBootUcode {
+        image: bytes,
+        code_offset: 0,
+        data_offset: 0,
+        manifest_offset: 0,
+        version: 0,
+    };
     // `nvfw_bin_hdr` (24 bytes, matching `parse_booter` and linux-firmware `bootloader-*.bin`):
     // +0 vendor_id (0x10de), +4 version (1), +8 total_size, +12 header_offset,
     // +16 data_offset, +20 data_size.
@@ -1121,11 +1134,11 @@ pub fn parse_riscv_bootloader(bytes: &[u8]) -> Result<(&[u8], u32, u32, u32)> {
         if data_len == 0 {
             return Err(Error::BadLayout);
         }
-        let img = span(bytes, data_off, data_len)?;
+        u.image = span(bytes, data_off, data_len)?;
         // `RM_RISCV_UCODE_DESC` sits at `hdr_off` (typically 0x18..0x6c, 84 bytes).
         if hdr_off != 0 && hdr_off.checked_add(0x34).is_some_and(|e| e <= data_off) {
-            let desc_ver = rd32(bytes, hdr_off)?;
-            if desc_ver >= 5 {
+            u.version = rd32(bytes, hdr_off)?;
+            if u.version >= 5 {
                 let manifest_offset = rd32(bytes, hdr_off + 0x20)?;
                 let data_offset = rd32(bytes, hdr_off + 0x28)?;
                 let code_offset = rd32(bytes, hdr_off + 0x30)?;
@@ -1135,12 +1148,28 @@ pub fn parse_riscv_bootloader(bytes: &[u8]) -> Result<(&[u8], u32, u32, u32)> {
                 {
                     return Err(Error::BadLayout);
                 }
-                return Ok((img, code_offset, data_offset, manifest_offset));
+                if u.version >= 7 {
+                    // NVIDIA's extractor validates the three sized, 256-byte-aligned regions.
+                    let desc = span(bytes, hdr_off, data_off - hdr_off)?;
+                    for (off, field) in [
+                        (manifest_offset, 0x24),
+                        (data_offset, 0x2c),
+                        (code_offset, 0x34),
+                    ] {
+                        let len = rd32(desc, field)?;
+                        if off & 255 != 0 || len == 0 {
+                            return Err(Error::BadLayout);
+                        }
+                        span(u.image, off as usize, len as usize)?;
+                    }
+                }
+                u.code_offset = code_offset;
+                u.data_offset = data_offset;
+                u.manifest_offset = manifest_offset;
             }
         }
-        return Ok((img, 0, 0, 0));
     }
-    Ok((bytes, 0, 0, 0))
+    Ok(u)
 }
 
 /// Returns `(pciConfigMirrorBase, pciConfigMirrorSize)` for `GspSystemInfo` (`+0x50/+0x54`)

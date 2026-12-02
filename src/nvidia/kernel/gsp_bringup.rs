@@ -169,49 +169,40 @@ fn wr_u64_le(buf: &mut [u8], off: usize, val: u64) {
     }
 }
 
-struct LoadedGspFirmware {
+pub(crate) struct LoadedGspFirmware {
     handle: NonNull<c_void>,
     data: NonNull<u8>,
     size: usize,
 }
 
 impl LoadedGspFirmware {
-    unsafe fn request(pci: *mut c_void, family: GspFirmwareChipFamily) -> Result<Self, i32> {
-        unsafe {
-            // One candidate per release the session's ABI is defined for: R580 has one,
-            // R620 has 620.70.06 and then 620.73.04. A host installs one of them, so the
-            // first path that loads wins; -ENOENT on a missing one is expected.
-            let mut last = -95;
-            for release in gsp_image::releases_for_abi(gsp_abi()) {
-                let Some(name) = gsp_image::firmware_filename_cstr_for_release(family, *release)
-                else {
-                    continue;
-                };
-                let mut data = ptr::null();
-                let mut size = 0usize;
-                let mut handle = ptr::null_mut();
-                let err =
-                    nv_rs_firmware_request(pci, name.as_ptr(), &mut data, &mut size, &mut handle);
-                if err != 0 {
-                    last = err;
-                    continue;
-                }
-                let (Some(handle), Some(data)) =
-                    (NonNull::new(handle), NonNull::new(data.cast_mut()))
-                else {
-                    if !handle.is_null() {
-                        nv_rs_firmware_release(handle);
+    pub(crate) unsafe fn request(
+        pci: *mut c_void,
+        family: GspFirmwareChipFamily,
+        abi: GspAbiVersion,
+    ) -> Result<(Self, gsp_image::GspFwRelease), i32> {
+        let mut last = -95;
+        for &release in gsp_image::releases_for_abi(abi) {
+            let Some(name) = gsp_image::firmware_filename_for_release(family, release) else {
+                continue;
+            };
+            match unsafe { Self::request_path(pci, name) } {
+                Ok(file) => {
+                    let elf = gsp_image::GspFirmware::parse(file.bytes()).map_err(|_| -22)?;
+                    if !elf.validate_version(release.fw_version()) {
+                        return Err(-22);
                     }
-                    return Err(-5);
-                };
-                return Ok(Self { handle, data, size });
+                    return Ok((file, release));
+                }
+                Err(-2) => last = -2,
+                Err(err) => return Err(err),
             }
-            Err(last)
         }
+        Err(last)
     }
 
     #[inline(never)]
-    unsafe fn request_path(pci: *mut c_void, path: &str) -> Result<Self, i32> {
+    pub(crate) unsafe fn request_path(pci: *mut c_void, path: &str) -> Result<Self, i32> {
         let raw = path.as_bytes();
         if raw.is_empty() || raw.len() >= 96 {
             return Err(-22);
@@ -241,7 +232,7 @@ impl LoadedGspFirmware {
         Ok(Self { handle, data, size })
     }
 
-    fn bytes(&self) -> &[u8] {
+    pub(crate) fn bytes(&self) -> &[u8] {
         unsafe { core::slice::from_raw_parts(self.data.as_ptr(), self.size) }
     }
 }
@@ -345,15 +336,9 @@ fn prepare_boot_payload_dma(
     dma: &mut LinuxDma,
     fw_bytes: &[u8],
     boot_id: nv_rs_core::gpu::chip_arch::BootId,
-    ext_bootloader: Option<&[u8]>,
+    ucode: nv_rs_core::gpu::gsp_ucode::GspBootUcode<'_>,
 ) -> Result<(), i32> {
-    let fw_family = nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily::from_boot_id(&boot_id);
-    let bundled_ucode = nv_rs_core::gpu::gsp_ucode::bootloader_for(fw_family);
-    let bootloader_len = match (bundled_ucode, ext_bootloader) {
-        (Some(u), _) => u.image.len(),
-        (None, Some(bytes)) if !bytes.is_empty() => bytes.len(),
-        _ => return Err(-2), // -ENOENT: bootloader firmware file missing
-    };
+    let bootloader_len = ucode.image.len();
     let sizes = gsp_transport::boot_payload_sizes(fw_bytes, boot_id, false, gsp_abi())
         .map_err(status_errno)?;
     let layout = GspRadix3Layout::compute(sizes.fwimage_bytes).ok_or(-22)?;
@@ -437,17 +422,9 @@ fn prepare_boot_payload_dma(
             crash_report: &crash_report,
             bootloader: &bootloader,
         },
-        bundled_ucode,
+        Some(ucode),
     )
     .map_err(status_errno)
-    .and_then(|_| {
-        if bundled_ucode.is_none() {
-            if let Some(bytes) = ext_bootloader {
-                unsafe { dma.write_backing(&bootloader.backing, 0, bytes) }.map_err(|e| e.0)?;
-            }
-        }
-        Ok(())
-    })
     .and_then(|_| dma.flush_backing(&radix3.backing).map_err(|e| e.0))
     .and_then(|_| dma.flush_backing(&signature.backing).map_err(|e| e.0))
     .and_then(|_| dma.flush_backing(&crash_report.backing).map_err(|e| e.0));
@@ -1744,6 +1721,10 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
     if fw_family.boot_mode().is_some() && crate::ga10x::gsp_enabled() {
         return crate::ga10x::open(pci, level);
     }
+    if fw_family == GspFirmwareChipFamily::Gb20x && gsp_abi() == GspAbiVersion::R620 {
+        // Signed FMC launch and the persistent R620 queue pair belong to the split-RM session.
+        return Err(-95);
+    }
 
     // A live session already owns this GPU's GSP, so a second open of the node must reuse
     // it. Booting again would hand GSP a second set of payload addresses, and
@@ -1754,10 +1735,10 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
     }
 
     // Request firmware in sleepable process context before locking registers.
-    let loaded = match unsafe { LoadedGspFirmware::request(pci, fw_family) } {
-        Ok(fw) => {
+    let (loaded, release) = match unsafe { LoadedGspFirmware::request(pci, fw_family, gsp_abi()) } {
+        Ok((fw, release)) => {
             unsafe { nv_rs_bringup_note(pci, NOTE_GSP_FW_STATUS, fw.size as u32) };
-            fw
+            (fw, release)
         }
         Err(err) => {
             unsafe { nv_rs_bringup_note(pci, NOTE_GSP_FW_STATUS, err as u32) };
@@ -1767,15 +1748,14 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
 
     // Request external bootloader firmware when this family doesn't carry a bundled image
     // (GA100, AD10x, GH100, GB10x, GB20x) — never refuse a supported family at boot.
-    let loaded_bl = if nv_rs_core::gpu::gsp_ucode::bootloader_for(fw_family).is_none() {
-        let bl_name = nv_rs_core::gpu::gsp_ucode::bootloader_firmware_name(fw_family);
-        if !bl_name.is_empty() {
-            unsafe { LoadedGspFirmware::request_path(pci, bl_name) }.ok()
-        } else {
-            None
-        }
+    use nv_rs_core::gpu::gsp_ucode;
+    let loaded_bl;
+    let ucode = if let Some(u) = gsp_ucode::bootloader_for(fw_family) {
+        u
     } else {
-        None
+        let name = gsp_ucode::bootloader_firmware_name_for_release(fw_family, release);
+        loaded_bl = unsafe { LoadedGspFirmware::request_path(pci, name) }?;
+        gsp_ucode::external_bootloader(loaded_bl.bytes(), fw_family, release).map_err(|_| -22)?
     };
     // Request SEC2 HS Booter Load firmware on Turing (TU10x/TU11x), GA100, GA10x, and AD10x.
     let loaded_booter = nv_rs_core::gpu::gsp_ucode::booter_firmware_names(fw_family)
@@ -1810,7 +1790,7 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
         &mut dma,
         loaded.bytes(),
         boot_id,
-        loaded_bl.as_ref().map(|b| b.bytes()),
+        ucode,
     ) {
         msgq_dma.release(&mut dma);
         cmdq_dma.release(&mut dma);
@@ -1869,8 +1849,6 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
             fb_size,
             wpr_meta_dma: wpr_dma.mapping.address,
             radix3_elf_dma: payload.0,
-            // Always the bundled ucode image: `prepare_boot_payload_dma` refuses a family
-            // that has none, so this never aliases the command or message queue.
             bootloader_dma: payload.3 .0,
             bootloader_size: payload.3 .1,
             signature_dma: payload.1,
@@ -1882,7 +1860,7 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
         };
         let state = ws.as_mut();
         let plan =
-            gsp_transport::prepare_gsp_boot(loaded.bytes(), &cfg, &mut state.wpr_meta, gsp_abi())
+            gsp_transport::prepare_gsp_boot_with_ucode(loaded.bytes(), &cfg, &mut state.wpr_meta, gsp_abi(), Some(ucode))
                 .map_err(status_errno)?;
         state
             .wpr_meta
@@ -1912,7 +1890,7 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
             cmdq_dma: &cmdq_dma,
             msgq_dma: &msgq_dma,
         };
-        let outcome = gsp_transport::execute_gsp_boot_with_abi(
+        let outcome = gsp_transport::execute_gsp_boot_with_ucode(
             &mut host,
             plan,
             &cfg,
@@ -1920,6 +1898,7 @@ pub fn boot_gsp_rm(lease: &GpuLease, boot_id: BootId, level: u32) -> Result<(), 
             &mut state.msgq,
             &mut state.scratch,
             gsp_abi(),
+            Some(ucode),
         )
         .map_err(status_errno)?;
         drop(host);

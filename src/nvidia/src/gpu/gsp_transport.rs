@@ -635,7 +635,7 @@ pub fn write_boot_payloads(
     radix3_data_runs: &[PageRun],
     scratch: &mut [u8],
     sink: &mut impl GspPayloadSink,
-    bootloader: Option<crate::gpu::gsp_ucode::GspBootUcode>,
+    bootloader: Option<crate::gpu::gsp_ucode::GspBootUcode<'_>>,
 ) -> Result<GspBootPayloadSizes, NvStatus> {
     if scratch.len() < 0x1000 {
         return Err(NvStatus::INVALID_ARGUMENT);
@@ -750,6 +750,20 @@ pub fn prepare_gsp_boot(
     wpr_meta_out: &mut GspFwWprMeta,
     abi: GspAbiVersion,
 ) -> Result<GspBootPlan, NvStatus> {
+    let family = GspFirmwareChipFamily::from_boot_id(&cfg.boot_id);
+    let bundled = crate::gpu::gsp_ucode::bootloader_for(family);
+    prepare_gsp_boot_with_ucode(fw_bytes, cfg, wpr_meta_out, abi, bundled)
+}
+
+/// Plan the WPR metadata using the descriptor of the actual image staged in sysmem.
+#[inline(never)]
+pub fn prepare_gsp_boot_with_ucode(
+    fw_bytes: &[u8],
+    cfg: &GspBootConfig,
+    wpr_meta_out: &mut GspFwWprMeta,
+    abi: GspAbiVersion,
+    bootloader: Option<crate::gpu::gsp_ucode::GspBootUcode<'_>>,
+) -> Result<GspBootPlan, NvStatus> {
     let profile = cfg.boot_id.profile().ok_or(NvStatus::NOT_SUPPORTED)?;
     if !profile.family.uses_gsp_rm() || !profile.gsp_supported {
         return Err(NvStatus::NOT_SUPPORTED);
@@ -758,7 +772,12 @@ pub fn prepare_gsp_boot(
     if fw_family == GspFirmwareChipFamily::Null {
         return Err(NvStatus::NOT_SUPPORTED);
     }
-    let bootloader = crate::gpu::gsp_ucode::bootloader_for(fw_family);
+    if abi == GspAbiVersion::R620
+        && fw_family == GspFirmwareChipFamily::Gb20x
+        && bootloader.is_none_or(|u| u.version < 5 || u.image.len() as u64 != cfg.bootloader_size)
+    {
+        return Err(NvStatus::INVALID_ARGUMENT);
+    }
     let fw = GspFirmware::parse(fw_bytes).map_err(|_| NvStatus(0x25))?;
     if !fw.validate_version_any(accepted_fw_versions(abi)) {
         return Err(NvStatus(0x25)); // NV_ERR_INVALID_DATA
@@ -891,6 +910,22 @@ pub fn execute_gsp_boot_with_abi<H: SequencerHost>(
     scratch: &mut [u8],
     abi: GspAbiVersion,
 ) -> Result<GspBootOutcome, NvStatus> {
+    let ucode = crate::gpu::gsp_ucode::bootloader_for(plan.fw_family);
+    execute_gsp_boot_with_ucode(host, plan, cfg, cmdq_ring, msgq_ring, scratch, abi, ucode)
+}
+
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+pub fn execute_gsp_boot_with_ucode<H: SequencerHost>(
+    host: &mut H,
+    plan: GspBootPlan,
+    cfg: &GspBootConfig,
+    cmdq_ring: &mut [u8],
+    msgq_ring: &mut [u8],
+    scratch: &mut [u8],
+    abi: GspAbiVersion,
+    ucode: Option<crate::gpu::gsp_ucode::GspBootUcode<'_>>,
+) -> Result<GspBootOutcome, NvStatus> {
     if cfg.ring_pages < 2 || scratch.len() < MSG_PAGE_BYTES {
         return Err(NvStatus::INVALID_ARGUMENT);
     }
@@ -902,15 +937,14 @@ pub fn execute_gsp_boot_with_abi<H: SequencerHost>(
     host.write32(NV_PGSP_MSGQ_TAIL_0, 0)?;
     let boot_class =
         GspBootstrapClass::from_fw_family(plan.fw_family).ok_or(NvStatus::NOT_SUPPORTED)?;
-    let bootloader = crate::gpu::gsp_ucode::bootloader_for(plan.fw_family);
     let boot_args = GspRiscvBootstrapArgs {
         class: boot_class,
         wpr_meta_dma: cfg.wpr_meta_dma,
         libos_args_dma: cfg.wpr_meta_dma,
         bootloader_dma: cfg.bootloader_dma,
-        bootloader_code_offset: bootloader.map_or(0, |u| u.code_offset),
-        bootloader_data_offset: bootloader.map_or(0, |u| u.data_offset),
-        bootloader_manifest_offset: bootloader.map_or(0, |u| u.manifest_offset),
+        bootloader_code_offset: ucode.map_or(0, |u| u.code_offset),
+        bootloader_data_offset: ucode.map_or(0, |u| u.data_offset),
+        bootloader_manifest_offset: ucode.map_or(0, |u| u.manifest_offset),
         os_version: 0,
         cc_scratch_val: 0,
     };

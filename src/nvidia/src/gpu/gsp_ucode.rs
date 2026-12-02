@@ -18,11 +18,12 @@
 //! so only the families whose image is present here are accepted.
 
 use crate::gpu::gsp_boot::GspFirmwareChipFamily;
+use crate::gpu::gsp_image::GspFwRelease;
 
 /// One bootloader ucode image plus the descriptor fields the WPR metadata needs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct GspBootUcode {
-    pub image: &'static [u8],
+pub struct GspBootUcode<'a> {
+    pub image: &'a [u8],
     /// `RM_RISCV_UCODE_DESC.monitorCodeOffset` -> `GspFwWprMeta.bootloader_code_offset`.
     pub code_offset: u32,
     /// `RM_RISCV_UCODE_DESC.monitorDataOffset` -> `GspFwWprMeta.bootloader_data_offset`.
@@ -33,7 +34,7 @@ pub struct GspBootUcode {
     pub version: u32,
 }
 
-const TU10X: GspBootUcode = GspBootUcode {
+const TU10X: GspBootUcode<'static> = GspBootUcode {
     image: include_bytes!("ucode/gsp_rm_boot_tu10x.bin"),
     code_offset: 0,
     data_offset: 0,
@@ -44,7 +45,7 @@ const TU10X: GspBootUcode = GspBootUcode {
 /// GA102..GA107: `g_bindata_kgspGetBinArchiveGspRmBoot_GA102.c` at tag 580.178.04 (MIT, the notice in
 /// `licenses/gsp-rm-boot-ga102-mit.txt`), 24576 bytes; `RM_RISCV_UCODE_DESC` version 5 with the monitor code at
 /// 0x1800, its data at 0x800 and the manifest at 0. Booted through Booter Load on SEC2 (`kernel/ga10x_gsp.rs`).
-const GA10X: GspBootUcode = GspBootUcode {
+const GA10X: GspBootUcode<'static> = GspBootUcode {
     image: include_bytes!("ucode/gsp_rm_boot_ga102.bin"),
     code_offset: 0x1800,
     data_offset: 0x800,
@@ -62,12 +63,44 @@ pub const BOOTER_UNLOAD_GA102: &[u8] = include_bytes!("ucode/booter_unload_ga102
 /// Returns the bootloader ucode for a firmware family, or `None` when this tree does
 /// not carry an embedded image for that family (use [`bootloader_firmware_name`] to load
 /// via `request_firmware` from `/lib/firmware/nvidia/`).
-pub const fn bootloader_for(family: GspFirmwareChipFamily) -> Option<GspBootUcode> {
+pub const fn bootloader_for(family: GspFirmwareChipFamily) -> Option<GspBootUcode<'static>> {
     match family {
         GspFirmwareChipFamily::Tu10x | GspFirmwareChipFamily::Tu11x => Some(TU10X),
         GspFirmwareChipFamily::Ga10x => Some(GA10X),
         _ => None,
     }
+}
+
+/// The R620 extractor shares the GB202 production archive across the discrete GB20x chips.
+pub const fn bootloader_firmware_name_for_release(
+    family: GspFirmwareChipFamily,
+    release: GspFwRelease,
+) -> &'static str {
+    match (family, release) {
+        (GspFirmwareChipFamily::Gb20x, GspFwRelease::V620_70_06) => {
+            "nvidia/gb202/gsp/bootloader-620.70.06.bin"
+        }
+        (GspFirmwareChipFamily::Gb20x, GspFwRelease::V620_73_04) => {
+            "nvidia/gb202/gsp/bootloader-620.73.04.bin"
+        }
+        _ => bootloader_firmware_name(family),
+    }
+}
+
+/// Decode a signed external file before exposing any of its bytes to DMA.
+pub fn external_bootloader(
+    bytes: &[u8],
+    family: GspFirmwareChipFamily,
+    release: GspFwRelease,
+) -> Result<GspBootUcode<'_>, crate::gpu::ga10x_gsp::Error> {
+    let ucode = crate::gpu::ga10x_gsp::parse_boot_ucode(bytes)?;
+    if family == GspFirmwareChipFamily::Gb20x
+        && release != GspFwRelease::V580_178_04
+        && ucode.version < 5
+    {
+        return Err(crate::gpu::ga10x_gsp::Error::BadLayout);
+    }
+    Ok(ucode)
 }
 
 /// Firmware filename for external `request_firmware` loading of `gsp_rm_boot` across all
