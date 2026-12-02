@@ -404,7 +404,11 @@ pub(crate) fn tsg_alloc(
     if st != 0 || size == 0 || size > 0x4_0000 {
         return Ok(if st != 0 { st } else { ST_INVALID_STATE });
     }
-    let st = g.rm_alloc(client, parent, object, 0xa06c, params)?;
+    let wire = ChannelLayout::for_firmware(g.firmware_abi());
+    let mut group = [0u8; 32];
+    let rpc = &mut group[..wire.group_bytes()];
+    wire.copy_group(rpc, params).map_err(|_| EINVAL)?;
+    let st = g.rm_alloc(client, parent, object, 0xa06c, rpc)?;
     if st != 0 {
         return Ok(st);
     }
@@ -493,9 +497,14 @@ pub(crate) fn ctxshare_alloc(
     let Some(id) = id else {
         return Ok(ST_INSUFFICIENT_RESOURCES);
     };
-    fw::wr32(params, 8, id).map_err(|_| EINVAL)?;
-    let st = g.rm_alloc(client, parent, object, 0x9067, params)?;
+    let wire = ChannelLayout::for_firmware(g.firmware_abi());
+    let mut share = [0u8; 16];
+    let rpc = &mut share[..wire.share_bytes()];
+    wire.copy_share(rpc, params).map_err(|_| EINVAL)?;
+    fw::wr32(rpc, 8, id).map_err(|_| EINVAL)?;
+    let st = g.rm_alloc(client, parent, object, 0x9067, rpc)?;
     if st == 0 {
+        fw::wr32(params, 8, fw::rd32(rpc, 8).map_err(|_| EINVAL)?).map_err(|_| EINVAL)?;
         g.objs.tsg[t].subctx |= 1 << id;
         g.objs.share[slot] = Share {
             client,
