@@ -138,15 +138,27 @@ fn distinct_pages(first: u64, second: u64) -> bool {
     first != second && (first | second) & 0xfff == 0
 }
 
+/// GSP_DMA_TARGET values for a system-memory descriptor in gspifpub.h.
+#[repr(u32)]
+pub enum SysmemDmaTarget {
+    Coherent = 1,
+    NonCoherent = 2,
+}
+
 /// Encode the 620.73.04 non-CC `GSP_FMC_BOOT_PARAMS` for normal GSP-RM startup.
-pub fn boot_arguments(out: &mut [u8], wpr_dma: u64, libos_dma: u64) -> Result<()> {
+pub fn boot_arguments(
+    out: &mut [u8],
+    wpr_dma: u64,
+    libos_dma: u64,
+    libos_target: SysmemDmaTarget,
+) -> Result<()> {
     if out.len() != ARG_BYTES || !distinct_pages(wpr_dma, libos_dma) {
         return Err(Error::BadLayout);
     }
     zero(out);
     wr32(out, 0, u32::from_le_bytes(*b"FMC "))?;
     wr16(out, 4, ARG_BYTES as u16)?;
-    wr32(out, 64, 1)?; // GSP_DMA_TARGET_COHERENT_SYSTEM
+    wr32(out, 64, SysmemDmaTarget::Coherent as u32)?;
     wr32(
         out,
         68,
@@ -154,7 +166,7 @@ pub fn boot_arguments(out: &mut [u8], wpr_dma: u64, libos_dma: u64) -> Result<()
     )?;
     wr64(out, 72, wpr_dma)?;
     out[92] = 1; // bIsGspRmBoot
-    wr32(out, 128, 2)?; // GSP_DMA_TARGET_NONCOHERENT_SYSTEM (LibOS args)
+    wr32(out, 128, libos_target as u32)?;
     wr64(out, 136, libos_dma)
 }
 

@@ -1,4 +1,6 @@
-use nv_rs_core::gpu::gb20x_fsp::{boot_arguments, FmcImage, ARG_BYTES, COT_PACKET_BYTES};
+use nv_rs_core::gpu::gb20x_fsp::{
+    boot_arguments, FmcImage, SysmemDmaTarget, ARG_BYTES, COT_PACKET_BYTES,
+};
 
 fn firmware() -> Vec<u8> {
     let root = std::env::var_os("NVDRIVER_FIRMWARE_ROOT").expect("set NVDRIVER_FIRMWARE_ROOT");
@@ -8,17 +10,22 @@ fn firmware() -> Vec<u8> {
 #[test]
 fn boot_args_match_r620_wpr_and_libos_fields() {
     let mut args = [0xff; ARG_BYTES];
-    boot_arguments(&mut args, 0x1_1234_5000, 0x2_abc0_1000).unwrap();
     let mut expected = [0; 256];
     expected[..6].copy_from_slice(b"FMC \x00\x01");
     expected[64..68].copy_from_slice(&1u32.to_le_bytes());
     expected[68..72].copy_from_slice(&256u32.to_le_bytes());
     expected[72..80].copy_from_slice(&0x1_1234_5000u64.to_le_bytes());
     expected[92] = 1;
-    expected[128..132].copy_from_slice(&2u32.to_le_bytes());
     expected[136..144].copy_from_slice(&0x2_abc0_1000u64.to_le_bytes());
-    assert_eq!(args, expected);
-    assert!(boot_arguments(&mut args, 0x3000, 0x3000).is_err());
+    for (target, wire) in [
+        (SysmemDmaTarget::Coherent, 1u32),
+        (SysmemDmaTarget::NonCoherent, 2u32),
+    ] {
+        boot_arguments(&mut args, 0x1_1234_5000, 0x2_abc0_1000, target).unwrap();
+        expected[128..132].copy_from_slice(&wire.to_le_bytes());
+        assert_eq!(args, expected);
+    }
+    assert!(boot_arguments(&mut args, 0x3000, 0x3000, SysmemDmaTarget::Coherent).is_err());
 }
 
 #[test]
