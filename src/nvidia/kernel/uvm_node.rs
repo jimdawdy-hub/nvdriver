@@ -39,6 +39,7 @@ unsafe extern "C" {
     fn nv_rs_uvm_free_pt_page(cpu_ptr: *mut c_void);
     fn nv_rs_uvm_cpu_to_dma(gpu_id: u32, cpu_ptr: *mut c_void) -> u64;
     fn nv_rs_uvm_fault_poll_start();
+    fn nv_rs_uvm_link_pt(parent: *mut c_void, offset: u32, pde: u64, dual: bool);
     fn nv_rs_uvm_write64(cpu_ptr: *mut c_void, offset: u32, val: u64);
     fn nv_rs_uvm_write32(cpu_ptr: *mut c_void, offset: u32, val: u32);
     fn nv_rs_uvm_insert_page(vma: *mut c_void, addr: u64, cpu_ptr: *mut c_void) -> i32;
@@ -301,27 +302,42 @@ impl SysmemPageTree {
         if let Some(i) = self.find_child(parent, slot) {
             return Some(i);
         }
+        let parent_cpu = self.pages.as_slice()[parent].cpu;
+        let dual = usize::from(level) == self.format.dir_shifts().len();
+        let offset = u32::from(slot) * if dual { 16 } else { 8 };
+        let old = if dual {
+            unsafe {
+                parent_cpu
+                    .byte_add(offset as usize)
+                    .cast::<u64>()
+                    .read_volatile()
+            }
+        } else {
+            0
+        };
+        if old & 1 != 0 && self.format.split_2m_pte(old, 0).is_none() {
+            return None;
+        }
         let child = self.alloc_page(parent as u32, slot, level)?;
+        let page = self.pages.as_slice()[child];
+        if old & 1 != 0 {
+            for i in 0..512u16 {
+                if let Some(leaf) = self.format.split_2m_pte(old, i) {
+                    unsafe { nv_rs_uvm_write64(page.cpu, u32::from(i) * 8, leaf) };
+                }
+            }
+        }
         let mut last = self.last_child.get();
         last[usize::from(level.saturating_sub(1)).min(4)] = child as u32;
         self.last_child.set(last);
-        let slice = self.pages.as_slice();
-        let child_phys = slice[child].phys;
-        let parent_cpu = slice[parent].cpu;
-        if usize::from(level) == self.format.dir_shifts().len() {
-            // PDE0 entries are 16 bytes: low 8 B has IS_PDE (bit 0 = 0 for PDE),
-            // upper 8 B points to the 4K PTE table. Clear low 8 B in case a 2M PTE
-            // previously lived in this slot.
-            let pde = self.format.directory(child_phys, false);
-            let slot_off = u32::from(slot) * 16;
-            unsafe {
-                nv_rs_uvm_write64(parent_cpu, slot_off, 0);
-                nv_rs_uvm_write64(parent_cpu, slot_off + 8, pde);
-            }
-        } else {
-            let pde = self.format.directory(child_phys, false);
-            unsafe { nv_rs_uvm_write64(parent_cpu, u32::from(slot) * 8, pde) };
-        }
+        unsafe {
+            nv_rs_uvm_link_pt(
+                parent_cpu,
+                offset,
+                self.format.directory(page.phys, false),
+                dual,
+            )
+        };
         Some(child)
     }
 
@@ -441,9 +457,36 @@ impl SysmemPageTree {
         }
     }
 
-    fn unmap_range(&self, base: u64, length: u64) {
-        if !self.active {
-            return;
+    /// Split a large mapping at a subrange boundary before changing any translations.
+    fn prepare_partial_unmap(&mut self, va: u64) -> bool {
+        let dirs = self.format.dir_shifts().len();
+        let Some(parent) = self.existing_table(va, dirs - 1) else {
+            return true;
+        };
+        let slot = self.format.dir_index(va, dirs - 1);
+        if self.find_child(parent, slot).is_some() {
+            return true;
+        }
+        let cpu = self.pages.as_slice()[parent].cpu;
+        let entry = unsafe {
+            cpu.byte_add(usize::from(slot) * 16)
+                .cast::<u64>()
+                .read_volatile()
+        };
+        entry & 1 == 0 || self.find_or_alloc_child(parent, slot, dirs as u8).is_some()
+    }
+
+    fn unmap_range(&mut self, base: u64, length: u64) -> bool {
+        if !self.active || length == 0 {
+            return true;
+        }
+        let Some(end) = base.checked_add(length) else {
+            return false;
+        };
+        if (base & (PAGE_2M - 1) != 0 && !self.prepare_partial_unmap(base))
+            || (end & (PAGE_2M - 1) != 0 && !self.prepare_partial_unmap(end - 1))
+        {
+            return false;
         }
         let slice = self.pages.as_slice();
         let mut cur = 0u64;
@@ -471,6 +514,7 @@ impl SysmemPageTree {
                 cur += PAGE_4K;
             }
         }
+        true
     }
 }
 
@@ -887,8 +931,8 @@ impl Backend for KernelUvmBackend {
                     return Ok(status::NOT_SUPPORTED);
                 };
                 let st = map_peer_bar1(tree, base, dma, length, attributes);
-                if st != status::OK {
-                    tree.unmap_range(base, length);
+                if st != status::OK && !tree.unmap_range(base, length) {
+                    return Ok(status::NO_MEMORY);
                 }
                 if !tree.flush() {
                     return Ok(status::INVALID_STATE);
@@ -1005,10 +1049,13 @@ impl Backend for KernelUvmBackend {
         length: u64,
     ) -> Result<(), Unavailable> {
         if let Some(tree) = find_tree_mut(gpu_va_space) {
-            tree.unmap_range(base, length);
-            if tree.flush() {
-                tree.release_peer_mappings(base, length);
+            if !tree.unmap_range(base, length) {
+                return Err(Unavailable("allocation failed splitting a GPU page table"));
             }
+            if !tree.flush() {
+                return Err(Unavailable("GPU page-table invalidation timed out"));
+            }
+            tree.release_peer_mappings(base, length);
         }
         Ok(())
     }

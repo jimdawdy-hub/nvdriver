@@ -103,6 +103,18 @@ impl PageTableFormat {
         })
     }
 
+    /// Resolve one 4 KiB subpage of a 2 MiB leaf without changing its aperture, peer ID or protections.
+    pub const fn split_2m_pte(self, large: u64, page: u16) -> Option<u64> {
+        let shift = match self {
+            Self::V2 => 8,
+            Self::V3 => 12,
+        };
+        if large & 1 == 0 || page >= 512 || large & (511 << shift) != 0 {
+            return None;
+        }
+        Some(large | ((page as u64) << shift))
+    }
+
     /// Populate zeroed intermediate directories and the pitched 2 MiB leaves below the BAR1 root.
     /// `bar1_layout` supplies the length and number of leaf directories.
     pub fn write_bar1_tables(
