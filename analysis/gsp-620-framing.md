@@ -4,6 +4,20 @@ Target: RTX 5050 (GB207, `10de:2d83`), stock driver 620.73.04, kernel `7.3.0-11-
 Evidence classes: `[A]` instructions/objects read from the shipped binaries, `[S]` public source
 match (nouveau / open-gpu-kernel-modules tag stated), `[I]` inference, `[E]` repo test.
 
+## GB206 runtime on this branch
+
+The numbered sections below record the upstream GB207 investigation through `772fcf0`.
+The GB206 split-RM path on this branch selects RPC framing from the version in the
+loaded firmware ELF. A 580.178.04 image uses 48-byte legacy headers. A selected
+620.70.06 or 620.73.04 image uses the v2 hardware queue counters and MCTP/NVDM.
+
+The R620 startup request carries Linux PCI facts and the selected P2P settings in a
+`GMCAPI_CMD_GSP_INIT` message. The kernel matches its reply by command and sequence,
+checks the status, and validates the reported framebuffer region before passing it to the
+allocator. NVKV sequences advance the key once per value and preserve the array index.
+A packed sequence contributes one instruction to `GspStaticInfo.entries`. The transport and its
+layout tests are in `src/nvidia/kernel/ga10x_gsp_r620.rs` and `src/nvidia/src/gpu/gsp_msgq_v2.rs`.
+
 ## 1. Finding: two GSP-RM boots exist, with different wire framings
 
 | Boot path | Entry | Framing it spoke before this change |
@@ -45,7 +59,7 @@ the shared Ghidra project `rm580` is 580-only and must not be replaced, so the 6
 been disassembled for this note. Treat "620 needs MCTP" as `[S]` from the published 620.73.04
 message-queue source, not as `[A]` from the 620 binary.
 
-## 2. Change (offline only)
+## 2. Upstream framing change at 772fcf0
 
 `src/nvidia/src/gpu/ga10x_gsp.rs`:
 
@@ -160,7 +174,7 @@ The oracle grew to **107 fields, 0 diffs** against 620.73.04, now covering the `
 (0/4/8, reserved 0x14, data 0x28), the id mask, the 30 `NVGMC_SI_*` keys this module emits and the 12
 `NVGMC_SC_*` keys it decodes.
 
-### Not done yet, and why
+### Startup work outstanding at upstream commit 772fcf0
 
 The boot path still sends the deprecated RPC sequence: nothing calls `gmcapi.rs` yet. Three things are
 missing before it can be switched over:

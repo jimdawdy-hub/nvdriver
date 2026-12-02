@@ -25,6 +25,14 @@ pub enum GspFwRelease {
 }
 
 impl GspFwRelease {
+    /// RPC framing spoken by the firmware whose ELF version was selected and checked.
+    pub const fn rpc_abi(self) -> GspAbiVersion {
+        match self {
+            Self::V580_178_04 => GspAbiVersion::R580,
+            Self::V620_70_06 | Self::V620_73_04 => GspAbiVersion::R620,
+        }
+    }
+
     /// The `.fwversion` string this release's containers carry.
     pub const fn fw_version(self) -> &'static str {
         match self {
@@ -504,6 +512,28 @@ pub const fn signature_section_name(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn selected_firmware_drives_the_runtime_rpc_header() {
+        use crate::gpu::{ga10x_gsp as fw, gsp_rpc::MCTP_MAGIC};
+
+        let mut packet = [0u8; 4096];
+        for (release, expected_abi) in [
+            (GspFwRelease::V580_178_04, GspAbiVersion::R580),
+            (GspFwRelease::V620_70_06, GspAbiVersion::R620),
+            (GspFwRelease::V620_73_04, GspAbiVersion::R620),
+        ] {
+            let abi = release.rpc_abi();
+            assert_eq!(abi, expected_abi);
+            let len = fw::frame_element_abi(&mut packet, 76, &[1, 2], 4, 1, abi).unwrap();
+            assert_eq!(
+                fw::rd32(&packet, 0).unwrap() == MCTP_MAGIC,
+                expected_abi == GspAbiVersion::R620
+            );
+            let reply = fw::parse_reply_abi(&packet[..len], abi).unwrap();
+            assert_eq!((reply.function, reply.sequence), (76, 4));
+        }
+    }
     use crate::gpu::chip_arch::profile_for;
     use crate::hardware;
     extern crate std;

@@ -588,9 +588,11 @@ where
 }
 
 // nvkvDecode invokes its key handler once per successive key of a SEQ instruction.
-fn each_key<'a>(words: &'a [u64], mut visit: impl FnMut(u16, u16, NvkvValue<'a>)) -> Result<()> {
+fn each_key<'a>(words: &'a [u64], mut visit: impl FnMut(u16, u16, NvkvValue<'a>)) -> Result<usize> {
+    let mut instructions = 0;
     let mut bad = false;
     decode(words, |key, index, value| {
+        instructions += 1;
         let count = match value {
             NvkvValue::Seq32 { count, .. } | NvkvValue::Seq64 { count, .. } => count,
             _ => {
@@ -617,7 +619,7 @@ fn each_key<'a>(words: &'a [u64], mut visit: impl FnMut(u16, u16, NvkvValue<'a>)
     if bad {
         Err(Error::BadLayout)
     } else {
-        Ok(())
+        Ok(instructions)
     }
 }
 
@@ -637,6 +639,7 @@ pub struct GspStaticInfo {
     pub internal_device: u32,
     pub internal_subdevice: u32,
     /// `key count` of the reply, i.e. how much of it was understood at all.
+    /// NVKV instructions consumed, including an entire sequence as one instruction.
     pub entries: usize,
 }
 
@@ -646,46 +649,21 @@ pub struct GspStaticInfo {
 /// skipped, as the closed driver's handler does.
 pub fn decode_static_info(words: &[u64], name_out: &mut [u8]) -> Result<GspStaticInfo> {
     let mut info = GspStaticInfo::default();
-    let mut entries = 0usize;
-    each_key(words, |key, _index, value| {
-        entries += 1;
-        // `SEQ32`/`SEQ64` name a starting key: value `i` belongs to `key + i`. That is how the boot request
-        // encodes the PCI ids, the physical address block and the timeouts, and how the reply carries the
-        // internal client/device/subdevice handles. Array forms keep their single key.
-        let repeated = match value {
-            NvkvValue::Seq32 { count, .. } | NvkvValue::Seq64 { count, .. } => count,
-            _ => 1,
-        };
-        for i in 0..repeated {
-            let Ok(offset) = u16::try_from(i) else { break };
-            let Some(k) = key.checked_add(offset) else {
-                break;
-            };
-            match k {
-                sc_key::GPU_NAME_STRING => info.gpu_name_len = value.copy_bytes(name_out),
-                sc_key::FB_LENGTH => info.fb_length = value.u64_at(i).unwrap_or(0),
-                sc_key::BAR1_PDE_BASE => info.bar1_pde_base = value.u64_at(i).unwrap_or(0),
-                sc_key::BAR2_PDE_BASE => info.bar2_pde_base = value.u64_at(i).unwrap_or(0),
-                sc_key::VMMU_SEGMENT_SIZE => info.vmmu_segment_size = value.u64_at(i).unwrap_or(0),
-                sc_key::WPR_LAYOUT_NON_WPR_HEAP_OFFSET => {
-                    info.wpr_non_wpr_heap_offset = value.u64_at(i).unwrap_or(0)
-                }
-                sc_key::WPR_LAYOUT_FRTS_OFFSET => {
-                    info.wpr_frts_offset = value.u64_at(i).unwrap_or(0)
-                }
-                sc_key::VBIOS_REVISION => info.vbios_revision = value.u32_at(i).unwrap_or(0),
-                sc_key::INTERNAL_CLIENT_HANDLE => {
-                    info.internal_client = value.u32_at(i).unwrap_or(0)
-                }
-                sc_key::INTERNAL_DEVICE_HANDLE => {
-                    info.internal_device = value.u32_at(i).unwrap_or(0)
-                }
-                sc_key::INTERNAL_SUBDEVICE_HANDLE => {
-                    info.internal_subdevice = value.u32_at(i).unwrap_or(0)
-                }
-                _ => {}
-            }
+    let entries = each_key(words, |key, _index, value| match key {
+        sc_key::GPU_NAME_STRING => info.gpu_name_len = value.copy_bytes(name_out),
+        sc_key::FB_LENGTH => info.fb_length = value.u64_at(0).unwrap_or(0),
+        sc_key::BAR1_PDE_BASE => info.bar1_pde_base = value.u64_at(0).unwrap_or(0),
+        sc_key::BAR2_PDE_BASE => info.bar2_pde_base = value.u64_at(0).unwrap_or(0),
+        sc_key::VMMU_SEGMENT_SIZE => info.vmmu_segment_size = value.u64_at(0).unwrap_or(0),
+        sc_key::WPR_LAYOUT_NON_WPR_HEAP_OFFSET => {
+            info.wpr_non_wpr_heap_offset = value.u64_at(0).unwrap_or(0)
         }
+        sc_key::WPR_LAYOUT_FRTS_OFFSET => info.wpr_frts_offset = value.u64_at(0).unwrap_or(0),
+        sc_key::VBIOS_REVISION => info.vbios_revision = value.u32_at(0).unwrap_or(0),
+        sc_key::INTERNAL_CLIENT_HANDLE => info.internal_client = value.u32_at(0).unwrap_or(0),
+        sc_key::INTERNAL_DEVICE_HANDLE => info.internal_device = value.u32_at(0).unwrap_or(0),
+        sc_key::INTERNAL_SUBDEVICE_HANDLE => info.internal_subdevice = value.u32_at(0).unwrap_or(0),
+        _ => {}
     })?;
     info.entries = entries;
     Ok(info)
@@ -979,6 +957,10 @@ mod tests {
         let mut words = [0u64; 3];
         Nvkv::new(&mut words).seq32(sc_key::INTERNAL_CLIENT_HANDLE, &[0x123, 0x124, 0x125]);
         let info = decode_static_info(&words, &mut []).unwrap();
+        assert_eq!(
+            info.entries, 1,
+            "one packed instruction sets all three handles"
+        );
         assert_eq!(
             (
                 info.internal_client,
