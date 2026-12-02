@@ -71,7 +71,7 @@ DEV_SYMLINKS = (("fd", "/proc/self/fd"), ("stdin", "/proc/self/fd/0"),
                 ("stdout", "/proc/self/fd/1"), ("stderr", "/proc/self/fd/2"),
                 ("ptmx", "pts/ptmx"))
 STRACE_FILTER = ("trace=stat,newfstatat,mknod,mknodat,symlink,symlinkat,unlink,unlinkat,"
-                 "execve,openat,access,faccessat,ioctl")
+                 "execve,openat,access,faccessat,ioctl,mmap,munmap")
 REPORTED_ENV = ("LD_PRELOAD", "LD_LIBRARY_PATH", "CUDA_VISIBLE_DEVICES")
 HOST_PSEUDO_ROOTS = ("/dev", "/proc", "/sys")
 # The only mount targets outside the staging directory.
@@ -263,7 +263,7 @@ def user_can_open(node: NodeInfo, user: Tuple[int, int]) -> bool:
 def build_command(config: Config) -> List[str]:
     if config.strace_out is None:
         return list(config.command)
-    return ["strace", "-f", "-o", config.strace_out, "-e", STRACE_FILTER, "--", *config.command]
+    return ["strace", "-f", "-o", config.strace_out, "-y", "-e", STRACE_FILTER, "--", *config.command]
 
 
 def _mount(summary: str, source: Optional[str], target: str, fstype: Optional[str],
@@ -834,6 +834,9 @@ def self_check() -> None:
     assert len(plan.problems) == 2 and "cannot be opened" in plan.problems[0]
     assert plan.steps[-2].kind == "drop_privileges"
     assert plan.steps[-1].detail["argv"][:4] == ["strace", "-f", "-o", "/tmp/x.strace"]
+    trace_args = plan.steps[-1].detail["argv"]
+    assert "-y" in trace_args
+    assert {"mmap", "munmap"} <= set(trace_args[trace_args.index("-e") + 1].removeprefix("trace=").split(","))
     assert MODPROBE in [m["target"] for m in mounts(plan)]
     assert user_can_open(NodeInfo(True, True, 10, 1, 0o660, 0, 1000), (1000, 1000))
     assert not user_can_open(NodeInfo(True, True, 10, 1, 0o640, 0, 1000), (1000, 1000))
