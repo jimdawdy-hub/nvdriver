@@ -33,21 +33,6 @@ const CHID_MIN: usize = 8;
 /// Ampere/Ada default `[0x19_6000, 0x1_1b00, 0x5000]`; scaled cleanly for Hopper/Blackwell.
 const CTX_SIZE: [u64; 3] = [0x19_6000, 0x1_1b00, 0x5000];
 
-/// Returns the GPFIFO channel class for the active GSP-RM architecture family.
-#[allow(dead_code)]
-pub(crate) const fn channel_class_for_family(
-    family: nv_rs_core::gpu::chip_arch::ArchFamily,
-) -> u32 {
-    use nv_rs_core::gpu::chip_arch::ArchFamily;
-    match family {
-        ArchFamily::Turing => 0xc46f,
-        ArchFamily::Ampere | ArchFamily::Ada => 0xc56f,
-        ArchFamily::Hopper => 0xc86f,
-        ArchFamily::Blackwell1 | ArchFamily::Blackwell2 | ArchFamily::Rubin => 0xc96f,
-        _ => 0xc56f,
-    }
-}
-
 /// Returns `(main, pm, patch)` GR context buffer sizes for a GSP-RM architecture family.
 #[allow(dead_code)]
 pub(crate) const fn ctx_sizes_for_family(
@@ -802,7 +787,7 @@ fn golden_run(
     mthd_size: u64,
     client: &mut bool,
 ) -> Result<(), i32> {
-    let (chan_class, gr_class) = g.golden_classes();
+    let (chan_class, gr_class) = g.golden_classes()?;
     // VAs as NVIDIA's kernel side used: main, patch, bundle CB, pagepool, attribute CB, RTV, FECS event, priv access
     // map (not mapped), unrestricted priv access map
     const GID: [u16; 9] = [0, 2, 3, 4, 5, 6, 9, 10, 11];
@@ -958,18 +943,18 @@ fn golden_run(
             return fail(g, b"golden: promote (status)\0", st);
         }
     }
-    // the 3D object: GSP-RM captures the golden context
+    // GSP-RM captures the golden context when the GR object is created.
     let st = g.rm_alloc(GOLD_CLIENT, GOLD_CHAN, GOLD_GR, gr_class, &mut [])?;
     ga10x_gsp::note(
         g.pci,
-        b"golden: 3D class (class, status)\0",
+        b"golden: GR class (class, status)\0",
         u64::from(gr_class),
         u64::from(st),
         0,
         0,
     );
     if st != 0 {
-        return fail(g, b"golden: 3D class (status)\0", st);
+        return fail(g, b"golden: GR class (status)\0", st);
     }
     g.golden_done = true;
     g.gr_global_init = true;

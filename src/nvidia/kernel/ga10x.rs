@@ -148,14 +148,34 @@ impl Ga10xGpu {
         ]
     }
 
-    /// Returns `(gpfifo_channel_class, gr_3d_class)` for golden context capture across all GSP-RM
-    /// generations (Turing through Blackwell/Rubin).
-    pub fn golden_classes(&self) -> (u32, u32) {
+    /// The GPFIFO and graphics or compute classes used to create the golden context.
+    pub fn golden_classes(&mut self) -> Result<(u32, u32), i32> {
         use nv_rs_core::gpu::chip_arch::ArchFamily;
+        if self.uses_gb206_gr0() {
+            if !self.gr0_info_valid {
+                return Err(EIO);
+            }
+            let gfx = fw::rd32(&self.gr0_info, 0x34 * 8 + 4).map_err(|_| EIO)?;
+            let mut classes = crate::ga10x_mem::params(fw::DEVICE_CLASSLIST_BYTES)?;
+            let info = &self.mem.info;
+            let status = self.rm_control(info.client, info.device, 0x0080_0292, classes.get())?;
+            if status != 0 {
+                ga10x_gsp::error(
+                    self.pci,
+                    b"golden: device class list (status)\0",
+                    u64::from(status),
+                    0,
+                    0,
+                    0,
+                );
+                return Err(EREMOTEIO);
+            }
+            return fw::golden_classes_from_device(classes.get(), gfx).map_err(|_| EIO);
+        }
         let Some(profile) = self.boot_id().profile() else {
-            return (0xc56f, 0xc797);
+            return Ok((0xc56f, 0xc797));
         };
-        match profile.family {
+        Ok(match profile.family {
             ArchFamily::Turing => (0xc46f, 0xc597),
             ArchFamily::Ampere if profile.boot42_impl == 0x0 => (0xc56f, 0xc697),
             ArchFamily::Ampere => (0xc56f, 0xc797),
@@ -163,7 +183,7 @@ impl Ga10xGpu {
             ArchFamily::Hopper => (0xc86f, 0xcb97),
             ArchFamily::Blackwell1 | ArchFamily::Blackwell2 | ArchFamily::Rubin => (0xc96f, 0xcd97),
             _ => (0xc56f, 0xc797),
-        }
+        })
     }
 
     fn scratch(&mut self, len: usize) -> Result<&mut [u8], i32> {

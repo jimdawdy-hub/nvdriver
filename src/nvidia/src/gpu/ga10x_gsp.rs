@@ -1413,6 +1413,34 @@ pub const fn interrupt_table_bytes(abi: GspAbiVersion) -> usize {
     }
 }
 
+pub const DEVICE_CLASSLIST_BYTES: usize = 4 + 200 * 4;
+
+/// Select the private golden channel and GR object from NV0080_CTRL_GPU_GET_CLASSLIST_V2.
+pub fn golden_classes_from_device(params: &[u8], gfx_capabilities: u32) -> Result<(u32, u32)> {
+    let count = rd32(params, 0)? as usize;
+    if count > (DEVICE_CLASSLIST_BYTES - 4) / 4 {
+        return Err(Error::BadLayout);
+    }
+    // kgraphicsIsGFXSupported requires 2D, 3D and I2M (bits 0, 1 and 3).
+    let gr_kind = if gfx_capabilities & 0xb == 0xb { 0 } else { 3 };
+    let (mut channel, mut gr) = (0u16, 0u16);
+    for word in span(params, 4, count * 4)?.chunks_exact(4) {
+        let Ok(class) = u16::try_from(rd32(word, 0)?) else {
+            continue;
+        };
+        if super::chip_arch::is_gpfifo_class(class) {
+            channel = channel.max(class);
+        }
+        if super::gr_golden::method_class_kind(class) == gr_kind {
+            gr = class;
+        }
+    }
+    if channel == 0 || gr == 0 {
+        return Err(Error::NotFound);
+    }
+    Ok((u32::from(channel), u32::from(gr)))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FifoEngineInfo {
     pub engine: u32,
