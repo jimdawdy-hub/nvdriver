@@ -32,6 +32,8 @@ pub struct GspBootUcode<'a> {
     pub manifest_offset: u32,
     /// `RM_RISCV_UCODE_DESC.version`.
     pub version: u32,
+    /// `RM_RISCV_UCODE_DESC.appVersion`, published in FALCON_OS.
+    pub app_version: u32,
 }
 
 const TU10X: GspBootUcode<'static> = GspBootUcode {
@@ -40,6 +42,7 @@ const TU10X: GspBootUcode<'static> = GspBootUcode {
     data_offset: 0,
     manifest_offset: 0,
     version: 4,
+    app_version: 0,
 };
 
 /// GA102..GA107: `g_bindata_kgspGetBinArchiveGspRmBoot_GA102.c` at tag 580.178.04 (MIT, the notice in
@@ -51,6 +54,7 @@ const GA10X: GspBootUcode<'static> = GspBootUcode {
     data_offset: 0x800,
     manifest_offset: 0,
     version: 5,
+    app_version: 0,
 };
 
 /// GA102 Booter Load / Unload (SEC2 heavy-secure ucode), as `nvfw_bin_hdr` + `nvfw_hs_header_v2` +

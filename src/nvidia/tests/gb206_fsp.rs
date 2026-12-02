@@ -50,6 +50,34 @@ fn signed_fmc_cot_uses_only_the_extracted_sections() {
     assert!(FmcImage::parse(&damaged[..291]).is_err());
 }
 
+#[test]
+#[ignore = "requires NVIDIA 620.73.04 production firmware"]
+fn rm_boot_version_comes_from_the_descriptor_not_the_archive_version() {
+    use nv_rs_core::gpu::{
+        gsp_boot::GspFirmwareChipFamily::Gb20x, gsp_image::GspFwRelease::V620_73_04,
+        gsp_ucode::external_bootloader,
+    };
+    let root = std::env::var_os("NVDRIVER_FIRMWARE_ROOT").unwrap();
+    let mut blob = std::fs::read(
+        std::path::Path::new(&root).join("nvidia/gb202/gsp/bootloader-620.73.04.bin"),
+    )
+    .unwrap();
+    assert_eq!(
+        external_bootloader(&blob, Gb20x, V620_73_04)
+            .unwrap()
+            .app_version,
+        0
+    );
+    let desc = u32::from_le_bytes(blob[12..16].try_into().unwrap()) as usize;
+    blob[desc + 0x1c..desc + 0x20].copy_from_slice(&0xa1234567_u32.to_le_bytes());
+    assert_eq!(
+        external_bootloader(&blob, Gb20x, V620_73_04)
+            .unwrap()
+            .app_version,
+        0xa1234567
+    );
+}
+
 #[derive(Default)]
 struct Fsp {
     ready: bool,
@@ -100,10 +128,26 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
             0x8f2ac4 => self.ctrl += 4,
             0x8f2c00 => self.response = true,
             0x8f2c80 => self.response = false,
-            0x14dc | 0x8f2c04 | 0x8f2c84 => (),
+            0x14dc | 0x8f2c04 | 0x8f2c84 | 0x110080 => (),
             _ => panic!("unexpected MMIO write {reg:x}"),
         }
         Ok(())
+    }
+}
+
+#[test]
+fn post_fmc_uses_the_descriptor_app_version_and_requires_an_active_riscv() {
+    use nv_rs_core::gpu::gb20x_fsp::publish_boot_version;
+    for control in [0x180, 0x10, 0, u32::MAX, 0xbadf_4180] {
+        let mut fsp = Fsp {
+            cpu_control: control,
+            ..Default::default()
+        };
+        assert_eq!(
+            publish_boot_version(&mut fsp, 0x12345678).is_ok(),
+            control == 0x180
+        );
+        assert_eq!(fsp.writes, [(0x110080, 0x12345678)]);
     }
 }
 
