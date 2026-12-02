@@ -16,6 +16,7 @@ pub mod alloc_registry;
 pub mod cache;
 pub mod channel;
 pub mod channel_image;
+pub mod channel_params;
 pub mod client;
 pub mod control_table;
 pub mod ctrl_ext;

@@ -219,7 +219,7 @@ pub fn nested_plan(command: u32, bytes: &[u8]) -> Result<(u64, usize), i32> {
             } else {
                 args.class
             };
-            match nv_rs_core::resources::parameter_size(class, args.params != 0) {
+            match nv_rs_core::rmapi::channel_params::allocation_parameter_size(class, args.params != 0) {
                 Ok(length) => (args.params, length as usize),
                 Err(_) => return Ok((0, 0)),
             }

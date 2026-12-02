@@ -420,7 +420,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         match escape {
             escape::RM_ALLOC => {
                 let address = quad(top, 16);
-                match resources::parameter_size(class, address != 0) {
+                match super::channel_params::allocation_parameter_size(class, address != 0) {
                     Ok(len) => Step::Copy {
                         address,
                         len: len as usize,

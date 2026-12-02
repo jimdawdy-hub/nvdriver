@@ -5,7 +5,8 @@
 //! Caller security, privileged class checks and DMA ownership belong to the OS
 //! adapter/backend; a parent-list match is not a privilege grant.
 use crate::{
-    resources::{lookup, parameter_size, ResourceDescriptor},
+    resources::{lookup, ResourceDescriptor},
+    rmapi::channel_params::allocation_parameter_size,
     transport::RmBackend,
 };
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -226,7 +227,7 @@ impl<const N: usize, B: ResourceBackend> PerFileRm<N, B> {
             return Err(NvStatus::NOT_SUPPORTED);
         }
         let desc = lookup(r.class).ok_or(NvStatus::INVALID_CLASS)?;
-        let size = parameter_size(r.class, r.params != 0)? as usize;
+        let size = allocation_parameter_size(r.class, r.params != 0)? as usize;
         if size != params.len() {
             return Err(NvStatus::INVALID_ARGUMENT);
         }

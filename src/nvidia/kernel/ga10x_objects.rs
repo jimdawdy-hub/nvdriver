@@ -13,6 +13,7 @@ use crate::dma::LinuxDma;
 use crate::ga10x::Ga10xGpu;
 use crate::ga10x_gsp::{self, DmaBuf, EINVAL, ENOMEM, ENOSPC};
 use nv_rs_core::gpu::ga10x_gsp as fw;
+use nv_rs_core::rmapi::channel_params::{ChannelBacking, ChannelLayout};
 
 unsafe extern "C" {
     fn nv_rs_rmapi_os_kernel_write(token: u64, offset: u64, bytes: *const u8, length: usize)
@@ -378,21 +379,6 @@ fn share_release(g: &mut Ga10xGpu, i: usize) {
     };
 }
 
-fn put_memdesc(
-    p: &mut [u8],
-    off: usize,
-    base: u64,
-    size: u64,
-    aperture: u32,
-    cache: u32,
-) -> Result<(), i32> {
-    let e = |_| EINVAL;
-    fw::wr64(p, off, base).map_err(e)?;
-    fw::wr64(p, off + 8, size).map_err(e)?;
-    fw::wr32(p, off + 16, aperture).map_err(e)?;
-    fw::wr32(p, off + 20, cache).map_err(e)
-}
-
 /// `KEPLER_CHANNEL_GROUP_A`: `NV2080_CTRL_CMD_CE_GET_FAULT_METHOD_BUFFER_SIZE` (0x20802a08) on GSP-RM's internal
 /// subdevice, the alloc with the user's parameters, then the two method buffers (system memory, zeroed) through
 /// `NVA06C_CTRL_CMD_INTERNAL_PROMOTE_FAULT_METHOD_BUFFERS` (0xa06c010a: `methodBufferMemdesc[2]` of { base, size,
@@ -521,13 +507,13 @@ pub(crate) fn ctxshare_alloc(
     Ok(st)
 }
 
-/// `AMPERE_CHANNEL_GPFIFO_A` (`NV_CHANNEL_ALLOC_PARAMS`, 0x170 bytes): the user's part up to `hObjectEccError`
-/// (0x90) as given; the ChID ours, pinned through flags `USERD_INDEX_PAGE_FIXED` (21) with page (20:12) = ChID / 8
+/// GPFIFO channel allocation. Translate the public fields through `hObjectEccError` to the firmware ABI.
+/// The ChID is ours, pinned through flags `USERD_INDEX_PAGE_FIXED` (21) with page (20:12) = ChID / 8
 /// and index (10:8) = ChID % 8; `PRIVILEGED_CHANNEL` (5) set only for a process with CAP_SYS_ADMIN, as NVIDIA's
 /// kernel side does (the caller's bit is ignored); a 4 KiB instance block in video memory with RAMFC its first
 /// 0x200 bytes; USERD and the error notifier at their physical addresses; the group's method buffer of the
 /// channel's runqueue (flags 4:4); `internalFlags` PRIVILEGE (1:0) ADMIN or USER, ERROR_NOTIFIER_TYPE (3:2) MEMORY 3
-/// or NONE 1, ECC_ERROR_NOTIFIER_TYPE (5:4) NONE 1; `ProcessID`. The ChID goes back to the caller (`cid`, +0x84).
+/// or NONE 1, ECC_ERROR_NOTIFIER_TYPE (5:4) NONE 1; `ProcessID`. The ChID goes back in the caller's `cid`.
 /// `err_token` is the error notifier's allocation (written by [`work_submit_token`]).
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
@@ -550,14 +536,17 @@ pub(crate) fn channel_alloc(
         .position(|c| c.handle == 0)
         .ok_or(ENOSPC)?;
     let chid = g.objs.free_chid(CHID_MIN).ok_or(ENOSPC)? as u32;
-    let inst = g.mem.alloc(0x1000, 0x1000).ok_or(ENOMEM)?;
-    let mut pb = crate::ga10x_mem::params(0x170)?;
-    let p = &mut pb.get()[..0x170];
-    fw::copy(&mut p[..0x90], user);
+    let Some(caller) = ChannelLayout::from_size(user.len()) else {
+        return Ok(ST_INVALID_ARGUMENT);
+    };
+    let wire = ChannelLayout::for_firmware(g.firmware_abi());
+    let mut pb = crate::ga10x_mem::params(wire.bytes())?;
+    let p = &mut pb.get()[..wire.bytes()];
+    wire.copy_public(p, caller, user).map_err(|_| EINVAL)?;
     let admin = unsafe { nv_rs_os_capable_admin() };
     let mut flags = fw::rd32(p, 0x14).unwrap_or(0);
     let rq = (flags >> 4) & 1;
-    flags &= !((0x3ff << 12) | (0x7 << 8) | (1 << 5));
+    flags &= !((0x3ff << 12) | (0xf << 8) | (1 << 5));
     flags |= (1 << 21) | (chid / 8) << 12 | (chid % 8) << 8;
     if admin {
         flags |= 1 << 5;
@@ -565,25 +554,23 @@ pub(crate) fn channel_alloc(
     let tsg = g.objs.tsg[t];
     let e = |_| EINVAL;
     fw::wr32(p, 0x14, flags).map_err(e)?;
-    fw::wr32(p, 0x84, 0).map_err(e)?;
-    put_memdesc(p, 0x90, inst, 0x1000, 2, 1)?; // instanceMem
-    put_memdesc(p, 0xa8, userd_pa, 0x200, 2, 1)?; // userdMem
-    put_memdesc(p, 0xc0, inst, 0x200, 2, 1)?; // ramfcMem
-    put_memdesc(
-        p,
-        0xd8,
-        tsg.mthd[rq as usize],
-        u64::from(tsg.mthd_size),
-        1,
-        0,
-    )?; // mthdbufMem
-    if err_pa != 0 {
-        put_memdesc(p, 0xf8, err_pa, 0x1000, 1, 0)?; // errorNotifierMem
-    }
     let notifier = if err_pa != 0 { 3u32 } else { 1 };
-    fw::wr32(p, 0xf4, u32::from(admin) | notifier << 2 | 1 << 4).map_err(e)?;
-    fw::wr32(p, 0x128, unsafe { nv_rs_os_tgid() }).map_err(e)?;
-    let st = match g.rm_alloc(client, parent, object, class, p) {
+    let inst = g.mem.alloc(0x1000, 0x1000).ok_or(ENOMEM)?;
+    let backing = ChannelBacking {
+        instance: inst,
+        userd: userd_pa,
+        method: tsg.mthd[rq as usize],
+        method_size: u64::from(tsg.mthd_size),
+        error: err_pa,
+        group: 0,
+        internal_flags: u32::from(admin) | notifier << 2 | 1 << 4,
+        pid: unsafe { nv_rs_os_tgid() },
+    };
+    let sent = wire
+        .put_backing(p, &backing)
+        .map_err(e)
+        .and_then(|()| g.rm_alloc(client, parent, object, class, p));
+    let st = match sent {
         Ok(st) => st,
         Err(err) => {
             g.mem.free(inst, 0x1000);
@@ -602,7 +589,7 @@ pub(crate) fn channel_alloc(
         c.chid = chid;
         c.inst = inst;
         c.err = if err_pa != 0 { err_token } else { 0 };
-        c.userd_mem = fw::rd32(user, 0x20).unwrap_or(0);
+        c.userd_mem = fw::rd32(user, caller.userd_handles()).unwrap_or(0);
         c.err_mem = if err_pa != 0 {
             fw::rd32(user, 0).unwrap_or(0)
         } else {
@@ -610,9 +597,7 @@ pub(crate) fn channel_alloc(
         };
     }
     g.objs.chid_set(chid as usize, true);
-    if user.len() >= 0x88 {
-        fw::wr32(user, 0x84, chid).map_err(e)?;
-    }
+    fw::wr32(user, caller.tail(0x84), chid).map_err(e)?;
     Ok(0)
 }
 
@@ -866,7 +851,8 @@ fn golden_run(
     g.mem.tlb_invalidate(0)?;
     // the channel (as NVIDIA's: GPFIFO none, 0x20 entries, flags PAGE_FIXED + ChID, PRIVILEGED; engine GR0)
     {
-        let p = &mut pb.get()[..0x170];
+        let wire = ChannelLayout::for_firmware(g.firmware_abi());
+        let p = &mut pb.get()[..wire.bytes()];
         fw::zero(p);
         let e = |_| EINVAL;
         fw::wr32(p, 0x10, 0x20).map_err(e)?;
@@ -877,14 +863,18 @@ fn golden_run(
         )
         .map_err(e)?;
         fw::wr32(p, 0x1c, GOLD_VAS).map_err(e)?;
-        fw::wr32(p, 0x80, 1).map_err(e)?;
-        put_memdesc(p, 0x90, inst, 0x1000, 2, 1)?;
-        put_memdesc(p, 0xa8, userd, 0x200, 2, 1)?;
-        put_memdesc(p, 0xc0, inst, 0x200, 2, 1)?;
-        put_memdesc(p, 0xd8, mthd, mthd_size, 1, 0)?;
-        fw::wr32(p, 0xf0, GOLD_GROUP).map_err(e)?;
-        fw::wr32(p, 0xf4, 0x16).map_err(e)?; // PRIVILEGE KERNEL, notifiers NONE
-        fw::wr32(p, 0x128, unsafe { nv_rs_os_tgid() }).map_err(e)?;
+        fw::wr32(p, wire.tail(0x80), 1).map_err(e)?;
+        let backing = ChannelBacking {
+            instance: inst,
+            userd,
+            method: mthd,
+            method_size: mthd_size,
+            error: 0,
+            group: GOLD_GROUP,
+            internal_flags: 0x16,
+            pid: unsafe { nv_rs_os_tgid() },
+        };
+        wire.put_backing(p, &backing).map_err(e)?;
         let st = g.rm_alloc(GOLD_CLIENT, GOLD_DEVICE, GOLD_CHAN, chan_class, p)?;
         ga10x_gsp::note(
             g.pci,
