@@ -4914,29 +4914,18 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 | 0xc86f
                 | 0xc96f
                 | 0xca6f
-                | 0xc5c0
-                | 0xc6c0
-                | 0xc7c0
-                | 0xc9c0
-                | 0xcbc0
-                | 0xcdc0
-                | 0xc597
-                | 0xc697
-                | 0xc797
-                | 0xc997
-                | 0xcb97
-                | 0xcd97
                 | 0xc5b5
                 | 0xc6b5
                 | 0xc7b5
                 | 0xc8b5
                 | 0xc9b5
                 | 0xcab5
-        ) || (object.class == 0x79
-            && self
-                .classes
-                .find(object.client, object.parent)
-                .is_some_and(|p| matches!(p.kind, Kind::BinaryApi)))
+        ) || channel::is_gsp_gr_class(object.class)
+            || (object.class == 0x79
+                && self
+                    .classes
+                    .find(object.client, object.parent)
+                    .is_some_and(|p| matches!(p.kind, Kind::BinaryApi)))
         {
             if let Some(d) = self.classes.ancestor_device(object.client, object.parent) {
                 if self.gpus.facts_mut(d.gpu_id).is_some_and(|f| f.is_gsp_rm()) {

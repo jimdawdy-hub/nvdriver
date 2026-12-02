@@ -55,6 +55,27 @@ pub const CLASS_FAULT_BUFFER_MAXWELL: u32 = 0xb069;
 pub const CLASS_NVDEC: u32 = 0xc3b0;
 pub const CLASS_NVENC: u32 = 0xc3b7;
 
+/// Graphics and compute objects constructed by GSP-RM on a parent GPFIFO channel.
+pub const fn is_gsp_gr_class(class: u32) -> bool {
+    matches!(
+        class,
+        0xc5c0
+            | 0xc6c0
+            | 0xc7c0
+            | 0xc9c0
+            | 0xcbc0
+            | 0xcdc0
+            | 0xcec0
+            | 0xc597
+            | 0xc697
+            | 0xc797
+            | 0xc997
+            | 0xcb97
+            | 0xcd97
+            | 0xce97
+    )
+}
+
 #[inline]
 pub const fn is_compute_class(class: u32) -> bool {
     matches!(
