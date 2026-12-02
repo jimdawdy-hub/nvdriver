@@ -448,6 +448,7 @@ pub(crate) struct Ga10xGsp {
     fmc_args: DmaBuf,
     crash_report: DmaBuf,
     fmc_state: nv_rs_core::gpu::gb20x_fsp::BootState,
+    fsp_clock_boost_supported: bool,
     sig: DmaBuf,
     sig_len: u64,
     radix3: DmaBuf,
@@ -1893,6 +1894,9 @@ impl Ga10xGsp {
         self.gsprm_load()?;
         if self.r620_gb20x_release().is_some() && self.boot_id.implementation == 6 {
             self.set_gb206_boot_time()?;
+            self.fsp_clock_boost_supported = self
+                .fsp_clock_boost(nv_rs_core::gpu::gb20x_fsp::ClockBoost::Query)
+                .is_ok();
         }
         self.bootloader_load()?;
         self.program_sysmem_flush()?;
@@ -2218,6 +2222,16 @@ impl Ga10xGsp {
         })();
         unsafe { nv_rs_firmware_release(handle) };
         let mut packet = result?;
+        if self.fsp_clock_boost_supported {
+            let setting =
+                crate::registry::pci_module_dword(self.pci, b"RmBootGspRmWithBoostClocks")?;
+            let command = if setting == Some(0) {
+                fsp::ClockBoost::Disable
+            } else {
+                fsp::ClockBoost::Enable
+            };
+            self.fsp_clock_boost(command)?;
+        }
         self.note(
             b"FSP starting signed FMC (image, args, WPR, LibOS)\0",
             self.fmc_image.addr(),
@@ -2501,6 +2515,10 @@ impl Ga10xGsp {
     #[inline(never)]
     pub fn fini(&mut self) {
         let stopped = self.unload();
+        if self.fsp_clock_boost_supported {
+            let _ = self.fsp_clock_boost(nv_rs_core::gpu::gb20x_fsp::ClockBoost::Disable);
+            self.fsp_clock_boost_supported = false;
+        }
         if stopped {
             if self.bus_master {
                 unsafe { nv_rs_pci_bus_master(self.pci, false) };

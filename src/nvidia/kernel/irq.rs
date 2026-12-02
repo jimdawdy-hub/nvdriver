@@ -3,7 +3,7 @@
 use super::pci::LinuxPci;
 use crate::{gpu::LockedGpuRegisters, scheduling::LinuxScheduling, software_manager};
 use core::{
-    ffi::{c_char, c_void, CStr},
+    ffi::c_void,
     ptr::{self, NonNull},
 };
 use nv_rs_abi::NvStatus;
@@ -23,10 +23,6 @@ pub const NONE: u32 = 0;
 pub const HANDLED: u32 = 1;
 pub const WAKE_THREAD: u32 = 2;
 unsafe extern "C" {
-    fn nv_rs_registry_msi_options(
-        global: *mut *const c_char,
-        per_device: *mut *const c_char,
-    ) -> u32;
     fn nv_rs_irq_prepare(
         pci: *mut c_void,
         allowed: u32,
@@ -172,20 +168,7 @@ impl ColdPciPolicy {
     pub unsafe fn resolve(guard: &mut LockedGpuRegisters) -> Result<Self, i32> {
         let pci = guard.pci_token();
         let (identity, boot) = guard.probe_inputs()?;
-        let mut global = ptr::null();
-        let mut per_device = ptr::null();
-        // Read-only module parameters remain valid for the guarded call.
-        let parameter = unsafe { nv_rs_registry_msi_options(&mut global, &mut per_device) };
-        let global = if global.is_null() {
-            &[]
-        } else {
-            unsafe { CStr::from_ptr(global).to_bytes() }
-        };
-        let per_device = if per_device.is_null() {
-            &[]
-        } else {
-            unsafe { CStr::from_ptr(per_device).to_bytes() }
-        };
+        let (parameter, global, per_device) = crate::registry::module_options();
         let msi_config = msix::startup_msi(
             parameter,
             global,

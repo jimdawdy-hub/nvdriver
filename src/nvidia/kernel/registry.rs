@@ -10,6 +10,17 @@ use core::{
 use nv_rs_abi::NvStatus;
 use nv_rs_core::mmu::init::{Key, Registry, RegistryRead};
 unsafe extern "C" {
+    fn nv_rs_registry_msi_options(
+        global: *mut *const c_char,
+        per_device: *mut *const c_char,
+    ) -> u32;
+    fn nv_rs_pci_bdf(
+        pci: *mut c_void,
+        domain: *mut u16,
+        bus: *mut u8,
+        slot: *mut u8,
+        function: *mut u8,
+    ) -> bool;
     fn nv_rs_registry_write(
         context: *mut c_void,
         local: bool,
@@ -33,6 +44,37 @@ unsafe extern "C" {
         status: *mut u32,
         value: *mut u32,
     ) -> i32;
+}
+
+pub(crate) fn module_options() -> (u32, &'static [u8], &'static [u8]) {
+    let mut global = core::ptr::null();
+    let mut per_device = core::ptr::null();
+    let msi = unsafe { nv_rs_registry_msi_options(&mut global, &mut per_device) };
+    // Both strings are read-only module parameters with module lifetime.
+    let bytes = |s: *const c_char| {
+        if s.is_null() {
+            &[][..]
+        } else {
+            unsafe { CStr::from_ptr(s).to_bytes() }
+        }
+    };
+    (msi, bytes(global), bytes(per_device))
+}
+
+pub(crate) fn pci_module_dword(pci: *mut c_void, key: &[u8]) -> Result<Option<u32>, i32> {
+    use nv_rs_core::gpu::{gv100::load::access::PciAddress, msix::startup_registry_dword};
+    let (mut domain, mut bus, mut slot, mut function) = (0, 0, 0, 0);
+    if !unsafe { nv_rs_pci_bdf(pci, &mut domain, &mut bus, &mut slot, &mut function) } {
+        return Err(-19);
+    }
+    let (_, global, per_device) = module_options();
+    let device = PciAddress {
+        domain: domain.into(),
+        bus,
+        slot,
+        function,
+    };
+    Ok(startup_registry_dword(global, per_device, device, key))
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {

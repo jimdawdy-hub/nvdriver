@@ -109,19 +109,42 @@ pub fn startup_msi(parameter: u32, global: &[u8], per_device: &[u8], device: Pci
             value = number(&mut bytes(option).peekable(), 0).0;
         }
     }
+    per_device_dword(per_device, device, KEY).unwrap_or(value)
+}
+
+fn matches_key(name: &[u8], key: &[u8]) -> bool {
+    bytes(name)
+        .map(|byte| byte.to_ascii_lowercase())
+        .eq(key.iter().map(u8::to_ascii_lowercase))
+}
+
+fn per_device_dword(per_device: &[u8], device: PciAddress, key: &[u8]) -> Option<u32> {
+    let mut value = None;
     let mut matches_device = false;
     for (name, option) in assignments(per_device) {
         if bytes(name).eq(b"pci".iter().copied()) {
             matches_device = pci_address(option) == Some(device);
-        } else if matches_device
-            && bytes(name)
-                .map(|byte| byte.to_ascii_lowercase())
-                .eq(b"enablemsi".iter().copied())
-        {
-            value = number(&mut bytes(option).peekable(), 0).0;
+        } else if matches_device && matches_key(name, key) {
+            value = Some(number(&mut bytes(option).peekable(), 0).0);
         }
     }
     value
+}
+
+/// RM registry keys use case-insensitive lookup. Per-device assignments take
+/// precedence over the last global assignment for the matching PCI function.
+pub fn startup_registry_dword(
+    global: &[u8],
+    per_device: &[u8],
+    device: PciAddress,
+    key: &[u8],
+) -> Option<u32> {
+    per_device_dword(per_device, device, key).or_else(|| {
+        assignments(global)
+            .filter(|(name, _)| matches_key(name, key))
+            .map(|(_, option)| number(&mut bytes(option).peekable(), 0).0)
+            .last()
+    })
 }
 
 pub trait Io {

@@ -227,33 +227,27 @@ pub fn wait_for_secure_boot(
     )
 }
 
-/// The device may read both DMA buffers as soon as QUEUE_TAIL is written. Keep
-/// that state even when writing QUEUE_HEAD or receiving the response fails.
-pub fn launch(
+fn wait_for_empty(
     io: &mut impl RegisterIo,
-    packet: &[u8],
-    args_dma: u64,
-    state: &mut BootState,
-    mut sleep: impl FnMut(),
+    sleep: &mut impl FnMut(),
 ) -> core::result::Result<(), NvStatus> {
-    use super::gsp_boot::{
-        poll_gh100_bcr_boot_done,
-        riscv_reg::{NV_PGSP_FALCON_HWCFG2, NV_PGSP_FALCON_MAILBOX0},
-    };
-    if *state != BootState::Idle
-        || packet.len() != COT_PACKET_BYTES
-        || super::ga10x_gsp::rd64(packet, 860).ok() != Some(args_dma)
-    {
-        return Err(NvStatus::INVALID_ARGUMENT);
-    }
-    wait_for_secure_boot(io, &mut sleep)?;
-    wait(io, &mut sleep, 1000, |io| {
+    wait(io, sleep, 1000, |io| {
         Ok(
             read(io, CMD_HEAD)? == read(io, CMD_TAIL)?
                 && read(io, MSG_HEAD)? == read(io, MSG_TAIL)?,
         )
-    })?;
-    io.write32(FMC_ERROR, 0)?;
+    })
+}
+
+/// Transfer a single word-padded command on the idle FSP channel. Return the
+/// firmware status separately from a transport error, after acknowledging all reply words.
+fn exchange(
+    io: &mut impl RegisterIo,
+    packet: &[u8],
+    command: u8,
+    submitting: impl FnOnce(),
+    sleep: &mut impl FnMut(),
+) -> core::result::Result<u32, NvStatus> {
     io.write32(EMEM_CTRL, 1 << 24)?;
     for &word in packet.as_chunks::<4>().0 {
         io.write32(EMEM_DATA, u32::from_le_bytes(word))?;
@@ -261,10 +255,10 @@ pub fn launch(
     if read(io, EMEM_CTRL)? & 0xfffc != packet.len() as u32 {
         return Err(INVALID);
     }
-    *state = BootState::Submitted;
+    submitting();
     io.write32(CMD_TAIL, (packet.len() - 4) as u32)?;
     io.write32(CMD_HEAD, 0)?;
-    wait(io, &mut sleep, 5000, |io| {
+    wait(io, sleep, 5000, |io| {
         Ok(read(io, MSG_HEAD)? != read(io, MSG_TAIL)?)
     })?;
     let head = read(io, MSG_HEAD)?;
@@ -293,12 +287,73 @@ pub fn launch(
         || length < 20
         || reply[0] & 0xc000_0000 != 0xc000_0000
         || reply[1] & !0x80 != mctp_create_nvdm_header(RESPONSE)
-        || reply[3] != u32::from(COT)
+        || reply[3] != u32::from(command)
     {
         return Err(INVALID);
     }
-    if reply[4] != 0 {
-        *state = BootState::Rejected(reply[4]);
+    Ok(reply[4])
+}
+
+#[derive(Clone, Copy)]
+pub enum ClockBoost {
+    Query,
+    Enable,
+    Disable,
+}
+
+/// R620 kfspCheckForClockBoostCapability_GB100 and kfspSendClockBoostRpc_GB100.
+/// The one-byte submessage follows both MCTP headers and is word-padded in EMEM.
+pub fn clock_boost_command(
+    io: &mut impl RegisterIo,
+    request: ClockBoost,
+    mut sleep: impl FnMut(),
+) -> core::result::Result<u32, NvStatus> {
+    const CAPS_QUERY: u8 = 0x16;
+    const CLOCK_BOOST: u8 = 0x20;
+    let (command, submessage) = match request {
+        ClockBoost::Query => (CAPS_QUERY, CLOCK_BOOST),
+        ClockBoost::Enable => (CLOCK_BOOST, 1),
+        ClockBoost::Disable => (CLOCK_BOOST, 0),
+    };
+    let mut packet = [0u8; 12];
+    packet[..4].copy_from_slice(&mctp_create_transport_header(1, 1, 0, 0, 0).to_le_bytes());
+    packet[4..8].copy_from_slice(&mctp_create_nvdm_header(command).to_le_bytes());
+    packet[8] = submessage;
+    wait_for_empty(io, &mut sleep)?;
+    exchange(io, &packet, command, || {}, &mut sleep)
+}
+
+/// The device may read both DMA buffers as soon as QUEUE_TAIL is written. Keep
+/// that state even when writing QUEUE_HEAD or receiving the response fails.
+pub fn launch(
+    io: &mut impl RegisterIo,
+    packet: &[u8],
+    args_dma: u64,
+    state: &mut BootState,
+    mut sleep: impl FnMut(),
+) -> core::result::Result<(), NvStatus> {
+    use super::gsp_boot::{
+        poll_gh100_bcr_boot_done,
+        riscv_reg::{NV_PGSP_FALCON_HWCFG2, NV_PGSP_FALCON_MAILBOX0},
+    };
+    if *state != BootState::Idle
+        || packet.len() != COT_PACKET_BYTES
+        || super::ga10x_gsp::rd64(packet, 860).ok() != Some(args_dma)
+    {
+        return Err(NvStatus::INVALID_ARGUMENT);
+    }
+    wait_for_secure_boot(io, &mut sleep)?;
+    wait_for_empty(io, &mut sleep)?;
+    io.write32(FMC_ERROR, 0)?;
+    let status = exchange(
+        io,
+        packet,
+        COT,
+        || *state = BootState::Submitted,
+        &mut sleep,
+    )?;
+    if status != 0 {
+        *state = BootState::Rejected(status);
         return Err(INVALID);
     }
     *state = BootState::Accepted;

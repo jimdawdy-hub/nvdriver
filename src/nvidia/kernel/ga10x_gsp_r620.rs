@@ -134,6 +134,28 @@ impl Ga10xGsp {
         Ok(())
     }
 
+    pub(super) fn fsp_clock_boost(
+        &self,
+        command: nv_rs_core::gpu::gb20x_fsp::ClockBoost,
+    ) -> Result<(), i32> {
+        use nv_rs_core::gpu::gb20x_fsp::{clock_boost_command, ClockBoost};
+        let label: &'static [u8] = match command {
+            ClockBoost::Query => b"R620 FSP boot clock query (device result, transport result)\0",
+            ClockBoost::Enable => b"R620 FSP boot clock enable (device result, transport result)\0",
+            ClockBoost::Disable => b"R620 FSP boot clock disable (device result, transport result)\0",
+        };
+        match clock_boost_command(&mut PciRegIo(self.pci), command, || sleep_us(1000)) {
+            Ok(code) => {
+                self.note(label, code.into(), 0, 0, 0);
+                if code == 0 { Ok(()) } else { Err(EREMOTEIO) }
+            }
+            Err(status) => {
+                self.note(label, u64::MAX, status.0.into(), 0, 0);
+                Err(if status.0 == 0x65 { ETIMEDOUT } else { EIO })
+            }
+        }
+    }
+
     /// Walk the LibOS RMARGS pointer and the command/status PTEs from the coherent DMA
     /// allocations. This also identifies a corrupt handoff before FSP owns any of the memory.
     #[inline(never)]
@@ -490,7 +512,8 @@ impl Ga10xGsp {
                 | u64::from(pci.bar0_64b != 0) * gmcapi::pcie_flags::BAR0_64BIT,
             platform_flags: u64::from(pci.is_passthru != 0) * gmcapi::platform_flags::IS_PASSTHRU
                 | u64::from(pci.is_primary != 0) * gmcapi::platform_flags::IS_PRIMARY,
-            feature_flags: gmcapi::feature_flags::DEFAULT_CHANNEL_INTERLEAVED_SCHED,
+            feature_flags: gmcapi::feature_flags::DEFAULT_CHANNEL_INTERLEAVED_SCHED
+                | u64::from(self.fsp_clock_boost_supported) * gmcapi::feature_flags::CLOCK_BOOST_SUPPORTED,
             driver_name: b"nvdriver",
             driver_version: release.fw_version().as_bytes(),
             driver_changelist,

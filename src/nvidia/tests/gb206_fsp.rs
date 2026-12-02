@@ -90,6 +90,7 @@ struct Fsp {
     ready: bool,
     response: bool,
     device_error: u32,
+    reply_command: Option<u8>,
     reply_head: u32,
     reply_extra: u32,
     suspend_reads: usize,
@@ -125,7 +126,13 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
             0x8f2c84 => self.reply_head + u32::from(self.response) * (16 + self.reply_extra),
             0x8f2ac0 => self.ctrl,
             0x8f2ac4 => {
-                let words = [0xc0000001, 0x1510de7e, 0, 0x14, self.device_error];
+                let words = [
+                    0xc0000001,
+                    0x1510de7e,
+                    0,
+                    self.reply_command.unwrap_or(0x14).into(),
+                    self.device_error,
+                ];
                 let next = words.get(self.reads).copied().unwrap_or(0xabcdef01);
                 self.reads += 1;
                 self.ctrl += 4;
@@ -147,6 +154,68 @@ impl nv_rs_core::gpu::registers::RegisterIo for Fsp {
         }
         Ok(())
     }
+}
+
+#[test]
+fn gb206_fsp_clock_query_enable_and_cleanup_use_the_firmware_command_response() {
+    use nv_rs_core::gpu::gb20x_fsp::{clock_boost_command, ClockBoost};
+    for (command, kind, payload) in [
+        (ClockBoost::Query, 0x16, 0x20),
+        (ClockBoost::Enable, 0x20, 1),
+        (ClockBoost::Disable, 0x20, 0),
+    ] {
+        for code in [0, 0x27] {
+            let mut fsp = Fsp {
+                reply_command: Some(kind),
+                device_error: code,
+                reply_extra: 4,
+                ..Default::default()
+            };
+            assert_eq!(clock_boost_command(&mut fsp, command, || {}), Ok(code));
+            assert_eq!(
+                fsp.writes,
+                [
+                    (0x8f2ac0, 1 << 24),
+                    (0x8f2ac4, 0xc0000001),
+                    (0x8f2ac4, (u32::from(kind) << 24) | 0x10de7e),
+                    (0x8f2ac4, payload),
+                    (0x8f2c04, 8),
+                    (0x8f2c00, 0),
+                    (0x8f2ac0, 1 << 25),
+                    (0x8f2c84, 0),
+                    (0x8f2c80, 0),
+                ]
+            );
+            assert_eq!(fsp.reads, 6);
+        }
+        let mut stale = Fsp {
+            reply_command: Some(0x14),
+            ..Default::default()
+        };
+        assert!(clock_boost_command(&mut stale, command, || {}).is_err());
+    }
+}
+
+#[test]
+fn cold_clock_policy_uses_the_matching_pci_function_and_only_zero_disables() {
+    use nv_rs_core::gpu::{gv100::load::access::PciAddress, msix::startup_registry_dword};
+    let gpu = PciAddress {
+        domain: 0,
+        bus: 3,
+        slot: 0,
+        function: 0,
+    };
+    let key = b"RmBootGspRmWithBoostClocks";
+    assert_eq!(startup_registry_dword(b"", b"", gpu, key), None);
+    assert_eq!(
+        startup_registry_dword(b"rmbootgsprmwithboostclocks=0", b"", gpu, key),
+        Some(0)
+    );
+    let per_device = b"pci=02:00.0;RmBootGspRmWithBoostClocks=99;pci=03:00.0;RMBOOTGSPRMWITHBOOSTCLOCKS=0x2;pci=03:00.1;RmBootGspRmWithBoostClocks=0";
+    assert_eq!(
+        startup_registry_dword(b"RmBootGspRmWithBoostClocks=0", per_device, gpu, key),
+        Some(2)
+    );
 }
 
 #[test]
