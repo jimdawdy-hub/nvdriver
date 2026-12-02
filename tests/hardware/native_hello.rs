@@ -34,7 +34,19 @@ unsafe extern "C" {
     fn cuCtxSynchronize() -> c_int;
     fn cuMemcpyDtoH_v2(destination: Handle, source: u64, bytes: usize) -> c_int;
 }
-fn checked(call: &str, status: c_int) -> Result<(), String> {
+fn observed(call: &str, invoke: impl FnOnce() -> c_int) -> c_int {
+    let trace = std::env::var_os("NVDRIVER_TRACE_CUDA_CALLS").as_deref() == Some("1".as_ref());
+    if trace {
+        eprintln!("CUDA enter {call}");
+    }
+    let status = invoke();
+    if trace {
+        eprintln!("CUDA return {call} {status}");
+    }
+    status
+}
+fn checked(call: &str, invoke: impl FnOnce() -> c_int) -> Result<(), String> {
+    let status = observed(call, invoke);
     if status == 0 {
         Ok(())
     } else {
@@ -52,7 +64,7 @@ impl Resources {
         let mut failures = Vec::new();
         unsafe {
             if self.allocation != 0 {
-                let code = cuMemFree_v2(self.allocation);
+                let code = observed("cuMemFree", || cuMemFree_v2(self.allocation));
                 if code == 0 {
                     self.allocation = 0;
                 } else {
@@ -60,7 +72,7 @@ impl Resources {
                 }
             }
             if !self.module.is_null() {
-                let code = cuModuleUnload(self.module);
+                let code = observed("cuModuleUnload", || cuModuleUnload(self.module));
                 if code == 0 {
                     self.module = ptr::null_mut();
                 } else {
@@ -68,7 +80,7 @@ impl Resources {
                 }
             }
             if !self.context.is_null() {
-                let code = cuCtxDestroy_v2(self.context);
+                let code = observed("cuCtxDestroy", || cuCtxDestroy_v2(self.context));
                 if code == 0 {
                     self.context = ptr::null_mut();
                     self.module = ptr::null_mut();
@@ -106,40 +118,33 @@ fn run() -> Result<(), String> {
     let mut output = [0u32; 64];
     let mut count = output.len() as u32;
     unsafe {
-        checked("cuInit", cuInit(0))?;
-        checked("cuDriverGetVersion", cuDriverGetVersion(&mut version))?;
-        checked(
-            "cuDeviceGetByPCIBusId",
-            cuDeviceGetByPCIBusId(&mut device, bus.as_ptr()),
-        )?;
-        checked(
-            "cuCtxCreate",
-            cuCtxCreate_v2(&mut resources.context, 0, device),
-        )?;
-        checked(
-            "cuModuleLoad",
-            cuModuleLoad(&mut resources.module, cubin.as_ptr()),
-        )?;
+        checked("cuInit", || cuInit(0))?;
+        checked("cuDriverGetVersion", || cuDriverGetVersion(&mut version))?;
+        checked("cuDeviceGetByPCIBusId", || {
+            cuDeviceGetByPCIBusId(&mut device, bus.as_ptr())
+        })?;
+        checked("cuCtxCreate", || {
+            cuCtxCreate_v2(&mut resources.context, 0, device)
+        })?;
+        checked("cuModuleLoad", || {
+            cuModuleLoad(&mut resources.module, cubin.as_ptr())
+        })?;
         let mut function = ptr::null_mut();
-        checked(
-            "cuModuleGetFunction",
-            cuModuleGetFunction(&mut function, resources.module, c"native_hello".as_ptr()),
-        )?;
-        checked(
-            "cuMemAlloc",
-            cuMemAlloc_v2(&mut resources.allocation, size_of_val(&output)),
-        )?;
-        checked(
-            "cuMemsetD8",
-            cuMemsetD8_v2(resources.allocation, 0xaa, size_of_val(&output)),
-        )?;
+        checked("cuModuleGetFunction", || {
+            cuModuleGetFunction(&mut function, resources.module, c"native_hello".as_ptr())
+        })?;
+        checked("cuMemAlloc", || {
+            cuMemAlloc_v2(&mut resources.allocation, size_of_val(&output))
+        })?;
+        checked("cuMemsetD8", || {
+            cuMemsetD8_v2(resources.allocation, 0xaa, size_of_val(&output))
+        })?;
         let mut parameters = [
             ptr::from_mut(&mut resources.allocation).cast(),
             ptr::from_mut(&mut seed).cast(),
             ptr::from_mut(&mut count).cast(),
         ];
-        checked(
-            "cuLaunchKernel",
+        checked("cuLaunchKernel", || {
             cuLaunchKernel(
                 function,
                 1,
@@ -152,17 +157,16 @@ fn run() -> Result<(), String> {
                 ptr::null_mut(),
                 parameters.as_mut_ptr(),
                 ptr::null_mut(),
-            ),
-        )?;
-        checked("cuCtxSynchronize", cuCtxSynchronize())?;
-        checked(
-            "cuMemcpyDtoH",
+            )
+        })?;
+        checked("cuCtxSynchronize", || cuCtxSynchronize())?;
+        checked("cuMemcpyDtoH", || {
             cuMemcpyDtoH_v2(
                 output.as_mut_ptr().cast(),
                 resources.allocation,
                 size_of_val(&output),
-            ),
-        )?;
+            )
+        })?;
     }
     for (index, actual) in output.iter().enumerate() {
         let expected = seed ^ (index as u32).wrapping_mul(0x9e37_79b9);
