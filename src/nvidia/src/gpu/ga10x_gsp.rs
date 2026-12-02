@@ -38,6 +38,32 @@ pub type Result<T> = core::result::Result<T, Error>;
 
 pub const GSP_PAGE: u64 = 0x1000;
 
+/// Per-engine entries in NV2080_CTRL_INTERNAL_STATIC_GR_GET_INFO_PARAMS.
+pub const R620_GR_INFO_COUNT: usize = 63;
+
+pub const fn gr_static_info_bytes(abi: GspAbiVersion) -> usize {
+    let entries = match abi {
+        GspAbiVersion::R580 => 58,
+        GspAbiVersion::R620 => R620_GR_INFO_COUNT,
+    };
+    8 * entries * 8
+}
+
+/// NVIDIA's _kgraphicsCtrlCmdGrGetInfoV2 indexes the cached table by slot.
+pub fn fill_gr_info(table: &[u8], count: usize, entries: &mut [u8]) -> Result<()> {
+    if table.len() != R620_GR_INFO_COUNT * 8 || !(1..=R620_GR_INFO_COUNT).contains(&count) {
+        return Err(Error::BadLayout);
+    }
+    for entry in span_mut(entries, 0, count * 8)?.chunks_exact_mut(8) {
+        let index = rd32(entry, 0)? as usize;
+        if index >= R620_GR_INFO_COUNT {
+            return Err(Error::BadLayout);
+        }
+        wr32(entry, 4, rd32(table, index * 8 + 4)?)?;
+    }
+    Ok(())
+}
+
 // ---- bounds-checked little-endian access ----
 
 pub fn rd8(b: &[u8], off: usize) -> Result<u8> {
