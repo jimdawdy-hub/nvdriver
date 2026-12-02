@@ -83,3 +83,18 @@ fn nvlink_preserves_low_links_and_the_power_mask_without_hiding_unrepresentable_
     assert_eq!(user, before);
     assert!(layout.encode(&user[..100], &mut firmware).is_err());
 }
+
+#[test]
+fn accepts_captured_sizes_for_the_complete_native_cuda_workload() {
+    let oracle = include_str!("../../../captures/golden/controls-r615-gb206.tsv");
+    let mut calls = 0;
+    for record in oracle.lines().filter(|s| !s.starts_with('#')) {
+        let mut fields = record.split('\t');
+        let cmd = u32::from_str_radix(fields.next().unwrap().trim_start_matches("0x"), 16).unwrap();
+        let bytes: u32 = fields.next().unwrap().parse().unwrap();
+        let _status = fields.next().unwrap();
+        calls += fields.next().unwrap().parse::<usize>().unwrap();
+        assert!(control_size_matches(cmd, bytes), "{cmd:#x}, {bytes}");
+    }
+    assert_eq!(calls, 169);
+}
