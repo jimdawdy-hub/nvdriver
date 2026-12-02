@@ -64,6 +64,10 @@ fn external_offsets_reach_boot_metadata() {
     assert_eq!(meta.non_wpr_heap_size, 0x135_0000);
     assert_eq!(meta.gsp_fw_heap_size, 178 << 20);
     assert_eq!(meta.paging_config, 0);
+    let mut wire = [0; 256];
+    meta.write_le_bytes(&mut wire).unwrap();
+    assert_eq!(&wire[0xe0..0xe8], &cfg.crash_report_dma.to_le_bytes());
+    assert_eq!(&wire[0xe8..0xec], &cfg.crash_report_size.to_le_bytes());
     assert_eq!(
         (
             meta.bootloader_code_offset,

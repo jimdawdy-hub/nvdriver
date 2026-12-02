@@ -410,6 +410,7 @@ pub(crate) struct Ga10xGsp {
     boot_app_version: u32,
     fmc_image: DmaBuf,
     fmc_args: DmaBuf,
+    crash_report: DmaBuf,
     fmc_state: nv_rs_core::gpu::gb20x_fsp::BootState,
     sig: DmaBuf,
     sig_len: u64,
@@ -1897,7 +1898,16 @@ impl Ga10xGsp {
                 calculate_wpr_heap_size, init_wpr_meta_gb10b, init_wpr_meta_gh100,
                 physical_wpr_params, Gh100WprInputs,
             };
+            use nv_rs_core::gpu::gsp_transport::GSP_CRASH_REPORT_BYTES;
             let profile = self.boot_id.profile().ok_or(EOPNOTSUPP)?;
+            // GB206 has no BMSAI mode. Give it an unencrypted CrashCat page only with clear CC scratch.
+            let (crash_addr, crash_bytes) = if self.r620_gb20x_release().is_some()
+                && profile.boot42_impl == 6 && self.rd(0x590) == 0 {
+                self.crash_report.alloc_into(&mut self.dma, GSP_CRASH_REPORT_BYTES)?;
+                (self.crash_report.addr(), GSP_CRASH_REPORT_BYTES as u32)
+            } else {
+                (0, 0)
+            };
             let abi = if self.r620_gb20x_release().is_some() {
                 nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620
             } else { nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580 };
@@ -1926,8 +1936,8 @@ impl Ga10xGsp {
                 gsp_fw_heap_size: heap_size,
                 frts_size: wp.frts_size,
                 vf_partition_count: 0,
-                sysmem_addr_of_crash_report: 0,
-                size_of_crash_report: 0,
+                sysmem_addr_of_crash_report: crash_addr,
+                size_of_crash_report: crash_bytes,
                 sriov_enabled: false,
             };
             self.wpr = if profile.boot42_impl == 0xb {
@@ -2224,6 +2234,15 @@ impl Ga10xGsp {
     #[inline(never)]
     fn log_r620_firmware_state(&mut self) {
         use nv_rs_core::gpu::gb20x_fsp::FMC_ERROR;
+        if self.crash_report.live {
+            self.note(
+                b"R620 CrashCat queue (DMA, bytes, first two words)\0",
+                self.crash_report.addr(),
+                self.wpr.size_of_crash_report.into(),
+                self.crash_report.rd32(&self.dma, 0).into(),
+                self.crash_report.rd32(&self.dma, 4).into(),
+            );
+        }
         self.note(
             b"R620 GSP firmware (mailbox0, mailbox1, RISC-V CPUCTL, HWCFG2)\0",
             u64::from(self.frd(GSP, 0x040)),
@@ -2411,6 +2430,7 @@ impl Ga10xGsp {
             &mut self.boot,
             &mut self.fmc_image,
             &mut self.fmc_args,
+            &mut self.crash_report,
             &mut self.sig,
             &mut self.radix3,
             &mut self.wpr_meta,
