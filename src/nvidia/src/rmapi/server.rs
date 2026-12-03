@@ -14,7 +14,7 @@
 use crate::resources::{self, ResourceDescriptor};
 use crate::rmapi::client::{self, ShareList, SystemView, UserWrites};
 use crate::rmapi::control_table::{ControlMethod, ANCESTORS, METHODS};
-use crate::rmapi::slab::{DefaultAlloc, DynVec, RmAlloc, Slab};
+use crate::rmapi::slab::{DefaultAlloc, DynVec, HandleIndex, RmAlloc, Slab};
 use crate::rmapi::{escape, status};
 use nv_rs_abi::NvStatus;
 
@@ -209,6 +209,7 @@ struct Resource {
 pub struct Server<const C: usize, const R: usize, A: RmAlloc = DefaultAlloc> {
     clients: Slab<Client, C, A>,
     resources: Slab<Resource, R, A>,
+    res_index: HandleIndex<A>,
     /// RsServer `clientCurrentHandleIndex`.
     client_index: u32,
     /// Pending-free list of the request being served (slot numbers).
@@ -338,6 +339,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         Self {
             clients: Slab::new(),
             resources: Slab::new(),
+            res_index: HandleIndex::new(),
             client_index: 0,
             order: DynVec::new(),
         }
@@ -448,7 +450,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
             shared_all: false,
             shared_pid: 0,
         };
-        self.resources[slot] = Some(dup);
+        self.insert_resource_at(slot, dup);
         Ok(dup.object())
     }
 
@@ -541,8 +543,21 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
             shared_all: false,
             shared_pid: 0,
         };
-        self.resources[slot] = Some(dup);
+        self.insert_resource_at(slot, dup);
         Ok(dup.object())
+    }
+
+    fn insert_resource_at(&mut self, slot: usize, resource: Resource) {
+        self.resources[slot] = Some(resource);
+        self.res_index
+            .insert(resource.client, resource.handle, slot);
+    }
+
+    fn remove_resource_at(&mut self, slot: usize) -> Option<Resource> {
+        let resource = self.resources[slot].take()?;
+        self.res_index
+            .remove(resource.client, resource.handle, slot);
+        Some(resource)
     }
 
     fn client_slot(&self, handle: u32) -> Option<usize> {
@@ -551,6 +566,12 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
             .position(|entry| entry.is_some_and(|client| client.handle == handle))
     }
     fn resource_slot(&self, client: u32, handle: u32) -> Option<usize> {
+        if self.res_index.is_active() {
+            return self.res_index.find(client, handle, |slot| {
+                self.resources[slot]
+                    .is_some_and(|resource| resource.client == client && resource.handle == handle)
+            });
+        }
         self.resources.iter().position(|entry| {
             entry.is_some_and(|resource| resource.client == client && resource.handle == handle)
         })
@@ -833,22 +854,27 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         if constructed != status::OK {
             return constructed;
         }
-        self.resources[slot] = Some(resource);
+        self.insert_resource_at(slot, resource);
         for (handle, parent, class) in pending.iter().take(count) {
             let Some(descriptor) = resources::lookup(*class) else {
                 continue;
             };
-            let _ = self.resources.insert(Resource {
-                client: request.root,
-                handle: *handle,
-                parent: *parent,
-                class: *class,
-                internal_class: descriptor.internal_class,
-                high_priority: descriptor.free_priority != 0,
-                invalidated: false,
-                shared_all: false,
-                shared_pid: 0,
-            });
+            if let Some(child_slot) = self.resources.alloc_slot() {
+                self.insert_resource_at(
+                    child_slot,
+                    Resource {
+                        client: request.root,
+                        handle: *handle,
+                        parent: *parent,
+                        class: *class,
+                        internal_class: descriptor.internal_class,
+                        high_priority: descriptor.free_priority != 0,
+                        invalidated: false,
+                        shared_all: false,
+                        shared_pid: 0,
+                    },
+                );
+            }
         }
         status::OK
     }
@@ -1085,7 +1111,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
             };
             let nested = objects.nested_free(&object);
             if real_free {
-                self.resources[slot] = None;
+                let _ = self.remove_resource_at(slot);
             } else if let Some(entry) = self.resources[slot].as_mut() {
                 entry.invalidated = true;
             }
@@ -1097,7 +1123,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
                     // destroy and remove it right here so it is gone on later frees.
                     let in_list = self.order.as_slice()[position + 1..].contains(&nested_slot);
                     if in_list {
-                        if let Some(nested_res) = self.resources[nested_slot].take() {
+                        if let Some(nested_res) = self.remove_resource_at(nested_slot) {
                             objects.destruct(&nested_res.object());
                         }
                     } else if target.is_some() {

@@ -45,8 +45,8 @@ const EMPTY: Table = Table {
     imex: 0,
 };
 
-fn client<const C: usize, const R: usize>(
-    server: &mut Server<C, R>,
+fn client<const C: usize, const R: usize, A: super::slab::RmAlloc>(
+    server: &mut Server<C, R, A>,
     objects: &mut AnyClass,
 ) -> u32 {
     let mut request = Alloc {
@@ -63,8 +63,8 @@ fn client<const C: usize, const R: usize>(
     request.new
 }
 
-fn child<const C: usize, const R: usize>(
-    server: &mut Server<C, R>,
+fn child<const C: usize, const R: usize, A: super::slab::RmAlloc>(
+    server: &mut Server<C, R, A>,
     objects: &mut AnyClass,
     root: u32,
     parent: u32,
@@ -328,4 +328,74 @@ fn control_table_lookup() {
     assert!(control_info(0x2ff).is_none());
     assert!(control_info(0x101).is_none());
     assert!(is_null_command(0x20800000) && !is_null_command(0x101));
+}
+
+#[test]
+fn failed_lookup_index_growth_preserves_existing_and_new_handles() {
+    use super::slab::{RmAlloc, VecStorage};
+    use core::cell::Cell;
+
+    std::thread_local! {
+        static FAIL_NEXT_PUSH: Cell<bool> = const { Cell::new(false) };
+    }
+    struct FailableVec<T>(Vec<T>);
+    impl<T> VecStorage<T> for FailableVec<T> {
+        const EMPTY: Self = Self(Vec::new());
+        fn as_slice(&self) -> &[T] {
+            &self.0
+        }
+        fn as_mut_slice(&mut self) -> &mut [T] {
+            &mut self.0
+        }
+        fn clear(&mut self) {
+            self.0.clear();
+        }
+        fn try_push(&mut self, value: T) -> bool {
+            if FAIL_NEXT_PUSH.with(|fail| fail.replace(false)) {
+                return false;
+            }
+            VecStorage::try_push(&mut self.0, value)
+        }
+    }
+    struct Allocator;
+    impl RmAlloc for Allocator {
+        type Slots<T> = Vec<Option<T>>;
+        type Vec<T> = FailableVec<T>;
+    }
+
+    let mut server = Server::<4, 16, Allocator>::new();
+    let mut objects = AnyClass {
+        destroyed: Vec::new(),
+    };
+    let root = client(&mut server, &mut objects);
+    assert_eq!(
+        child(&mut server, &mut objects, root, root, 0x100, 0x80),
+        status::OK
+    );
+    assert_eq!(
+        child(&mut server, &mut objects, root, 0x100, 0x101, 0x40),
+        status::OK
+    );
+    FAIL_NEXT_PUSH.with(|fail| fail.set(true));
+    assert_eq!(
+        child(&mut server, &mut objects, root, 0x100, 0x102, 0x40),
+        status::OK
+    );
+    assert!(
+        !FAIL_NEXT_PUSH.with(|fail| fail.replace(false)),
+        "index growth did not request storage"
+    );
+    for handle in [0x101, 0x102] {
+        assert_eq!(server.object(root, handle).unwrap().parent, 0x100);
+    }
+    assert_eq!(
+        server.free(&CALLER, root, 0x101, &mut objects).status,
+        status::OK
+    );
+    assert!(server.object(root, 0x101).is_none());
+    assert_eq!(
+        child(&mut server, &mut objects, root, 0x100, 0x101, 0x40),
+        status::OK
+    );
+    assert_eq!(server.object(root, 0x102).unwrap().parent, 0x100);
 }
