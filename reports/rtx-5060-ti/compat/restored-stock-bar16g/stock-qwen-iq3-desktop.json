@@ -1,0 +1,53 @@
+{
+  "configuration": "NVIDIA 615.71.09, two 16 GiB windows",
+  "scope": "Counts of remote desktop and X server journal records in each estimated generation interval. The interval ends at the final protocol write and spans the engine-reported generation time. No user identities or journal messages are included. This records temporal overlap only.",
+  "runs": {
+    "canonical": {
+      "qwen-iq3-iq3-16384-1": {
+        "outcome": "ran",
+        "decode_tps": 95.31610693275746,
+        "decode_ms": 2685.8,
+        "desktop_events": 0,
+        "process_counts": {},
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": []
+      },
+      "qwen-iq3-iq3-16384-2": {
+        "outcome": "ran",
+        "decode_tps": 101.91488514670169,
+        "decode_ms": 2511.9,
+        "desktop_events": 0,
+        "process_counts": {},
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": []
+      },
+      "qwen-iq3-iq3-65536-1": {
+        "outcome": "ran",
+        "decode_tps": 96.39643031968973,
+        "decode_ms": 2655.7,
+        "desktop_events": 0,
+        "process_counts": {},
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": []
+      },
+      "qwen-iq3-iq3-65536-2": {
+        "outcome": "ran",
+        "decode_tps": 75.03590585338688,
+        "decode_ms": 3411.7,
+        "desktop_events": 69,
+        "process_counts": {
+          "xrdp": 16,
+          "xrdp-sesman": 5,
+          "xrdp-sesexec": 11,
+          "Xorg": 32,
+          "xrdp-chansrv": 5
+        },
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": [
+          249.12,
+          250.85
+        ]
+      }
+    }
+  }
+}

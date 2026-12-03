@@ -1,0 +1,41 @@
+{
+  "observed_utc": "2026-12-03T14:28:51.869978+00:00",
+  "hypervisor": "Proxmox VE with PCIe VFIO passthrough",
+  "pve_manager": "9.2.31",
+  "host_kernel": "7.0.14-30-pve",
+  "guest_machine": "q35",
+  "guest_firmware": "seabios",
+  "guest_memory_MiB": 104000,
+  "guest_vcpus": 52,
+  "guest_os": "Ubuntu 26.10",
+  "guest_kernel": "7.3.0-11-generic",
+  "cards": [
+    {
+      "guest_pci": "0000:02:00.0",
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "pci_id": "10de:2d04",
+      "vbios": "98.06.39.40.B2",
+      "bar1_bytes": 17179869184,
+      "driver": "nvidia"
+    },
+    {
+      "guest_pci": "0000:03:00.0",
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "pci_id": "10de:2d04",
+      "vbios": "98.06.39.40.B1",
+      "bar1_bytes": 17179869184,
+      "driver": "nvidia"
+    }
+  ],
+  "stock_driver": "615.71.09",
+  "frozen_module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "frozen_rustc": "1.100.0",
+  "frozen_driver_commit": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "frozen_peer_on_parameters": {
+    "force_p2p": "17",
+    "dyn_bar1_p2p": "Y",
+    "gsp_abi": "620",
+    "ga10x_gsp": "Y",
+    "driver_version": "615.71.09"
+  }
+}
