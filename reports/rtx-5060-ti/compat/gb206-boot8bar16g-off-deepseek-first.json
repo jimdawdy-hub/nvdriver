@@ -1,0 +1,146 @@
+{
+  "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "bar1_bytes_per_card": 17179869184,
+  "driver_peer_access": [
+    0,
+    0
+  ],
+  "model": {
+    "file": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+    "size": 259973824987,
+    "sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+    "status": "ready"
+  },
+  "fixed_prompt_cases": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "prompt_sha256": "f832121d8481a44c7f32b7711a063b53388a052afee958af083128704e807ad4",
+      "outcome": "failed",
+      "process_outcome": "engine exited -6",
+      "wall_seconds": 217.6,
+      "last_reported_prompt_progress": "PL 1950 16384 7356 265.1",
+      "generated_tokens_reported": null,
+      "engine_log_sha256": "e25d06c54261a8945b4a2093065abdcf61aa9533553eaf00a0301e9628177d93",
+      "protocol_sha256": "64ee96145f2cdf1c0db2af70e17d172b45c7b6f55ed8301826020f2f494a0d3d",
+      "engine_lines": [
+        "basalt deepseek41: VRAM expert tier 4.81 GiB, 15 of 384 experts per layer (4%); CPU pool 48 workers",
+        "basalt deepseek41: warning: RAM expert tier: 14 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: RAM expert tier 77.3 GiB (241 of 384 experts per layer) loaded in 53.1 s",
+        "basalt serve: 1044 MiB of VRAM free with everything loaded",
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt: error: mmq: out of memory: cudaMalloc(&p, size)"
+      ],
+      "corresponding_peer_on": {
+        "generated_tokens": 256,
+        "decode_tps": 13.131235413300505,
+        "wall_seconds": 140.66
+      }
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "prompt_sha256": "f832121d8481a44c7f32b7711a063b53388a052afee958af083128704e807ad4",
+      "outcome": "failed",
+      "process_outcome": "engine exited 1",
+      "wall_seconds": 72.44,
+      "last_reported_prompt_progress": null,
+      "generated_tokens_reported": null,
+      "engine_log_sha256": "8c3005797d0127ae051eba106f5e7839854a6b43019e9900156f62cd2f7f9a25",
+      "protocol_sha256": "82629a3bc6488a4521252c732023e92c91898a1bf8b03abf924235ecea1da4ac",
+      "engine_lines": [
+        "basalt deepseek41: VRAM expert tier 4.81 GiB, 15 of 384 experts per layer (4%); CPU pool 48 workers",
+        "basalt deepseek41: warning: RAM expert tier: 10 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: RAM expert tier 77.3 GiB (241 of 384 experts per layer) loaded in 55.9 s",
+        "basalt serve: 1044 MiB of VRAM free with everything loaded",
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt: error: prefill mmq: iota: out of memory"
+      ],
+      "corresponding_peer_on": {
+        "generated_tokens": 256,
+        "decode_tps": 12.240487324401602,
+        "wall_seconds": 155.79
+      }
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "prompt_sha256": "fe1c198debe56e60581d4536c4bfa54b6c80439a7b03e82891cdb8ca284c8c7d",
+      "outcome": "failed",
+      "process_outcome": "engine exited 1",
+      "wall_seconds": 70.71,
+      "last_reported_prompt_progress": null,
+      "generated_tokens_reported": null,
+      "engine_log_sha256": "0f92b6bc1d1fb7335f3a0d88c85634ba5209723dcb66e73e87aaf710c7321fea",
+      "protocol_sha256": "2e1fe701834189edfdd18fb5706f438643c36280d1b4bd65f580f594f2214fdb",
+      "engine_lines": [
+        "basalt deepseek41: VRAM expert tier 4.81 GiB, 15 of 384 experts per layer (4%); CPU pool 48 workers",
+        "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: RAM expert tier 77.3 GiB (241 of 384 experts per layer) loaded in 56.5 s",
+        "basalt serve: 1040 MiB of VRAM free with everything loaded",
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt: error: prefill mmq: iota: out of memory"
+      ],
+      "corresponding_peer_on": {
+        "generated_tokens": 256,
+        "decode_tps": 12.848696559962256,
+        "wall_seconds": 254.55
+      }
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "prompt_sha256": "fe1c198debe56e60581d4536c4bfa54b6c80439a7b03e82891cdb8ca284c8c7d",
+      "outcome": "failed",
+      "process_outcome": "engine exited 1",
+      "wall_seconds": 70.45,
+      "last_reported_prompt_progress": null,
+      "generated_tokens_reported": null,
+      "engine_log_sha256": "0a93b2aefa669c1948573c9b9a666dbff3159cb7ba3bd87df6d20132320142b0",
+      "protocol_sha256": "2e1fe701834189edfdd18fb5706f438643c36280d1b4bd65f580f594f2214fdb",
+      "engine_lines": [
+        "basalt deepseek41: VRAM expert tier 4.81 GiB, 15 of 384 experts per layer (4%); CPU pool 48 workers",
+        "basalt deepseek41: warning: RAM expert tier: 12 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: RAM expert tier 77.3 GiB (241 of 384 experts per layer) loaded in 56.0 s",
+        "basalt serve: 1040 MiB of VRAM free with everything loaded",
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt: error: prefill mmq: iota: out of memory"
+      ],
+      "corresponding_peer_on": {
+        "generated_tokens": 256,
+        "decode_tps": 12.180905479028382,
+        "wall_seconds": 262.44
+      }
+    }
+  ],
+  "interpretation": "All four attempts reached the engine's ready state and failed during prompt processing. The peer-on controls each generated 256 tokens. These peer-off errors precede the post-prompt 4.81 GiB local expert-cache reopen. The exact allocation size/free blocks at the failing instruction were not recorded.",
+  "crash_capture": {
+    "affected_case": "deepseek-matched-16384-1-peer",
+    "signal": "SIGABRT",
+    "process_resident_KiB": 85977152,
+    "guest_root_available_bytes_during_dump": 0,
+    "guest_root_available_bytes_after": 26220011520,
+    "journal": [
+      {
+        "unix_us": 1796274490351723,
+        "message": "Process <benchmark-pid> (basalt) of benchmark user terminated abnormally with signal 6/ABRT, processing..."
+      },
+      {
+        "unix_us": 1796274632050719,
+        "message": "Cannot store coredump of <benchmark-pid> (basalt): No space left on device"
+      },
+      {
+        "unix_us": 1796274632770572,
+        "message": "Process <benchmark-pid> (basalt) of benchmark user terminated abnormally without generating a coredump."
+      }
+    ],
+    "recovery": "Temporary disk use ended when the coredump writer exited. No files were deleted. SSH and RDP TCP checks and the guest agent remained reachable.",
+    "changed_limits": "After the first case, the running replay and its live engine and wrapper had soft/hard RLIMIT_CORE set to zero. Future model-bench replay runs set both before launching an engine. Other processes keep their existing limits.",
+    "inference": "The failed memory allocation came before disk exhaustion. The cause of the earlier whole-machine freeze remains undetermined.",
+    "collector_seconds_first_to_last_message": 142.419,
+    "wall_time_scope": "The first case's published 217.60 seconds includes the wait for the crash collector. No decode throughput was measured."
+  },
+  "engine_source": {
+    "revision": "400b411c58031d064812ea21a259b2381acdaa3e",
+    "first_case": "src/prefill/mmq/mmq_host.cu:78; CachingPool::alloc first looks for a reusable buffer and otherwise calls cudaMalloc with the requested size. The engine did not log that size.",
+    "other_fixed_cases": "src/prefill/moe_mmq.cu:359; cudaGetLastError reports out-of-memory immediately after iota_kernel launches. The reported point does not establish which operation exhausted memory.",
+    "peer_on_post_prompt": "src/core/expert_tier.cpp:1275; ExpertTier::reopen_base is a later, independent allocation.",
+    "placement": "In the first 16K run, both settings gave the second GPU 44 unique experts per layer and made 15 cache copies on the first GPU. The automatic RAM/file counts were 241/99 off and 240/100 on."
+  }
+}

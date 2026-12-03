@@ -1,0 +1,179 @@
+{
+  "original_qwen": {
+    "case": "qwen-control-16384-1-peer",
+    "observed_anonymous_KiB": 1720308,
+    "zone_managed_KiB": 2015052,
+    "failed_mapping_table_pages": 2,
+    "bytes_per_page": 4096,
+    "source": "Original kernel zone accounting recorded no per-process page charges or cache-VMA page census."
+  },
+  "prospective_deepseek": {
+    "case": "deepseek-decode",
+    "captured_utc": "2026-12-03T01:50:35.932698+00:00",
+    "page_bytes": 4096,
+    "scan_seconds": 0.667,
+    "counts": {
+      "inspected_pages": 520147,
+      "service_charged_pages": 244819,
+      "anonymous_pages": 222161,
+      "service_anonymous_pages": 222057
+    },
+    "percent_of_observed_anonymous_low_pages_charged_to_service": 99.9532,
+    "service_processes": [
+      {
+        "command": "bash",
+        "anon_KiB": 312
+      },
+      {
+        "command": "python3",
+        "anon_KiB": 12888
+      },
+      {
+        "command": "basalt-bench",
+        "anon_KiB": 21096
+      },
+      {
+        "command": "basalt",
+        "anon_KiB": 82110224
+      }
+    ]
+  },
+  "qwen_attribution_replay": {
+    "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+    "measurement": {
+      "case": "qwen-control-16384-1-peer",
+      "elapsed_seconds": 85.16,
+      "tokens": 256,
+      "prefill_tps": 1307.206229654688,
+      "decode_tps": 35.337152322451516,
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "primary_expert_slots": 3516,
+      "secondary_expert_slots": 5513,
+      "registration_seconds": 19.9,
+      "resident_GiB": 60.08,
+      "pinned_GiB": 0.0,
+      "cache_ready_seconds": 47,
+      "pin": "none"
+    },
+    "original_measurement": {
+      "case": "qwen-control-16384-1-peer",
+      "elapsed_seconds": 237.67,
+      "tokens": 256,
+      "prefill_tps": 1343.809976870458,
+      "decode_tps": 35.631272008573774,
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "primary_expert_slots": 3516,
+      "secondary_expert_slots": 5513,
+      "registration_seconds": 161.6,
+      "resident_GiB": 60.08,
+      "pinned_GiB": 0.0,
+      "cache_ready_seconds": 199,
+      "pin": "none"
+    },
+    "sha256": {
+      "private_aggregate_observations": "45a670f3bf7f2bb43cd51224cee036d780e5fd74f56f4614bfa284b50b2ce8da",
+      "summary": "cdaf6cfbb07f52ac4dc5f3e06559bd3a22d1d077d6c92f42615ad40b63d79269",
+      "stderr": "32cc2b2129fbfb4f8ec7e9aea030e0dcb465ce2f3e9b602e048a12467150dfa9"
+    },
+    "weight_verification": true,
+    "samples": [
+      {
+        "stage": "service-start",
+        "utc": "2026-12-03T02:09:04.492180+00:00",
+        "scan_seconds": 0.193,
+        "free_KiB": 1939824,
+        "minimum_KiB": 1656,
+        "anonymous_pages_in_pool": 362,
+        "service_anonymous_pages": 0,
+        "matching_cache_mappings": null,
+        "cache_bytes": null,
+        "cache_low_anonymous_pages": null,
+        "percent_in_exact_model_cache": null
+      },
+      {
+        "stage": "service-start",
+        "utc": "2026-12-03T02:10:34.206844+00:00",
+        "scan_seconds": 0.209,
+        "free_KiB": 199420,
+        "minimum_KiB": 1656,
+        "anonymous_pages_in_pool": 352,
+        "service_anonymous_pages": 0,
+        "matching_cache_mappings": null,
+        "cache_bytes": null,
+        "cache_low_anonymous_pages": null,
+        "percent_in_exact_model_cache": null
+      },
+      {
+        "stage": "cache-allocation",
+        "utc": "2026-12-03T02:34:36.891446+00:00",
+        "scan_seconds": 1.796,
+        "free_KiB": 191612,
+        "minimum_KiB": 1656,
+        "anonymous_pages_in_pool": 235,
+        "service_anonymous_pages": 0,
+        "matching_cache_mappings": 1,
+        "cache_bytes": 64508399616,
+        "cache_low_anonymous_pages": 0,
+        "percent_in_exact_model_cache": 0.0
+      },
+      {
+        "stage": "512-MiB-anonymous",
+        "utc": "2026-12-03T02:34:42.701463+00:00",
+        "scan_seconds": 2.369,
+        "free_KiB": 197596,
+        "minimum_KiB": 1656,
+        "anonymous_pages_in_pool": 364532,
+        "service_anonymous_pages": 345592,
+        "matching_cache_mappings": 1,
+        "cache_bytes": 64508399616,
+        "cache_low_anonymous_pages": 345532,
+        "percent_in_exact_model_cache": 94.78784
+      },
+      {
+        "stage": "1.5-GiB-anonymous",
+        "utc": "2026-12-03T02:34:46.074718+00:00",
+        "scan_seconds": 2.894,
+        "free_KiB": 199964,
+        "minimum_KiB": 1656,
+        "anonymous_pages_in_pool": 425460,
+        "service_anonymous_pages": 424345,
+        "matching_cache_mappings": 1,
+        "cache_bytes": 64508399616,
+        "cache_low_anonymous_pages": 424345,
+        "percent_in_exact_model_cache": 99.73793
+      },
+      {
+        "stage": "low-watermark",
+        "utc": "2026-12-03T02:35:13.025554+00:00",
+        "scan_seconds": 3.414,
+        "free_KiB": 4452,
+        "minimum_KiB": 9900,
+        "anonymous_pages_in_pool": 430421,
+        "service_anonymous_pages": 430090,
+        "matching_cache_mappings": 1,
+        "cache_bytes": 64508399616,
+        "cache_low_anonymous_pages": 430090,
+        "percent_in_exact_model_cache": 99.9231
+      },
+      {
+        "stage": "cache-ready",
+        "utc": "2026-12-03T02:35:23.453390+00:00",
+        "scan_seconds": 3.716,
+        "free_KiB": 22820,
+        "minimum_KiB": 9900,
+        "anonymous_pages_in_pool": 425673,
+        "service_anonymous_pages": 425343,
+        "matching_cache_mappings": 1,
+        "cache_bytes": 64508399616,
+        "cache_low_anonymous_pages": 425343,
+        "percent_in_exact_model_cache": 99.92248
+      }
+    ],
+    "kernel_warning_count": 1,
+    "kernel_from_driver_page_table_allocation": true,
+    "accounting": "Counts of distinct present low-zone anonymous pages in the single private mapping matching the engine-reported cache size, charged to the measured service. Per-page and zone counters were sampled sequentially."
+  },
+  "scope": "The repeat reproduced the slow rate, refused cache pin and the driver allocation warning with the same prompt, token output and GPU expert counts. The original run retained zone totals. Its per-process ownership cannot be recovered retrospectively."
+}

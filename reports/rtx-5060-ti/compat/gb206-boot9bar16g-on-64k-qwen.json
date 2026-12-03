@@ -1,0 +1,143 @@
+{
+  "scope": "Four canonical 64K Qwen DQ6 attempts on build 9 with P2P and 16 GiB GPU windows. Build 8 uses the same commands and input. Source and error messages identify allocation paths. CUDA did not print which of the two host buffer requests failed or the status of the terminal call.",
+  "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+  "engine_binary_sha256": "4a58a90cf3315d7e9d0bb566a884f6a5ec652976c1c8ff10d3356d0f52e52ff1",
+  "engine_build_id": "85ba60cca60b13e83df59436c4986e1df805a744",
+  "engine_source": "https://github.com/jesdga95/basalt/commit/400b411c58031d064812ea21a259b2381acdaa3e",
+  "engine_files": {
+    "include/basalt/models/qwen4exp/geometry.hpp": "0c435f3ab7e74464e2a039f058641ee99a9b95b4",
+    "src/models/qwen4exp/prefill/common.hpp": "b201906a04109b130b855cc7e3d8a8f3333d904d",
+    "src/models/qwen4exp/prefill/lifecycle.cpp": "65322beccceab107913439e46cddec810882e2ca",
+    "src/models/qwen4exp/prefill/pipeline.cpp": "a63aef78b2acbf619a80928d65fdbb683fbf75bf",
+    "src/core/host_plan.cpp": "fb2579cf98406ff3cf4bdfd7ea957ea977803d25",
+    "src/models/qwen4exp/serve/prompt.cpp": "5b1ea2b3a35ccf891499f66a1674fe014c4f23cb",
+    "src/models/qwen4exp/decode/verify/lifecycle.cpp": "120601fcd80e1c1a814499e84a267ce1c84930bf"
+  },
+  "host_helper_binary_observation": "The pinned binary tail-calls cudaHostAlloc@plt from basalt::core::host_alloc. In the matching source, the primary layer split tries two host buffers, each chunk * 2560 * 4 * sizeof(float).",
+  "rows": [
+    {
+      "case": "qwen-control-65536-1-peer",
+      "prompt_tokens": 65536,
+      "command_matches_frozen_except_staged_path": true,
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "outcome": "failed",
+      "engine_error": "verify: the device arena (88 MiB) does not fit",
+      "auto_chunk_tokens": 29696,
+      "allocation_call": "cudaMalloc",
+      "request_bytes_per_host_buffer": null,
+      "device_arena_reported_MiB": 88,
+      "host_cache": {
+        "registration_seconds": 134.6,
+        "resident_GiB": 63.47,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 169,
+        "pin": "none"
+      },
+      "nvdriver_dma32_page_table_warnings": 3,
+      "kernel_external_mapping_warnings": 3,
+      "engine_log_sha256": "604c0c89b440bdce8456d8d24f494069eea9ed4b33c6d9583142bb000a04b5cd",
+      "frozen_build8_host_cache": {
+        "registration_seconds": 15.2,
+        "resident_GiB": 63.47,
+        "pinned_GiB": 63.47,
+        "cache_ready_seconds": 44,
+        "pin": "all"
+      },
+      "frozen_build8_status": "ran",
+      "frozen_build8_generated_tokens": 256
+    },
+    {
+      "case": "qwen-control-65536-2-split",
+      "prompt_tokens": 65536,
+      "command_matches_frozen_except_staged_path": true,
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "outcome": "failed",
+      "engine_error": "prefill: the layer split's hand-off buffers",
+      "auto_chunk_tokens": 32768,
+      "allocation_call": "cudaHostAlloc",
+      "request_bytes_per_host_buffer": 1342177280,
+      "device_arena_reported_MiB": null,
+      "host_cache": {
+        "registration_seconds": 66.4,
+        "resident_GiB": 60.41,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 98,
+        "pin": "none"
+      },
+      "nvdriver_dma32_page_table_warnings": 2,
+      "kernel_external_mapping_warnings": 2,
+      "engine_log_sha256": "e6747b2d35d33a3df163402110e61f63116305bdc018263009d5b6a1053e53d2",
+      "frozen_build8_host_cache": {
+        "registration_seconds": 15.6,
+        "resident_GiB": 60.41,
+        "pinned_GiB": 60.41,
+        "cache_ready_seconds": 42,
+        "pin": "all"
+      },
+      "frozen_build8_status": "ran",
+      "frozen_build8_generated_tokens": 256
+    },
+    {
+      "case": "qwen-control-65536-3-split",
+      "prompt_tokens": 65536,
+      "command_matches_frozen_except_staged_path": true,
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "outcome": "failed",
+      "engine_error": "prefill: the layer split's hand-off buffers",
+      "auto_chunk_tokens": 32768,
+      "allocation_call": "cudaHostAlloc",
+      "request_bytes_per_host_buffer": 1342177280,
+      "device_arena_reported_MiB": null,
+      "host_cache": {
+        "registration_seconds": 23.9,
+        "resident_GiB": 60.41,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 55,
+        "pin": "none"
+      },
+      "nvdriver_dma32_page_table_warnings": 2,
+      "kernel_external_mapping_warnings": 2,
+      "engine_log_sha256": "eefbbd41f7dff84e8acaf2c3817b12e298e74702683f69c446391c682e2a50e8",
+      "frozen_build8_host_cache": {
+        "registration_seconds": 14.8,
+        "resident_GiB": 60.41,
+        "pinned_GiB": 60.41,
+        "cache_ready_seconds": 42,
+        "pin": "all"
+      },
+      "frozen_build8_status": "ran",
+      "frozen_build8_generated_tokens": 256
+    },
+    {
+      "case": "qwen-control-65536-4-peer",
+      "prompt_tokens": 65536,
+      "command_matches_frozen_except_staged_path": true,
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "outcome": "failed",
+      "engine_error": "verify: the device arena (88 MiB) does not fit",
+      "auto_chunk_tokens": 29696,
+      "allocation_call": "cudaMalloc",
+      "request_bytes_per_host_buffer": null,
+      "device_arena_reported_MiB": 88,
+      "host_cache": {
+        "registration_seconds": 42.6,
+        "resident_GiB": 63.47,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 80,
+        "pin": "none"
+      },
+      "nvdriver_dma32_page_table_warnings": 2,
+      "kernel_external_mapping_warnings": 2,
+      "engine_log_sha256": "a4854f77c444723c7d93dad20a0263a9f28c3a2929da2ad1404851231abc590b",
+      "frozen_build8_host_cache": {
+        "registration_seconds": 16.4,
+        "resident_GiB": 63.47,
+        "pinned_GiB": 63.47,
+        "cache_ready_seconds": 46,
+        "pin": "all"
+      },
+      "frozen_build8_status": "ran",
+      "frozen_build8_generated_tokens": 256
+    }
+  ]
+}

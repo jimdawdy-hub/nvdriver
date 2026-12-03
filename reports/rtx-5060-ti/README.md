@@ -1,0 +1,39 @@
+# RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
+
+Results through 2026-12-03 01:04:30 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
+
+Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
+
+The frozen driver that produced the on/off results is published at commit `a7d6b73b`. The separate #294 build also passed four physical calculations and 256 KiB peer reads, writes and copies in both directions. It also passed 1 GiB transfers at 5.21 GB/s read and 5.23 GB/s write in both directions. [Transfer measurements](compat/gb206-boot9bar16g-on-physical.json) [Frozen driver source](https://github.com/jimdawdy-hub/nvdriver/tree/a7d6b73bef722254cfbb895e8247f586dece4552) · [#294 source](https://github.com/jimdawdy-hub/nvdriver/tree/20a68b03c04c1e235f597cb8e17551df052940b1)
+
+The cards are `10de:2d04` devices passed through to a Proxmox Q35 guest. NVIDIA reports a shared host bridge (`PHB`). The guest ran Linux `7.3.0-11-generic`, NVIDIA 615.71.09 userspace and signed GSP/FSP firmware 620.73.04. The patch takes PR commit `772fcf0a` to the tested build `a7d6b73b`. The two window sizes used the same module and the same peer-on parameters, `force_p2p=0x11` and `dyn_bar1_p2p=1`.
+
+| Observation | 256 MiB per GPU | 16 GiB per GPU |
+| --- | --- | --- |
+| Stock NVIDIA peer capability | Unsupported both ways | Unsupported both ways |
+| nvdriver peer capability and 256 KiB data verification | Passed both ways | Passed both ways |
+| nvdriver 256 MiB transfer | Peer setup returned `NV_ERR_NOT_SUPPORTED` | Verified reads at 5.21 GB/s and writes at 5.23 GB/s in both directions |
+| Standard Qwen2.5 1.5B llama-bench, both GPUs | Loaded 29 layers, then failed at `cuMemSetAccess` | Loaded 29 layers and completed three prompt and three generation samples |
+
+The original instrumented run on build 7 identified a 2 MiB allocation at framebuffer offset 685,768,704 on the first GPU. The owner mapped it successfully and the second GPU returned `0x56`. With the larger windows on build 8, both GPUs returned success for that same owner, offset and length. The unchanged build 8 also reproduced the small-window benchmark failure. With the guest shut down, Linux on the physical host assigned both 16 GiB resources. The guest then read back 17,179,869,184 bytes per GPU. nvdriver mapped 17,102,209,024 bytes of each card’s firmware-reported framebuffer.
+
+| Driver and BAR1 per card | Direct GPU access | Qwen cases passed | DeepSeek cases passed |
+| --- | --- | ---: | ---: |
+| Stock 615.71.09, 256 MiB | Off | 24/24 | 7/7 |
+| Build 8, 256 MiB | Off | 17/24 | 6/7 |
+| Build 8, 256 MiB | On | 0/24 | 0/7 |
+| Build 8, 16 GiB | Off | 23/24 | 3/7 |
+| Build 8, 16 GiB | On | 24/24 | 7/7 |
+| Build 9 with #294, 16 GiB | On | 13/24 | Pending |
+
+The #294 candidate completed 13 of 24 Qwen attempts on the same full-window setup where build 8 completed all 24. Every completed candidate output matched the frozen driver’s 256 tokens. Eleven attempts pinned the full model cache in system RAM, and all eleven succeeded. Of the thirteen attempts that pinned zero bytes, two succeeded. All thirteen logged driver mapping-table allocation failures. In the four original 64K cases, the layer-split error traced to a 1,280 MiB pinned system buffer and the peer-mode error traced to an approximately 88 MiB GPU allocation. DeepSeek, the dedicated fragmentation probe and the remaining candidate and stock comparisons were pending at this snapshot. [24 matched cases](compat/gb206-boot9bar16g-on-qwen-comparison.json) · [64K allocation paths](compat/gb206-boot9bar16g-on-64k-qwen.json)
+
+On the small window, one DeepSeek routing-weight allocation reported "out of device memory". The actual 7.5 MiB CUDA request returned 801, `cudaErrorNotSupported`. On the full window, direct GPU reads and writes verified up to 1 GiB per transfer. Qwen IQ3 averaged 89.02 and 92.19 generated tokens/s at 16K and 64K with direct access on, and 90.23 and 92.48 with it off. All 23 common Qwen outputs matched. On the 65,536-token IQ3 prompt, prefill averaged 25.15 s with P2P on and 25.29 s off. The 27B llama-bench default measured 18.23 tokens/s on and 18.26 off. Explicitly allowing the host bridge in NCCL changed 256 MiB all-reduce from 3.52 to 5.13 GB/s. [Benchmark tables](compat/gb206-benchmark-tables.md)
+
+The full-window peer-on DeepSeek 16K prompts generated 256 tokens at 13.13 and 12.24 tokens/s. The 64K pair measured 12.85 and 12.18. With P2P off, all four stopped during prompt processing. All three native benchmarks still ran with P2P off, despite the driver's refusal to reopen a 4.81 GiB local GPU expert cache. On both unpatched GPUs, upstream #294's fragmentation test failed a 5,630 MiB request with CUDA 801. Its allocator passed the matched CPU-side fragmented allocation. [Matched fixed prompts](compat/gb206-boot8bar16g-off-deepseek-first.json) · [Native and fixed DeepSeek results](compat/gb206-boot8bar16g-off-deepseek.json)
+
+On the slow peer-on Qwen 16K run, nvdriver failed to allocate a 4 KiB DMA32 page for its mapping table. Qwen locked zero bytes of its 60.08 GiB RAM cache and generated 35.63 tokens/s. Its repeat locked the full cache and returned the same tokens at 64.57. A separate reproduction traced 99.92% of the anonymous low-address pages at pressure to Qwen's model cache. [Memory evidence](compat/gb206-boot8bar16g-dma32-attribution.json)
+
+All 17 completed Qwen outputs on small-window peer-off differed from fresh stock. Each run had 268–380 fewer GPU-resident expert slots. In a controlled two-card IQ3 16K run on stock, matching nvdriver’s 4,714 and 7,532 expert slots reproduced all 256 nvdriver tokens exactly. The other 16 cases used automatic placement. The 27B draft-disabled llama.cpp chat produced the same 150-token text on stock and both successful nvdriver configurations.
+
+The accompanying evidence archive contains the cumulative patch (`compat/gb206-port.patch`), the measured map comparison (`compat/bar16g/scratch-before-after.json`), individual transfer results, token hashes and the workload replay instructions. The runbook is `VM104-RUNBOOK.md` and the detailed experimental record is `github-report.md`.
