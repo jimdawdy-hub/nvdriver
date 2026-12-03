@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 01:23:50 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 02:29:55 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -21,7 +21,7 @@ Snapshot taken 2026-12-03 01:23:50 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. 
 | B8 16G off | qwen | 24 | 24 | 23 | 1 | 0 |
 | B8 16G off | deepseek | 7 | 7 | 3 | 4 | 0 |
 | PR294 16G on | qwen | 24 | 24 | 13 | 11 | 0 |
-| PR294 16G on | deepseek | 7 | 0 | 0 | 0 | 7 |
+| PR294 16G on | deepseek | 7 | 7 | 7 | 0 | 0 |
 | Stock 16G | qwen | 24 | 0 | 0 | 0 | 24 |
 | Stock 16G | deepseek | 7 | 0 | 0 | 0 | 7 |
 
@@ -79,19 +79,44 @@ Each driver column is tokens per second. Prefill measures reading the prompt. De
 | qwen-iq3-iq3-65536-1 | decode | 256 | 100.38 | 94.03 | Failed | 91.31 | Failed | 91.72 | 92.49 | 91.27 | Pending |
 | qwen-iq3-iq3-65536-2 | prefill | 65536 | 2,632.34 | 2,650.59 | Failed | 2,620.01 | Failed | 2,608.28 | 2,584.41 | 2,603.89 | Pending |
 | qwen-iq3-iq3-65536-2 | decode | 256 | 100.37 | 96.35 | Failed | 90.69 | Failed | 92.67 | 92.47 | 89.72 | Pending |
-| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | Pending | Pending |
-| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | Pending | Pending |
-| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | Pending | Pending |
-| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | Pending | Pending |
-| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | Pending | Pending |
-| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | Pending | Pending |
-| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | Pending | Pending |
-| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | Pending | Pending |
-| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | Pending | Pending |
-| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | Pending | Pending |
-| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | Pending | Pending |
-| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | Pending | Pending |
-| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | Pending | Pending |
+| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | 288.50 | Pending |
+| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | 11.65 | Pending |
+| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | 276.67 | Pending |
+| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | 11.42 | Pending |
+| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | 374.93 | Pending |
+| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | 12.14 | Pending |
+| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | 377.30 | Pending |
+| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | 12.12 | Pending |
+| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | 15.21 | Pending |
+| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | 39.76 | Pending |
+| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | 17.18 | Pending |
+| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | 301.42 | Pending |
+| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | 384.12 | Pending |
+
+## DeepSeek cache hits
+
+Each row covers one generation fixture. The engine excludes experts served by bus copy or the second GPU from counted lookups.
+
+| Configuration | Decode fixture | Generated tokens | Local cache hits | Counted lookups | Local hit rate (%) |
+| --- | --- | --- | --- | --- | --- |
+| Nov stock | tg conv | 853 | 51437 | 81238 | 63.32 |
+| Nov stock | tg struct | 6461 | 231665 | 391860 | 59.12 |
+| Nov stock | tg prose | 1174 | 69311 | 102430 | 67.67 |
+| Stock 256M | tg conv | 785 | 51942 | 124471 | 41.73 |
+| Stock 256M | tg struct | 6461 | 368908 | 651995 | 56.58 |
+| Stock 256M | tg prose | 1136 | 68868 | 153826 | 44.77 |
+| B8 256M off | tg conv | 777 | 0 | 79704 | 0 |
+| B8 256M off | tg struct | 6461 | 0 | 314562 | 0 |
+| B8 256M off | tg prose | 1136 | 0 | 95198 | 0 |
+| B8 16G on | tg conv | 801 | 0 | 78275 | 0 |
+| B8 16G on | tg struct | 6461 | 0 | 315935 | 0 |
+| B8 16G on | tg prose | 1200 | 0 | 106292 | 0 |
+| B8 16G off | tg conv | 785 | 0 | 79332 | 0 |
+| B8 16G off | tg struct | 6461 | 0 | 318599 | 0 |
+| B8 16G off | tg prose | 1004 | 0 | 82249 | 0 |
+| PR294 16G on | tg conv | 738 | 47660 | 119542 | 39.87 |
+| PR294 16G on | tg struct | 6461 | 0 | 317774 | 0 |
+| PR294 16G on | tg prose | 1200 | 0 | 99789 | 0 |
 
 ## Additional model runs
 
@@ -789,10 +814,10 @@ Each driver column is tokens per second. Prefill measures reading the prompt. De
 | PR373 uvm | Default kernel symbol checksum reader | nvidia_rs.ko | 218 | True | all checksums match the independent section data |
 | PR373 modeset | Kernel symbol checksum fallback | nvidia_rs.ko | 218 | 25 | correct checksums, 82 symbols read by fallback |
 | PR373 modeset | Default kernel symbol checksum reader | nvidia_rs.ko | 218 | True | all checksums match the independent section data |
-| boot8bar16g-off | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | failed | MiB requested; cuMemAlloc scatter; CUDA status 801 |
-| boot8bar16g-off | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | failed | MiB requested; cuMemAlloc scatter; CUDA status 801 |
-| boot8bar16g-on | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | failed | MiB requested; cuMemAlloc scatter; CUDA status 801 |
-| boot8bar16g-on | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | failed | MiB requested; cuMemAlloc scatter; CUDA status 801 |
+| boot8bar16g-off | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | failed | MiB requested. cuMemAlloc scatter, CUDA status 801 |
+| boot8bar16g-off | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | failed | MiB requested. cuMemAlloc scatter, CUDA status 801 |
+| boot8bar16g-on | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | failed | MiB requested. cuMemAlloc scatter, CUDA status 801 |
+| boot8bar16g-on | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | failed | MiB requested. cuMemAlloc scatter, CUDA status 801 |
 | gb206-boot8bar16g-off-peer-offsets | Sparse remote read/write | 0000:03:00.0 to 0000:02:00.0 | — | unavailable | Peer capability 0 |
 | gb206-boot8bar16g-off-peer-offsets | Sparse remote read/write | 0000:02:00.0 to 0000:03:00.0 | — | unavailable | Peer capability 0 |
 | gb206-boot8bar16g-on-peer-offsets | Sparse read | 0000:03:00.0 to 0000:02:00.0 | 0 | passed | Byte offset, 4096 bytes verified |

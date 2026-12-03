@@ -1,0 +1,124 @@
+{
+  "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+  "full_weight_hashes_requested": true,
+  "weight_verification": {
+    "deepseek": "ready"
+  },
+  "source_summary_sha256": "49291bfebcec173eef71af7b22aa217eeffa41369fde76abb3dab7463f272fa9",
+  "count": 7,
+  "outcomes": {
+    "ran": 7
+  },
+  "cases": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "d7e29047b12ee67e2c2c39b03aebc92d755d7767daa07b013fa5073f1c27b51d",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 14 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory",
+        "basalt deepseek41: TIER final: 58365 lookups: 0.0% VRAM, 41.6% second card, 0.0% bus copy, 58.4% CPU (file 2.0%); promoted 545, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "33034f3ae962b4733ffd7d657277803c9c1368902e181ebb4f7292791cf56f56",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 12 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory",
+        "basalt deepseek41: TIER final: 55970 lookups: 0.0% VRAM, 41.3% second card, 0.0% bus copy, 58.7% CPU (file 2.0%); promoted 495, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "8cded2eaf48e5194843af6a0016855088865cff461f54fb2197a23e039a20000",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory",
+        "basalt deepseek41: TIER final: 57355 lookups: 0.0% VRAM, 43.3% second card, 0.0% bus copy, 56.7% CPU (file 2.0%); promoted 533, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "957f52eac1ca85bd4b73debfe37c95f49fe2afbb2f097993284fd3ca2f9ad2a9",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory",
+        "basalt deepseek41: TIER final: 57381 lookups: 0.0% VRAM, 43.3% second card, 0.0% bus copy, 56.7% CPU (file 2.0%); promoted 530, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-decode",
+      "status": "ran",
+      "original_engine_log_sha256": "a30a427cf13824b838edfd476f8da9898b7fa6d7d94bbace5ff45f19bf28adf5",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory",
+        "basalt deepseek41: TIER final: 1530340 lookups: 3.1% VRAM, 64.8% second card, 0.0% bus copy, 32.1% CPU (file 0.5%); promoted 4996, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-prefill-16k",
+      "status": "ran",
+      "original_engine_log_sha256": "31f5e853f24f4347a47e81b0524aeefe883c75903f25becdfe48419251352e51",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: out of memory",
+        "basalt deepseek41: TIER final: 7219 lookups: 0.0% VRAM, 17.4% second card, 0.0% bus copy, 82.6% CPU (file 6.0%); promoted 43, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-prefill-64k",
+      "status": "ran",
+      "original_engine_log_sha256": "a7c9bbd4c156541700299f64849ba27cbac89ae182da429e3e7bac1014523d77",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 12 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: TIER final: 240 lookups: 0.0% VRAM, 15.8% second card, 0.0% bus copy, 84.2% CPU (file 11.7%); promoted 0, dropped 4"
+      ]
+    }
+  ]
+}

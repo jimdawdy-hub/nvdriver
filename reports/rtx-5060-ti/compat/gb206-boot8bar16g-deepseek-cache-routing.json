@@ -1,0 +1,183 @@
+{
+  "scope": "Native DeepSeek generation benchmark, one repetition of each of three fixtures per driver configuration. Engine tier percentages cover all routed experts. Per-fixture hits and counted lookups exclude experts served by bus copy or the second card. The second-card counter records the engine routing choice.",
+  "kernel": "7.3.0-11-generic",
+  "engine_commit": "400b411c58",
+  "weight_bytes": 259973824987,
+  "weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+  "cuda_pci_order": [
+    "0000:02:00.0",
+    "0000:03:00.0"
+  ],
+  "gpu_mode": "peer",
+  "max_context": 61709,
+  "cpu_pool_workers": 48,
+  "fixture_text_hashes_recorded": false,
+  "runs": [
+    {
+      "driver": "stock-615.71.09-restored",
+      "driver_peer_setting": "unsupported",
+      "bar1_bytes_per_gpu": 268435456,
+      "all_expert_lookups": 1514164,
+      "local_gpu_pct": 32.4,
+      "second_gpu_pct": 38.4,
+      "bus_copy_pct": 0.0,
+      "cpu_pct": 29.2,
+      "fixtures": [
+        {
+          "test": "tg conv",
+          "tokens": 785,
+          "tok_s": 15.282,
+          "hits": 51942,
+          "lookups": 124471,
+          "hit_pct": 41.7302
+        },
+        {
+          "test": "tg struct",
+          "tokens": 6461,
+          "tok_s": 42.9402,
+          "hits": 368908,
+          "lookups": 651995,
+          "hit_pct": 56.5814
+        },
+        {
+          "test": "tg prose",
+          "tokens": 1136,
+          "tok_s": 17.8477,
+          "hits": 68868,
+          "lookups": 153826,
+          "hit_pct": 44.7701
+        }
+      ],
+      "summary_sha256": "135fa5645455c780234955fd8eb3de48fdfbc1a7a72ea143313684b230b57140",
+      "engine_log_sha256": "98a4d93ee640cb822255b47be5eafa6c37d4572dbc394ee7434e3b0e84bb286c",
+      "native_json_sha256": "5c32cff82e52ec60f4e4d24807eca3e7f48113eb69f076d71dd81ae42f50ed40",
+      "cache_reopen_warnings": []
+    },
+    {
+      "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "driver_peer_setting": "off",
+      "bar1_bytes_per_gpu": 268435456,
+      "all_expert_lookups": 1522857,
+      "local_gpu_pct": 0.0,
+      "second_gpu_pct": 67.7,
+      "bus_copy_pct": 0.0,
+      "cpu_pct": 32.3,
+      "fixtures": [
+        {
+          "test": "tg conv",
+          "tokens": 777,
+          "tok_s": 15.8623,
+          "hits": 0,
+          "lookups": 79704,
+          "hit_pct": 0
+        },
+        {
+          "test": "tg struct",
+          "tokens": 6461,
+          "tok_s": 41.5994,
+          "hits": 0,
+          "lookups": 314562,
+          "hit_pct": 0
+        },
+        {
+          "test": "tg prose",
+          "tokens": 1136,
+          "tok_s": 17.5451,
+          "hits": 0,
+          "lookups": 95198,
+          "hit_pct": 0
+        }
+      ],
+      "summary_sha256": "ddaf8adb90d65aebd8398389c2415a8d12c0c47f5f5dc5dfb9f65bd259ee8dff",
+      "engine_log_sha256": "4c9dd0e2f479481767f1925a62d899315355ff7e884901667d88ef15b49576da",
+      "native_json_sha256": "32ecf05aef7a4d489a4c37283686e407c00d96f714db927395821e84f0377ef8",
+      "cache_reopen_warnings": [
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ]
+    },
+    {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "driver_peer_setting": "off",
+      "bar1_bytes_per_gpu": 17179869184,
+      "all_expert_lookups": 1485643,
+      "local_gpu_pct": 0.0,
+      "second_gpu_pct": 67.5,
+      "bus_copy_pct": 0.0,
+      "cpu_pct": 32.5,
+      "fixtures": [
+        {
+          "test": "tg conv",
+          "tokens": 785,
+          "tok_s": 14.564,
+          "hits": 0,
+          "lookups": 79332,
+          "hit_pct": 0
+        },
+        {
+          "test": "tg struct",
+          "tokens": 6461,
+          "tok_s": 38.6498,
+          "hits": 0,
+          "lookups": 318599,
+          "hit_pct": 0
+        },
+        {
+          "test": "tg prose",
+          "tokens": 1004,
+          "tok_s": 16.14,
+          "hits": 0,
+          "lookups": 82249,
+          "hit_pct": 0
+        }
+      ],
+      "summary_sha256": "29976766309d620ba6b33e340edbac23ffebe011b09df34ba8c05c0572ff9653",
+      "engine_log_sha256": "d23cbb42a84a596588df27c18b709cf3ea839f73ebd10e096e8bab87257e4704",
+      "native_json_sha256": "f779cb13d3b764e95ccfe08ffcdab474f0265333538b89d2e3ccc967f8e94f7b",
+      "cache_reopen_warnings": [
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ]
+    },
+    {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "driver_peer_setting": "on",
+      "bar1_bytes_per_gpu": 17179869184,
+      "all_expert_lookups": 1535614,
+      "local_gpu_pct": 0.0,
+      "second_gpu_pct": 67.3,
+      "bus_copy_pct": 0.0,
+      "cpu_pct": 32.7,
+      "fixtures": [
+        {
+          "test": "tg conv",
+          "tokens": 801,
+          "tok_s": 16.2315,
+          "hits": 0,
+          "lookups": 78275,
+          "hit_pct": 0
+        },
+        {
+          "test": "tg struct",
+          "tokens": 6461,
+          "tok_s": 39.014,
+          "hits": 0,
+          "lookups": 315935,
+          "hit_pct": 0
+        },
+        {
+          "test": "tg prose",
+          "tokens": 1200,
+          "tok_s": 15.8917,
+          "hits": 0,
+          "lookups": 106292,
+          "hit_pct": 0
+        }
+      ],
+      "summary_sha256": "5aee5f905d52696746c520ecd13973e2a6dee47e176887ddfdd40cdce68fbe3a",
+      "engine_log_sha256": "74f4fb7f87dad980e8753ba31894d28434a9d408197be82f69150113252b77fc",
+      "native_json_sha256": "23dea63a45514ad20d4552342ed63a625ba546df92efcffef0944bc9bc2c351f",
+      "cache_reopen_warnings": [
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ]
+    }
+  ]
+}
