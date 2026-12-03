@@ -1,0 +1,277 @@
+{
+  "scope": "Paired 16 GiB windows, two RTX 5060 Ti GPUs, 24 fixed Qwen attempts per configuration. Labels on/off refer to the driver allowing direct GPU access. Input hashes, token sequences and cache placement were checked against the completed suites. Speeds are tokens per second.",
+  "full_cache_comparison_sha256": "e4511ef1fc0823da246c930261cc0de8c40e939cd04df1e253d074881d829b14",
+  "configurations": {
+    "boot8bar16g-off": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "attempts": 24,
+      "passed": 23,
+      "cache_by_outcome": {
+        "none / ran": 1,
+        "all / ran": 22,
+        "none / failed": 1
+      },
+      "iq3": {
+        "16384": {
+          "repetitions": 2,
+          "prefill_tps_mean": 1672.6139089108106,
+          "decode_tps_mean": 90.23124359760634,
+          "cache_pinned_GiB": [
+            43.3,
+            43.3
+          ],
+          "gpu_expert_slots": [
+            [
+              4714,
+              7532
+            ],
+            [
+              4714,
+              7532
+            ]
+          ]
+        },
+        "65536": {
+          "repetitions": 2,
+          "prefill_tps_mean": 2591.234024037388,
+          "decode_tps_mean": 92.47719826326414,
+          "cache_pinned_GiB": [
+            46.73,
+            46.73
+          ],
+          "gpu_expert_slots": [
+            [
+              4560,
+              7529
+            ],
+            [
+              4560,
+              7529
+            ]
+          ]
+        }
+      },
+      "vs_pr294_off": {
+        "both_ran": 13,
+        "all_256_tokens_match": 13,
+        "only_reference_ran": [
+          "qwen-control-16384-4-peer",
+          "qwen-control-65536-2-split",
+          "qwen-control-65536-3-split",
+          "qwen-control-65536-4-peer",
+          "qwen-followup-followup-16384-2-prefill8192",
+          "qwen-followup-followup-16384-3-prefill8192",
+          "qwen-followup-followup-65536-1-peer",
+          "qwen-followup-followup-65536-2-split",
+          "qwen-followup-followup-65536-4-peer",
+          "qwen-followup-followup-65536-6-prefill8192"
+        ],
+        "only_pr294_off_ran": []
+      }
+    },
+    "boot8bar16g-on": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "attempts": 24,
+      "passed": 24,
+      "cache_by_outcome": {
+        "none / ran": 1,
+        "all / ran": 23
+      },
+      "iq3": {
+        "16384": {
+          "repetitions": 2,
+          "prefill_tps_mean": 1676.6187501117647,
+          "decode_tps_mean": 89.02498355703352,
+          "cache_pinned_GiB": [
+            43.3,
+            43.3
+          ],
+          "gpu_expert_slots": [
+            [
+              4714,
+              7532
+            ],
+            [
+              4714,
+              7532
+            ]
+          ]
+        },
+        "65536": {
+          "repetitions": 2,
+          "prefill_tps_mean": 2605.9781775132724,
+          "decode_tps_mean": 92.19486272635385,
+          "cache_pinned_GiB": [
+            46.73,
+            46.73
+          ],
+          "gpu_expert_slots": [
+            [
+              4560,
+              7529
+            ],
+            [
+              4560,
+              7529
+            ]
+          ]
+        }
+      },
+      "vs_pr294_off": {
+        "both_ran": 13,
+        "all_256_tokens_match": 13,
+        "only_reference_ran": [
+          "qwen-control-16384-4-peer",
+          "qwen-control-65536-1-peer",
+          "qwen-control-65536-2-split",
+          "qwen-control-65536-3-split",
+          "qwen-control-65536-4-peer",
+          "qwen-followup-followup-16384-2-prefill8192",
+          "qwen-followup-followup-16384-3-prefill8192",
+          "qwen-followup-followup-65536-1-peer",
+          "qwen-followup-followup-65536-2-split",
+          "qwen-followup-followup-65536-4-peer",
+          "qwen-followup-followup-65536-6-prefill8192"
+        ],
+        "only_pr294_off_ran": []
+      }
+    },
+    "boot9bar16g-off": {
+      "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "attempts": 24,
+      "passed": 13,
+      "cache_by_outcome": {
+        "all / ran": 11,
+        "none / failed": 10,
+        "all / failed": 1,
+        "none / ran": 2
+      },
+      "iq3": {
+        "16384": {
+          "repetitions": 2,
+          "prefill_tps_mean": 1687.0498621406982,
+          "decode_tps_mean": 88.28091425787724,
+          "cache_pinned_GiB": [
+            43.3,
+            43.3
+          ],
+          "gpu_expert_slots": [
+            [
+              4714,
+              7532
+            ],
+            [
+              4714,
+              7532
+            ]
+          ]
+        },
+        "65536": {
+          "repetitions": 2,
+          "prefill_tps_mean": 2617.326714562395,
+          "decode_tps_mean": 92.51777382962256,
+          "cache_pinned_GiB": [
+            46.73,
+            46.73
+          ],
+          "gpu_expert_slots": [
+            [
+              4560,
+              7529
+            ],
+            [
+              4560,
+              7529
+            ]
+          ]
+        }
+      }
+    },
+    "boot9bar16g-on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "attempts": 24,
+      "passed": 13,
+      "cache_by_outcome": {
+        "none / ran": 2,
+        "all / ran": 11,
+        "none / failed": 11
+      },
+      "iq3": {
+        "16384": {
+          "repetitions": 2,
+          "prefill_tps_mean": 1679.945414593184,
+          "decode_tps_mean": 87.19016358548002,
+          "cache_pinned_GiB": [
+            43.3,
+            43.3
+          ],
+          "gpu_expert_slots": [
+            [
+              4714,
+              7532
+            ],
+            [
+              4714,
+              7532
+            ]
+          ]
+        },
+        "65536": {
+          "repetitions": 2,
+          "prefill_tps_mean": 2603.6518722962446,
+          "decode_tps_mean": 90.49313572744646,
+          "cache_pinned_GiB": [
+            46.73,
+            46.73
+          ],
+          "gpu_expert_slots": [
+            [
+              4560,
+              7529
+            ],
+            [
+              4560,
+              7529
+            ]
+          ]
+        }
+      },
+      "vs_pr294_off": {
+        "both_ran": 12,
+        "all_256_tokens_match": 12,
+        "only_reference_ran": [
+          "qwen-followup-followup-65536-6-prefill8192"
+        ],
+        "only_pr294_off_ran": [
+          "qwen-followup-followup-65536-3-split"
+        ]
+      }
+    }
+  },
+  "recorded_mapping_warnings": {
+    "boot9bar16g-off": {
+      "count": 22,
+      "affected_attempts": 13,
+      "warnings_with_boost": 22,
+      "free_between_ordinary_and_boosted_minimum": 21,
+      "free_below_ordinary_minimum": 1,
+      "kernel_receipt_sha256": "d845b2645e2abfd984a45334db70174665cbbcae7e17d0bdd3ca858a14748814"
+    },
+    "boot9bar16g-on": {
+      "count": 24,
+      "affected_attempts": 13,
+      "warnings_with_boost": 19,
+      "free_between_ordinary_and_boosted_minimum": 18,
+      "free_below_ordinary_minimum": 6,
+      "kernel_receipt_sha256": "3a1538782d4b277f89dff618e0be5d46a95cdf4ba24aa5f517ab92ec03eda76a",
+      "boost_source": "gb206-boot9bar16g-qwen-dma32-watermarks.json",
+      "boost_source_sha256": "36ba95c20d24dc85d663508b388492d2f5fe9e9e13267cd8e977dea129da0615"
+    }
+  },
+  "fully_pinned_peer_off_failure": {
+    "case": "qwen-followup-followup-16384-3-prefill8192",
+    "cache_pinned_GiB": 57.83,
+    "engine_error": "verify: mapped staging allocation failed",
+    "logged_driver_4KiB_failures": 1
+  }
+}

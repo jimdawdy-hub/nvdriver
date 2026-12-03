@@ -1,0 +1,974 @@
+{
+  "scope": "Two 16 GiB BAR1 windows. Direct access is the driver policy. Application policy and NCCL build are separate controls. Medians are computed from individual wall-clock samples. Each chat was attempted once on each boot.",
+  "hardware": {
+    "build8_off": {
+      "physical_receipt_sha256": "be68b61cd76ae7b9d01f4c88bebdf16c903e72479fa2f313dcf4b0f6166c73ed",
+      "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "force_p2p": "0",
+      "dyn_bar1_p2p": "N"
+    },
+    "build8_on": {
+      "physical_receipt_sha256": "3221fdd23f435cd8d07e0a43aad589a73e93394b252937fa82e980a925782a15",
+      "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "force_p2p": "17",
+      "dyn_bar1_p2p": "Y"
+    },
+    "PR294_off": {
+      "physical_receipt_sha256": "6c72e02662a967bad16323ce912af346292ea5e3932782c7408bc909d6090de6",
+      "module_sha256": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "force_p2p": "0",
+      "dyn_bar1_p2p": "N"
+    },
+    "PR294_on": {
+      "physical_receipt_sha256": "aad79b467a4f34e4cfa221c78dabeb1a17935e9aec75518ac4ac498124d73dc8",
+      "module_sha256": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "force_p2p": "17",
+      "dyn_bar1_p2p": "Y"
+    }
+  },
+  "llama_bench": {
+    "qwen-default": {
+      "matched_protocol_sha256": "c4de759dd64666098b7da3636d8bafa2650f45e3173b5ce72da5fd2a1d3c3806",
+      "runs": {
+        "build8_off": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "777ba75afba35a15b5ae3019be8d97821ae338f35b561cb0ff96cf9a189fdc49",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 13171.207432,
+              "range_tps": [
+                10688.276134285998,
+                13297.446503294897
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 311.87732,
+              "range_tps": [
+                311.32926590565717,
+                314.23982993968883
+              ]
+            }
+          ]
+        },
+        "build8_on": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "d5366ac43c7a996445dde2e1d84a574dbcbd92349c5434e37afe8eab286a9f6e",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 12936.250737,
+              "range_tps": [
+                10775.066983245992,
+                13274.013357753716
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 316.046452,
+              "range_tps": [
+                312.5557968564989,
+                316.53046760430226
+              ]
+            }
+          ]
+        },
+        "PR294_off": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "61223be4a7003b1e8943a61740207d817e1dd9a83e49ef0452038bcd7420094d",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 10874.572406,
+              "range_tps": [
+                9214.231899469274,
+                12823.065810202748
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 315.34354,
+              "range_tps": [
+                306.90659434949856,
+                315.9835356482516
+              ]
+            }
+          ]
+        },
+        "PR294_on": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "d400ea14b079b9e17799c3e351415547c5685c53cef47252946f81ffd3865e24",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 11951.486861,
+              "range_tps": [
+                10847.047185884026,
+                12908.93592851354
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 312.754823,
+              "range_tps": [
+                309.3266155325605,
+                315.1980615476814
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "qwen-requested": {
+      "matched_protocol_sha256": "c4de759dd64666098b7da3636d8bafa2650f45e3173b5ce72da5fd2a1d3c3806",
+      "runs": {
+        "build8_off": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "83f86302b0e8c00601e2a1cb4d4f7bf1ea04046e3a871af99851347e0d86ccc1",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 13192.197434,
+              "range_tps": [
+                11116.939060262126,
+                13820.34725457992
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 312.281875,
+              "range_tps": [
+                311.3050559985628,
+                314.1871327428559
+              ]
+            }
+          ]
+        },
+        "build8_on": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "a2298d774052336e3a8d46e5c4bf720598cee24a31c9a10b0a6c9faa8c18fae4",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 12957.214418,
+              "range_tps": [
+                10883.346384137829,
+                13030.676860185113
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 314.965582,
+              "range_tps": [
+                314.6034814281786,
+                317.09787741766013
+              ]
+            }
+          ]
+        },
+        "PR294_off": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "56154b850b11bcef21bdf1b2a05b73f440a7f58b41a2ae452e4408b3713b2c14",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 12810.135379,
+              "range_tps": [
+                11195.6927720848,
+                12934.061221206273
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 312.894631,
+              "range_tps": [
+                312.6523737601434,
+                315.91736669882755
+              ]
+            }
+          ]
+        },
+        "PR294_on": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "cbcf2418ba7166240b6b3f431f88378330d4c8ab83a955d5839fdce002cc2487",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 11854.205131,
+              "range_tps": [
+                10678.698222470197,
+                12591.845771531534
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 313.568462,
+              "range_tps": [
+                309.2718661684761,
+                315.50067640387203
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "qwen-nccl-off-default": {
+      "matched_protocol_sha256": "c4de759dd64666098b7da3636d8bafa2650f45e3173b5ce72da5fd2a1d3c3806",
+      "runs": {
+        "build8_off": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "d46c11df5f68f0a3d0a71e77601c71a249cf3ed7a9e307f2f89a98be3125500d",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 12670.26786,
+              "range_tps": [
+                10792.879043909437,
+                12933.881844442283
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 312.786348,
+              "range_tps": [
+                310.18118436622177,
+                315.8229384489912
+              ]
+            }
+          ]
+        },
+        "build8_on": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "f046b485e0df18f06a6bceb3665906fd187f05cebaad94cc2b26250d3729acc6",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 11861.786098,
+              "range_tps": [
+                10085.93094974681,
+                12748.680822781933
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 314.33912,
+              "range_tps": [
+                312.9096786774757,
+                315.7652867384024
+              ]
+            }
+          ]
+        },
+        "PR294_off": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "f95252d6497e4d69bbe947e70ac56fa2d63fd55c877b8d92cd9146bf0b703180",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 12714.206126,
+              "range_tps": [
+                11025.164831059268,
+                12964.355290081121
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 313.184427,
+              "range_tps": [
+                312.8322437288524,
+                315.1062781838871
+              ]
+            }
+          ]
+        },
+        "PR294_on": {
+          "offloaded_layers": 29,
+          "gpu_buffers_MiB": {
+            "CUDA0": 408.14,
+            "CUDA1": 526.56
+          },
+          "raw_stdout_sha256": "a0ec576ff7de806844463506bc6783cfd0d940d0a387c2126e9eff5fd61d2fa1",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 3,
+              "median_tps": 11672.786178,
+              "range_tps": [
+                11222.592516630644,
+                12414.095128483581
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 3,
+              "median_tps": 312.49463,
+              "range_tps": [
+                312.1921378512482,
+                316.00398659766853
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "qwen-27b-default": {
+      "matched_protocol_sha256": "6742fc87cb7bbec5905395ef0080b4a79b35cedc33e78b69d4e2ea1da59b3260",
+      "runs": {
+        "build8_off": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "608f479f8445b5f7af7d80100de0d83d9c6c9d0111b56d50cd0e3188adc733ce",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 938.091049,
+              "range_tps": [
+                928.0350019421398,
+                946.4894656729964
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.259309,
+              "range_tps": [
+                18.23604162170889,
+                18.26342000628679
+              ]
+            }
+          ]
+        },
+        "build8_on": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "5827c37fc4ad49218f74176139ac725cad5c99ba73c954ba0e240bf4a772614d",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 941.375044,
+              "range_tps": [
+                925.2499091872636,
+                950.8830409718063
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.227921,
+              "range_tps": [
+                18.191872180970343,
+                18.253959996790353
+              ]
+            }
+          ]
+        },
+        "PR294_off": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "57c003c9c10546afe2c31ee8419bd6d74286468fb05589494536b72899ca026f",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 938.2877,
+              "range_tps": [
+                928.1867545977137,
+                953.2382000616715
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.264856,
+              "range_tps": [
+                18.253431540493242,
+                18.268857323979407
+              ]
+            }
+          ]
+        },
+        "PR294_on": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "75c2a86fd2a2fa0b533569b5a727e31d11b8a067f8509dd2854ac8d147ef294e",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 952.062622,
+              "range_tps": [
+                927.4604926375233,
+                952.5835163597595
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.245703,
+              "range_tps": [
+                18.233911786610882,
+                18.260750139415265
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "qwen-27b-requested": {
+      "matched_protocol_sha256": "6742fc87cb7bbec5905395ef0080b4a79b35cedc33e78b69d4e2ea1da59b3260",
+      "runs": {
+        "build8_off": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "1985f5efbf1f9ce06fe18fc2e136523749ade95f7496eb6101c86c871818a57e",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 937.362314,
+              "range_tps": [
+                918.449989499354,
+                939.7043735924681
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.246682,
+              "range_tps": [
+                18.244874401083027,
+                18.25754883200276
+              ]
+            }
+          ]
+        },
+        "build8_on": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "02b601056c7888853b59775dce36e6ef7e4fc71dd007d83cc35f2528ca45dae1",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 935.732186,
+              "range_tps": [
+                914.8380428531688,
+                948.8156962165518
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.236549,
+              "range_tps": [
+                18.19081972291559,
+                18.24669809843166
+              ]
+            }
+          ]
+        },
+        "PR294_off": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "c2b7da19e203e9d5e0ae87d41f6395ff695da3c5c2b95d15490606f9770a90ab",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 949.689322,
+              "range_tps": [
+                930.5404480052092,
+                951.9759411582778
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.268476,
+              "range_tps": [
+                18.25809095218825,
+                18.272884486292178
+              ]
+            }
+          ]
+        },
+        "PR294_on": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "b628759fa362b9374d1b778a0469348e8de69d08889464a0541657f15ec2957a",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 933.446233,
+              "range_tps": [
+                926.1986131622954,
+                934.4045726956574
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.244349,
+              "range_tps": [
+                18.232457935059102,
+                18.25104556946324
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "qwen-27b-nccl-off-default": {
+      "matched_protocol_sha256": "6742fc87cb7bbec5905395ef0080b4a79b35cedc33e78b69d4e2ea1da59b3260",
+      "runs": {
+        "build8_off": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "fcad53b2e1ea851a61ce281b4e43e5ddfbc310f54fc7d6442b4074bc211f2bae",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 933.753983,
+              "range_tps": [
+                921.3972292174428,
+                951.3789942144283
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.248664,
+              "range_tps": [
+                18.24407110398776,
+                18.26383092095406
+              ]
+            }
+          ]
+        },
+        "build8_on": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "c4e689aa07cdc36139b813e640d32c7b74879ffe0ff9940822943b4313c15a17",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 938.056942,
+              "range_tps": [
+                928.6565247579739,
+                939.5973425324318
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.237029,
+              "range_tps": [
+                18.21195583595986,
+                18.25914175671574
+              ]
+            }
+          ]
+        },
+        "PR294_off": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "0485c65d41b5ea682df21b0528c2d204ebc6d76ad03c4016d09a2bfae315f3ad",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 934.041055,
+              "range_tps": [
+                928.9128318993529,
+                937.6447094138048
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.260103,
+              "range_tps": [
+                18.25017020989166,
+                18.261967425074076
+              ]
+            }
+          ]
+        },
+        "PR294_on": {
+          "offloaded_layers": 66,
+          "gpu_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_stdout_sha256": "67c4ef13d1878f17579435b8fa28fd788726e8932b8709807fe3075c4802d5e8",
+          "tests": [
+            {
+              "phase": "prefill",
+              "tokens": 512,
+              "samples": 5,
+              "median_tps": 927.668841,
+              "range_tps": [
+                914.0330412768664,
+                931.3143396442462
+              ]
+            },
+            {
+              "phase": "generation",
+              "tokens": 128,
+              "samples": 5,
+              "median_tps": 18.25518,
+              "range_tps": [
+                18.249443300767755,
+                18.265406222583017
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "historical_chat": {
+    "llama-historical-chat": {
+      "matched_protocol_sha256": "86318377afa883c2e9670e656990b572a959195225c1278999ab9534836d4f68",
+      "runs": {
+        "build8_off": {
+          "status": "failed",
+          "measured": null,
+          "allocation_failure": {
+            "device": "CUDA1",
+            "allocation_bytes": 614465536,
+            "kv_cache": true,
+            "mtp_context": true
+          },
+          "output_text_sha256": null,
+          "record_sha256": "beca0c0b4f178a04c9b587542d4fb4d4ec07f09cac6195e3888f8c641900edeb"
+        },
+        "build8_on": {
+          "status": "failed",
+          "measured": null,
+          "allocation_failure": {
+            "device": "CUDA1",
+            "allocation_bytes": 614465536,
+            "kv_cache": true,
+            "mtp_context": true
+          },
+          "output_text_sha256": null,
+          "record_sha256": "5963a6dd5802909dc3e928350249f5986346c2e34b9e46b235bf02bb0f0c2a83"
+        },
+        "PR294_off": {
+          "status": "failed",
+          "measured": null,
+          "allocation_failure": {
+            "device": "CUDA1",
+            "allocation_bytes": 614465536,
+            "kv_cache": true,
+            "mtp_context": true
+          },
+          "output_text_sha256": null,
+          "record_sha256": "c89d663809a92e75f21a5e53d0325cdcc27eb5da3b9b198cf3c7faf717f32b9a"
+        },
+        "PR294_on": {
+          "status": "failed",
+          "measured": null,
+          "allocation_failure": {
+            "device": "CUDA1",
+            "allocation_bytes": 614465536,
+            "kv_cache": true,
+            "mtp_context": true
+          },
+          "output_text_sha256": null,
+          "record_sha256": "e801bd7bc23bc2d6d1115fb028b048ba4e6b63e947aa9d061fdb7a2c6edba9bf"
+        }
+      }
+    },
+    "llama-historical-chat-no-draft": {
+      "matched_protocol_sha256": "805f1f1dabbfeff1cf46848870bd148da1deb939623ca2198772f5f635fdd328",
+      "runs": {
+        "build8_off": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 293.42,
+            "gen_tokens": 150,
+            "decode_tps": 17.85,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.13
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "cc5d5da05d748dfb4039365ac1af702a5935c192a9d4ecfc638250eda8735c3b"
+        },
+        "build8_on": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 299.92,
+            "gen_tokens": 150,
+            "decode_tps": 17.9,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.09
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "0e243de9fd398f1d7a806f9551dff1aeb2ad8a8c2b9a4365f31357c325a80679"
+        },
+        "PR294_off": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 290.4,
+            "gen_tokens": 150,
+            "decode_tps": 17.82,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.15
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "25364c321daa361edc92ac9602874a02213370467e8db902960ec1a4ce0f421b"
+        },
+        "PR294_on": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 296.8,
+            "gen_tokens": 150,
+            "decode_tps": 17.9,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.1
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "d39ad027daeaf54d5f8fef01c6aeff0ca27b8157ef0453b6e1d72f89ecb85248"
+        }
+      }
+    },
+    "llama-historical-chat-no-draft-nccl-off": {
+      "matched_protocol_sha256": "805f1f1dabbfeff1cf46848870bd148da1deb939623ca2198772f5f635fdd328",
+      "runs": {
+        "build8_off": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 280.16,
+            "gen_tokens": 150,
+            "decode_tps": 17.87,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.16
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "8ccd1c7d997f9aa8be7d37e0b67fb32380f87198cb82be77178440dd5cf48c25"
+        },
+        "build8_on": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 288.64,
+            "gen_tokens": 150,
+            "decode_tps": 17.85,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.14
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "ff9117ab94345bb0c2a33cd11f7d2e6df6ffd418d35997132bd7f27702689496"
+        },
+        "PR294_off": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 293.11,
+            "gen_tokens": 150,
+            "decode_tps": 17.9,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.11
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "a474b2f5b419de1ddc1084914f0729d81312405f91d75f54d343496de3456bc2"
+        },
+        "PR294_on": {
+          "status": "ran",
+          "measured": {
+            "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+            "prompt_tokens": 228,
+            "prefill_tps": 299.12,
+            "gen_tokens": 150,
+            "decode_tps": 17.85,
+            "draft_accept_rate": null,
+            "draft_mean_len": null,
+            "total_elapsed_s": 9.11
+          },
+          "allocation_failure": null,
+          "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+          "record_sha256": "6d67564caceb77be4c8b01c999f01de4316652892467ded7e088be3731fcbae3"
+        }
+      }
+    }
+  }
+}

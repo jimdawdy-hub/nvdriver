@@ -1,0 +1,251 @@
+{
+  "scope": "The first four canonical DQ6 16K Qwen attempts in their original order, with identical inputs across configurations. Both GPUs have 16 GiB windows. Each label ending in on/off is the driver policy. Peer/split in the case ID is the application mode. Mapping warnings are time-correlated; failed cases have no speed.",
+  "module_hashes": {
+    "boot9bar16g-off": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+    "boot9bar16g-on": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+    "boot8bar16g-off": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431"
+  },
+  "cases": {
+    "qwen-control-16384-1-peer": [
+      {
+        "configuration": "boot9bar16g-off",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1416.46782169658,
+        "generated_tokens_per_second": 65.08033353670938,
+        "generated_token_count": 256,
+        "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "cache": {
+          "registration_seconds": 14.7,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 60.08,
+          "cache_ready_seconds": 49,
+          "pin": "all"
+        },
+        "stderr_sha256": "be69e71de37deff8d71247e6b2167e9f4ca3a1bf39c613d3082dacf2f3ca6da4",
+        "driver_4KiB_external_mapping_warnings": 0
+      },
+      {
+        "configuration": "boot9bar16g-on",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1307.3939896902282,
+        "generated_tokens_per_second": 35.02626970227671,
+        "generated_token_count": 256,
+        "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "cache": {
+          "registration_seconds": 24.5,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 59,
+          "pin": "none"
+        },
+        "stderr_sha256": "8360434d5bb1d665e930bf8e0f36b11de4656e5d4d175e77877b70906d2285ca",
+        "driver_4KiB_external_mapping_warnings": 1
+      },
+      {
+        "configuration": "boot8bar16g-off",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1299.8119778816174,
+        "generated_tokens_per_second": 33.161480867379986,
+        "generated_token_count": 256,
+        "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "cache": {
+          "registration_seconds": 32.1,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 65,
+          "pin": "none"
+        },
+        "stderr_sha256": "894c589777273783981e54219e5026d6785ecea415143c082481950408e37ef8",
+        "driver_4KiB_external_mapping_warnings": 1
+      }
+    ],
+    "qwen-control-16384-2-split": [
+      {
+        "configuration": "boot9bar16g-off",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1456.1614007021285,
+        "generated_tokens_per_second": 50.451302668400935,
+        "generated_token_count": 256,
+        "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+        "cache": {
+          "registration_seconds": 14.9,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 45,
+          "pin": "all"
+        },
+        "stderr_sha256": "a9da4c2380a2b80fbf1994608c6a5886d03c112094fee8bd435a2e4e6e0ad32b",
+        "driver_4KiB_external_mapping_warnings": 0
+      },
+      {
+        "configuration": "boot9bar16g-on",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1441.8473669388904,
+        "generated_tokens_per_second": 52.386019481050994,
+        "generated_token_count": 256,
+        "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+        "cache": {
+          "registration_seconds": 14.0,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 46,
+          "pin": "all"
+        },
+        "stderr_sha256": "6bc5272b1910f9f4ffd434fd424f7c77428fe70cba4adac3b8255e9bfc54d194",
+        "driver_4KiB_external_mapping_warnings": 0
+      },
+      {
+        "configuration": "boot8bar16g-off",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1452.3406405403728,
+        "generated_tokens_per_second": 53.07239406252591,
+        "generated_token_count": 256,
+        "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+        "cache": {
+          "registration_seconds": 13.9,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 42,
+          "pin": "all"
+        },
+        "stderr_sha256": "0b1ff89dd2ff1adaacef4b855a8e376981a2bd5d8cfd674af8ad9829bc026128",
+        "driver_4KiB_external_mapping_warnings": 0
+      }
+    ],
+    "qwen-control-16384-3-split": [
+      {
+        "configuration": "boot9bar16g-off",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1459.9632870560138,
+        "generated_tokens_per_second": 51.471770950619266,
+        "generated_token_count": 256,
+        "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+        "cache": {
+          "registration_seconds": 12.5,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 42,
+          "pin": "all"
+        },
+        "stderr_sha256": "87adb7aba1f4650a5cba37895eea850701b85f4c4682a5b28a1317fe93f81c72",
+        "driver_4KiB_external_mapping_warnings": 0
+      },
+      {
+        "configuration": "boot9bar16g-on",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1462.9877667648898,
+        "generated_tokens_per_second": 51.912235876221764,
+        "generated_token_count": 256,
+        "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+        "cache": {
+          "registration_seconds": 17.4,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 47,
+          "pin": "all"
+        },
+        "stderr_sha256": "c92c77b87148cef030c234cbd24f02f9913aca8f8f38ad637c214f167c4986b0",
+        "driver_4KiB_external_mapping_warnings": 0
+      },
+      {
+        "configuration": "boot8bar16g-off",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1456.9771991605305,
+        "generated_tokens_per_second": 53.296691857681175,
+        "generated_token_count": 256,
+        "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+        "cache": {
+          "registration_seconds": 13.4,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 38,
+          "pin": "all"
+        },
+        "stderr_sha256": "b856bfbd11db86efb0f9fdc7e791e032e337de66e8b434e667f006ec939ee48a",
+        "driver_4KiB_external_mapping_warnings": 0
+      }
+    ],
+    "qwen-control-16384-4-peer": [
+      {
+        "configuration": "boot9bar16g-off",
+        "status": "failed",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": null,
+        "generated_tokens_per_second": null,
+        "generated_token_count": null,
+        "output_sha256": null,
+        "cache": {
+          "registration_seconds": 21.0,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 50,
+          "pin": "none"
+        },
+        "stderr_sha256": "38e2cba92f35c2e61e8da82544649c84dc01170e995bbdbca14d1e275ccb77a8",
+        "driver_4KiB_external_mapping_warnings": 2
+      },
+      {
+        "configuration": "boot9bar16g-on",
+        "status": "failed",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": null,
+        "generated_tokens_per_second": null,
+        "generated_token_count": null,
+        "output_sha256": null,
+        "cache": {
+          "registration_seconds": 22.4,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 53,
+          "pin": "none"
+        },
+        "stderr_sha256": "9fee289252036af4f92f70a7cefefcdee1fe5de5717e2dc54bc1b567b874a0f5",
+        "driver_4KiB_external_mapping_warnings": 2
+      },
+      {
+        "configuration": "boot8bar16g-off",
+        "status": "ran",
+        "input_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+        "prefill_input_tokens_per_second": 1428.4468778880191,
+        "generated_tokens_per_second": 64.50637504409616,
+        "generated_token_count": 256,
+        "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "cache": {
+          "registration_seconds": 15.4,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 60.08,
+          "cache_ready_seconds": 41,
+          "pin": "all"
+        },
+        "stderr_sha256": "7ab1e08359564e35ccb3c74be39dacc8bff7b1ae7159c4cee5225a2e29a0328e",
+        "driver_4KiB_external_mapping_warnings": 0
+      }
+    ]
+  },
+  "matched_16K_layer_split_means": {
+    "boot9bar16g-off": {
+      "repeats": 2,
+      "prefill_tokens_per_second_mean": 1458.0623438790712,
+      "decode_tokens_per_second_mean": 50.9615368095101
+    },
+    "boot9bar16g-on": {
+      "repeats": 2,
+      "prefill_tokens_per_second_mean": 1452.4175668518901,
+      "decode_tokens_per_second_mean": 52.149127678636376
+    },
+    "boot8bar16g-off": {
+      "repeats": 2,
+      "prefill_tokens_per_second_mean": 1454.6589198504516,
+      "decode_tokens_per_second_mean": 53.18454296010354
+    }
+  }
+}

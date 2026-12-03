@@ -1,0 +1,544 @@
+{
+  "upstream_master": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+  "builds": {
+    "B8": "a7d6b73bef722254cfbb895e8247f586dece4552",
+    "B9": "20a68b03c04c1e235f597cb8e17551df052940b1"
+  },
+  "prs": {
+    "375": {
+      "public_head": "7e0f2a9d6541e7f61de764b79f5b7113bc3a0329",
+      "delta_base": "afd40e820a653ae923d3a2363419f254a6b3d8f9",
+      "delta_end": "f595d3b8534909bfb5b2c4a522c974d0113d15df",
+      "change_count": 4,
+      "against": {
+        "B8": {
+          "clean": false,
+          "conflicting_files": [
+            "tests/vm/test_vfio_guest_helpers.py",
+            "tools/vm/run_vfio_guest.py"
+          ]
+        },
+        "B9": {
+          "clean": false,
+          "conflicting_files": [
+            "tests/vm/test_vfio_guest_helpers.py",
+            "tools/vm/run_vfio_guest.py"
+          ]
+        }
+      },
+      "title": "vm: fix the VFIO harness on Debian/PVE hosts (5 portability defects, with tests)",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/375",
+      "upstream_updated": "2026-12-03T08:21:43Z"
+    },
+    "378": {
+      "public_head": "6c9e9fd65e1a7c754058ace9e307bc5ca38d7a73",
+      "delta_base": "4472b75ccd698fb96b6a3077d283e5a18cd63610",
+      "delta_end": "6c9e9fd65e1a7c754058ace9e307bc5ca38d7a73",
+      "change_count": 186,
+      "against": {
+        "B8": {
+          "clean": false,
+          "conflicting_files": [
+            "README.md",
+            "docs/KERNEL_COMPAT.md",
+            "kernel-open/Kbuild",
+            "kernel-open/nvidia/dma_adapter.c",
+            "kernel-open/nvidia/gpu_owner.c",
+            "kernel-open/nvidia/gpu_owner.h",
+            "kernel-open/nvidia/pci_adapter.c",
+            "kernel-open/nvidia/pci_adapter.h",
+            "kernel-open/nvidia/pci_driver.c",
+            "kernel-open/nvidia/rmapi_node.c",
+            "kernel-open/nvidia/rmapi_node.h",
+            "kernel-open/nvidia/uvm_node.c",
+            "kernel-open/nvidia/uvm_node.h",
+            "kernel-open/uvm_bridge/uvm_bridge.c",
+            "src/nvidia/Makefile",
+            "src/nvidia/kernel/adapter_start.rs",
+            "src/nvidia/kernel/gsp_bringup.rs",
+            "src/nvidia/kernel/lib.rs",
+            "src/nvidia/kernel/pci-fixtures.c",
+            "src/nvidia/kernel/pci_mock.h",
+            "src/nvidia/kernel/rmapi_engine.rs",
+            "src/nvidia/kernel/rmapi_memory.rs",
+            "src/nvidia/kernel/rmapi_node.rs",
+            "src/nvidia/kernel/uvm_interface_ffi.rs",
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/gpu.rs",
+            "src/nvidia/src/gpu/gsp_boot.rs",
+            "src/nvidia/src/gpu/gsp_rpc.rs",
+            "src/nvidia/src/gpu/gsp_transport.rs",
+            "src/nvidia/src/gpu/hbm_clock.rs",
+            "src/nvidia/src/mmu/vram.rs",
+            "src/nvidia/src/rmapi/client.rs",
+            "src/nvidia/src/rmapi/gpu.rs",
+            "src/nvidia/src/rmapi/gpu_tests.rs",
+            "src/nvidia/src/rmapi/memory.rs",
+            "src/nvidia/src/rmapi/node.rs",
+            "src/nvidia/src/rmapi/server.rs",
+            "src/nvidia/src/rmapi/system.rs",
+            "src/nvidia/src/rmapi/vaspace.rs",
+            "src/nvidia/src/uvm/gpu_ops.rs",
+            "src/nvidia/src/uvm/interface_abi.rs",
+            "src/nvidia/src/uvm/interface_dispatch.rs",
+            "src/nvidia/src/uvm/ioctl.rs",
+            "src/nvidia/src/uvm/mmu_v2.rs",
+            "src/nvidia/src/uvm/replayable_faults.rs",
+            "src/nvidia/src/uvm/va_space.rs",
+            "src/nvidia/src/uvm/va_space_tests.rs",
+            "tests/dma-mock/fixture.c",
+            "tests/vm/rust_backing.rs",
+            "tools/check_kernel_module.py",
+            "tools/test_pci_bridge.sh",
+            "tools/vm/build_guest_test.sh",
+            "tools/vm/verify_rust_guest.py",
+            "utils.mk"
+          ]
+        },
+        "B9": {
+          "clean": false,
+          "conflicting_files": [
+            "README.md",
+            "docs/KERNEL_COMPAT.md",
+            "kernel-open/Kbuild",
+            "kernel-open/nvidia/dma_adapter.c",
+            "kernel-open/nvidia/gpu_owner.c",
+            "kernel-open/nvidia/gpu_owner.h",
+            "kernel-open/nvidia/pci_adapter.c",
+            "kernel-open/nvidia/pci_adapter.h",
+            "kernel-open/nvidia/pci_driver.c",
+            "kernel-open/nvidia/rmapi_node.c",
+            "kernel-open/nvidia/rmapi_node.h",
+            "kernel-open/nvidia/uvm_node.c",
+            "kernel-open/nvidia/uvm_node.h",
+            "kernel-open/uvm_bridge/uvm_bridge.c",
+            "src/nvidia/Makefile",
+            "src/nvidia/kernel/adapter_start.rs",
+            "src/nvidia/kernel/gsp_bringup.rs",
+            "src/nvidia/kernel/lib.rs",
+            "src/nvidia/kernel/pci-fixtures.c",
+            "src/nvidia/kernel/pci_mock.h",
+            "src/nvidia/kernel/rmapi_engine.rs",
+            "src/nvidia/kernel/rmapi_memory.rs",
+            "src/nvidia/kernel/rmapi_node.rs",
+            "src/nvidia/kernel/uvm_interface_ffi.rs",
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/gpu.rs",
+            "src/nvidia/src/gpu/gsp_boot.rs",
+            "src/nvidia/src/gpu/gsp_rpc.rs",
+            "src/nvidia/src/gpu/gsp_transport.rs",
+            "src/nvidia/src/gpu/hbm_clock.rs",
+            "src/nvidia/src/mmu/vram.rs",
+            "src/nvidia/src/rmapi/client.rs",
+            "src/nvidia/src/rmapi/gpu.rs",
+            "src/nvidia/src/rmapi/gpu_tests.rs",
+            "src/nvidia/src/rmapi/memory.rs",
+            "src/nvidia/src/rmapi/node.rs",
+            "src/nvidia/src/rmapi/server.rs",
+            "src/nvidia/src/rmapi/system.rs",
+            "src/nvidia/src/rmapi/vaspace.rs",
+            "src/nvidia/src/uvm/gpu_ops.rs",
+            "src/nvidia/src/uvm/interface_abi.rs",
+            "src/nvidia/src/uvm/interface_dispatch.rs",
+            "src/nvidia/src/uvm/ioctl.rs",
+            "src/nvidia/src/uvm/mmu_v2.rs",
+            "src/nvidia/src/uvm/replayable_faults.rs",
+            "src/nvidia/src/uvm/va_space.rs",
+            "src/nvidia/src/uvm/va_space_tests.rs",
+            "tests/dma-mock/fixture.c",
+            "tests/vm/rust_backing.rs",
+            "tools/check_kernel_module.py",
+            "tools/test_pci_bridge.sh",
+            "tools/vm/build_guest_test.sh",
+            "tools/vm/verify_rust_guest.py",
+            "utils.mk"
+          ]
+        }
+      },
+      "title": "feat(ga100): Ampere GA100 / CMP 170HX GSP-RM 580/615 bring-up, 8-lane CE scrubber, 80 GiB BAR1, AMD EPYC static BAR1 P2P, VMM IPC, and HBM2e DDLL",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/378",
+      "upstream_updated": "2026-12-03T09:03:44Z"
+    },
+    "383": {
+      "public_head": "d1596ff615e10055372cf44a740d960eb15c03c5",
+      "delta_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "delta_end": "d1596ff615e10055372cf44a740d960eb15c03c5",
+      "change_count": 58,
+      "against": {
+        "B8": {
+          "clean": false,
+          "conflicting_files": [
+            "install.sh",
+            "kernel-open/nvidia-drm/nvidia_rs_drm.c",
+            "kernel-open/nvidia-modeset/nvidia_rs_modeset.c",
+            "kernel-open/nvidia/rmapi_node.c",
+            "src/nvidia/Makefile",
+            "src/nvidia/kernel/ga10x.rs",
+            "src/nvidia/kernel/ga10x_events.rs",
+            "src/nvidia/kernel/ga10x_gsp.rs",
+            "src/nvidia/kernel/ga10x_mem.rs",
+            "src/nvidia/kernel/ga10x_objects.rs",
+            "src/nvidia/kernel/gsp_route.rs",
+            "src/nvidia/kernel/rmapi_engine.rs",
+            "src/nvidia/kernel/rmapi_memory.rs",
+            "src/nvidia/kernel/rmapi_node.rs",
+            "src/nvidia/src/rmapi/gpu.rs",
+            "src/nvidia/src/rmapi/gpu_tests.rs",
+            "src/nvidia/src/rmapi/memory.rs",
+            "src/nvidia/src/rmapi/node.rs",
+            "src/nvidia/src/rmapi/server.rs",
+            "src/nvidia/src/rmapi/server_tests.rs",
+            "src/nvidia/src/rmapi/slab.rs",
+            "tools/dev_reload.sh",
+            "tools/ioctl_capture/nv_ioctl_capture.c"
+          ]
+        },
+        "B9": {
+          "clean": false,
+          "conflicting_files": [
+            "install.sh",
+            "kernel-open/nvidia-drm/nvidia_rs_drm.c",
+            "kernel-open/nvidia-modeset/nvidia_rs_modeset.c",
+            "kernel-open/nvidia/rmapi_node.c",
+            "src/nvidia/Makefile",
+            "src/nvidia/kernel/ga10x.rs",
+            "src/nvidia/kernel/ga10x_events.rs",
+            "src/nvidia/kernel/ga10x_gsp.rs",
+            "src/nvidia/kernel/ga10x_mem.rs",
+            "src/nvidia/kernel/ga10x_objects.rs",
+            "src/nvidia/kernel/gsp_route.rs",
+            "src/nvidia/kernel/rmapi_memory.rs",
+            "src/nvidia/kernel/rmapi_node.rs",
+            "src/nvidia/src/rmapi/gpu.rs",
+            "src/nvidia/src/rmapi/gpu_tests.rs",
+            "src/nvidia/src/rmapi/memory.rs",
+            "src/nvidia/src/rmapi/node.rs",
+            "src/nvidia/src/rmapi/server.rs",
+            "src/nvidia/src/rmapi/server_tests.rs",
+            "tools/dev_reload.sh",
+            "tools/ioctl_capture/nv_ioctl_capture.c"
+          ]
+        }
+      },
+      "title": "ga102: Stage 1 live desktop, OpenGL/Vulkan, sparse MMU, and O(1) RMAPI perf",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/383",
+      "upstream_updated": "2026-12-03T09:29:05Z",
+      "resource_server_subset_against_B9": {
+        "upstream_performance_commit": "fdc8b7d0537b29c458697f901840a3a3759f46a1",
+        "selected_paths": [
+          "src/nvidia/src/rmapi/server.rs",
+          "src/nvidia/src/rmapi/slab.rs"
+        ],
+        "delta_sha256": "b2f9bb68c1f69290a5d8417d03dd9993111eeae149c6d8377e161f56f53db631",
+        "three_way_application": "slab.rs applied cleanly, server.rs had six conflicting regions in a three-way merge with the tested #294 source",
+        "test_scope": "The measured PR code ran from its pinned upstream head. The tested GPU kernel remained on the published #294 revision."
+      }
+    },
+    "384": {
+      "public_head": "3fbdd7a4b9563d248c1593b1c67ac918408b9bf1",
+      "delta_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "delta_end": "3fbdd7a4b9563d248c1593b1c67ac918408b9bf1",
+      "change_count": 7,
+      "against": {
+        "B8": {
+          "clean": false,
+          "conflicting_files": [
+            "kernel-open/nvidia-drm/nvidia_rs_drm.c",
+            "src/nvidia/src/rmapi/gpu_tests.rs"
+          ]
+        },
+        "B9": {
+          "clean": false,
+          "conflicting_files": [
+            "kernel-open/nvidia-drm/nvidia_rs_drm.c",
+            "src/nvidia/src/rmapi/gpu_tests.rs"
+          ]
+        }
+      },
+      "title": "feat(rmapi,tools): port v1 NVDEC_GET_CAPS & PERF_GET_LEVEL_INFO + closed-world 580.178.04 parity ledger",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/384",
+      "upstream_updated": "2026-12-03T09:35:10Z"
+    },
+    "385": {
+      "public_head": "f57b8645e902b4d712c8b4cbb8155d96a3fcc3c9",
+      "delta_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "delta_end": "f57b8645e902b4d712c8b4cbb8155d96a3fcc3c9",
+      "change_count": 9,
+      "against": {
+        "B8": {
+          "clean": false,
+          "conflicting_files": [
+            "kernel-open/nvidia/rmapi_node.c",
+            "kernel-open/nvidia/rmapi_node.h",
+            "tools/test_pci_bridge.sh"
+          ]
+        },
+        "B9": {
+          "clean": false,
+          "conflicting_files": [
+            "kernel-open/nvidia/rmapi_node.c",
+            "kernel-open/nvidia/rmapi_node.h",
+            "tools/test_pci_bridge.sh"
+          ]
+        }
+      },
+      "title": "kernel-open: add opt-in Tegra194 GV11B platform_driver and bus-agnostic rmapi_node registration",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/385",
+      "upstream_updated": "2026-12-03T09:43:59Z"
+    }
+  },
+  "recorded_utc": "2026-12-03T10:07:46.977006+00:00",
+  "test_environment": "CPU-only, same desktop, pinned Rust 1.100.0 release profile. The two GPUs in the separate guest continued their original, unchanged hardware test.",
+  "implementation_comparison": {
+    "lookup": {
+      "fixture_sha256": "3ba1c27d4852e3fe0670f6cd7a2c575e096e5bd48ac48ea4074c2d597247277a",
+      "fixed_lookups_per_table": 262144,
+      "valid_hits_per_table": 131072,
+      "warmups": 1,
+      "runs_per_version": 7,
+      "ns_per_lookup": {
+        "b9": {
+          "32": {
+            "median": 18.891738891601562,
+            "samples": [
+              18.7841796875,
+              18.300128936767578,
+              18.891738891601562,
+              18.905990600585938,
+              19.214679718017578,
+              19.033687591552734,
+              18.419002532958984
+            ]
+          },
+          "256": {
+            "median": 126.2061882019043,
+            "samples": [
+              127.70808410644531,
+              125.13997268676758,
+              126.2061882019043,
+              126.34538650512695,
+              126.0283203125,
+              126.32015991210938,
+              124.1491584777832
+            ]
+          }
+        },
+        "upstream-base": {
+          "32": {
+            "median": 18.704296112060547,
+            "samples": [
+              18.691638946533203,
+              18.497692108154297,
+              18.704296112060547,
+              26.168533325195312,
+              25.57050323486328,
+              18.407394409179688,
+              18.828685760498047
+            ]
+          },
+          "256": {
+            "median": 124.57429122924805,
+            "samples": [
+              124.01131057739258,
+              123.90755081176758,
+              127.8822021484375,
+              127.1155776977539,
+              127.1443862915039,
+              124.57429122924805,
+              124.3199462890625
+            ]
+          }
+        },
+        "pr383": {
+          "32": {
+            "median": 5.963249206542969,
+            "samples": [
+              5.900867462158203,
+              6.032840728759766,
+              5.9494476318359375,
+              6.029796600341797,
+              5.8945770263671875,
+              6.053951263427734,
+              5.963249206542969
+            ]
+          },
+          "256": {
+            "median": 6.550296783447266,
+            "samples": [
+              6.358238220214844,
+              6.531745910644531,
+              6.601955413818359,
+              6.607421875,
+              6.450710296630859,
+              6.579719543457031,
+              6.550296783447266
+            ]
+          }
+        }
+      }
+    },
+    "legacy": {
+      "b9": {
+        "exit": 101,
+        "matched_caps_size": false,
+        "missing_caps_buffer": true
+      },
+      "upstream-base": {
+        "exit": 101,
+        "matched_caps_size": false,
+        "missing_caps_buffer": true
+      },
+      "pr384": {
+        "exit": 0,
+        "matched_caps_size": true,
+        "missing_caps_buffer": false
+      }
+    },
+    "vfio": {
+      "b9": {
+        "total": 21,
+        "errors": 21,
+        "exit": 1,
+        "absent_helper_apis": 21
+      },
+      "final375": {
+        "total": 21,
+        "errors": 0,
+        "exit": 0,
+        "absent_helper_apis": 0
+      }
+    }
+  },
+  "lookup_scope": "Timed Server::object for objects allocated through Server::alloc. Each repetition checked 262,144 mixed present/missing handles after freeing and recreating half of the objects. One warmup and seven interleaved measurements per version. Table sizes exclude the root client and its device. Identical source fixture in B9, the upstream base and PR 383. Time includes the harness validity check. Does not measure tokens per second.",
+  "lookup_fixture": "gb206-boot9-pr383-resource-lookup.rs",
+  "lookup_reproduction": "Append the fixture to src/nvidia/src/rmapi/server_tests.rs in a scratch checkout of each named revision. Run cargo test --locked --offline --release -p nv-rs-core --lib vm104_resource_lookup -- --nocapture --test-threads=1.",
+  "vfio_scope": "PR 375 merged helper and its complete 21-case test file. All 21 called APIs absent from the tested build's older helper. These tests use mocked passthrough or temporary files, not this experiment's actual host maintenance helper.",
+  "legacy_scope": "Original PR 384 unit on the V100 fixture, including buffer length, returned media capabilities and a deprecated performance query. B9 uses its equivalent empty UserWrites::default() constructor. The unchanged upstream base and B9 both stopped at the eight-byte buffer expectation. On the PR all remaining assertions ran and passed.",
+  "pr378": {
+    "firmware_register_error_comparison": {
+      "before": "e7ad73d61ed3cc995de70690c818b87f91453a41",
+      "after": "6c9e9fd65e1a7c754058ace9e307bc5ca38d7a73",
+      "vectors": [
+        {
+          "value": "0x00000000",
+          "before_detected": false,
+          "after_detected": false
+        },
+        {
+          "value": "0x1b6000a1",
+          "before_detected": false,
+          "after_detected": false
+        },
+        {
+          "value": "0xffffffff",
+          "before_detected": true,
+          "after_detected": true
+        },
+        {
+          "value": "0xbadf0200",
+          "before_detected": true,
+          "after_detected": true
+        },
+        {
+          "value": "0xbad00100",
+          "before_detected": false,
+          "after_detected": true
+        }
+      ]
+    },
+    "guest_page_table_policy_blob": "1b6c901530ebc6c110eb208a6ed244f8873702aa",
+    "guest_page_table_policy_unchanged_since_prior_test": true,
+    "observations": "The updated upstream FSP helper recognizes additional 0xBADxxxxx sentinel values. Zero and the observed good GB206 identity are unflagged in both versions. The actual startup failure occurred on stock. The change between these PR heads also retains the allocating device for teardown of radix-3 firmware memory. It is a separate path from nvdriver's per-map page-table allocation."
+  },
+  "pr385": {
+    "opt_in_platform_mock": "passed",
+    "existing_pci_rebar_test_sha256": "90d22eea226b6b6a638be2eb87c790f65eaf7001b447ac909114da27108452ab",
+    "upstream_base_pci_checks": [
+      51,
+      48
+    ],
+    "pr385_pci_checks": [
+      51,
+      48
+    ],
+    "build9_had_same_pci_fixture": false,
+    "physical_gpu_access": false
+  },
+  "hardware_context_for_cpu_fixture": {
+    "scope": "Counts recognized by the original handle-free decoder in each real native CUDA capture, using stock and build 9 on the same peer-off boot. These count logged requests. The number of simultaneous live objects and GPU inference time were not measured by these counts.",
+    "decoder_sha256": "2d2712346f3a4396a2260e244b1c62b226058fe0044e699af57ed938c1a05a0d",
+    "captures": {
+      "stock-0000:02:00.0": {
+        "total_records": 656,
+        "control": 233,
+        "alloc": 108,
+        "free": 94
+      },
+      "stock-0000:03:00.0": {
+        "total_records": 656,
+        "control": 233,
+        "alloc": 101,
+        "free": 94
+      },
+      "nvdriver-0000:02:00.0": {
+        "total_records": 654,
+        "control": 233,
+        "alloc": 101,
+        "free": 94
+      },
+      "nvdriver-0000:03:00.0": {
+        "total_records": 570,
+        "control": 169,
+        "alloc": 99,
+        "free": 93
+      }
+    }
+  },
+  "desktop_environment": {
+    "cpu": "Genuine Intel(R) CPU 0000%@",
+    "operating_system_kernel": "7.1.5-arch1-2",
+    "architecture": "x86_64",
+    "compiler": [
+      "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "binary: rustc",
+      "commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a",
+      "commit-date: 2026-11-09",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.100.0",
+      "LLVM version: 23.1.5"
+    ],
+    "profile": "Cargo release, opt-level=2, overflow-checks on",
+    "cpu_affinity": "OS default, no explicit core binding",
+    "selection": "one warm-up followed by seven measured runs per revision; revisions alternated within each round"
+  },
+  "portable_workspace": {
+    "command": "cargo test --workspace --offline --locked --release",
+    "scope": "All default workspace tests and doctests on the pinned desktop compiler. The local timing fixture on #383 and the two transplanted comparison fixtures on the upstream base were filtered out of these totals. Each ran separately. Upstream ignored tests are counted separately.",
+    "results": {
+      "pr383": {
+        "passed": 1305,
+        "failed": 0,
+        "ignored": 150,
+        "measured": 0,
+        "filtered_out": 1,
+        "raw_log_sha256": "ca6120e4f876e26f0e45ba97a6d0016219ff54aae709ba816e5d260c071298bf"
+      },
+      "pr384": {
+        "passed": 1289,
+        "failed": 0,
+        "ignored": 150,
+        "measured": 0,
+        "filtered_out": 0,
+        "raw_log_sha256": "dc7891c33b175f0abd4e898c0d118ae681304739e0b5b3fb3c5f1811832d808e"
+      },
+      "upstream-base": {
+        "passed": 1288,
+        "failed": 0,
+        "ignored": 150,
+        "measured": 0,
+        "filtered_out": 2,
+        "raw_log_sha256": "05d2429ff470c8080a817974c4d40309cbfdf161905a239e893841fda5e8c67d"
+      }
+    }
+  }
+}

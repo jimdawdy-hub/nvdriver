@@ -1,0 +1,128 @@
+{
+  "scope": "Consecutive 64K layer-split Qwen attempts with direct access disabled. The model runner's recorded commands and inputs are identical apart from the case ID and start time. Both attempts selected a 32,768-token prompt chunk and reported zero out of 60.41 GiB of expert-cache pages pinned. The first failed preparing its host handoff buffers. The repeat returned the frozen 256-token output.",
+  "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+  "host_buffer_bytes_each_at_selected_chunk_from_pinned_engine_source": 1342177280,
+  "host_buffer_count_from_source": 2,
+  "engine_binary_sha256": "4a58a90cf3315d7e9d0bb566a884f6a5ec652976c1c8ff10d3356d0f52e52ff1",
+  "interpretation": "The expert-cache pin result and configured chunk alone did not determine whether this allocation completed. The individual CUDA host-allocation return and instantaneous allocator state were not traced by these timed runs.",
+  "attempts": [
+    {
+      "id": "qwen-followup-followup-65536-2-split",
+      "status": "failed",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "model_host_cache": {
+        "registration_seconds": 21.4,
+        "resident_GiB": 60.41,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 54,
+        "pin": "none"
+      },
+      "prompt_chunk_tokens": 32768,
+      "terminal_engine_error": [
+        "prefill: the layer split's hand-off buffers"
+      ],
+      "generated_tokens": null,
+      "prefill_tokens_per_second": null,
+      "generated_tokens_per_second": null,
+      "output_sha256": null,
+      "stderr_sha256": "d30d4767c528040e2de8451f1be797c107c7489dd5ea671ec13c085e47a22060",
+      "five_second_lowest_sample": {
+        "samples": 14,
+        "lowest_free_sample": {
+          "unix_us": 1796293644853313,
+          "zone_free_KiB": 3800,
+          "zone_min_KiB": 9900,
+          "zone_managed_KiB": 2015052,
+          "zone_anon_KiB": 1684940,
+          "zone_file_KiB": 0,
+          "guest_available_KiB": 24822928,
+          "service_anon_bytes": 70436171776,
+          "service_file_bytes": 16776273920
+        }
+      },
+      "prior_runs": {
+        "boot8bar16g-off": {
+          "status": "ran",
+          "output_matches_if_both_generated": null
+        },
+        "boot8bar16g-on": {
+          "status": "ran",
+          "output_matches_if_both_generated": null
+        },
+        "boot9bar16g-on": {
+          "status": "failed",
+          "output_matches_if_both_generated": null
+        }
+      },
+      "driver_4KiB_external_mapping_warnings": [
+        {
+          "free_min_boost": {
+            "free": 3208,
+            "boost": 6144,
+            "min": 7800,
+            "low": 9720,
+            "high": 11640
+          }
+        }
+      ]
+    },
+    {
+      "id": "qwen-followup-followup-65536-3-split",
+      "status": "ran",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "model_host_cache": {
+        "registration_seconds": 21.9,
+        "resident_GiB": 60.41,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 54,
+        "pin": "none"
+      },
+      "prompt_chunk_tokens": 32768,
+      "terminal_engine_error": [],
+      "generated_tokens": 256,
+      "prefill_tokens_per_second": 2616.374698583542,
+      "generated_tokens_per_second": 46.27286530258116,
+      "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+      "stderr_sha256": "abc3cd66729172fbeb03dfb153b3c79d798f60b8fbf9d400e0b98e2f8ce7748b",
+      "five_second_lowest_sample": {
+        "samples": 21,
+        "lowest_free_sample": {
+          "unix_us": 1796293709896355,
+          "zone_free_KiB": 3116,
+          "zone_min_KiB": 9900,
+          "zone_managed_KiB": 2015052,
+          "zone_anon_KiB": 1709856,
+          "zone_file_KiB": 0,
+          "guest_available_KiB": 24549704,
+          "service_anon_bytes": 70433468416,
+          "service_file_bytes": 16699682816
+        }
+      },
+      "prior_runs": {
+        "boot8bar16g-off": {
+          "status": "ran",
+          "output_matches_if_both_generated": true
+        },
+        "boot8bar16g-on": {
+          "status": "ran",
+          "output_matches_if_both_generated": true
+        },
+        "boot9bar16g-on": {
+          "status": "failed",
+          "output_matches_if_both_generated": null
+        }
+      },
+      "driver_4KiB_external_mapping_warnings": [
+        {
+          "free_min_boost": {
+            "free": 2824,
+            "boost": 8244,
+            "min": 9900,
+            "low": 11820,
+            "high": 13740
+          }
+        }
+      ]
+    }
+  ]
+}
