@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 03:13:34 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 03:45:26 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -22,6 +22,8 @@ Snapshot taken 2026-12-03 03:13:34 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. 
 | B8 16G off | deepseek | 7 | 7 | 3 | 4 | 0 |
 | PR294 16G on | qwen | 24 | 24 | 13 | 11 | 0 |
 | PR294 16G on | deepseek | 7 | 7 | 7 | 0 | 0 |
+| PR294 16G off | qwen | 24 | 0 | 0 | 0 | 24 |
+| PR294 16G off | deepseek | 7 | 0 | 0 | 0 | 7 |
 | Stock 16G | qwen | 24 | 0 | 0 | 0 | 24 |
 | Stock 16G | deepseek | 7 | 0 | 0 | 0 | 7 |
 
@@ -29,69 +31,69 @@ Snapshot taken 2026-12-03 03:13:34 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. 
 
 Each driver column is tokens per second. Prefill measures reading the prompt. Decode measures generating the answer. Each historical repetition has its own row. M and G in column labels mean MiB and GiB.
 
-| Historical case | Phase | Archive tokens | Nov stock | Stock 256M | B7 256M | B8 256M off | B8 256M on | B8 16G on | B8 16G off | PR294 16G on | Stock 16G |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen-control-16384-1-peer | prefill | 16384 | 1,436.70 | 1,443.40 | Failed | 1,284.49 | Failed | 1,343.81 | 1,299.81 | 1,307.39 | Pending |
-| qwen-control-16384-1-peer | decode | 256 | 67.53 | 70.13 | Failed | 34.39 | Failed | 35.63 | 33.16 | 35.03 | Pending |
-| qwen-control-16384-2-split | prefill | 16384 | 1,466.29 | 1,487.60 | Failed | 1,460.59 | Failed | 1,455.71 | 1,452.34 | 1,441.85 | Pending |
-| qwen-control-16384-2-split | decode | 256 | 57.15 | 53.58 | Failed | 52.59 | Failed | 50.92 | 53.07 | 52.39 | Pending |
-| qwen-control-16384-3-split | prefill | 16384 | 1,483.90 | 1,488.09 | Failed | 1,451.79 | Failed | 1,446.29 | 1,456.98 | 1,462.99 | Pending |
-| qwen-control-16384-3-split | decode | 256 | 55.06 | 52.20 | Failed | 51.37 | Failed | 53.56 | 53.30 | 51.91 | Pending |
-| qwen-control-16384-4-peer | prefill | 16384 | 1,441.86 | 1,452.38 | Failed | 1,368.16 | Failed | 1,440.55 | 1,428.45 | Failed | Pending |
-| qwen-control-16384-4-peer | decode | 256 | 71.38 | 69.02 | Failed | 37.25 | Failed | 64.57 | 64.51 | Failed | Pending |
-| qwen-control-65536-1-peer | prefill | 65536 | 2,554.87 | 2,613.46 | Failed | 1,758.42 | Failed | 2,564.57 | Failed | Failed | Pending |
-| qwen-control-65536-1-peer | decode | 256 | 71.96 | 64.69 | Failed | 42.74 | Failed | 64.19 | Failed | Failed | Pending |
-| qwen-control-65536-2-split | prefill | 65536 | 2,832.92 | 2,856.50 | Failed | Failed | Failed | 2,818.47 | 2,821.46 | Failed | Pending |
-| qwen-control-65536-2-split | decode | 256 | 59.74 | 56.56 | Failed | Failed | Failed | 58.93 | 58.89 | Failed | Pending |
-| qwen-control-65536-3-split | prefill | 65536 | 2,803.25 | 2,862.83 | Failed | Failed | Failed | 2,822.35 | 2,812.10 | Failed | Pending |
-| qwen-control-65536-3-split | decode | 256 | 23.62 | 55.28 | Failed | Failed | Failed | 58.15 | 26.78 | Failed | Pending |
-| qwen-control-65536-4-peer | prefill | 65536 | 2,446.60 | 2,604.91 | Failed | Failed | Failed | 2,563.00 | 2,537.80 | Failed | Pending |
-| qwen-control-65536-4-peer | decode | 256 | 30.92 | 69.80 | Failed | Failed | Failed | 64.27 | 64.64 | Failed | Pending |
-| qwen-followup-followup-16384-1-peer-exclusive | prefill | 16384 | 1,431.65 | 1,452.84 | Failed | 1,406.38 | Failed | 1,436.15 | 1,408.17 | 1,410.10 | Pending |
-| qwen-followup-followup-16384-1-peer-exclusive | decode | 256 | 59.02 | 56.69 | Failed | 62.04 | Failed | 64.52 | 65.72 | 63.83 | Pending |
-| qwen-followup-followup-16384-2-prefill8192 | prefill | 16384 | 1,019.10 | 1,036.17 | Failed | 926.43 | Failed | 1,015.09 | 995.27 | Failed | Pending |
-| qwen-followup-followup-16384-2-prefill8192 | decode | 256 | 65.34 | 63.97 | Failed | 33.40 | Failed | 63.33 | 61.62 | Failed | Pending |
-| qwen-followup-followup-16384-3-prefill8192 | prefill | 16384 | 1,022.54 | 1,031.58 | Failed | 930.14 | Failed | 1,009.29 | 998.70 | Failed | Pending |
-| qwen-followup-followup-16384-3-prefill8192 | decode | 256 | 64.35 | 62.33 | Failed | 32.21 | Failed | 66.26 | 65.77 | Failed | Pending |
-| qwen-followup-followup-16384-4-peer-exclusive | prefill | 16384 | 1,425.32 | 1,460.73 | Failed | 1,437.26 | Failed | 1,420.48 | 1,397.59 | 1,413.14 | Pending |
-| qwen-followup-followup-16384-4-peer-exclusive | decode | 256 | 60.76 | 58.00 | Failed | 61.30 | Failed | 63.76 | 64.11 | 60.22 | Pending |
-| qwen-followup-followup-65536-1-peer | prefill | 65536 | 2,583.97 | 2,615.11 | Failed | Failed | Failed | 2,548.75 | 2,524.97 | Failed | Pending |
-| qwen-followup-followup-65536-1-peer | decode | 256 | 71.28 | 67.04 | Failed | Failed | Failed | 65.23 | 60.51 | Failed | Pending |
-| qwen-followup-followup-65536-2-split | prefill | 65536 | 2,795.81 | 2,837.45 | Failed | 2,570.74 | Failed | 2,829.08 | 2,797.71 | Failed | Pending |
-| qwen-followup-followup-65536-2-split | decode | 256 | 56.17 | 57.32 | Failed | 46.17 | Failed | 58.46 | 55.97 | Failed | Pending |
-| qwen-followup-followup-65536-3-split | prefill | 65536 | 2,836.06 | 2,870.07 | Failed | Failed | Failed | 2,827.09 | 2,794.04 | Failed | Pending |
-| qwen-followup-followup-65536-3-split | decode | 256 | 60.42 | 56.05 | Failed | Failed | Failed | 58.16 | 56.76 | Failed | Pending |
-| qwen-followup-followup-65536-4-peer | prefill | 65536 | 2,569.36 | 2,618.79 | Failed | 2,378.70 | Failed | 2,552.68 | 2,522.46 | Failed | Pending |
-| qwen-followup-followup-65536-4-peer | decode | 256 | 70.35 | 68.18 | Failed | 37.95 | Failed | 66.70 | 63.66 | Failed | Pending |
-| qwen-followup-followup-65536-5-peer-exclusive | prefill | 65536 | 1,840.67 | 1,867.86 | Failed | 1,830.97 | Failed | 1,834.22 | 1,809.93 | 1,822.34 | Pending |
-| qwen-followup-followup-65536-5-peer-exclusive | decode | 256 | 67.03 | 62.84 | Failed | 59.92 | Failed | 62.14 | 57.05 | 58.94 | Pending |
-| qwen-followup-followup-65536-6-prefill8192 | prefill | 65536 | 823.90 | 837.05 | Failed | Failed | Failed | 822.03 | 818.68 | 801.40 | Pending |
-| qwen-followup-followup-65536-6-prefill8192 | decode | 256 | 64.98 | 59.88 | Failed | Failed | Failed | 61.68 | 58.63 | 35.55 | Pending |
-| qwen-followup-followup-65536-7-prefill8192 | prefill | 65536 | 822.72 | 835.65 | Failed | Failed | Failed | 827.66 | 811.68 | 819.31 | Pending |
-| qwen-followup-followup-65536-7-prefill8192 | decode | 256 | 65.53 | 66.31 | Failed | Failed | Failed | 61.44 | 60.48 | 61.74 | Pending |
-| qwen-followup-followup-65536-8-peer-exclusive | prefill | 65536 | 1,839.81 | 1,868.03 | Failed | 1,847.57 | Failed | 1,830.73 | 1,809.38 | 1,832.32 | Pending |
-| qwen-followup-followup-65536-8-peer-exclusive | decode | 256 | 65.95 | 60.68 | Failed | 59.46 | Failed | 60.88 | 60.22 | 59.29 | Pending |
-| qwen-iq3-iq3-16384-1 | prefill | 16384 | 1,694.10 | 1,710.28 | Failed | 1,669.55 | Failed | 1,672.78 | 1,668.70 | 1,679.15 | Pending |
-| qwen-iq3-iq3-16384-1 | decode | 256 | 108.14 | 97.23 | Failed | 87.38 | Failed | 89.11 | 89.24 | 88.13 | Pending |
-| qwen-iq3-iq3-16384-2 | prefill | 16384 | 1,678.96 | 1,700.47 | Failed | 1,681.36 | Failed | 1,680.46 | 1,676.52 | 1,680.74 | Pending |
-| qwen-iq3-iq3-16384-2 | decode | 256 | 105.15 | 102.70 | Failed | 86.80 | Failed | 88.94 | 91.23 | 86.25 | Pending |
-| qwen-iq3-iq3-65536-1 | prefill | 65536 | 2,620.50 | 2,645.90 | Failed | 2,603.63 | Failed | 2,603.67 | 2,598.06 | 2,603.41 | Pending |
-| qwen-iq3-iq3-65536-1 | decode | 256 | 100.38 | 94.03 | Failed | 91.31 | Failed | 91.72 | 92.49 | 91.27 | Pending |
-| qwen-iq3-iq3-65536-2 | prefill | 65536 | 2,632.34 | 2,650.59 | Failed | 2,620.01 | Failed | 2,608.28 | 2,584.41 | 2,603.89 | Pending |
-| qwen-iq3-iq3-65536-2 | decode | 256 | 100.37 | 96.35 | Failed | 90.69 | Failed | 92.67 | 92.47 | 89.72 | Pending |
-| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | 288.50 | Pending |
-| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | 11.65 | Pending |
-| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | 276.67 | Pending |
-| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | 11.42 | Pending |
-| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | 374.93 | Pending |
-| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | 12.14 | Pending |
-| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | 377.30 | Pending |
-| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | 12.12 | Pending |
-| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | 15.21 | Pending |
-| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | 39.76 | Pending |
-| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | 17.18 | Pending |
-| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | 301.42 | Pending |
-| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | 384.12 | Pending |
+| Historical case | Phase | Archive tokens | Nov stock | Stock 256M | B7 256M | B8 256M off | B8 256M on | B8 16G on | B8 16G off | PR294 16G on | PR294 16G off | Stock 16G |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| qwen-control-16384-1-peer | prefill | 16384 | 1,436.70 | 1,443.40 | Failed | 1,284.49 | Failed | 1,343.81 | 1,299.81 | 1,307.39 | Pending | Pending |
+| qwen-control-16384-1-peer | decode | 256 | 67.53 | 70.13 | Failed | 34.39 | Failed | 35.63 | 33.16 | 35.03 | Pending | Pending |
+| qwen-control-16384-2-split | prefill | 16384 | 1,466.29 | 1,487.60 | Failed | 1,460.59 | Failed | 1,455.71 | 1,452.34 | 1,441.85 | Pending | Pending |
+| qwen-control-16384-2-split | decode | 256 | 57.15 | 53.58 | Failed | 52.59 | Failed | 50.92 | 53.07 | 52.39 | Pending | Pending |
+| qwen-control-16384-3-split | prefill | 16384 | 1,483.90 | 1,488.09 | Failed | 1,451.79 | Failed | 1,446.29 | 1,456.98 | 1,462.99 | Pending | Pending |
+| qwen-control-16384-3-split | decode | 256 | 55.06 | 52.20 | Failed | 51.37 | Failed | 53.56 | 53.30 | 51.91 | Pending | Pending |
+| qwen-control-16384-4-peer | prefill | 16384 | 1,441.86 | 1,452.38 | Failed | 1,368.16 | Failed | 1,440.55 | 1,428.45 | Failed | Pending | Pending |
+| qwen-control-16384-4-peer | decode | 256 | 71.38 | 69.02 | Failed | 37.25 | Failed | 64.57 | 64.51 | Failed | Pending | Pending |
+| qwen-control-65536-1-peer | prefill | 65536 | 2,554.87 | 2,613.46 | Failed | 1,758.42 | Failed | 2,564.57 | Failed | Failed | Pending | Pending |
+| qwen-control-65536-1-peer | decode | 256 | 71.96 | 64.69 | Failed | 42.74 | Failed | 64.19 | Failed | Failed | Pending | Pending |
+| qwen-control-65536-2-split | prefill | 65536 | 2,832.92 | 2,856.50 | Failed | Failed | Failed | 2,818.47 | 2,821.46 | Failed | Pending | Pending |
+| qwen-control-65536-2-split | decode | 256 | 59.74 | 56.56 | Failed | Failed | Failed | 58.93 | 58.89 | Failed | Pending | Pending |
+| qwen-control-65536-3-split | prefill | 65536 | 2,803.25 | 2,862.83 | Failed | Failed | Failed | 2,822.35 | 2,812.10 | Failed | Pending | Pending |
+| qwen-control-65536-3-split | decode | 256 | 23.62 | 55.28 | Failed | Failed | Failed | 58.15 | 26.78 | Failed | Pending | Pending |
+| qwen-control-65536-4-peer | prefill | 65536 | 2,446.60 | 2,604.91 | Failed | Failed | Failed | 2,563.00 | 2,537.80 | Failed | Pending | Pending |
+| qwen-control-65536-4-peer | decode | 256 | 30.92 | 69.80 | Failed | Failed | Failed | 64.27 | 64.64 | Failed | Pending | Pending |
+| qwen-followup-followup-16384-1-peer-exclusive | prefill | 16384 | 1,431.65 | 1,452.84 | Failed | 1,406.38 | Failed | 1,436.15 | 1,408.17 | 1,410.10 | Pending | Pending |
+| qwen-followup-followup-16384-1-peer-exclusive | decode | 256 | 59.02 | 56.69 | Failed | 62.04 | Failed | 64.52 | 65.72 | 63.83 | Pending | Pending |
+| qwen-followup-followup-16384-2-prefill8192 | prefill | 16384 | 1,019.10 | 1,036.17 | Failed | 926.43 | Failed | 1,015.09 | 995.27 | Failed | Pending | Pending |
+| qwen-followup-followup-16384-2-prefill8192 | decode | 256 | 65.34 | 63.97 | Failed | 33.40 | Failed | 63.33 | 61.62 | Failed | Pending | Pending |
+| qwen-followup-followup-16384-3-prefill8192 | prefill | 16384 | 1,022.54 | 1,031.58 | Failed | 930.14 | Failed | 1,009.29 | 998.70 | Failed | Pending | Pending |
+| qwen-followup-followup-16384-3-prefill8192 | decode | 256 | 64.35 | 62.33 | Failed | 32.21 | Failed | 66.26 | 65.77 | Failed | Pending | Pending |
+| qwen-followup-followup-16384-4-peer-exclusive | prefill | 16384 | 1,425.32 | 1,460.73 | Failed | 1,437.26 | Failed | 1,420.48 | 1,397.59 | 1,413.14 | Pending | Pending |
+| qwen-followup-followup-16384-4-peer-exclusive | decode | 256 | 60.76 | 58.00 | Failed | 61.30 | Failed | 63.76 | 64.11 | 60.22 | Pending | Pending |
+| qwen-followup-followup-65536-1-peer | prefill | 65536 | 2,583.97 | 2,615.11 | Failed | Failed | Failed | 2,548.75 | 2,524.97 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-1-peer | decode | 256 | 71.28 | 67.04 | Failed | Failed | Failed | 65.23 | 60.51 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-2-split | prefill | 65536 | 2,795.81 | 2,837.45 | Failed | 2,570.74 | Failed | 2,829.08 | 2,797.71 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-2-split | decode | 256 | 56.17 | 57.32 | Failed | 46.17 | Failed | 58.46 | 55.97 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-3-split | prefill | 65536 | 2,836.06 | 2,870.07 | Failed | Failed | Failed | 2,827.09 | 2,794.04 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-3-split | decode | 256 | 60.42 | 56.05 | Failed | Failed | Failed | 58.16 | 56.76 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-4-peer | prefill | 65536 | 2,569.36 | 2,618.79 | Failed | 2,378.70 | Failed | 2,552.68 | 2,522.46 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-4-peer | decode | 256 | 70.35 | 68.18 | Failed | 37.95 | Failed | 66.70 | 63.66 | Failed | Pending | Pending |
+| qwen-followup-followup-65536-5-peer-exclusive | prefill | 65536 | 1,840.67 | 1,867.86 | Failed | 1,830.97 | Failed | 1,834.22 | 1,809.93 | 1,822.34 | Pending | Pending |
+| qwen-followup-followup-65536-5-peer-exclusive | decode | 256 | 67.03 | 62.84 | Failed | 59.92 | Failed | 62.14 | 57.05 | 58.94 | Pending | Pending |
+| qwen-followup-followup-65536-6-prefill8192 | prefill | 65536 | 823.90 | 837.05 | Failed | Failed | Failed | 822.03 | 818.68 | 801.40 | Pending | Pending |
+| qwen-followup-followup-65536-6-prefill8192 | decode | 256 | 64.98 | 59.88 | Failed | Failed | Failed | 61.68 | 58.63 | 35.55 | Pending | Pending |
+| qwen-followup-followup-65536-7-prefill8192 | prefill | 65536 | 822.72 | 835.65 | Failed | Failed | Failed | 827.66 | 811.68 | 819.31 | Pending | Pending |
+| qwen-followup-followup-65536-7-prefill8192 | decode | 256 | 65.53 | 66.31 | Failed | Failed | Failed | 61.44 | 60.48 | 61.74 | Pending | Pending |
+| qwen-followup-followup-65536-8-peer-exclusive | prefill | 65536 | 1,839.81 | 1,868.03 | Failed | 1,847.57 | Failed | 1,830.73 | 1,809.38 | 1,832.32 | Pending | Pending |
+| qwen-followup-followup-65536-8-peer-exclusive | decode | 256 | 65.95 | 60.68 | Failed | 59.46 | Failed | 60.88 | 60.22 | 59.29 | Pending | Pending |
+| qwen-iq3-iq3-16384-1 | prefill | 16384 | 1,694.10 | 1,710.28 | Failed | 1,669.55 | Failed | 1,672.78 | 1,668.70 | 1,679.15 | Pending | Pending |
+| qwen-iq3-iq3-16384-1 | decode | 256 | 108.14 | 97.23 | Failed | 87.38 | Failed | 89.11 | 89.24 | 88.13 | Pending | Pending |
+| qwen-iq3-iq3-16384-2 | prefill | 16384 | 1,678.96 | 1,700.47 | Failed | 1,681.36 | Failed | 1,680.46 | 1,676.52 | 1,680.74 | Pending | Pending |
+| qwen-iq3-iq3-16384-2 | decode | 256 | 105.15 | 102.70 | Failed | 86.80 | Failed | 88.94 | 91.23 | 86.25 | Pending | Pending |
+| qwen-iq3-iq3-65536-1 | prefill | 65536 | 2,620.50 | 2,645.90 | Failed | 2,603.63 | Failed | 2,603.67 | 2,598.06 | 2,603.41 | Pending | Pending |
+| qwen-iq3-iq3-65536-1 | decode | 256 | 100.38 | 94.03 | Failed | 91.31 | Failed | 91.72 | 92.49 | 91.27 | Pending | Pending |
+| qwen-iq3-iq3-65536-2 | prefill | 65536 | 2,632.34 | 2,650.59 | Failed | 2,620.01 | Failed | 2,608.28 | 2,584.41 | 2,603.89 | Pending | Pending |
+| qwen-iq3-iq3-65536-2 | decode | 256 | 100.37 | 96.35 | Failed | 90.69 | Failed | 92.67 | 92.47 | 89.72 | Pending | Pending |
+| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | 288.50 | Pending | Pending |
+| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | 11.65 | Pending | Pending |
+| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | 276.67 | Pending | Pending |
+| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | 11.42 | Pending | Pending |
+| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | 374.93 | Pending | Pending |
+| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | 12.14 | Pending | Pending |
+| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | 377.30 | Pending | Pending |
+| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | 12.12 | Pending | Pending |
+| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | 15.21 | Pending | Pending |
+| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | 39.76 | Pending | Pending |
+| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | 17.18 | Pending | Pending |
+| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | 301.42 | Pending | Pending |
+| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | 384.12 | Pending | Pending |
 
 ## DeepSeek cache hits
 
@@ -455,6 +457,8 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | handoff-0-peer.log | 0 | 1 | peer | 262144 | 200 | 6 | 65.66 | 65.27 | 67.83 | True |
 | PR294 16G on | handoff-1-host.log | 1 | 0 | host | 262144 | 200 | 6 | 99.72 | 98.75 | 102.56 | True |
 | PR294 16G on | handoff-1-peer.log | 1 | 0 | peer | 262144 | 200 | 6 | 68.52 | 66.50 | 70.37 | True |
+| PR294 16G off | handoff-0-host.log | 0 | 1 | host | 262144 | 200 | 6 | 98.75 | 97.12 | 100.54 | True |
+| PR294 16G off | handoff-1-host.log | 1 | 0 | host | 262144 | 200 | 6 | 98.51 | 97.92 | 101.65 | True |
 
 ## Copy bandwidth
 
@@ -782,6 +786,24 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | sweep/nvbandwidth-64MiB | 64 | device_to_device_memcpy_read_ce | Passed | 1 | 0 | 5.21 | 0 | — |
 | PR294 16G on | sweep/nvbandwidth-64MiB | 64 | device_to_device_memcpy_write_ce | Passed | 0 | 1 | 5.23 | 0 | — |
 | PR294 16G on | sweep/nvbandwidth-64MiB | 64 | device_to_device_memcpy_write_ce | Passed | 1 | 0 | 5.23 | 0 | — |
+| PR294 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.40 | 0 | — |
+| PR294 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.81 | 0 | — |
+| PR294 16G off | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.70 | 0 | — |
+| PR294 16G off | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.83 | 0 | — |
+| PR294 16G off | nvbandwidth-16MiB | 16 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR294 16G off | nvbandwidth-16MiB | 16 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR294 16G off | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.81 | 0 | — |
+| PR294 16G off | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.72 | 0 | — |
+| PR294 16G off | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.80 | 0 | — |
+| PR294 16G off | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.83 | 0 | — |
+| PR294 16G off | nvbandwidth-1MiB | 1 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR294 16G off | nvbandwidth-1MiB | 1 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR294 16G off | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.47 | 0 | — |
+| PR294 16G off | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.87 | 0 | — |
+| PR294 16G off | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.93 | 0 | — |
+| PR294 16G off | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.96 | 0 | — |
+| PR294 16G off | nvbandwidth-256MiB | 256 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR294 16G off | nvbandwidth-256MiB | 256 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
 
 ## Peer checks
 
@@ -813,6 +835,10 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | nvdriver | 1->0 | 1 | 262144 | OK | OK |
 | PR294 16G on | stock before handoff | 0->1 | 0 | — | NS | NS |
 | PR294 16G on | stock before handoff | 1->0 | 0 | — | NS | NS |
+| PR294 16G off | nvdriver | 0->1 | 0 | — | DR | DR |
+| PR294 16G off | nvdriver | 1->0 | 0 | — | DR | DR |
+| PR294 16G off | stock before handoff | 0->1 | 0 | — | NS | NS |
+| PR294 16G off | stock before handoff | 1->0 | 0 | — | NS | NS |
 
 ## Driver controls
 
@@ -958,6 +984,16 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | Firmware first open | 0000:02:00.0 | — | 2.84 | seconds |
 | PR294 16G on | nvdriver native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
 | PR294 16G on | nvdriver native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR294 16G off | stock before handoff native CUDA | 0000:03:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR294 16G off | stock before handoff native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR294 16G off | stock before handoff native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR294 16G off | stock before handoff native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR294 16G off | Firmware first open | 0000:03:00.0 | — | 3.13 | seconds |
+| PR294 16G off | nvdriver native CUDA | 0000:03:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR294 16G off | nvdriver native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR294 16G off | Firmware first open | 0000:02:00.0 | — | 3.47 | seconds |
+| PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
 | Build 2 | First physical open | GPU 03 | — | 10.97 | Connection timed out |
 | Build 3 | First physical open | GPU 03 | — | 3.49 | seconds |
 | Build 4 | First physical open | GPU 03 | — | 3.57 | seconds |

@@ -1,0 +1,516 @@
+{
+  "stage": "PR 294 peer access disabled, before driver takeover",
+  "guest": {
+    "utc": "2026-12-03T09:36:31.951179+00:00",
+    "guest_boot": "<id>",
+    "stock_version": "615.71.09",
+    "gpus": {
+      "0000:02:00.0": {
+        "pci_id": "0x10de:0x2d04",
+        "driver": "nvidia",
+        "pmc_boot_0": "0x1b6000a1",
+        "bar1_bytes": 17179869184,
+        "pci_bar_words": [
+          "0xf0000000",
+          "0x0000000c",
+          "0x00000e08",
+          "0x0000000c",
+          "0x00000e0c",
+          "0x00006001"
+        ]
+      },
+      "0000:03:00.0": {
+        "pci_id": "0x10de:0x2d04",
+        "driver": null,
+        "pmc_boot_0": "0x00000000",
+        "bar1_bytes": 17179869184,
+        "pci_bar_words": [
+          "0xe8000000",
+          "0x0000000c",
+          "0x00000e00",
+          "0x0000000c",
+          "0x00000e04",
+          "0x00005001"
+        ]
+      }
+    }
+  },
+  "host_pci_before": {
+    "0000:03:00.0": {
+      "state": "matched",
+      "bars": {
+        "0": {
+          "assigned": 3154116608,
+          "programmed": 3154116608,
+          "bytes": 67108864
+        },
+        "1": {
+          "assigned": 61589831024640,
+          "programmed": 61589831024640,
+          "bytes": 17179869184
+        },
+        "3": {
+          "assigned": 61607279329280,
+          "programmed": 61607279329280,
+          "bytes": 33554432
+        },
+        "5": {
+          "assigned": 20480,
+          "programmed": 20480,
+          "bytes": 128
+        }
+      },
+      "owner": "vfio-pci",
+      "power": "D0"
+    },
+    "0000:03:00.1": {
+      "state": "matched",
+      "bars": {
+        "0": {
+          "assigned": 3221749760,
+          "programmed": 3221749760,
+          "bytes": 16384
+        }
+      },
+      "owner": "vfio-pci",
+      "power": "D0"
+    },
+    "0000:05:00.0": {
+      "state": "cleared",
+      "bars": {
+        "0": {
+          "assigned": 3019898880,
+          "programmed": 0,
+          "bytes": 67108864
+        },
+        "1": {
+          "assigned": 61624190763008,
+          "programmed": 0,
+          "bytes": 17179869184
+        },
+        "3": {
+          "assigned": 61641639067648,
+          "programmed": 0,
+          "bytes": 33554432
+        },
+        "5": {
+          "assigned": 12288,
+          "programmed": 0,
+          "bytes": 128
+        }
+      },
+      "owner": "vfio-pci",
+      "power": "D0"
+    },
+    "0000:05:00.1": {
+      "state": "matched",
+      "bars": {
+        "0": {
+          "assigned": 3087532032,
+          "programmed": 3087532032,
+          "bytes": 16384
+        }
+      },
+      "owner": "vfio-pci",
+      "power": "D0"
+    }
+  },
+  "guest_slot_to_host_slot": {
+    "0000:02:00.0": "0000:03:00.0",
+    "0000:03:00.0": "0000:05:00.0"
+  },
+  "guest_probe": {
+    "first_seconds_since_boot": 6.999,
+    "pci_probe_errno": -1,
+    "driver_log": "NVIDIA stock probe reported that the GPU lacks the required GSP.",
+    "explicit_stock_bind": "failed",
+    "isolated_function_reset_restored_gpu_id": false
+  },
+  "hardware_benchmarks_dispatched_on_this_boot": false,
+  "basalt_active": false,
+  "interpretation": "The affected GPU's physical PCI BAR0, BAR1, BAR3 and BAR5 address fields were zero while Linux retained nonzero reservations. Its guest identity register read zero. The other GPU and both audio functions matched all their assigned addresses. What initially cleared the physical registers is unknown.",
+  "recovery": {
+    "operation": "Graceful shutdown of VM104; removal of physical GPU 0000:05:00.0 and rescan of its dedicated downstream PCI bus 0000:05. Both audio functions stayed enumerated.",
+    "physical_host_rebooted": false,
+    "observations": [
+      {
+        "phase": "running-before",
+        "endpoints": {
+          "0000:03:00.0": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3154116608,
+                "programmed": 3154116608,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61589831024640,
+                "programmed": 61589831024640,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61607279329280,
+                "programmed": 61607279329280,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 20480,
+                "programmed": 20480,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:03:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3221749760,
+                "programmed": 3221749760,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:05:00.0": {
+            "state": "cleared",
+            "bars": {
+              "0": {
+                "assigned": 3019898880,
+                "programmed": 0,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61624190763008,
+                "programmed": 0,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61641639067648,
+                "programmed": 0,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 12288,
+                "programmed": 0,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:05:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3087532032,
+                "programmed": 3087532032,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          }
+        }
+      },
+      {
+        "phase": "stopped-before",
+        "endpoints": {
+          "0000:03:00.0": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3154116608,
+                "programmed": 3154116608,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61589831024640,
+                "programmed": 61589831024640,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61607279329280,
+                "programmed": 61607279329280,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 20480,
+                "programmed": 20480,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:03:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3221749760,
+                "programmed": 3221749760,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:05:00.0": {
+            "state": "cleared",
+            "bars": {
+              "0": {
+                "assigned": 3019898880,
+                "programmed": 0,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61624190763008,
+                "programmed": 0,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61641639067648,
+                "programmed": 0,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 12288,
+                "programmed": 0,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:05:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3087532032,
+                "programmed": 3087532032,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          }
+        }
+      },
+      {
+        "phase": "stopped-after",
+        "endpoints": {
+          "0000:03:00.0": {
+            "state": "cleared",
+            "bars": {
+              "0": {
+                "assigned": 3154116608,
+                "programmed": 0,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61589831024640,
+                "programmed": 0,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61607279329280,
+                "programmed": 0,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 20480,
+                "programmed": 0,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:03:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3221749760,
+                "programmed": 3221749760,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D3hot"
+          },
+          "0000:05:00.0": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3019898880,
+                "programmed": 3019898880,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61624190763008,
+                "programmed": 61624190763008,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61641639067648,
+                "programmed": 61641639067648,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 12288,
+                "programmed": 12288,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D3hot"
+          },
+          "0000:05:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3087532032,
+                "programmed": 3087532032,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D3hot"
+          }
+        }
+      },
+      {
+        "phase": "running-after",
+        "endpoints": {
+          "0000:03:00.0": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3154116608,
+                "programmed": 3154116608,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61589831024640,
+                "programmed": 61589831024640,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61607279329280,
+                "programmed": 61607279329280,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 20480,
+                "programmed": 20480,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:03:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3221749760,
+                "programmed": 3221749760,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:05:00.0": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3019898880,
+                "programmed": 3019898880,
+                "bytes": 67108864
+              },
+              "1": {
+                "assigned": 61624190763008,
+                "programmed": 61624190763008,
+                "bytes": 17179869184
+              },
+              "3": {
+                "assigned": 61641639067648,
+                "programmed": 61641639067648,
+                "bytes": 33554432
+              },
+              "5": {
+                "assigned": 12288,
+                "programmed": 12288,
+                "bytes": 128
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          },
+          "0000:05:00.1": {
+            "state": "matched",
+            "bars": {
+              "0": {
+                "assigned": 3087532032,
+                "programmed": 3087532032,
+                "bytes": 16384
+              }
+            },
+            "owner": "vfio-pci",
+            "power": "D0"
+          }
+        },
+        "host_boot_id": "<id>"
+      }
+    ],
+    "maintenance_exit": 1,
+    "maintenance_diagnostic": "The other card read zero during the stopped-guest check. The recovery handler started the guest. All four physical functions matched their reservations with QEMU running.",
+    "new_guest_boot": "<id>",
+    "candidate_module_sha256": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+    "replacement_bindings": {
+      "0000:02:00.0": "nvidia_rs",
+      "0000:03:00.0": "nvidia_rs"
+    },
+    "guest_bar1_bytes": {
+      "0000:02:00.0": 17179869184,
+      "0000:03:00.0": 17179869184
+    },
+    "driver_parameters": {
+      "force_p2p": "0",
+      "dyn_bar1_p2p": "N",
+      "gsp_abi": "620",
+      "ga10x_gsp": "Y",
+      "driver_version": "615.71.09"
+    },
+    "same_boot_stock_calculations": 4,
+    "same_boot_candidate_calculations": 4,
+    "peer_access": {
+      "0->1": {
+        "can_access": 0,
+        "verified_bytes_per_operation": null
+      },
+      "1->0": {
+        "can_access": 0,
+        "verified_bytes_per_operation": null
+      }
+    },
+    "host_handoff_data_verified": true,
+    "basalt_units": {
+      "basalt-flash-next": "inactive",
+      "basalt-lan-proxy": "inactive",
+      "basalt-tailnet-proxy": "inactive"
+    },
+    "initial_trial_receipt": [
+      "exit=0",
+      "stage=pair-probes-complete-qwen-submitted",
+      "boot_id=<id>",
+      "module=0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "setting=off",
+      "kernel_taint=12800"
+    ]
+  }
+}

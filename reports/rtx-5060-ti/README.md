@@ -1,6 +1,8 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 03:13:34 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
+Results through 2026-12-03 03:45:26 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
+
+On the #294 peer-off boot, the stock driver stopped at probe because one physical card’s programmed PCI addresses read zero. With the guest shut down, a rescan of that GPU’s bus restored its windows. Both drivers then passed four CUDA calculations and the peer-off controls behaved as requested. The physical host stayed up. [PCI readbacks and native controls](compat/gb206-boot9bar16g-off-stock-startup.json)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
 
