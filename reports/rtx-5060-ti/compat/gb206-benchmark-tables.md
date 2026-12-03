@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 06:35:00 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 06:56:07 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -297,6 +297,12 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | llama-qwen-27b | qwen-27b | requested | passed | 66 | generation | 128 | 5 | 18.27 | — |
 | PR294 16G off | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | prompt | 512 | 5 | 934.04 | — |
 | PR294 16G off | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | generation | 128 | 5 | 18.26 | — |
+| PR383 on PR294 16G off | llama-27b-long-prefill | qwen-27b-pp4096 | default | passed | 66 | prompt | 4096 | 5 | 1,539.40 | — |
+| PR383 on PR294 16G off | llama-27b-long-prefill | qwen-27b-pp16384 | default | passed | 66 | prompt | 16384 | 5 | 1,552.40 | — |
+| PR383 on PR294 16G off | llama-qwen-27b | qwen-27b | default | passed | 66 | prompt | 512 | 5 | 948.30 | — |
+| PR383 on PR294 16G off | llama-qwen-27b | qwen-27b | default | passed | 66 | generation | 128 | 5 | 18.28 | — |
+| PR383 on PR294 16G off | llama-qwen-27b | qwen-27b | requested | passed | 66 | prompt | 512 | 5 | 941.21 | — |
+| PR383 on PR294 16G off | llama-qwen-27b | qwen-27b | requested | passed | 66 | generation | 128 | 5 | 18.27 | — |
 | B7 256M | llama-split | qwen | requested | failed | — | — | — | 0 | — | No completed llama-bench sample |
 | B7 256M | llama-split-app-default | qwen | default | failed | — | — | — | 0 | — | No completed llama-bench sample |
 | B7 256M | stories-default-repeat | stories | default | passed | — | prompt | 128 | 15 | 105,836.99 | — |
@@ -523,6 +529,12 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | handoff-1-peer.log | 1 | 0 | peer | 262144 | 200 | 6 | 68.52 | 66.50 | 70.37 | True |
 | PR294 16G off | handoff-0-host.log | 0 | 1 | host | 262144 | 200 | 6 | 98.75 | 97.12 | 100.54 | True |
 | PR294 16G off | handoff-1-host.log | 1 | 0 | host | 262144 | 200 | 6 | 98.51 | 97.92 | 101.65 | True |
+| Stock 16G | handoff-0-host.log | 0 | 1 | host | 262144 | 200 | 6 | 96.85 | 96.41 | 98.09 | True |
+| Stock 16G | handoff-1-host.log | 1 | 0 | host | 262144 | 200 | 6 | 99.03 | 97.72 | 99.66 | True |
+| PR360 16G off | handoff-0-host.log | 0 | 1 | host | 262144 | 200 | 6 | 98.54 | 97.19 | 99.49 | True |
+| PR360 16G off | handoff-1-host.log | 1 | 0 | host | 262144 | 200 | 6 | 98.98 | 97.90 | 99.64 | True |
+| PR383 on PR294 16G off | handoff-0-host.log | 0 | 1 | host | 262144 | 200 | 6 | 99.54 | 98.42 | 100.17 | True |
+| PR383 on PR294 16G off | handoff-1-host.log | 1 | 0 | host | 262144 | 200 | 6 | 96.86 | 95.51 | 98.48 | True |
 
 ## Copy bandwidth
 
@@ -894,6 +906,42 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | sweep/nvbandwidth-64MiB | 64 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.87 | 0 | — |
 | PR294 16G off | sweep/nvbandwidth-64MiB | 64 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
 | PR294 16G off | sweep/nvbandwidth-64MiB | 64 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR360 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.81 | 0 | — |
+| PR360 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.88 | 0 | — |
+| PR360 16G off | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 0 | 7.01 | 0 | — |
+| PR360 16G off | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.89 | 0 | — |
+| PR360 16G off | nvbandwidth-16MiB | 16 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR360 16G off | nvbandwidth-16MiB | 16 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR360 16G off | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.51 | 0 | — |
+| PR360 16G off | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.68 | 0 | — |
+| PR360 16G off | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.96 | 0 | — |
+| PR360 16G off | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.99 | 0 | — |
+| PR360 16G off | nvbandwidth-1MiB | 1 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR360 16G off | nvbandwidth-1MiB | 1 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR360 16G off | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.62 | 0 | — |
+| PR360 16G off | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.79 | 0 | — |
+| PR360 16G off | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.89 | 0 | — |
+| PR360 16G off | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.74 | 0 | — |
+| PR360 16G off | nvbandwidth-256MiB | 256 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR360 16G off | nvbandwidth-256MiB | 256 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.85 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.92 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 0 | 7.13 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 1 | 7.15 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-16MiB | 16 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-16MiB | 16 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.84 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.78 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 0 | 7.03 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 1 | 7.02 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-1MiB | 1 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-1MiB | 1 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.63 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.92 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 0 | 7.04 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 1 | 7.03 | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-256MiB | 256 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| PR383 on PR294 16G off | nvbandwidth-256MiB | 256 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
 
 ## Peer checks
 
@@ -929,6 +977,16 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | nvdriver | 1->0 | 0 | — | DR | DR |
 | PR294 16G off | stock before handoff | 0->1 | 0 | — | NS | NS |
 | PR294 16G off | stock before handoff | 1->0 | 0 | — | NS | NS |
+| Stock 16G | stock | 0->1 | 0 | — | NS | NS |
+| Stock 16G | stock | 1->0 | 0 | — | NS | NS |
+| PR360 16G off | nvdriver | 0->1 | 0 | — | DR | DR |
+| PR360 16G off | nvdriver | 1->0 | 0 | — | DR | DR |
+| PR360 16G off | stock before handoff | 0->1 | 0 | — | NS | NS |
+| PR360 16G off | stock before handoff | 1->0 | 0 | — | NS | NS |
+| PR383 on PR294 16G off | nvdriver | 0->1 | 0 | — | DR | DR |
+| PR383 on PR294 16G off | nvdriver | 1->0 | 0 | — | DR | DR |
+| PR383 on PR294 16G off | stock before handoff | 0->1 | 0 | — | NS | NS |
+| PR383 on PR294 16G off | stock before handoff | 1->0 | 0 | — | NS | NS |
 
 ## Driver controls
 
@@ -966,6 +1024,26 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | Upstream before #383 | CPU resource handle lookup | Desktop CPU | 256 | 124.57 | objects, median ns per lookup over 7 runs |
 | PR383 | CPU resource handle lookup | Desktop CPU | 32 | 5.96 | objects, median ns per lookup over 7 runs |
 | PR383 | CPU resource handle lookup | Desktop CPU | 256 | 6.55 | objects, median ns per lookup over 7 runs |
+| boot10bar16g off | NVML client 615.71.09 | Both GPUs | Process exit | 0 | [N/A], 615.71.09 [N/A], 615.71.09 |
+| boot10bar16g off | CUDA client 615.71.09 | 0000:02:00.0 | 305419896 | passed | 64 verified words, CUDA driver API 13040 |
+| boot10bar16g off | CUDA client 615.71.09 | 0000:02:00.0 | 2718281828 | passed | 64 verified words, CUDA driver API 13040 |
+| boot10bar16g off | CUDA client 615.71.09 | 0000:03:00.0 | 305419896 | passed | 64 verified words, CUDA driver API 13040 |
+| boot10bar16g off | CUDA client 615.71.09 | 0000:03:00.0 | 2718281828 | passed | 64 verified words, CUDA driver API 13040 |
+| boot10bar16g off | NVML client 620.73.04 | Both GPUs | Process exit | 0 | [N/A], 620.73.04 [N/A], 620.73.04 |
+| boot10bar16g off | CUDA client 620.73.04 | 0000:02:00.0 | 305419896 | failed | Exit 1: cuInit: CUDA status 803 |
+| boot10bar16g off | CUDA client 620.73.04 | 0000:02:00.0 | 2718281828 | failed | Exit 1: cuInit: CUDA status 803 |
+| boot10bar16g off | CUDA client 620.73.04 | 0000:03:00.0 | 305419896 | failed | Exit 1: cuInit: CUDA status 803 |
+| boot10bar16g off | CUDA client 620.73.04 | 0000:03:00.0 | 2718281828 | failed | Exit 1: cuInit: CUDA status 803 |
+| boot10bar16g off | NVML 615.71.09 initial | 615.71.09 then 620.73.04 | — | 615.71.09 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 620.73.04 initial | 615.71.09 then 620.73.04 | — | 620.73.04 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 615.71.09 overlap | 615.71.09 then 620.73.04 | — | 615.71.09 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 620.73.04 overlap | 615.71.09 then 620.73.04 | — | 620.73.04 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 615.71.09 after second closes | 615.71.09 then 620.73.04 | — | 615.71.09 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 620.73.04 initial | 620.73.04 then 615.71.09 | — | 620.73.04 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 615.71.09 initial | 620.73.04 then 615.71.09 | — | 615.71.09 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 620.73.04 overlap | 620.73.04 then 615.71.09 | — | 620.73.04 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 615.71.09 overlap | 620.73.04 then 615.71.09 | — | 615.71.09 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
+| boot10bar16g off | NVML 620.73.04 after second closes | 620.73.04 then 615.71.09 | — | 620.73.04 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
 | boot8bar16g off | NVML client 615.71.09 | Both GPUs | Process exit | 0 | [N/A], 615.71.09 [N/A], 615.71.09 |
 | boot8bar16g off | CUDA client 615.71.09 | 0000:02:00.0 | 305419896 | passed | 64 verified words, CUDA driver API 13040 |
 | boot8bar16g off | CUDA client 615.71.09 | 0000:02:00.0 | 2718281828 | passed | 64 verified words, CUDA driver API 13040 |
@@ -992,6 +1070,8 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR383 on PR294 | CPU lookup on the PR294 source | Desktop CPU | 256 | 6.85 | objects, median ns per lookup over seven runs |
 | PR383 upstream | CPU lookup on the PR294 source | Desktop CPU | 32 | 6.08 | objects, median ns per lookup over seven runs |
 | PR383 upstream | CPU lookup on the PR294 source | Desktop CPU | 256 | 6.57 | objects, median ns per lookup over seven runs |
+| boot12bar16g-off | Native CUDA process | 0000:02:00.0 | 64 | 294.41 | verified words, median ms from process start through context destruction over ten runs |
+| boot12bar16g-off | Native CUDA process | 0000:03:00.0 | 64 | 297.78 | verified words, median ms from process start through context destruction over ten runs |
 | boot9bar16g-off | Native CUDA process | 0000:02:00.0 | 64 | 307.11 | verified words, median ms from process start through context destruction over ten runs |
 | boot9bar16g-off | Native CUDA process | 0000:03:00.0 | 64 | 304.23 | verified words, median ms from process start through context destruction over ten runs |
 | Build 8 | 64 KiB R620 plaintext message and two empty entries | CPU fixture | 2 | 0 | Maximum-size element refused with BadLength. Both present empty entries were omitted. |
@@ -1128,6 +1208,30 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | Firmware first open | 0000:02:00.0 | — | 3.47 | seconds |
 | PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
 | PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| Stock 16G | stock native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| Stock 16G | stock native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
+| Stock 16G | stock native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
+| Stock 16G | stock native CUDA | 0000:03:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR360 16G off | stock before handoff native CUDA | 0000:03:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR360 16G off | stock before handoff native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR360 16G off | stock before handoff native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR360 16G off | stock before handoff native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR360 16G off | Firmware first open | 0000:03:00.0 | — | 2.88 | seconds |
+| PR360 16G off | nvdriver native CUDA | 0000:03:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR360 16G off | nvdriver native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR360 16G off | Firmware first open | 0000:02:00.0 | — | 2.84 | seconds |
+| PR360 16G off | nvdriver native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR360 16G off | nvdriver native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | stock before handoff native CUDA | 0000:03:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | stock before handoff native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | stock before handoff native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | stock before handoff native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | Firmware first open | 0000:03:00.0 | — | 2.78 | seconds |
+| PR383 on PR294 16G off | nvdriver native CUDA | 0000:03:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | nvdriver native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | Firmware first open | 0000:02:00.0 | — | 2.77 | seconds |
+| PR383 on PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
+| PR383 on PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
 | Build 2 | First physical open | GPU 03 | — | 10.97 | Connection timed out |
 | Build 3 | First physical open | GPU 03 | — | 3.49 | seconds |
 | Build 4 | First physical open | GPU 03 | — | 3.57 | seconds |

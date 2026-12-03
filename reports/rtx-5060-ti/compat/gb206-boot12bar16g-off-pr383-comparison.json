@@ -1,0 +1,269 @@
+{
+  "scope": "One boot per driver on the same two RTX 5060 Ti GPUs. Peer access off on both kernels, 16 GiB windows. Each raw llama-bench row matched its counterpart in every field other than timestamp and timing. Five consecutive samples per phase. CUDA0 at 02:00.0 and CUDA1 at 03:00.0 held 9616.28 and 11062.68 MiB respectively. All 66 layers on the cards.",
+  "build9": {
+    "source_commit": "20a68b03c04c1e235f597cb8e17551df052940b1",
+    "module_sha256": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9"
+  },
+  "build12": {
+    "source_commit": "97dba0d324900e2b6bd052fec62db83a50695124",
+    "module_sha256": "6f9d73ad20341b5cab26d109333dc6d188cbb8fab7687468ea08ab6111c7863e"
+  },
+  "native_inputs_sha256": {
+    "native-hello-gb206": "2b3877418a4bfb776b5eec6977b3602f7853960d65198ba268a8dec32e7e8a89",
+    "native-hello-sm120.cubin": "8d7d7bee0a351c3d1e530325868e1b20139bcace95d738913f70a85e5bf13983"
+  },
+  "native_startup": {
+    "0000:02:00.0": {
+      "build9": {
+        "median_ms": 307.11348999999996,
+        "range_ms": [
+          296.98129,
+          346.038998
+        ],
+        "timed_elapsed_ns": [
+          305917959,
+          345991593,
+          298250426,
+          296981290,
+          301444703,
+          346038998,
+          312319688,
+          308309021,
+          302561677,
+          314883648
+        ]
+      },
+      "build12": {
+        "median_ms": 294.408044,
+        "range_ms": [
+          281.947035,
+          350.580768
+        ],
+        "timed_elapsed_ns": [
+          281947035,
+          290416343,
+          294788135,
+          294027953,
+          350580768,
+          291048544,
+          319827020,
+          314487229,
+          307079098,
+          290555606
+        ]
+      },
+      "median_elapsed_change_percent": -4.1371
+    },
+    "0000:03:00.0": {
+      "build9": {
+        "median_ms": 304.231445,
+        "range_ms": [
+          288.931884,
+          351.379887
+        ],
+        "timed_elapsed_ns": [
+          342091459,
+          303948833,
+          300064545,
+          299549336,
+          347346108,
+          297670238,
+          351379887,
+          304514057,
+          288931884,
+          306838905
+        ]
+      },
+      "build12": {
+        "median_ms": 297.7826315,
+        "range_ms": [
+          285.024612,
+          340.83561
+        ],
+        "timed_elapsed_ns": [
+          285024612,
+          334227605,
+          339681063,
+          340835610,
+          302649187,
+          292916076,
+          291430161,
+          306316343,
+          292713261,
+          286473130
+        ]
+      },
+      "median_elapsed_change_percent": -2.1197
+    }
+  },
+  "llama_bench": [
+    {
+      "application_peer_policy": "default",
+      "prompt_tokens": 512,
+      "generation_tokens": 0,
+      "build9": {
+        "samples_ns": [
+          551613129,
+          550181800,
+          545674850,
+          544116467,
+          537116536
+        ],
+        "median_tokens_per_second": 938.2877,
+        "stdout_sha256": "57c003c9c10546afe2c31ee8419bd6d74286468fb05589494536b72899ca026f"
+      },
+      "build12": {
+        "samples_ns": [
+          552374845,
+          542772611,
+          539912632,
+          535127927,
+          535206914
+        ],
+        "median_tokens_per_second": 948.301576,
+        "stdout_sha256": "4d3d40c9022d57103e956034797c4c19dbf7ed8033c7134910eb31f547e0c465"
+      },
+      "median_rate_change_percent": 1.0673
+    },
+    {
+      "application_peer_policy": "default",
+      "prompt_tokens": 0,
+      "generation_tokens": 128,
+      "build9": {
+        "samples_ns": [
+          7006459010,
+          7012380095,
+          7009596306,
+          7007647856,
+          7007993999
+        ],
+        "median_tokens_per_second": 18.264856,
+        "stdout_sha256": "57c003c9c10546afe2c31ee8419bd6d74286468fb05589494536b72899ca026f"
+      },
+      "build12": {
+        "samples_ns": [
+          7000796498,
+          7004023127,
+          7006895968,
+          7004845700,
+          7001966587
+        ],
+        "median_tokens_per_second": 18.275211,
+        "stdout_sha256": "4d3d40c9022d57103e956034797c4c19dbf7ed8033c7134910eb31f547e0c465"
+      },
+      "median_rate_change_percent": 0.0567
+    },
+    {
+      "application_peer_policy": "requested",
+      "prompt_tokens": 512,
+      "generation_tokens": 0,
+      "build9": {
+        "samples_ns": [
+          550217888,
+          542430387,
+          539123678,
+          537828718,
+          538356236
+        ],
+        "median_tokens_per_second": 949.689322,
+        "stdout_sha256": "c2b7da19e203e9d5e0ae87d41f6395ff695da3c5c2b95d15490606f9770a90ab"
+      },
+      "build12": {
+        "samples_ns": [
+          557337479,
+          545125040,
+          543980856,
+          536238248,
+          536690919
+        ],
+        "median_tokens_per_second": 941.209593,
+        "stdout_sha256": "f15578a2802e0f46c3ce7425af7eca964ba6b271fecf0c8c14075c60425a0cd8"
+      },
+      "median_rate_change_percent": -0.8929
+    },
+    {
+      "application_peer_policy": "requested",
+      "prompt_tokens": 0,
+      "generation_tokens": 128,
+      "build9": {
+        "samples_ns": [
+          7010590556,
+          7005707609,
+          7006605343,
+          7007068378,
+          7004914856
+        ],
+        "median_tokens_per_second": 18.268476,
+        "stdout_sha256": "c2b7da19e203e9d5e0ae87d41f6395ff695da3c5c2b95d15490606f9770a90ab"
+      },
+      "build12": {
+        "samples_ns": [
+          7000604013,
+          7004800607,
+          7006184949,
+          7011043764,
+          7006884745
+        ],
+        "median_tokens_per_second": 18.269572,
+        "stdout_sha256": "f15578a2802e0f46c3ce7425af7eca964ba6b271fecf0c8c14075c60425a0cd8"
+      },
+      "median_rate_change_percent": 0.006
+    },
+    {
+      "application_peer_policy": "default",
+      "prompt_tokens": 4096,
+      "generation_tokens": 0,
+      "build9": {
+        "samples_ns": [
+          2681758477,
+          2655224820,
+          2689074198,
+          2690861359,
+          2714347662
+        ],
+        "median_tokens_per_second": 1523.200811,
+        "stdout_sha256": "9e43d7a15fb16e941e8c830f8351a009ea92f70dfb47406a8ee16fa2a10069d4"
+      },
+      "build12": {
+        "samples_ns": [
+          2644203741,
+          2688309130,
+          2657916643,
+          2686712899,
+          2660779922
+        ],
+        "median_tokens_per_second": 1539.398267,
+        "stdout_sha256": "fdbb636320f722729217eecf6c35bf31a8c65d5f4ea726b81f4762184b45b8a9"
+      },
+      "median_rate_change_percent": 1.0634
+    },
+    {
+      "application_peer_policy": "default",
+      "prompt_tokens": 16384,
+      "generation_tokens": 0,
+      "build9": {
+        "samples_ns": [
+          10472705622,
+          10518761271,
+          10574139001,
+          10656201562,
+          10632188819
+        ],
+        "median_tokens_per_second": 1549.440574,
+        "stdout_sha256": "0c398e14b59b77a07f405a257d29785ed2137bf3c7c10cf1b1a3a3d628d9d93b"
+      },
+      "build12": {
+        "samples_ns": [
+          10505966060,
+          10574264930,
+          10554643856,
+          10549980473,
+          10553958663
+        ],
+        "median_tokens_per_second": 1552.403276,
+        "stdout_sha256": "18901a766c0e6fa76f0af12cc6618d4e11e09261eaa852d7dcb20ec6ef450db3"
+      },
+      "median_rate_change_percent": 0.1912
+    }
+  ]
+}
