@@ -1,0 +1,125 @@
+{
+  "scope": "Historical 65,536-token layer-split prompt, two 16 GiB windows, 256 requested generated tokens. The supplemental candidate runs set the engine prompt chunk ceiling to 8,192 tokens. Frozen controls show the same uncapped command. The cap changes host buffer demand and can also change host-cache size and residency.",
+  "case": "qwen-control-65536-2-split",
+  "capped_host_handoff_each_MiB": 320,
+  "uncapped_host_handoff_each_MiB": 1280,
+  "runs": {
+    "boot8bar16g-on": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "original": {
+        "status": "ran",
+        "host_cache": {
+          "registration_seconds": 15.6,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 42,
+          "pin": "all"
+        },
+        "engine_log_sha256": "dbff736676a9a04984d4413e4ebc87216483b3c6b90de6b29c96c007b8c8bfcc",
+        "phase": {
+          "prefill_tps": 2818.473871401969,
+          "decode_tps": 58.93050344144932,
+          "output_tokens_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88"
+        }
+      }
+    },
+    "boot8bar16g-off": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "original": {
+        "status": "ran",
+        "host_cache": {
+          "registration_seconds": 14.8,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 41,
+          "pin": "all"
+        },
+        "engine_log_sha256": "a3dbf03f5ae034bdc72e2919809618116dbec32c49e829cba8ababb7e8bb5a89",
+        "phase": {
+          "prefill_tps": 2821.45886161781,
+          "decode_tps": 58.88847994111152,
+          "output_tokens_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88"
+        }
+      }
+    },
+    "boot9bar16g-on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "original": {
+        "status": "failed",
+        "host_cache": {
+          "registration_seconds": 66.4,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 98,
+          "pin": "none"
+        },
+        "engine_log_sha256": "e6747b2d35d33a3df163402110e61f63116305bdc018263009d5b6a1053e53d2",
+        "phase": {}
+      },
+      "capped": {
+        "status": "ran",
+        "engine_log_sha256": "e13b4e8291de1ffbb1d02bce6fd135b030437b471a697291af143b411b1003f1",
+        "host_cache": {
+          "registration_seconds": 13.6,
+          "resident_GiB": 49.47,
+          "pinned_GiB": 49.47,
+          "cache_ready_seconds": 43,
+          "pin": "all"
+        },
+        "source_result_sha256": "7a97edf2c91d6b00e5472968b07f235ce113feead87b08a3fec8c672de62f3c8",
+        "staged_weights_sha256": "177f9b70c63ecd7efd17fc705ad85a8c8253d59e4f04dd10a001b556d15fad33",
+        "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+        "error": null,
+        "engine_errors": [],
+        "phase": {
+          "prompt_tokens": 65536,
+          "generated_tokens": 256,
+          "prefill_tps": 1665.4003024027038,
+          "decode_tps": 57.12245626561942,
+          "output_tokens_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88"
+        },
+        "matches_original_frozen_tokens": true
+      }
+    },
+    "boot9bar16g-off": {
+      "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "original": {
+        "status": "failed",
+        "host_cache": {
+          "registration_seconds": 24.3,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 57,
+          "pin": "none"
+        },
+        "engine_log_sha256": "df482264679c38d4bca60c7094095b86253e3f1381f3d2f831a3daf8682c42ab",
+        "phase": {}
+      },
+      "capped": {
+        "status": "ran",
+        "engine_log_sha256": "90a7844a1e6596e52a3ebfb6620a1ab993ca78b8fd07ace96999715aacc192a8",
+        "host_cache": {
+          "registration_seconds": 13.1,
+          "resident_GiB": 49.47,
+          "pinned_GiB": 49.47,
+          "cache_ready_seconds": 38,
+          "pin": "all"
+        },
+        "source_result_sha256": "2a79854a30bbd6584cb588fa146d1a45fa42c1dc29df082b88068b1f9f9b548c",
+        "staged_weights_sha256": "177f9b70c63ecd7efd17fc705ad85a8c8253d59e4f04dd10a001b556d15fad33",
+        "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+        "error": null,
+        "engine_errors": [],
+        "phase": {
+          "prompt_tokens": 65536,
+          "generated_tokens": 256,
+          "prefill_tps": 1669.3199793168974,
+          "decode_tps": 57.65895628279917,
+          "output_tokens_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88"
+        },
+        "matches_original_frozen_tokens": true,
+        "logged_failed_4KiB_external_mapping_tables": 0
+      }
+    }
+  }
+}

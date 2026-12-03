@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 06:20:45 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 06:35:00 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -158,6 +158,7 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | llama-historical-chat-no-draft | ran | 228 | 290.40 | 150 | 17.82 | 9.15 |
 | PR294 16G off | llama-historical-chat-no-draft-nccl-off | ran | 228 | 293.11 | 150 | 17.90 | 9.11 |
 | PR294 16G off | iq3-16k-02 | ran | 16384 | 1,673.89 | 256 | 45.27 | — |
+| PR294 16G off | qwen-64k-split-8192 | ran | 65536 | 1,669.32 | 256 | 57.66 | — |
 
 ## llama-bench
 
@@ -991,6 +992,8 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR383 on PR294 | CPU lookup on the PR294 source | Desktop CPU | 256 | 6.85 | objects, median ns per lookup over seven runs |
 | PR383 upstream | CPU lookup on the PR294 source | Desktop CPU | 32 | 6.08 | objects, median ns per lookup over seven runs |
 | PR383 upstream | CPU lookup on the PR294 source | Desktop CPU | 256 | 6.57 | objects, median ns per lookup over seven runs |
+| boot9bar16g-off | Native CUDA process | 0000:02:00.0 | 64 | 307.11 | verified words, median ms from process start through context destruction over ten runs |
+| boot9bar16g-off | Native CUDA process | 0000:03:00.0 | 64 | 304.23 | verified words, median ms from process start through context destruction over ten runs |
 | Build 8 | 64 KiB R620 plaintext message and two empty entries | CPU fixture | 2 | 0 | Maximum-size element refused with BadLength. Both present empty entries were omitted. |
 | Updated PR186 | 64 KiB R620 plaintext message and two empty entries | CPU fixture | 2 | 2 | cases passed |
 | Updated PR186 | Firmware header comparison | 620.73.04 | 106 | 0 | differences across seven vendor headers |

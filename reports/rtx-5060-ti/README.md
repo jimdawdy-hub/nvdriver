@@ -1,6 +1,6 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 06:20:45 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Evidence archive](github-evidence.zip)
+Results through 2026-12-03 06:35:00 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Evidence archive](github-evidence.zip)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
 
@@ -48,6 +48,8 @@ On #294, sharing changed the 27B llama-bench long-prompt medians by less than 0.
 In the first #294 peer-off 16K tests, the two layer-split attempts had the same host-cache placement and 256-token output as their peer-on counterparts. They averaged 1,458 input tokens/s off and 1,452 on. Generation averaged 50.96 tokens/s off and 52.15 on. [Four matched attempts and their cache state](compat/gb206-boot9bar16g-off-first-qwen.json)
 
 A 64K layer-split repeat succeeded at 2,616.37 input and 46.27 generated tokens/s after the same command failed to obtain its handoff buffers. Both processes pinned zero of 60.41 GiB of model cache and logged one failed driver mapping-table allocation. All 256 tokens of the successful repeat matched build 8. [Matched 64K repeat](compat/gb206-boot9bar16g-off-64k-repeat.json)
+
+Both #294 settings completed the 65,536-token Qwen layer-split replay with the prompt chunk capped at 8,192. Sharing off processed the prompt at 1,669.32 tokens/s and generated at 57.66 tokens/s. Sharing on measured 1,665.40 and 57.12. All 256 output tokens matched frozen build 8. Both capped processes pinned their entire 49.47 GiB host cache. The original uncapped commands failed in both settings. [Original and capped runs with cache placement](compat/gb206-boot9bar16g-qwen-split-cap-sharing.json)
 
 **PR #294 fixed the fragmented allocation in its hardware test.** Each 5060 Ti started with 15,328 MiB free. The probe created gaps of 3,218 MiB, then requested a single 5,630 MiB allocation. Build 8 returned CUDA 801 on both cards. With #294, both cards passed the copy checks at selected offsets, matrix multiplication under both CUDA allocation APIs, neighboring-allocation integrity and memory reclamation. Each card passed all ten checks. [Frozen build on both cards](compat/gb206-boot8bar16g-on-pr294-scatter.json) · [PR #294 on both cards](compat/gb206-boot9bar16g-on-pr294-scatter.json)
 
