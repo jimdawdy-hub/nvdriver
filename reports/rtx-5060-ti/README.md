@@ -1,10 +1,12 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 01:20:40 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
+Results through 2026-12-03 01:23:50 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
 
 The frozen driver that produced the on/off results is published at commit `a7d6b73b`. The separate #294 build also passed four physical calculations and 256 KiB peer reads, writes and copies in both directions. It also passed 1 GiB transfers at 5.21 GB/s read and 5.23 GB/s write in both directions. [Transfer measurements](compat/gb206-boot9bar16g-on-physical.json) [Frozen driver source](https://github.com/jimdawdy-hub/nvdriver/tree/a7d6b73bef722254cfbb895e8247f586dece4552) · [#294 source](https://github.com/jimdawdy-hub/nvdriver/tree/20a68b03c04c1e235f597cb8e17551df052940b1)
+
+For code review, the source index identifies all 22 driver branches and 26 comparison tags by commit. The #360 changes for 615/620 clients and the later #186 startup-message changes each have a separate comparison against the frozen driver. [Source index](compat/gb206-boot9-source-archive.json) · [#294 allocator changes](https://github.com/jimdawdy-hub/nvdriver/compare/a7d6b73bef722254cfbb895e8247f586dece4552...20a68b03c04c1e235f597cb8e17551df052940b1) · [#360 client changes](https://github.com/jimdawdy-hub/nvdriver/compare/a7d6b73bef722254cfbb895e8247f586dece4552...61f2fbaff2dc17498c21d8fd4e75ccbbdd25eb88) · [#186 startup changes](https://github.com/jimdawdy-hub/nvdriver/compare/a7d6b73bef722254cfbb895e8247f586dece4552...c2b08698f347873b4bd0c911445120d0402afd5b)
 
 The cards are `10de:2d04` devices passed through to a Proxmox Q35 guest. NVIDIA reports a shared host bridge (`PHB`). The guest ran Linux `7.3.0-11-generic`, NVIDIA 615.71.09 userspace and signed GSP/FSP firmware 620.73.04. The patch takes PR commit `772fcf0a` to the tested build `a7d6b73b`. The two window sizes used the same module and the same peer-on parameters, `force_p2p=0x11` and `dyn_bar1_p2p=1`.
 
