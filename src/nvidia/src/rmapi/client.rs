@@ -273,10 +273,13 @@ impl VersionStore {
         self.strict_check.load(Ordering::Acquire)
     }
 
-    /// Copies `negotiated` (if present and non-empty when not in strict mode) or falls
-    /// back to [`Self::copy_version`]. Returns the byte length excluding NUL.
-    pub fn copy_effective(&self, out: &mut [u8; 64], negotiated: Option<&[u8]>) -> usize {
-        if !self.is_strict_check() {
+    fn copy_effective_with_strict(
+        &self,
+        out: &mut [u8; 64],
+        negotiated: Option<&[u8]>,
+        strict: bool,
+    ) -> usize {
+        if !strict {
             if let Some(neg) = negotiated {
                 let len = neg
                     .iter()
@@ -295,6 +298,30 @@ impl VersionStore {
             }
         }
         self.copy_version(out)
+    }
+
+    /// Copies `negotiated` (if present and non-empty when not in strict mode) or falls
+    /// back to [`Self::copy_version`]. Returns the byte length excluding NUL.
+    pub fn copy_effective(&self, out: &mut [u8; 64], negotiated: Option<&[u8]>) -> usize {
+        self.copy_effective_with_strict(out, negotiated, self.is_strict_check())
+    }
+
+    fn rewrite_mismatch_reply(version_string: &mut [u8; 64], active_ver: &[u8]) {
+        version_string[63] = 0;
+        for byte in version_string.iter_mut() {
+            if *byte == 0 {
+                break;
+            }
+            if *byte < 0x20 || *byte == 0x7f {
+                *byte = b'?';
+            }
+        }
+        let mut i = 0usize;
+        while i < active_ver.len() {
+            version_string[i] = core::hint::black_box(active_ver[i]);
+            i += 1;
+        }
+        version_string[active_ver.len()] = 0;
     }
 
     /// Executes `NV_ESC_CHECK_VERSION_STR` (`0xd2`) against `bytes`.
@@ -316,8 +343,9 @@ impl VersionStore {
         let exact = request.cmd == 0;
         let relaxed = request.cmd == u32::from(b'1');
         let query = request.cmd == u32::from(b'2');
+        let strict = self.is_strict_check();
         let mut ver_buf = [0u8; 64];
-        let ver_len = self.copy_effective(&mut ver_buf, per_file_negotiated);
+        let ver_len = self.copy_effective_with_strict(&mut ver_buf, per_file_negotiated, strict);
         let active_ver = &ver_buf[..ver_len];
 
         if query {
@@ -333,7 +361,7 @@ impl VersionStore {
             return 0;
         }
 
-        if !self.is_strict_check() && (exact || relaxed) {
+        if !strict && (exact || relaxed) {
             if let Some(in_len) = parse_cstr_version(&request.version_string) {
                 let mut neg = [0u8; 64];
                 let mut i = 0usize;
@@ -375,21 +403,7 @@ impl VersionStore {
                 }
                 return 0;
             }
-            request.version_string[63] = 0;
-            for byte in &mut request.version_string {
-                if *byte == 0 {
-                    break;
-                }
-                if *byte < 0x20 || *byte == 0x7f {
-                    *byte = b'?';
-                }
-            }
-            let mut i = 0usize;
-            while i < ver_len {
-                request.version_string[i] = core::hint::black_box(active_ver[i]);
-                i += 1;
-            }
-            request.version_string[ver_len] = 0;
+            Self::rewrite_mismatch_reply(&mut request.version_string, active_ver);
             if nv_rs_abi::Wire::encode(&request, bytes).is_err() {
                 return -22;
             }
@@ -413,21 +427,7 @@ impl VersionStore {
             }
         }
         if !matched {
-            request.version_string[63] = 0;
-            for byte in &mut request.version_string {
-                if *byte == 0 {
-                    break;
-                }
-                if *byte < 0x20 || *byte == 0x7f {
-                    *byte = b'?';
-                }
-            }
-            let mut i = 0usize;
-            while i < ver_len {
-                request.version_string[i] = core::hint::black_box(active_ver[i]);
-                i += 1;
-            }
-            request.version_string[ver_len] = 0;
+            Self::rewrite_mismatch_reply(&mut request.version_string, active_ver);
         }
         if nv_rs_abi::Wire::encode(&request, bytes).is_err() {
             return -22;
