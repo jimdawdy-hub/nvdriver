@@ -57,3 +57,6 @@ mod oracle_tests;
 mod replay_tests;
 #[cfg(test)]
 mod server_tests;
+
+#[cfg(test)]
+mod vm104_fragmented_vram;
