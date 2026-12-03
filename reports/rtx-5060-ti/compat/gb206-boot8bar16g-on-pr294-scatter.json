@@ -1,0 +1,31 @@
+{
+  "configuration": "boot8bar16g-on",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "upstream_probe_sha256": "e3c155a759e74d4db7ee89fece9ea87e413841efa9bcfdc8a5cfcb990405be56",
+  "devices": {
+    "0000:02:00.0": {
+      "status": "failed",
+      "exit": 1,
+      "free_MiB": 15328,
+      "total_MiB": 15524,
+      "block_MiB": 3218,
+      "requested_MiB": 5630,
+      "completed_checks": [],
+      "failed_call": "cuMemAlloc scatter",
+      "cuda_status": 801,
+      "raw_log_sha256": "e9b9a127031ff53908739ec862d21fba77eb95b39f913d0a5d9e83f9492c1f36"
+    },
+    "0000:03:00.0": {
+      "status": "failed",
+      "exit": 1,
+      "free_MiB": 15328,
+      "total_MiB": 15524,
+      "block_MiB": 3218,
+      "requested_MiB": 5630,
+      "completed_checks": [],
+      "failed_call": "cuMemAlloc scatter",
+      "cuda_status": 801,
+      "raw_log_sha256": "f0313959e8df244802033163de59ff57685117f6f49dfd2b3897ffa2258d9978"
+    }
+  }
+}

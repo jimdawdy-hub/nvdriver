@@ -1,6 +1,6 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 02:29:55 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
+Results through 2026-12-03 02:37:06 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
 
@@ -28,15 +28,19 @@ The original instrumented run on build 7 identified a 2 MiB allocation at frameb
 | Build 8, 16 GiB | On | 24/24 | 7/7 |
 | Build 9 with #294, 16 GiB | On | 13/24 | 7/7 |
 
+**PR #294 fixed the fragmented allocation in its hardware test.** Each 5060 Ti started with 15,328 MiB free. The probe created gaps of 3,218 MiB, then requested a single 5,630 MiB allocation. Build 8 returned CUDA 801 on both cards. With #294, both cards passed the copy checks at selected offsets, matrix multiplication under both CUDA allocation APIs, neighboring-allocation integrity and memory reclamation. Each card passed all ten checks. [Frozen build on both cards](compat/gb206-boot8bar16g-on-pr294-scatter.json) · [PR #294 on both cards](compat/gb206-boot9bar16g-on-pr294-scatter.json)
+
 In DeepSeek’s separate prefill tests, build 9 processed 15,435 tokens at 301.42 tokens/s and 61,665 at 384.12. Frozen build 8 processed the same inputs at 329.14 and 390.85. Each prefill setting had one timed run per driver. [DeepSeek results](compat/gb206-boot9bar16g-on-deepseek.json) · [61 matched model phases](compat/gb206-boot9-pr294-model-comparison.tsv)
 
-All 13 completed Qwen runs on #294 matched the frozen driver’s 256 tokens. Eleven attempts pinned the full model cache in system RAM, and all eleven succeeded. Of the thirteen attempts that pinned zero bytes, two succeeded. All thirteen logged driver mapping-table allocation failures. In the four original 64K cases, the layer-split error traced to a 1,280 MiB pinned system buffer and the peer-mode error traced to an approximately 88 MiB GPU allocation. The dedicated fragmentation probe and the remaining candidate and stock comparisons follow the model suite. [24 matched cases](compat/gb206-boot9bar16g-on-qwen-comparison.json) · [64K allocation paths](compat/gb206-boot9bar16g-on-64k-qwen.json)
+All 13 completed Qwen runs on #294 matched the frozen driver’s 256 tokens. Eleven attempts pinned the full model cache in system RAM, and all eleven succeeded. Of the thirteen attempts that pinned zero bytes, two succeeded. All thirteen logged driver mapping-table allocation failures. In the four original 64K cases, the layer-split error traced to a 1,280 MiB pinned system buffer and the peer-mode error traced to an approximately 88 MiB GPU allocation. The matched peer-off and stock runs follow this trial. [24 matched cases](compat/gb206-boot9bar16g-on-qwen-comparison.json) · [64K allocation paths](compat/gb206-boot9bar16g-on-64k-qwen.json)
 
 The #294 candidate completed both 16K and both 64K DeepSeek prompts. Each produced 256 tokens. Generation measured 11.65 and 11.42 tokens/s at 16K, and 12.14 and 12.12 at 64K. All four still served 0% of expert lookups from the local GPU cache. The 4.81 GiB cache allocation reported out of memory on #294, compared with operation not supported on build 8. The generated text differed in every matched pair. [Four matched DeepSeek prompts](compat/gb206-boot9bar16g-on-deepseek-fixed-comparison.json)
 
 The short native DeepSeek conversation showed a partial recovery on #294. The local GPU cache served 47,660 of 119,542 eligible lookups (39.9%). The engine failed to reopen its 4.81 GiB cache before the structured workload, and both remaining workloads recorded zero local hits. Across all three it served 3.1% of 1,530,340 routed lookups locally, compared with 0% on frozen build 8 and 32.4% on small-window stock. The 6,461-token structured workload ran at 39.76 tokens/s versus 39.01 on build 8. Each driver ran this three-part benchmark once. [DeepSeek native cache counters by fixture](compat/gb206-benchmark-tables.md) · [Frozen and stock routing](compat/gb206-boot8bar16g-deepseek-cache-routing.json)
 
 Linux had also raised its usual free-memory threshold during 19 of the 24 driver mapping-table warnings. In 18 cases the available low-address RAM lay between the ordinary minimum and the raised minimum. A separate replay on frozen build 8 showed the same behavior. This narrows the memory conditions under which the failures occurred. [Kernel counters at each warning](compat/gb206-boot9bar16g-qwen-dma32-watermarks.json)
+
+With direct access enabled on #294, the 27B llama-bench loaded all 66 layers on the two GPUs. Its median prompt-processing rate was 1,520.50 tokens/s at 4,096 prompt tokens and 1,554.01 at 16,384, with five prompt-only samples at each length. The matched peer-off and stock long-prompt measurements are scheduled separately. [llama-bench results and samples](compat/gb206-benchmark-tables.md)
 
 With #294, the 27B llama-bench median was 18.25 generated tokens/s versus 18.23 on frozen build 8. Each measured five samples. The 512-token prompt medians were 952.06 and 941.38 tokens/s, with overlapping ranges. Both draft-disabled chat commands matched the frozen driver’s 150-token reply. [llama-bench and chat comparison](compat/gb206-boot9bar16g-on-llama.json)
 

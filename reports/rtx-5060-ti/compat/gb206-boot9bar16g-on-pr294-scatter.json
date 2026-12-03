@@ -1,0 +1,53 @@
+{
+  "configuration": "boot9bar16g-on",
+  "module_sha256": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+  "upstream_probe_sha256": "e3c155a759e74d4db7ee89fece9ea87e413841efa9bcfdc8a5cfcb990405be56",
+  "devices": {
+    "0000:02:00.0": {
+      "status": "passed",
+      "exit": 0,
+      "free_MiB": 15328,
+      "total_MiB": 15524,
+      "block_MiB": 3218,
+      "requested_MiB": 5630,
+      "completed_checks": [
+        "SCATTER_ALLOC_OK",
+        "SCATTER_MEMCPY_OK",
+        "SCATTER_CUBLAS_SGEMM_OK",
+        "BLOCKERS_INTACT_OK",
+        "VMM_SCATTER_ALLOC_OK",
+        "VMM_SCATTER_CUBLAS_SGEMM_OK",
+        "VMM_BLOCKERS_INTACT_OK",
+        "RECLAIM_WITHIN_TOLERANCE_OK",
+        "RECLAIM_OK",
+        "VRAM_SCATTER_PROBE_PASS"
+      ],
+      "failed_call": null,
+      "cuda_status": null,
+      "raw_log_sha256": "bb54386e99e12c7f9fee1f4105dbe9bd28abbfd3947c633a0eaf58fe6804f6ae"
+    },
+    "0000:03:00.0": {
+      "status": "passed",
+      "exit": 0,
+      "free_MiB": 15328,
+      "total_MiB": 15524,
+      "block_MiB": 3218,
+      "requested_MiB": 5630,
+      "completed_checks": [
+        "SCATTER_ALLOC_OK",
+        "SCATTER_MEMCPY_OK",
+        "SCATTER_CUBLAS_SGEMM_OK",
+        "BLOCKERS_INTACT_OK",
+        "VMM_SCATTER_ALLOC_OK",
+        "VMM_SCATTER_CUBLAS_SGEMM_OK",
+        "VMM_BLOCKERS_INTACT_OK",
+        "RECLAIM_WITHIN_TOLERANCE_OK",
+        "RECLAIM_OK",
+        "VRAM_SCATTER_PROBE_PASS"
+      ],
+      "failed_call": null,
+      "cuda_status": null,
+      "raw_log_sha256": "02da8416501ce9901e16f6e8825477f971d51b591fc9492318eec1a4a8b9637c"
+    }
+  }
+}
