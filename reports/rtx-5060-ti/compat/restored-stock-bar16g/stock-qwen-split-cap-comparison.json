@@ -1,0 +1,47 @@
+{
+  "driver": "stock-615.71.09-bar16g",
+  "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+  "weight_sha256": "177f9b70c63ecd7efd17fc705ad85a8c8253d59e4f04dd10a001b556d15fad33",
+  "capped_result_sha256": "d6645988eefe91b27bc26c0ee725914f1ade38053182c37b862bb3c9d4aba9e8",
+  "scope": "The stock driver, fixed 65,536-token prompt and verified weights matched. The supplemental run specified --prefill auto:8192. GPU expert counts and RAM cache sizes are observed separately for each run.",
+  "runs": {
+    "original": {
+      "outcome": "ran",
+      "cache": {
+        "registration_seconds": 5.7,
+        "resident_GiB": 59.72,
+        "pinned_GiB": 59.72,
+        "cache_ready_seconds": 38,
+        "pin": "all"
+      },
+      "generated_tokens": 256,
+      "prefill_tps": 2866.340097970609,
+      "decode_tps": 57.030832293708784,
+      "output_tokens_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+      "gpu_experts": [
+        3902,
+        4144
+      ]
+    },
+    "capped8192": {
+      "outcome": "ran",
+      "cache": {
+        "registration_seconds": 5.1,
+        "resident_GiB": 48.77,
+        "pinned_GiB": 48.77,
+        "cache_ready_seconds": 30,
+        "pin": "all"
+      },
+      "generated_tokens": 256,
+      "prefill_tps": 1704.1991283454165,
+      "decode_tps": 54.57956677468873,
+      "output_tokens_sha256": "10c780e401c35538abe65cd04a4da86960a862a02e7f9ac924ed66a7f96b85eb",
+      "gpu_experts": [
+        3902,
+        4144
+      ]
+    }
+  },
+  "matching_initial_tokens": 91,
+  "same_256_tokens": false
+}

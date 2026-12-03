@@ -1,0 +1,20 @@
+{
+  "configuration": "Stock 615.71.09, 16 GiB windows",
+  "scope": "Retained kernel journal for the guest boot at collection time, including driver initialization and other guest activity.",
+  "first_kernel_record_utc": "2026-12-03T12:52:19.696159+00:00",
+  "last_kernel_record_utc": "2026-12-03T15:56:57.772448+00:00",
+  "records_examined": 1912,
+  "case_insensitive_patterns": {
+    "nvrm_xid": "\\bNVRM:\\s*Xid\\b",
+    "gpu_fell_off_bus": "GPU has fallen off the bus",
+    "kernel_oops_or_panic": "\\bOops:|\\bKernel panic|general protection fault|kernel BUG at",
+    "kernel_lockup_or_hung_task": "(?:soft|hard) lockup|\\btask .{1,80} blocked for more than"
+  },
+  "matches": {
+    "nvrm_xid": 0,
+    "gpu_fell_off_bus": 0,
+    "kernel_oops_or_panic": 0,
+    "kernel_lockup_or_hung_task": 0
+  },
+  "reported_numeric_xid_codes": {}
+}

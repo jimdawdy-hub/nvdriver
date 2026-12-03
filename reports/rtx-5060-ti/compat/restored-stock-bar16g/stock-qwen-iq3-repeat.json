@@ -1,0 +1,182 @@
+{
+  "driver": "stock-615.71.09-bar16g",
+  "cases": {
+    "qwen-iq3-iq3-16384-1": {
+      "outcome": "ran",
+      "canonical_decode_tps": 95.31610693275746,
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "finish": "length",
+      "prompt_reused": 0,
+      "prefill_ms": 9617.5,
+      "decode_ms": 2567.0,
+      "prefill_tps": 1703.5612165323628,
+      "decode_tps": 99.72730814179977,
+      "draft_accepted": 162,
+      "draft_offered": 221,
+      "decode_file_reads": 0,
+      "decode_windows": 94,
+      "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+      "gpu_experts": [
+        4883,
+        7743
+      ],
+      "cache": {
+        "registration_seconds": 4.2,
+        "resident_GiB": 42.98,
+        "pinned_GiB": 42.98,
+        "cache_ready_seconds": 31,
+        "pin": "all"
+      },
+      "same_output_as_canonical": true,
+      "observed_decode_interval": {
+        "sample_lead_us": 96192,
+        "sample_tail_us": 97968,
+        "sample_span_us": 2761160,
+        "cgroup_delta_us": {
+          "cpu_usage": 122478763,
+          "cpu_throttled": 0,
+          "cpu_some": 107895,
+          "cpu_full": 8984,
+          "io_some": 9800,
+          "io_full": 2313
+        }
+      }
+    },
+    "qwen-iq3-iq3-16384-2": {
+      "outcome": "ran",
+      "canonical_decode_tps": 101.91488514670169,
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "finish": "length",
+      "prompt_reused": 0,
+      "prefill_ms": 9696.4,
+      "decode_ms": 2597.2,
+      "prefill_tps": 1689.6992698321028,
+      "decode_tps": 98.56768827968583,
+      "draft_accepted": 162,
+      "draft_offered": 221,
+      "decode_file_reads": 0,
+      "decode_windows": 94,
+      "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+      "gpu_experts": [
+        4883,
+        7743
+      ],
+      "cache": {
+        "registration_seconds": 4.2,
+        "resident_GiB": 42.98,
+        "pinned_GiB": 42.98,
+        "cache_ready_seconds": 31,
+        "pin": "all"
+      },
+      "same_output_as_canonical": true,
+      "observed_decode_interval": {
+        "sample_lead_us": 225965,
+        "sample_tail_us": 192017,
+        "sample_span_us": 3015182,
+        "cgroup_delta_us": {
+          "cpu_usage": 122978060,
+          "cpu_throttled": 0,
+          "cpu_some": 123450,
+          "cpu_full": 16881,
+          "io_some": 12958,
+          "io_full": 1364
+        }
+      }
+    },
+    "qwen-iq3-iq3-65536-1": {
+      "outcome": "ran",
+      "canonical_decode_tps": 96.39643031968973,
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "finish": "length",
+      "prompt_reused": 0,
+      "prefill_ms": 24775.3,
+      "decode_ms": 2660.0,
+      "prefill_tps": 2645.2151941651564,
+      "decode_tps": 96.2406015037594,
+      "draft_accepted": 154,
+      "draft_offered": 219,
+      "decode_file_reads": 0,
+      "decode_windows": 102,
+      "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+      "gpu_experts": [
+        4730,
+        7737
+      ],
+      "cache": {
+        "registration_seconds": 4.2,
+        "resident_GiB": 46.71,
+        "pinned_GiB": 46.71,
+        "cache_ready_seconds": 34,
+        "pin": "all"
+      },
+      "same_output_as_canonical": true,
+      "observed_decode_interval": {
+        "sample_lead_us": 246659,
+        "sample_tail_us": 106261,
+        "sample_span_us": 3012920,
+        "cgroup_delta_us": {
+          "cpu_usage": 129801241,
+          "cpu_throttled": 0,
+          "cpu_some": 39853,
+          "cpu_full": 8444,
+          "io_some": 7162,
+          "io_full": 2799
+        }
+      }
+    },
+    "qwen-iq3-iq3-65536-2": {
+      "outcome": "ran",
+      "canonical_decode_tps": 75.03590585338688,
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "finish": "length",
+      "prompt_reused": 0,
+      "prefill_ms": 24806.9,
+      "decode_ms": 2678.2,
+      "prefill_tps": 2641.8456155343874,
+      "decode_tps": 95.58658800687029,
+      "draft_accepted": 154,
+      "draft_offered": 219,
+      "decode_file_reads": 0,
+      "decode_windows": 102,
+      "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+      "gpu_experts": [
+        4730,
+        7737
+      ],
+      "cache": {
+        "registration_seconds": 4.6,
+        "resident_GiB": 46.71,
+        "pinned_GiB": 46.71,
+        "cache_ready_seconds": 34,
+        "pin": "all"
+      },
+      "same_output_as_canonical": true,
+      "observed_decode_interval": {
+        "sample_lead_us": 175191,
+        "sample_tail_us": 156681,
+        "sample_span_us": 3010072,
+        "cgroup_delta_us": {
+          "cpu_usage": 130138845,
+          "cpu_throttled": 0,
+          "cpu_some": 61070,
+          "cpu_full": 6712,
+          "io_some": 7642,
+          "io_full": 2269
+        }
+      }
+    }
+  },
+  "sampler_period_seconds": 0.25,
+  "samples": 2381,
+  "samples_sha256": "c0e200859d2d86e4968074f580b2ef14470e8674ea3c1154f0d03884d1f69c6c",
+  "worker_exit": 0,
+  "scope": "Separate repetitions of the same IQ3 workload after the scheduled suites. CPU and I/O pressure are cumulative for the benchmark cgroup. The bracket uses the final protocol write and the measured decode duration. Lead and tail are included in each counter delta."
+}

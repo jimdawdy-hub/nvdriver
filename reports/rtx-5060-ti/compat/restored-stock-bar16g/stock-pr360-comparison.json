@@ -1,0 +1,92 @@
+{
+  "scope": "Same individual pinned NVML and CUDA clients, card addresses, native probe, two seeds per GPU and known 64-word answers. Stock used each client separately. The original two nvdriver receipts also contain overlapping NVML process orders.",
+  "libraries": {
+    "615.71.09": {
+      "cuda_sha256": "85a8cc8cf00419ceb295ec62c481d05b4cdbdab10f25c5375d6d24bdbe00b4d9",
+      "nvml_sha256": "283793c0c30dc32f87c0e9fc9b5326fe764bad156e61afa3e997684c47b29a95",
+      "smi_sha256": "23448637d24ac559d1eafff075cde5ec97c1e6779c55d5d3fbdfb431d5bf3657"
+    },
+    "620.73.04": {
+      "cuda_sha256": "33d4cbb6bc86ccc76c1e60af3b83c316ea49d7cb311efa79efc8ade96114cd8e",
+      "nvml_sha256": "1a23a2e34c2a06403e52c0afad43453322f4bf6c3e7bb12565e2ce4391956585",
+      "smi_sha256": "616dd34c46398fdd01b73eea69bef30d1388698d494a6e2bc187857f38a938ea"
+    }
+  },
+  "configurations": {
+    "stock_615": {
+      "source_sha256": "63205aa72a0686be4ea70f98ba5958f92794390a527ab60fa8109da408c69ab4",
+      "clients": {
+        "615.71.09": {
+          "nvml_exit": 0,
+          "nvml_output": "00000000:02:00.0, 615.71.09\n00000000:03:00.0, 615.71.09",
+          "native_passes": 4,
+          "native_attempts": 4,
+          "observed_CUDA_API_versions": [
+            13040
+          ],
+          "initialization_errors": []
+        },
+        "620.73.04": {
+          "nvml_exit": 18,
+          "nvml_output": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 620.73",
+          "native_passes": 4,
+          "native_attempts": 4,
+          "observed_CUDA_API_versions": [
+            13050
+          ],
+          "initialization_errors": []
+        }
+      }
+    },
+    "build8_off": {
+      "source_sha256": "c702cab2a2edaa82528b9a29b2948fedb21a1b2d00e617b9e26c6da24ae8bea7",
+      "clients": {
+        "615.71.09": {
+          "nvml_exit": 0,
+          "nvml_output": "[N/A], 615.71.09\n[N/A], 615.71.09",
+          "native_passes": 4,
+          "native_attempts": 4,
+          "observed_CUDA_API_versions": [
+            13040
+          ],
+          "initialization_errors": []
+        },
+        "620.73.04": {
+          "nvml_exit": 18,
+          "nvml_output": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 620.73",
+          "native_passes": 0,
+          "native_attempts": 4,
+          "observed_CUDA_API_versions": [],
+          "initialization_errors": [
+            "cuInit: CUDA status 803"
+          ]
+        }
+      }
+    },
+    "pr360_off": {
+      "source_sha256": "2b828b26afa7efb4ec6ec01325d32d12829acaba1663fe121fe9b341eddf1323",
+      "clients": {
+        "615.71.09": {
+          "nvml_exit": 0,
+          "nvml_output": "[N/A], 615.71.09\n[N/A], 615.71.09",
+          "native_passes": 4,
+          "native_attempts": 4,
+          "observed_CUDA_API_versions": [
+            13040
+          ],
+          "initialization_errors": []
+        },
+        "620.73.04": {
+          "nvml_exit": 0,
+          "nvml_output": "[N/A], 620.73.04\n[N/A], 620.73.04",
+          "native_passes": 0,
+          "native_attempts": 4,
+          "observed_CUDA_API_versions": [],
+          "initialization_errors": [
+            "cuInit: CUDA status 803"
+          ]
+        }
+      }
+    }
+  }
+}

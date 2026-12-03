@@ -1,0 +1,119 @@
+{
+  "build": "stock-615.71.09-bar16g",
+  "kernel": "7.3.0-11-generic",
+  "cards": [
+    "0000:02:00.0",
+    "0000:03:00.0"
+  ],
+  "scope": "Each of the same pinned NVML and CUDA client releases ran separately against the stock 615.71.09 kernel. Four verified-word calculations were attempted per release. Each client used its own loader environment.",
+  "clients": {
+    "615.71.09": {
+      "nvml_sha256": "283793c0c30dc32f87c0e9fc9b5326fe764bad156e61afa3e997684c47b29a95",
+      "cuda_sha256": "85a8cc8cf00419ceb295ec62c481d05b4cdbdab10f25c5375d6d24bdbe00b4d9",
+      "smi_sha256": "23448637d24ac559d1eafff075cde5ec97c1e6779c55d5d3fbdfb431d5bf3657",
+      "nvml": {
+        "exit": 0,
+        "output": "00000000:02:00.0, 615.71.09\n00000000:03:00.0, 615.71.09"
+      },
+      "native": [
+        {
+          "card": "0000:02:00.0",
+          "seed": 305419896,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "card": "0000:02:00.0",
+          "seed": 2718281828,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "card": "0000:03:00.0",
+          "seed": 305419896,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "card": "0000:03:00.0",
+          "seed": 2718281828,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "verified_words": 64,
+          "context_destroyed": true
+        }
+      ]
+    },
+    "620.73.04": {
+      "nvml_sha256": "1a23a2e34c2a06403e52c0afad43453322f4bf6c3e7bb12565e2ce4391956585",
+      "cuda_sha256": "33d4cbb6bc86ccc76c1e60af3b83c316ea49d7cb311efa79efc8ade96114cd8e",
+      "smi_sha256": "616dd34c46398fdd01b73eea69bef30d1388698d494a6e2bc187857f38a938ea",
+      "nvml": {
+        "exit": 18,
+        "output": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 620.73"
+      },
+      "native": [
+        {
+          "card": "0000:02:00.0",
+          "seed": 305419896,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13050,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "card": "0000:02:00.0",
+          "seed": 2718281828,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13050,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "card": "0000:03:00.0",
+          "seed": 305419896,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13050,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "card": "0000:03:00.0",
+          "seed": 2718281828,
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13050,
+          "verified_words": 64,
+          "context_destroyed": true
+        }
+      ]
+    }
+  },
+  "completed": true,
+  "started_utc": "2026-12-03T15:56:55.458052+00:00",
+  "finished_utc": "2026-12-03T15:56:59.773888+00:00",
+  "journal_kernel_records": 1,
+  "kernel_api_mismatch_messages": 1,
+  "kernel_mentions_620_and_615_mismatch": true
+}

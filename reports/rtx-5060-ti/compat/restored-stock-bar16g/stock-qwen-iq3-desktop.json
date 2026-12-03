@@ -48,6 +48,44 @@
           250.85
         ]
       }
+    },
+    "diagnostic": {
+      "qwen-iq3-iq3-16384-1": {
+        "outcome": "ran",
+        "decode_tps": 99.72730814179977,
+        "decode_ms": 2567.0,
+        "desktop_events": 0,
+        "process_counts": {},
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": []
+      },
+      "qwen-iq3-iq3-16384-2": {
+        "outcome": "ran",
+        "decode_tps": 98.56768827968583,
+        "decode_ms": 2597.2,
+        "desktop_events": 0,
+        "process_counts": {},
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": []
+      },
+      "qwen-iq3-iq3-65536-1": {
+        "outcome": "ran",
+        "decode_tps": 96.2406015037594,
+        "decode_ms": 2660.0,
+        "desktop_events": 0,
+        "process_counts": {},
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": []
+      },
+      "qwen-iq3-iq3-65536-2": {
+        "outcome": "ran",
+        "decode_tps": 95.58658800687029,
+        "decode_ms": 2678.2,
+        "desktop_events": 0,
+        "process_counts": {},
+        "successful_login_ms_after_decode_start": [],
+        "reconnect_ms_after_decode_start": []
+      }
     }
   }
 }

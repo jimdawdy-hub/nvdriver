@@ -1,8 +1,25 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-We filed the upstream bring-up report while the final stock controls were running. The tables here include subsequent results as they become available. [QuixiAI/nvdriver #430](https://github.com/QuixiAI/nvdriver/issues/430)
+The physical campaign finished on December 3, 2026. We filed the upstream bring-up report while the final stock controls were running. This report includes those controls and the additional IQ3 repetitions. [QuixiAI/nvdriver #430](https://github.com/QuixiAI/nvdriver/issues/430)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
+
+## Historical model completion
+
+| Driver and BAR1 per card | Direct GPU access | Qwen cases passed | DeepSeek cases passed |
+| --- | --- | ---: | ---: |
+| Stock 615.71.09, 256 MiB | Off | 24/24 | 7/7 |
+| Stock 615.71.09, 16 GiB | Off | 24/24 | 7/7 |
+| Build 8, 256 MiB | Off | 17/24 | 6/7 |
+| Build 8, 256 MiB | On | 0/24 | 0/7 |
+| Build 8, 16 GiB | Off | 23/24 | 3/7 |
+| Build 8, 16 GiB | On | 24/24 | 7/7 |
+| Build 9 with #294, 16 GiB | On | 13/24 | 7/7 |
+| Build 9 with #294, 16 GiB | Off | 13/24 | 2/7 |
+
+Both GPUs take part with direct access on or off. “On” lets one GPU read or write the other card’s memory over PCIe. With it off, the application can still move data through system RAM. The setting describes what the driver allows. The model or NCCL chooses which route to use. A completed case ran the original workload to the recorded stopping condition. The fixed-prompt cases also retain output token hashes. [All benchmark tables](compat/gb206-benchmark-tables.md)
+
+The final stock checks also covered both one-card and two-card runs, seven bandwidth sizes, three NCCL routing policies, VRAM fragmentation, the 615/620 clients and four additional stock IQ3 repetitions. [Final verification and source receipts](compat/restored-stock-bar16g/stock-closeout.json)
 
 The frozen driver that produced the on/off results is published at commit `a7d6b73b`. The separate #294 build also passed four physical calculations and 256 KiB peer reads, writes and copies in both directions. It also passed 1 GiB transfers at 5.21 GB/s read and 5.23 GB/s write in both directions. [Transfer measurements](compat/gb206-boot9bar16g-on-physical.json) [Frozen driver source](https://github.com/jimdawdy-hub/nvdriver/tree/a7d6b73bef722254cfbb895e8247f586dece4552) · [#294 source](https://github.com/jimdawdy-hub/nvdriver/tree/20a68b03c04c1e235f597cb8e17551df052940b1)
 
@@ -38,20 +55,11 @@ On the two 5060 Tis, adding #383 to #294 changed Qwen 27B generation from 18.265
 
 PR #400 applied cleanly to the measured #294 source and passed 1,072 software tests. A mixed resource-control cache lookup fell from 36.20 to 21.58 ns over nine paired CPU runs. A lookup for a missing entry rose from 29.22 to 30.01 ns. All twelve reviewed PRs through #408 retained the same function that requests a 4 KiB GPU page-table allocation. Two still change relevant work. PR #387 indexes existing table children, and #394 changes how the driver pins an application’s host pages. Their effect on the low-address memory pool remains unmeasured. [Twelve PR comparisons, software tests and CPU timings](compat/gb206-boot9-upstream-pr387-408.json) · [Tested #400 source](https://github.com/jimdawdy-hub/nvdriver/compare/20a68b03c04c1e235f597cb8e17551df052940b1...af17c01c721dc50b1d3ee5c90d23c85fb16d1c7f)
 
+The stock 615.71.09 kernel ran all four native calculations with the pinned 620.73.04 CUDA library. Each verified 64 words and destroyed its context. That library reported CUDA API 13.5 (13050). The 615 CUDA library passed the same four checks and reported 13.4 (13040). On frozen build 8 and on #360, the identical 620 CUDA library stopped in `cuInit` with error 803 on all four attempts. The separate 620 NVML client returned error 18 on stock and succeeded on #360. All three kernel drivers faced the same client binaries, devices and CUDA test seeds. The stock test opened the clients separately. [Matching binary digests, calls and results](compat/restored-stock-bar16g/stock-pr360-comparison.json) · [Stock process outputs and kernel version-mismatch count](compat/restored-stock-bar16g/stock-pr360-clients.json)
+
 PR #360 let NVIDIA’s 615.71.09 and 620.73.04 monitoring libraries open both GPUs at the same time. Each process reported its own version, in either opening order. On frozen build 8 the 620 monitoring library had returned error 18. With #360 the 615 CUDA library still passed four calculations, two on each card. All four attempts with the 620 CUDA library returned 803 during initialization. Both monitoring clients printed `[N/A]` for the cards’ PCI bus IDs on #360. NVIDIA’s installed 615 client printed both PCI addresses on stock. [#360 results on both cards](compat/gb206-boot10bar16g-off-pr360-clients.json) · [Frozen build 8 comparison](compat/gb206-boot8bar16g-off-pr360-clients.json)
 
 The original instrumented run on build 7 identified a 2 MiB allocation at framebuffer offset 685,768,704 on the first GPU. The owner mapped it successfully and the second GPU returned `0x56`. With the larger windows on build 8, both GPUs returned success for that same owner, offset and length. The unchanged build 8 also reproduced the small-window benchmark failure. With the guest shut down, Linux on the physical host assigned both 16 GiB resources. The guest then read back 17,179,869,184 bytes per GPU. nvdriver mapped 17,102,209,024 bytes of each card’s firmware-reported framebuffer.
-
-| Driver and BAR1 per card | Direct GPU access | Qwen cases passed | DeepSeek cases passed |
-| --- | --- | ---: | ---: |
-| Stock 615.71.09, 256 MiB | Off | 24/24 | 7/7 |
-| Stock 615.71.09, 16 GiB | Off | 24/24 | 7/7 |
-| Build 8, 256 MiB | Off | 17/24 | 6/7 |
-| Build 8, 256 MiB | On | 0/24 | 0/7 |
-| Build 8, 16 GiB | Off | 23/24 | 3/7 |
-| Build 8, 16 GiB | On | 24/24 | 7/7 |
-| Build 9 with #294, 16 GiB | On | 13/24 | 7/7 |
-| Build 9 with #294, 16 GiB | Off | 13/24 | 2/7 |
 
 All seven full-window NVIDIA stock DeepSeek cases finished. The standalone native prefill rates were 330.05 and 396.11 input tokens/s on 15,435 and 61,665 tokens. The 6,461-token structured generation measured 44.37 tokens/s on stock, 39.01 on frozen build 8 with sharing on and 39.76 on #294 with sharing on. Each was measured once. All four fixed-prompt output digests differed between the two NVIDIA stock window sizes. [Matched DeepSeek inputs, rates and output checks](compat/restored-stock-bar16g/stock-deepseek-comparison.json) · [Stock local-cache counters](compat/restored-stock-bar16g/stock-deepseek-cache-routing.json)
 
@@ -59,9 +67,7 @@ With #294, DeepSeek passed 7/7 cases with sharing on and 2/7 off. Off, a repeate
 
 NVIDIA 615.71.09 completed all 24 Qwen runs with a 16 GiB window on each card. Each of the 24 generated outputs matched its 256 MiB NVIDIA control token for token. Every run locked the full host cache, and the kernel recorded zero failed 4 KiB DMA32 page allocations attributed to the model processes during those attempts. [Matched commands, rates and output checks](compat/restored-stock-bar16g/stock-qwen-comparison.json) · [Cache registration by attempt](compat/restored-stock-bar16g/stock-qwen-cache.json) · [Kernel warning counts](compat/restored-stock-bar16g/stock-qwen-dma32.json)
 
-On the 64K IQ3 stock prompt, the two generations measured 96.40 and 75.04 tokens/s with identical output and full cache registration. A remote desktop session reconnected during the slower generation. [Desktop activity by generation interval](compat/restored-stock-bar16g/stock-qwen-iq3-desktop.json)
-
-Both GPUs take part with direct access on or off. “On” lets one GPU read or write the other card’s memory over PCIe. With it off, the application can still move data through system RAM. The setting describes what the driver allows. The model or NCCL chooses which route to use.
+On the 64K IQ3 stock prompt, the two generations measured 96.40 and 75.04 tokens/s with identical output and full cache registration. A remote desktop session reconnected during the slower generation. The two later matched repeats generated the same tokens at 96.24 and 95.59 with no recorded desktop activity. [Repetition results](compat/restored-stock-bar16g/stock-qwen-iq3-repeat.json) · [Desktop activity by generation interval](compat/restored-stock-bar16g/stock-qwen-iq3-desktop.json)
 
 Twelve Qwen cases passed with #294 in both settings. All twelve produced identical 256-token outputs. All 13 peer-off successes matched frozen build 8. With matched placement, IQ3 prefill averaged 1,687 input tokens/s off and 1,680 on at 16K, and 2,617 off and 2,604 on at 64K. Each average covers two runs. [Full Qwen comparison](compat/gb206-boot9bar16g-qwen-sharing.json)
 

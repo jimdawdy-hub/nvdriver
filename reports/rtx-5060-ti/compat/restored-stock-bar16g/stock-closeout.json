@@ -1,0 +1,441 @@
+{
+  "collected_utc": "2026-12-03T16:08:39.432264+00:00",
+  "scope": "End of the physical stock controls and supplemental repetitions on VM104. Each status belongs to the specified workload. A failed historical chat or versioned CUDA client is a measured outcome.",
+  "stock_driver": "615.71.09",
+  "same_boot_as_preflight": true,
+  "bindings": {
+    "0000:02:00.0": {
+      "driver": "nvidia",
+      "bar1_bytes": 17179869184
+    },
+    "0000:03:00.0": {
+      "driver": "nvidia",
+      "bar1_bytes": 17179869184
+    }
+  },
+  "production_services": {
+    "basalt-flash-next": "inactive",
+    "basalt-lan-proxy": "inactive",
+    "basalt-tailnet-proxy": "inactive"
+  },
+  "historical_models": {
+    "qwen": {
+      "attempted": 24,
+      "completed": 24,
+      "workload_DMA32_page_warnings": 0,
+      "lowest_sampled_free_DMA32_MiB": 189.546875
+    },
+    "deepseek": {
+      "attempted": 7,
+      "completed": 7,
+      "workload_DMA32_page_warnings": 0,
+      "lowest_sampled_free_DMA32_MiB": 187.4296875
+    }
+  },
+  "stock_native_DeepSeek_local_cache_percent": 31.2,
+  "standard_and_long_llama": {
+    "llama-matrix": {
+      "commands": 6,
+      "exited_successfully": 6
+    },
+    "llama-nccl-off": {
+      "commands": 1,
+      "exited_successfully": 1
+    },
+    "llama-qwen-27b": {
+      "commands": 2,
+      "exited_successfully": 2
+    },
+    "llama-qwen-27b-nccl-off": {
+      "commands": 1,
+      "exited_successfully": 1
+    },
+    "llama-27b-long-prefill": {
+      "commands": 2,
+      "exited_successfully": 2
+    }
+  },
+  "historical_chats": {
+    "llama-historical-chat": {
+      "outcome": "failed",
+      "generation_tokens_per_second": null,
+      "text_sha256": null,
+      "allocation_failure": {
+        "device": "CUDA1",
+        "allocation_bytes": 1662288384,
+        "kv_cache": false,
+        "mtp_context": true
+      }
+    },
+    "llama-historical-chat-no-draft": {
+      "outcome": "ran",
+      "generation_tokens_per_second": 17.83,
+      "text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+      "allocation_failure": null
+    },
+    "llama-historical-chat-no-draft-nccl-off": {
+      "outcome": "ran",
+      "generation_tokens_per_second": 17.9,
+      "text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+      "allocation_failure": null
+    }
+  },
+  "nccl": {
+    "automatic": {
+      "outcome": "passed",
+      "routes": [
+        "SHM/direct"
+      ],
+      "sizes": 6,
+      "largest_out_of_place_bus_GB_per_s": 3.596708,
+      "wrong_elements": 0.0
+    },
+    "disabled": {
+      "outcome": "passed",
+      "routes": [
+        "SHM/direct"
+      ],
+      "sizes": 6,
+      "largest_out_of_place_bus_GB_per_s": 3.624392,
+      "wrong_elements": 0.0
+    },
+    "phb": {
+      "outcome": "passed",
+      "routes": [
+        "SHM/direct"
+      ],
+      "sizes": 6,
+      "largest_out_of_place_bus_GB_per_s": 3.554809,
+      "wrong_elements": 0.0
+    }
+  },
+  "fragmentation": {
+    "0000:02:00.0": {
+      "status": "passed",
+      "requested_MiB": 5782
+    },
+    "0000:03:00.0": {
+      "status": "passed",
+      "requested_MiB": 5782
+    }
+  },
+  "supplemental_models": {
+    "single_card": {
+      "outcome": "ran",
+      "prefill_tokens_per_second": 1700.414102311293,
+      "decode_tokens_per_second": 54.6179940688272,
+      "output_sha256": "1f819e16314564b886cc631ce0cd48548e012c8d47abdb0330c5fcd410968419"
+    },
+    "capped_64K_split": {
+      "outcome": "ran",
+      "prefill_tokens_per_second": 1704.1991283454165,
+      "decode_tokens_per_second": 54.57956677468873,
+      "output_sha256": "10c780e401c35538abe65cd04a4da86960a862a02e7f9ac924ed66a7f96b85eb"
+    }
+  },
+  "bandwidth_by_MiB": {
+    "1": {
+      "host_to_device_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.82278",
+            "6.8339"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_host_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "7.10899",
+            "6.9615"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_device_memcpy_read_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      },
+      "device_to_device_memcpy_write_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      }
+    },
+    "16": {
+      "host_to_device_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.48818",
+            "6.88579"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_host_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "7.01572",
+            "6.98378"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_device_memcpy_read_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      },
+      "device_to_device_memcpy_write_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      }
+    },
+    "64": {
+      "host_to_device_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.54697",
+            "6.88782"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_host_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.6817",
+            "6.8004"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_device_memcpy_read_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      },
+      "device_to_device_memcpy_write_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      }
+    },
+    "128": {
+      "host_to_device_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.57398",
+            "6.90012"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_host_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.79971",
+            "6.85852"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_device_memcpy_read_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      },
+      "device_to_device_memcpy_write_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      }
+    },
+    "192": {
+      "host_to_device_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.58102",
+            "6.80428"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_host_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.89015",
+            "7.03403"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_device_memcpy_read_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      },
+      "device_to_device_memcpy_write_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      }
+    },
+    "256": {
+      "host_to_device_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.56424",
+            "6.85572"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_host_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.88337",
+            "6.909"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_device_memcpy_read_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      },
+      "device_to_device_memcpy_write_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      }
+    },
+    "1024": {
+      "host_to_device_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.38194",
+            "6.82561"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_host_memcpy_ce": {
+        "status": "Passed",
+        "matrix_GB_per_s": [
+          [
+            "6.76835",
+            "6.84347"
+          ]
+        ],
+        "error": null
+      },
+      "device_to_device_memcpy_read_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      },
+      "device_to_device_memcpy_write_ce": {
+        "status": "Waived",
+        "matrix_GB_per_s": null,
+        "error": null
+      }
+    }
+  },
+  "versioned_clients": {
+    "615.71.09": {
+      "nvml_exit": 0,
+      "cuda_calculations": {
+        "passed": 4
+      }
+    },
+    "620.73.04": {
+      "nvml_exit": 18,
+      "cuda_calculations": {
+        "passed": 4
+      }
+    }
+  },
+  "api_mismatch_kernel_messages": 1,
+  "additional_iq3": {
+    "qwen-iq3-iq3-16384-1": {
+      "outcome": "ran",
+      "decode_tps": 99.72730814179977,
+      "same_output_as_canonical": true
+    },
+    "qwen-iq3-iq3-16384-2": {
+      "outcome": "ran",
+      "decode_tps": 98.56768827968583,
+      "same_output_as_canonical": true
+    },
+    "qwen-iq3-iq3-65536-1": {
+      "outcome": "ran",
+      "decode_tps": 96.2406015037594,
+      "same_output_as_canonical": true
+    },
+    "qwen-iq3-iq3-65536-2": {
+      "outcome": "ran",
+      "decode_tps": 95.58658800687029,
+      "same_output_as_canonical": true
+    }
+  },
+  "kernel_health_matches": {
+    "nvrm_xid": 0,
+    "gpu_fell_off_bus": 0,
+    "kernel_oops_or_panic": 0,
+    "kernel_lockup_or_hung_task": 0
+  },
+  "upstream_issue": "https://github.com/QuixiAI/nvdriver/issues/430",
+  "source_receipt_sha256_before_public_redaction": {
+    "models/qwen/summary.json": "ecb3af55f3004ce430c0ea6a31b753572b441b59249785c969afed295da71510",
+    "stock-qwen-comparison.json": "4abced9c0a4d34b9aaa8b59783e059668e704848ba130e20fdd90972d7a470b3",
+    "stock-qwen-dma32.json": "f4d757a6cf556af1cea53e681811ae8f80efaead4d162e58ed4aa805a381c8de",
+    "stock-qwen-samples.json": "5d47a8fdc18075a6f2ce732548298d7024bf6879be0d9effb6c92028aa8ec91d",
+    "models/deepseek/summary.json": "009942de0d6d7a2daf0b81b1f3f71f6426cc65933d9b2fb90b068f1b35866222",
+    "stock-deepseek-comparison.json": "7df8f159754a885f600058a3e34752f96141c91b6cdab595dc5bb3bc2b1d971f",
+    "stock-deepseek-dma32.json": "1c9cfc6c0ba23546e8d65574d43789288e49a0e0549f963933d2703ab63e2c2f",
+    "stock-deepseek-samples.json": "d9269363abdd59d27834253d973a5c192a45d92b972ce14b2d266c5044d83c92",
+    "diagnostics/llama-matrix/llama-model-results.json": "96f37966b52913e4da737a842b6b466f232a57409f99635f4437ce286837f6c7",
+    "diagnostics/llama-nccl-off/llama-model-results.json": "d4e9da9068cd6d3874fcba65fb4f640fdd282de1dd30566305f96013b15e594a",
+    "diagnostics/llama-qwen-27b/llama-model-results.json": "4bd844a0f83b676cf84b53ab3c797187f469abdb52e047c14564784a5056757f",
+    "diagnostics/llama-qwen-27b-nccl-off/llama-model-results.json": "4debb79458efd71e97b7e4d85011b77091f8bd6105f78650eb48d1cdcb1aaf3a",
+    "diagnostics/llama-27b-long-prefill/llama-model-results.json": "15abb3dc1ad29cf6ef3043a51994c25b462925c5135c9606096401528d55a80c",
+    "diagnostics/llama-historical-chat/llama-historical-result.json": "0ebe275e8c78e5702fe1788a578d5bbe2edb359cbc952c579f051901f4627579",
+    "diagnostics/llama-historical-chat-no-draft/llama-historical-result.json": "7eb5a280bafe6ffb23efaa66e9708f2ad6ad1b6b4487ebb058f27aac301585cc",
+    "diagnostics/llama-historical-chat-no-draft-nccl-off/llama-historical-result.json": "241d37dcfaf59d33aeb09931ec0e8ff13026b6aa92b8457053d90458a760f0da",
+    "stock-deepseek-cache-routing.json": "939a44d09af4162f5170ff7925bbac98b6fcd9f03c389224f75aeb66dbb0e1cd",
+    "diagnostics/nccl/nccl-results.json": "15bcf57638a769a11560ee8322b5f3135aa8c43206af7076b211c10db4a17060",
+    "diagnostics/nccl-phb/nccl-results.json": "b71a5a57fe76d04c543ae6284c7aee24f7b39e95bb7785558f62b85b301974fe",
+    "stock-pr294-scatter.json": "33c897a2e66e84e08a10523782ef96b83146916b656c73f63010d9ff37304301",
+    "diagnostics/iq3-16k-02/single-gpu-qwen-result.json": "ad71f7c8e71d510f79243b24f9050ec2aadb250f300f14155100095492abb1f6",
+    "diagnostics/qwen-64k-split-8192/qwen-split-cap-result.json": "d6645988eefe91b27bc26c0ee725914f1ade38053182c37b862bb3c9d4aba9e8",
+    "nvbandwidth-1MiB.json": "869ca20658bf8995e374621f9c767b67b7fbceab812180eb02bf63d49ce2c0e0",
+    "nvbandwidth-16MiB.json": "b873a830e6226cb47b87f5d61f923e11b8b92366134b218aa5a174d1a3d76830",
+    "nvbandwidth-64MiB.json": "901fa624c74292156cec091fde1bc85511bff46e6282295b37c4bf0bf3772fee",
+    "nvbandwidth-128MiB.json": "c05c0b776c2d329a7df9d273b2d03de275d621e13296c675903b45811b609bc6",
+    "nvbandwidth-192MiB.json": "241a5cfeb4bb325aa659e139b1c2597c710558b8ff786c50162523b140b431af",
+    "nvbandwidth-256MiB.json": "b472cd104b9082140eec53ba78d12fdc17caf4a062fb8f6e4296d8c9a30a0953",
+    "nvbandwidth-1024MiB.json": "bec67446cbdc1570e49b79e59c0c4059801dd36fdcb260443e893727ef17c3d0",
+    "stock-pr360-clients.json": "63205aa72a0686be4ea70f98ba5958f92794390a527ab60fa8109da408c69ab4",
+    "stock-qwen-iq3-repeat.json": "ec2702432ba8342fff7af4b93407fd51a1bfbd3c14e0539be0216405ffda5c22",
+    "stock-qwen-iq3-desktop.json": "f99ea8f3f5e02dee31aed51536fd773d475481ed0ccaea1ecf5faa862f7e2c96",
+    "stock-kernel-health.json": "9c321d374bda41e91daaf1263039d1c547175c036c8c13e12e420bc05d26219f"
+  }
+}

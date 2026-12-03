@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 09:28:08 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 10:09:42 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -166,6 +166,11 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | Stock 16G | llama-historical-chat-no-draft | ran | 228 | 294.17 | 150 | 17.83 | 9.14 |
 | Stock 16G | llama-historical-chat-no-draft-nccl-off | ran | 228 | 317.18 | 150 | 17.90 | 9.05 |
 | Stock 16G | iq3-16k-02 | ran | 16384 | 1,700.41 | 256 | 54.62 | — |
+| Stock 16G | qwen-64k-split-8192 | ran | 65536 | 1,704.20 | 256 | 54.58 | — |
+| Stock 16G | qwen-iq3-repeat qwen-iq3-iq3-16384-1 | ran | 16384 | 1,703.56 | 256 | 99.73 | 60.03 |
+| Stock 16G | qwen-iq3-repeat qwen-iq3-iq3-16384-2 | ran | 16384 | 1,689.70 | 256 | 98.57 | 59.36 |
+| Stock 16G | qwen-iq3-repeat qwen-iq3-iq3-65536-1 | ran | 65536 | 2,645.22 | 256 | 96.24 | 81.75 |
+| Stock 16G | qwen-iq3-repeat qwen-iq3-iq3-65536-2 | ran | 65536 | 2,641.85 | 256 | 95.59 | 82.15 |
 
 ## llama-bench
 
@@ -969,6 +974,48 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | sweep/nvbandwidth-64MiB | 64 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.87 | 0 | — |
 | PR294 16G off | sweep/nvbandwidth-64MiB | 64 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
 | PR294 16G off | sweep/nvbandwidth-64MiB | 64 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-1024MiB | 1024 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.38 | 0 | — |
+| Stock 16G | nvbandwidth-1024MiB | 1024 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.83 | 0 | — |
+| Stock 16G | nvbandwidth-1024MiB | 1024 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.77 | 0 | — |
+| Stock 16G | nvbandwidth-1024MiB | 1024 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.84 | 0 | — |
+| Stock 16G | nvbandwidth-1024MiB | 1024 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-1024MiB | 1024 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-128MiB | 128 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.57 | 0 | — |
+| Stock 16G | nvbandwidth-128MiB | 128 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.90 | 0 | — |
+| Stock 16G | nvbandwidth-128MiB | 128 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.80 | 0 | — |
+| Stock 16G | nvbandwidth-128MiB | 128 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.86 | 0 | — |
+| Stock 16G | nvbandwidth-128MiB | 128 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-128MiB | 128 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.49 | 0 | — |
+| Stock 16G | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.89 | 0 | — |
+| Stock 16G | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 0 | 7.02 | 0 | — |
+| Stock 16G | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.98 | 0 | — |
+| Stock 16G | nvbandwidth-16MiB | 16 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-16MiB | 16 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-192MiB | 192 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.58 | 0 | — |
+| Stock 16G | nvbandwidth-192MiB | 192 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.80 | 0 | — |
+| Stock 16G | nvbandwidth-192MiB | 192 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.89 | 0 | — |
+| Stock 16G | nvbandwidth-192MiB | 192 | device_to_host_memcpy_ce | Passed | 0 | 1 | 7.03 | 0 | — |
+| Stock 16G | nvbandwidth-192MiB | 192 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-192MiB | 192 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.82 | 0 | — |
+| Stock 16G | nvbandwidth-1MiB | 1 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.83 | 0 | — |
+| Stock 16G | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 0 | 7.11 | 0 | — |
+| Stock 16G | nvbandwidth-1MiB | 1 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.96 | 0 | — |
+| Stock 16G | nvbandwidth-1MiB | 1 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-1MiB | 1 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.56 | 0 | — |
+| Stock 16G | nvbandwidth-256MiB | 256 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.86 | 0 | — |
+| Stock 16G | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.88 | 0 | — |
+| Stock 16G | nvbandwidth-256MiB | 256 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.91 | 0 | — |
+| Stock 16G | nvbandwidth-256MiB | 256 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-256MiB | 256 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-64MiB | 64 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.55 | 0 | — |
+| Stock 16G | nvbandwidth-64MiB | 64 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.89 | 0 | — |
+| Stock 16G | nvbandwidth-64MiB | 64 | device_to_host_memcpy_ce | Passed | 0 | 0 | 6.68 | 0 | — |
+| Stock 16G | nvbandwidth-64MiB | 64 | device_to_host_memcpy_ce | Passed | 0 | 1 | 6.80 | 0 | — |
+| Stock 16G | nvbandwidth-64MiB | 64 | device_to_device_memcpy_read_ce | Waived | — | — | — | 0 | — |
+| Stock 16G | nvbandwidth-64MiB | 64 | device_to_device_memcpy_write_ce | Waived | — | — | — | 0 | — |
 | PR360 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 0 | 6.81 | 0 | — |
 | PR360 16G off | nvbandwidth-16MiB | 16 | host_to_device_memcpy_ce | Passed | 0 | 1 | 6.88 | 0 | — |
 | PR360 16G off | nvbandwidth-16MiB | 16 | device_to_host_memcpy_ce | Passed | 0 | 0 | 7.01 | 0 | — |
@@ -1273,6 +1320,16 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | Firmware first open | 0000:02:00.0 | — | 3.47 | seconds |
 | PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
 | PR294 16G off | nvdriver native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
+| Stock 16G | NVML client 615.71.09 | Both GPUs | Process exit | 0 | 00000000:02:00.0, 615.71.09 00000000:03:00.0, 615.71.09 |
+| Stock 16G | CUDA client 615.71.09 | 0000:02:00.0 | 305419896 | passed | 64 verified words, CUDA driver API 13040 |
+| Stock 16G | CUDA client 615.71.09 | 0000:02:00.0 | 2718281828 | passed | 64 verified words, CUDA driver API 13040 |
+| Stock 16G | CUDA client 615.71.09 | 0000:03:00.0 | 305419896 | passed | 64 verified words, CUDA driver API 13040 |
+| Stock 16G | CUDA client 615.71.09 | 0000:03:00.0 | 2718281828 | passed | 64 verified words, CUDA driver API 13040 |
+| Stock 16G | NVML client 620.73.04 | Both GPUs | Process exit | 18 | Failed to initialize NVML: Driver/library version mismatch NVML library version: 620.73 |
+| Stock 16G | CUDA client 620.73.04 | 0000:02:00.0 | 305419896 | passed | 64 verified words, CUDA driver API 13050 |
+| Stock 16G | CUDA client 620.73.04 | 0000:02:00.0 | 2718281828 | passed | 64 verified words, CUDA driver API 13050 |
+| Stock 16G | CUDA client 620.73.04 | 0000:03:00.0 | 305419896 | passed | 64 verified words, CUDA driver API 13050 |
+| Stock 16G | CUDA client 620.73.04 | 0000:03:00.0 | 2718281828 | passed | 64 verified words, CUDA driver API 13050 |
 | Stock 16G | stock native CUDA | 0000:02:00.0 | 2718281828 | 64 | verified 32-bit words |
 | Stock 16G | stock native CUDA | 0000:02:00.0 | 305419896 | 64 | verified 32-bit words |
 | Stock 16G | stock native CUDA | 0000:03:00.0 | 2718281828 | 64 | verified 32-bit words |
