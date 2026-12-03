@@ -1,0 +1,93 @@
+{
+  "scope": "Each stock driver and window combination ran the same three native DeepSeek generation fixtures once. The local VRAM percentage comes from the final engine-wide tier counters. Their lifetime includes lookups outside the per-fixture generation counters. Per-fixture hits and counted lookups exclude experts served by bus copy or the second card. The benchmark records token counts and timings without generated-text hashes.",
+  "stock_256MiB": {
+    "driver": "stock-615.71.09-restored",
+    "status": "ran",
+    "suite_sha256": "135fa5645455c780234955fd8eb3de48fdfbc1a7a72ea143313684b230b57140",
+    "engine_commit": "400b411c58",
+    "native_sha256": "5c32cff82e52ec60f4e4d24807eca3e7f48113eb69f076d71dd81ae42f50ed40",
+    "engine_log_sha256": "98a4d93ee640cb822255b47be5eafa6c37d4572dbc394ee7434e3b0e84bb286c",
+    "cache_reopen_warnings": [],
+    "routed": 1514164,
+    "fixture_routed": 1511764,
+    "outside_fixture_counters": 2400,
+    "local_VRAM_percent": 32.4,
+    "second_gpu_percent": 38.4,
+    "bus_copy_percent": 0.0,
+    "cpu_percent": 29.2,
+    "fixtures": [
+      {
+        "test": "tg conv",
+        "tokens": 785,
+        "tok_s": 15.282,
+        "hits": 51942,
+        "lookups": 124471,
+        "hit_pct": 41.7302,
+        "all_routed": 171275
+      },
+      {
+        "test": "tg struct",
+        "tokens": 6461,
+        "tok_s": 42.9402,
+        "hits": 368908,
+        "lookups": 651995,
+        "hit_pct": 56.5814,
+        "all_routed": 1086496
+      },
+      {
+        "test": "tg prose",
+        "tokens": 1136,
+        "tok_s": 17.8477,
+        "hits": 68868,
+        "lookups": 153826,
+        "hit_pct": 44.7701,
+        "all_routed": 253993
+      }
+    ]
+  },
+  "stock_16GiB": {
+    "driver": "stock-615.71.09-bar16g",
+    "status": "ran",
+    "suite_sha256": "009942de0d6d7a2daf0b81b1f3f71f6426cc65933d9b2fb90b068f1b35866222",
+    "engine_commit": "400b411c58",
+    "native_sha256": "f0ab15c13a14f42ed4a6fc85a5f980503db12eed3b35cedb52c41c1c2e2e82e1",
+    "engine_log_sha256": "d00fce9627810daabdf4a4068e89b9b869dc7b07c5b1a54b0d322b5be6247830",
+    "cache_reopen_warnings": [],
+    "routed": 1531620,
+    "fixture_routed": 1529220,
+    "outside_fixture_counters": 2400,
+    "local_VRAM_percent": 31.2,
+    "second_gpu_percent": 39.2,
+    "bus_copy_percent": 0.0,
+    "cpu_percent": 29.5,
+    "fixtures": [
+      {
+        "test": "tg conv",
+        "tokens": 765,
+        "tok_s": 16.0485,
+        "hits": 46922,
+        "lookups": 119688,
+        "hit_pct": 39.2036,
+        "all_routed": 163532
+      },
+      {
+        "test": "tg struct",
+        "tokens": 6461,
+        "tok_s": 44.3656,
+        "hits": 362157,
+        "lookups": 643158,
+        "hit_pct": 56.3092,
+        "all_routed": 1090485
+      },
+      {
+        "test": "tg prose",
+        "tokens": 1200,
+        "tok_s": 17.1329,
+        "hits": 69262,
+        "lookups": 166158,
+        "hit_pct": 41.6844,
+        "all_routed": 275203
+      }
+    ]
+  }
+}

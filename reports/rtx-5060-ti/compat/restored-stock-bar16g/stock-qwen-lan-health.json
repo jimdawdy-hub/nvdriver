@@ -1,0 +1,10 @@
+{
+  "observation_utc": "2026-12-03T13:25:44.680264+00:00",
+  "workload": "qwen-control-16384-1-peer",
+  "driver": "stock-615.71.09-bar16g",
+  "observation_point": "Separate LAN machine and physical hypervisor",
+  "ssh_identification_line_received": true,
+  "rdp_tcp_connection_opened": true,
+  "guest_agent_returned_benchmark_boot": true,
+  "scope": "External SSH identification, RDP TCP connection and guest-agent boot identity during the named model attempt."
+}

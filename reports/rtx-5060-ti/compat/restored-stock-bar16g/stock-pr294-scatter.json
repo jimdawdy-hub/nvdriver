@@ -1,0 +1,53 @@
+{
+  "configuration": "stock-615.71.09-bar16g",
+  "module_sha256": "c19a18c5c99651b026f3feaef17dec42447e30099c6774a2f35c7b2dc5155e3f",
+  "upstream_probe_sha256": "e3c155a759e74d4db7ee89fece9ea87e413841efa9bcfdc8a5cfcb990405be56",
+  "devices": {
+    "0000:02:00.0": {
+      "status": "passed",
+      "exit": 0,
+      "free_MiB": 15736,
+      "total_MiB": 15941,
+      "block_MiB": 3304,
+      "requested_MiB": 5782,
+      "completed_checks": [
+        "SCATTER_ALLOC_OK",
+        "SCATTER_MEMCPY_OK",
+        "SCATTER_CUBLAS_SGEMM_OK",
+        "BLOCKERS_INTACT_OK",
+        "VMM_SCATTER_ALLOC_OK",
+        "VMM_SCATTER_CUBLAS_SGEMM_OK",
+        "VMM_BLOCKERS_INTACT_OK",
+        "RECLAIM_WITHIN_TOLERANCE_OK",
+        "RECLAIM_OK",
+        "VRAM_SCATTER_PROBE_PASS"
+      ],
+      "failed_call": null,
+      "cuda_status": null,
+      "raw_log_sha256": "1415df670b17dfb7c3ec9ad446cdf01330ac074dcec6985e41f5c2c5a8dd9f91"
+    },
+    "0000:03:00.0": {
+      "status": "passed",
+      "exit": 0,
+      "free_MiB": 15736,
+      "total_MiB": 15941,
+      "block_MiB": 3304,
+      "requested_MiB": 5782,
+      "completed_checks": [
+        "SCATTER_ALLOC_OK",
+        "SCATTER_MEMCPY_OK",
+        "SCATTER_CUBLAS_SGEMM_OK",
+        "BLOCKERS_INTACT_OK",
+        "VMM_SCATTER_ALLOC_OK",
+        "VMM_SCATTER_CUBLAS_SGEMM_OK",
+        "VMM_BLOCKERS_INTACT_OK",
+        "RECLAIM_WITHIN_TOLERANCE_OK",
+        "RECLAIM_OK",
+        "VRAM_SCATTER_PROBE_PASS"
+      ],
+      "failed_call": null,
+      "cuda_status": null,
+      "raw_log_sha256": "1d9ea0c3ccd951c1f25d23a2f8a0a3697fed6db095f6ac1ce7b7e0b3c141569b"
+    }
+  }
+}

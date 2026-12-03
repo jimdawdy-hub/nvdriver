@@ -1,0 +1,48 @@
+{
+  "case": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+  "variant": "original",
+  "driver": "stock-615.71.09-bar16g",
+  "gpu_order": [
+    "0000:02:00.0",
+    "0000:03:00.0"
+  ],
+  "app_peer_policy": "unset",
+  "context_tokens": 150000,
+  "maximum_generated_tokens": 150,
+  "historical_harness_sha256": "abaddc6e41b56c93f7ac86ac9656cce77d3be6a100faaf57a6c45294466d3926",
+  "server_sha256": "2f031f614399c7f375addee00aa4f70d24ba9166cd30795bfd3e592b4325c141",
+  "model_sha256": "493301830a596b8ad56dc1329f80bbcb578c8e910da395feafdc9cd8263430bb",
+  "prompt_sha256": "506aeb35a96b6daa14c052edbee944564c1a2f3424745b07d9b14f34dae53eb7",
+  "fixture_flags": [
+    "--device",
+    "CUDA0,CUDA1",
+    "--tensor-split",
+    "1,1",
+    "--cache-type-k",
+    "q4_0",
+    "--cache-type-v",
+    "q4_0",
+    "--ubatch-size",
+    "1024",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "5"
+  ],
+  "flash_attention": "on",
+  "jinja": true,
+  "temperature": 0.0,
+  "archived_score": null,
+  "historical_scores_sha256": "1e689b1d6d2911ac53068563f7c5472eb3d85bcf322984ffbaa88bce0bafc20d",
+  "status": "failed",
+  "measured": null,
+  "server_log_sha256": "4304974305447ed50c140422f0ab93fa8e16314b08fca45c7f8b2282d413b559",
+  "response_text_hash_recorded": false,
+  "allocation_failure": {
+    "device": "CUDA1",
+    "allocation_bytes": 1662288384,
+    "kv_cache": false,
+    "mtp_context": true
+  },
+  "stop_reason": "Process exited early with code 1!"
+}

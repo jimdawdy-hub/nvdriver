@@ -1,6 +1,6 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 08:29:31 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Evidence archive](github-evidence.zip)
+Results through 2026-12-03 09:28:08 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Evidence archive](github-evidence.zip)
 
 We filed the upstream bring-up report while the final stock controls were running. The tables here include subsequent results as they become available. [QuixiAI/nvdriver #430](https://github.com/QuixiAI/nvdriver/issues/430)
 
@@ -47,13 +47,15 @@ The original instrumented run on build 7 identified a 2 MiB allocation at frameb
 | Driver and BAR1 per card | Direct GPU access | Qwen cases passed | DeepSeek cases passed |
 | --- | --- | ---: | ---: |
 | Stock 615.71.09, 256 MiB | Off | 24/24 | 7/7 |
-| Stock 615.71.09, 16 GiB | Off | 24/24 | In progress |
+| Stock 615.71.09, 16 GiB | Off | 24/24 | 7/7 |
 | Build 8, 256 MiB | Off | 17/24 | 6/7 |
 | Build 8, 256 MiB | On | 0/24 | 0/7 |
 | Build 8, 16 GiB | Off | 23/24 | 3/7 |
 | Build 8, 16 GiB | On | 24/24 | 7/7 |
 | Build 9 with #294, 16 GiB | On | 13/24 | 7/7 |
 | Build 9 with #294, 16 GiB | Off | 13/24 | 2/7 |
+
+All seven full-window NVIDIA stock DeepSeek cases finished. The standalone native prefill rates were 330.05 and 396.11 input tokens/s on 15,435 and 61,665 tokens. The 6,461-token structured generation measured 44.37 tokens/s on stock, 39.01 on frozen build 8 with sharing on and 39.76 on #294 with sharing on. Each was measured once. All four fixed-prompt output digests differed between the two NVIDIA stock window sizes. [Matched DeepSeek inputs, rates and output checks](compat/restored-stock-bar16g/stock-deepseek-comparison.json) · [Stock local-cache counters](compat/restored-stock-bar16g/stock-deepseek-cache-routing.json)
 
 With #294, DeepSeek passed 7/7 cases with sharing on and 2/7 off. Off, a repeated 64K prompt generated 256 tokens and the three-part native generation test completed. Both standalone prefill tests failed. The native structured workload reached 43.42 tokens/s off versus 39.76 on, once per setting. [Four fixed prompts on both builds and settings](compat/gb206-boot9bar16g-off-deepseek-fixed-comparison.json) · [Native processing and cache counters](compat/gb206-boot9bar16g-deepseek-native-comparison.json)
 
@@ -87,7 +89,9 @@ With direct access on, the short native DeepSeek conversation recovered some loc
 
 Linux had also raised its usual free-memory threshold during 19 of the 24 driver mapping-table warnings. In 18 cases the available low-address RAM lay between the ordinary minimum and the raised minimum. A separate replay on frozen build 8 showed the same behavior. This narrows the memory conditions under which the failures occurred. [Kernel counters at each warning](compat/gb206-boot9bar16g-qwen-dma32-watermarks.json)
 
-With direct access enabled on #294, the 27B llama-bench loaded all 66 layers on the two GPUs. Its median prompt-processing rate was 1,520.50 tokens/s at 4,096 prompt tokens and 1,554.01 at 16,384, with five prompt-only samples at each length. With #294 peer access disabled, the corresponding medians were 1,523.20 and 1,549.44 tokens/s. [llama-bench results and samples](compat/gb206-benchmark-tables.md)
+On NVIDIA stock with 16 GiB BAR1 on each GPU, NCCL used shared system memory (`SHM/direct`) with automatic routing, peer transport disabled, and the host bridge explicitly allowed. The 256 MiB out-of-place rates were 3.60, 3.62 and 3.55 GB/s respectively. All three policies passed their data checks. On frozen build 8 with driver sharing enabled, explicitly allowing the bridge with `NCCL_P2P_LEVEL=PHB` selected GPU-to-GPU transport and reached 5.13 GB/s, up from 3.52 with automatic routing. [Stock automatic and disabled](compat/restored-stock-bar16g/diagnostics/nccl/nccl-results.json) · [Stock PHB](compat/restored-stock-bar16g/diagnostics/nccl-phb/nccl-results.json) · [All NCCL samples](compat/gb206-benchmark-tables.md)
+
+Full-window NVIDIA stock processed the 4,096- and 16,384-token prompts at 1,524.61 and 1,553.27 input tokens/s. The corresponding #294 medians were 1,523.20 and 1,549.44 with sharing off and 1,520.50 and 1,554.01 with sharing on. All configurations used the same 27B model and five samples per phase. [Checked stock and nvdriver llama-bench comparison](compat/restored-stock-bar16g/stock-llama-27b-comparison.json)
 
 On the 27B llama-bench, #294 generated 18.26 tokens/s with direct access off and 18.25 with it on. The 512-token prompt medians were 938.29 and 952.06 tokens/s, respectively. Each median covers five samples. Compiling out NCCL gave 18.26 generated tokens/s in both settings. Across build 8 and #294, all eight draft-disabled chats produced the same 150-token reply. All four draft-enabled chats failed on the same 614,465,536-byte allocation on the second GPU. [Matched llama-bench and chat measurements](compat/gb206-boot9bar16g-off-llama.json)
 

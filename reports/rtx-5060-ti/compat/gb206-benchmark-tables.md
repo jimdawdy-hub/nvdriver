@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 08:29:31 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 09:28:08 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -25,7 +25,7 @@ Snapshot taken 2026-12-03 08:29:31 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. 
 | PR294 16G off | qwen | 24 | 24 | 13 | 11 | 0 |
 | PR294 16G off | deepseek | 7 | 7 | 2 | 5 | 0 |
 | Stock 16G | qwen | 24 | 24 | 24 | 0 | 0 |
-| Stock 16G | deepseek | 7 | 0 | 0 | 0 | 7 |
+| Stock 16G | deepseek | 7 | 7 | 7 | 0 | 0 |
 
 ## Model phases
 
@@ -81,19 +81,19 @@ Each driver column is tokens per second. Prefill measures reading the prompt. De
 | qwen-iq3-iq3-65536-1 | decode | 256 | 100.38 | 94.03 | Failed | 91.31 | Failed | 91.72 | 92.49 | 91.27 | 92.73 | 96.40 |
 | qwen-iq3-iq3-65536-2 | prefill | 65536 | 2,632.34 | 2,650.59 | Failed | 2,620.01 | Failed | 2,608.28 | 2,584.41 | 2,603.89 | 2,619.06 | 2,603.02 |
 | qwen-iq3-iq3-65536-2 | decode | 256 | 100.37 | 96.35 | Failed | 90.69 | Failed | 92.67 | 92.47 | 89.72 | 92.31 | 75.04 |
-| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | 288.50 | Failed | Pending |
-| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | 11.65 | Failed | Pending |
-| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | 276.67 | Failed | Pending |
-| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | 11.42 | Failed | Pending |
-| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | 374.93 | Failed | Pending |
-| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | 12.14 | Failed | Pending |
-| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | 377.30 | 370.76 | Pending |
-| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | 12.12 | 12.78 | Pending |
-| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | 15.21 | 16.79 | Pending |
-| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | 39.76 | 43.42 | Pending |
-| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | 17.18 | 17.84 | Pending |
-| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | 301.42 | Failed | Pending |
-| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | 384.12 | Failed | Pending |
+| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | 288.50 | Failed | 340.65 |
+| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | 11.65 | Failed | 13.70 |
+| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | 276.67 | Failed | 351.62 |
+| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | 11.42 | Failed | 12.66 |
+| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | 374.93 | Failed | 397.14 |
+| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | 12.14 | Failed | 12.08 |
+| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | 377.30 | 370.76 | 392.40 |
+| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | 12.12 | 12.78 | 11.73 |
+| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | 15.21 | 16.79 | 16.05 |
+| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | 39.76 | 43.42 | 44.37 |
+| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | 17.18 | 17.84 | 17.13 |
+| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | 301.42 | Failed | 330.05 |
+| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | 384.12 | Failed | 396.11 |
 
 ## DeepSeek cache hits
 
@@ -122,6 +122,9 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | tg conv | 968 | 59840 | 150758 | 39.69 |
 | PR294 16G off | tg struct | 6461 | 347565 | 626936 | 55.44 |
 | PR294 16G off | tg prose | 1200 | 78209 | 166103 | 47.08 |
+| Stock 16G | tg conv | 765 | 46922 | 119688 | 39.20 |
+| Stock 16G | tg struct | 6461 | 362157 | 643158 | 56.31 |
+| Stock 16G | tg prose | 1200 | 69262 | 166158 | 41.68 |
 
 ## Additional model runs
 
@@ -159,6 +162,10 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | llama-historical-chat-no-draft-nccl-off | ran | 228 | 293.11 | 150 | 17.90 | 9.11 |
 | PR294 16G off | iq3-16k-02 | ran | 16384 | 1,673.89 | 256 | 45.27 | — |
 | PR294 16G off | qwen-64k-split-8192 | ran | 65536 | 1,669.32 | 256 | 57.66 | — |
+| Stock 16G | llama-historical-chat | failed | — | — | — | — | — |
+| Stock 16G | llama-historical-chat-no-draft | ran | 228 | 294.17 | 150 | 17.83 | 9.14 |
+| Stock 16G | llama-historical-chat-no-draft-nccl-off | ran | 228 | 317.18 | 150 | 17.90 | 9.05 |
+| Stock 16G | iq3-16k-02 | ran | 16384 | 1,700.41 | 256 | 54.62 | — |
 
 ## llama-bench
 
@@ -297,6 +304,26 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | llama-qwen-27b | qwen-27b | requested | passed | 66 | generation | 128 | 5 | 18.27 | — |
 | PR294 16G off | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | prompt | 512 | 5 | 934.04 | — |
 | PR294 16G off | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | generation | 128 | 5 | 18.26 | — |
+| Stock 16G | llama-27b-long-prefill | qwen-27b-pp4096 | default | passed | 66 | prompt | 4096 | 5 | 1,524.61 | — |
+| Stock 16G | llama-27b-long-prefill | qwen-27b-pp16384 | default | passed | 66 | prompt | 16384 | 5 | 1,553.27 | — |
+| Stock 16G | llama-matrix | qwen | default | passed | 29 | prompt | 512 | 3 | 12,832.42 | — |
+| Stock 16G | llama-matrix | qwen | default | passed | 29 | generation | 128 | 3 | 314.69 | — |
+| Stock 16G | llama-matrix | qwen | requested | passed | 29 | prompt | 512 | 3 | 12,740.32 | — |
+| Stock 16G | llama-matrix | qwen | requested | passed | 29 | generation | 128 | 3 | 316.67 | — |
+| Stock 16G | llama-matrix | stories | default | passed | 7 | prompt | 128 | 15 | 108,191.54 | — |
+| Stock 16G | llama-matrix | stories | default | passed | 7 | generation | 64 | 15 | 3,512.48 | — |
+| Stock 16G | llama-matrix | stories | requested | passed | 7 | prompt | 128 | 15 | 114,413.51 | — |
+| Stock 16G | llama-matrix | stories | requested | passed | 7 | generation | 64 | 15 | 3,479.87 | — |
+| Stock 16G | llama-matrix | stories-text | default | passed | — | — | — | 0 | — | 31 decode evaluations |
+| Stock 16G | llama-matrix | stories-text | requested | passed | — | — | — | 0 | — | 31 decode evaluations |
+| Stock 16G | llama-nccl-off | qwen-nccl-off | default | passed | 29 | prompt | 512 | 3 | 13,374.20 | — |
+| Stock 16G | llama-nccl-off | qwen-nccl-off | default | passed | 29 | generation | 128 | 3 | 311.55 | — |
+| Stock 16G | llama-qwen-27b | qwen-27b | default | passed | 66 | prompt | 512 | 5 | 946.79 | — |
+| Stock 16G | llama-qwen-27b | qwen-27b | default | passed | 66 | generation | 128 | 5 | 18.25 | — |
+| Stock 16G | llama-qwen-27b | qwen-27b | requested | passed | 66 | prompt | 512 | 5 | 941.33 | — |
+| Stock 16G | llama-qwen-27b | qwen-27b | requested | passed | 66 | generation | 128 | 5 | 18.25 | — |
+| Stock 16G | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | prompt | 512 | 5 | 937.01 | — |
+| Stock 16G | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | generation | 128 | 5 | 18.26 | — |
 | PR383 on PR294 16G off | llama-27b-long-prefill | qwen-27b-pp4096 | default | passed | 66 | prompt | 4096 | 5 | 1,539.40 | — |
 | PR383 on PR294 16G off | llama-27b-long-prefill | qwen-27b-pp16384 | default | passed | 66 | prompt | 16384 | 5 | 1,552.40 | — |
 | PR383 on PR294 16G off | llama-qwen-27b | qwen-27b | default | passed | 66 | prompt | 512 | 5 | 948.30 | — |
@@ -496,6 +523,42 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | phb | SHM/direct | passed | 67108864 | in_place | 18,693.26 | 3.59 | 3.59 | 0.00 | nccl-phb |
 | PR294 16G off | phb | SHM/direct | passed | 268435456 | out_of_place | 76,079.19 | 3.53 | 3.53 | 0.00 | nccl-phb |
 | PR294 16G off | phb | SHM/direct | passed | 268435456 | in_place | 74,163.51 | 3.62 | 3.62 | 0.00 | nccl-phb |
+| Stock 16G | automatic | SHM/direct | passed | 262144 | out_of_place | 96.75 | 2.71 | 2.71 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 262144 | in_place | 93.59 | 2.80 | 2.80 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 1048576 | out_of_place | 312.29 | 3.36 | 3.36 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 1048576 | in_place | 306.51 | 3.42 | 3.42 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 4194304 | out_of_place | 1,165.32 | 3.60 | 3.60 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 4194304 | in_place | 1,144.99 | 3.66 | 3.66 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 16777216 | out_of_place | 4,572.17 | 3.67 | 3.67 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 16777216 | in_place | 4,634.19 | 3.62 | 3.62 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 67108864 | out_of_place | 18,664.41 | 3.60 | 3.60 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 67108864 | in_place | 18,938.17 | 3.54 | 3.54 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 268435456 | out_of_place | 74,633.66 | 3.60 | 3.60 | 0.00 | nccl |
+| Stock 16G | automatic | SHM/direct | passed | 268435456 | in_place | 74,874.80 | 3.59 | 3.59 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 262144 | out_of_place | 96.46 | 2.72 | 2.72 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 262144 | in_place | 93.76 | 2.80 | 2.80 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 1048576 | out_of_place | 300.37 | 3.49 | 3.49 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 1048576 | in_place | 305.22 | 3.44 | 3.44 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 4194304 | out_of_place | 1,142.90 | 3.67 | 3.67 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 4194304 | in_place | 1,170.89 | 3.58 | 3.58 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 16777216 | out_of_place | 4,836.32 | 3.47 | 3.47 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 16777216 | in_place | 4,597.57 | 3.65 | 3.65 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 67108864 | out_of_place | 18,579.69 | 3.61 | 3.61 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 67108864 | in_place | 18,931.18 | 3.54 | 3.54 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 268435456 | out_of_place | 74,063.59 | 3.62 | 3.62 | 0.00 | nccl |
+| Stock 16G | disabled | SHM/direct | passed | 268435456 | in_place | 75,148.10 | 3.57 | 3.57 | 0.00 | nccl |
+| Stock 16G | phb | SHM/direct | passed | 262144 | out_of_place | 102.02 | 2.57 | 2.57 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 262144 | in_place | 96.43 | 2.72 | 2.72 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 1048576 | out_of_place | 306.45 | 3.42 | 3.42 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 1048576 | in_place | 302.82 | 3.46 | 3.46 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 4194304 | out_of_place | 1,231.91 | 3.40 | 3.40 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 4194304 | in_place | 1,146.14 | 3.66 | 3.66 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 16777216 | out_of_place | 4,784.31 | 3.51 | 3.51 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 16777216 | in_place | 4,904.41 | 3.42 | 3.42 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 67108864 | out_of_place | 19,034.58 | 3.53 | 3.53 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 67108864 | in_place | 18,637.40 | 3.60 | 3.60 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 268435456 | out_of_place | 75,513.33 | 3.55 | 3.55 | 0.00 | nccl-phb |
+| Stock 16G | phb | SHM/direct | passed | 268435456 | in_place | 75,085.67 | 3.58 | 3.58 | 0.00 | nccl-phb |
 
 ## Handoff latency
 
@@ -1098,6 +1161,8 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | boot9bar16g-off | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | passed | MiB requested. CUDA and VMM checks passed |
 | boot9bar16g-on | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | passed | MiB requested. CUDA and VMM checks passed |
 | boot9bar16g-on | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | passed | MiB requested. CUDA and VMM checks passed |
+| stock-615.71.09-bar16g | Fragmented cuMemAlloc | 0000:02:00.0 | 5782 | passed | MiB requested. CUDA and VMM checks passed |
+| stock-615.71.09-bar16g | Fragmented cuMemAlloc | 0000:03:00.0 | 5782 | passed | MiB requested. CUDA and VMM checks passed |
 | gb206-boot8bar16g-off-peer-offsets | Sparse remote read/write | 0000:03:00.0 to 0000:02:00.0 | — | unavailable | Peer capability 0 |
 | gb206-boot8bar16g-off-peer-offsets | Sparse remote read/write | 0000:02:00.0 to 0000:03:00.0 | — | unavailable | Peer capability 0 |
 | gb206-boot8bar16g-on-peer-offsets | Sparse read | 0000:03:00.0 to 0000:02:00.0 | 0 | passed | Byte offset, 4096 bytes verified |

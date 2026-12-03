@@ -1,0 +1,15 @@
+{
+  "driver": "stock-615.71.09-bar16g",
+  "base_page_bytes": 4096,
+  "attempts": 7,
+  "case_status": {
+    "deepseek-matched-16384-1-peer": "ran",
+    "deepseek-matched-16384-2-peer": "ran",
+    "deepseek-matched-65536-1-peer": "ran",
+    "deepseek-matched-65536-2-peer": "ran",
+    "deepseek-decode": "ran",
+    "deepseek-prefill-16k": "ran",
+    "deepseek-prefill-64k": "ran"
+  },
+  "warnings": []
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "workload": "qwen-27b",
+    "application_peer_policy": "default",
+    "exit_code": 0,
+    "stdout_sha256": "e3112f549337dff15db1813652e4b83ee821e6d8aa2cee6289579b77f375cdec",
+    "model_buffer_MiB": {
+      "CUDA0": 9616.28,
+      "CUDA1": 11062.68
+    },
+    "offloaded_layers": 66,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 512,
+        "decode_tokens": 0,
+        "samples_ns": [
+          551053410,
+          537151039,
+          537478476,
+          543731044,
+          540771885
+        ],
+        "median_tokens_per_second": 946.794784
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 128,
+        "samples_ns": [
+          7010893879,
+          7018081076,
+          7018326083,
+          7012130583,
+          7007878600
+        ],
+        "median_tokens_per_second": 18.254081
+      }
+    ]
+  },
+  {
+    "workload": "qwen-27b",
+    "application_peer_policy": "requested",
+    "exit_code": 0,
+    "stdout_sha256": "002971ecadf59b288cb0e96e7ecfd233e517f7303a60b86d60c5c2b8b6feaf8e",
+    "model_buffer_MiB": {
+      "CUDA0": 9616.28,
+      "CUDA1": 11062.68
+    },
+    "offloaded_layers": 66,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 512,
+        "decode_tokens": 0,
+        "samples_ns": [
+          551896412,
+          544220602,
+          537558377,
+          543909693,
+          542618778
+        ],
+        "median_tokens_per_second": 941.332737
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 128,
+        "samples_ns": [
+          7011386918,
+          7019685913,
+          7015816607,
+          7012242249,
+          7014947127
+        ],
+        "median_tokens_per_second": 18.246752
+      }
+    ]
+  }
+]

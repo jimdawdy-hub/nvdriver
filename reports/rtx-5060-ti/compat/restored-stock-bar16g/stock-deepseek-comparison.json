@@ -1,0 +1,533 @@
+{
+  "family": "deepseek",
+  "reference": "stock_16GiB",
+  "scope": "Same two cards, kernel, model hashes and launch arguments. Model paths and the native log destination were normalized. Fixed inputs matched by token digest. Each average uses only completed repetitions at that prompt length. Native DeepSeek phases record rates and token counts. Native text hashes were unavailable.",
+  "configurations": {
+    "stock_256MiB": {
+      "driver": "stock-615.71.09-restored",
+      "source_summary_sha256": "135fa5645455c780234955fd8eb3de48fdfbc1a7a72ea143313684b230b57140",
+      "attempted": 7,
+      "completed": 7,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "different": 4
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 333.9940242169248,
+          "mean_decode_tps": 12.08564492343389,
+          "individual_runs": [
+            {
+              "prefill_tps": 325.05292228211596,
+              "decode_tps": 12.470893130291605,
+              "output_tokens_sha256": "c6d9a658d0d5864ff2760468a3531b1b08390247367d2d3abb3b7482edcb63f7",
+              "case": "deepseek-matched-16384-1-peer"
+            },
+            {
+              "prefill_tps": 342.9351261517337,
+              "decode_tps": 11.700396716576172,
+              "output_tokens_sha256": "c544345aa9ed4a3c155a90d06a57852910746259dcf1e3360597cbabae1b4e78",
+              "case": "deepseek-matched-16384-2-peer"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 411.0306029401046,
+          "mean_decode_tps": 11.437243217006806,
+          "individual_runs": [
+            {
+              "prefill_tps": 410.5887490312609,
+              "decode_tps": 11.550209573138545,
+              "output_tokens_sha256": "5c74c894f1b4032a4599f0a15df83e9c04894fb4c13a5fad66e47bd2de2f9870",
+              "case": "deepseek-matched-65536-1-peer"
+            },
+            {
+              "prefill_tps": 411.47245684894824,
+              "decode_tps": 11.324276860875067,
+              "output_tokens_sha256": "29551b9e53ee2d8f336d090020efd95a88a4123274029a798d59b07fc93d44fc",
+              "case": "deepseek-matched-65536-2-peer"
+            }
+          ]
+        }
+      },
+      "native_phases": {
+        "deepseek-decode": {
+          "tg conv": {
+            "tokens": 785,
+            "tokens_per_second": 15.282
+          },
+          "tg struct": {
+            "tokens": 6461,
+            "tokens_per_second": 42.9402
+          },
+          "tg prose": {
+            "tokens": 1136,
+            "tokens_per_second": 17.8477
+          }
+        },
+        "deepseek-prefill-16k": {
+          "pp16384": {
+            "tokens": 15435,
+            "tokens_per_second": 337.591
+          }
+        },
+        "deepseek-prefill-64k": {
+          "pp65536": {
+            "tokens": 61665,
+            "tokens_per_second": 450.48
+          }
+        }
+      }
+    },
+    "build8_256MiB_off": {
+      "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "ddaf8adb90d65aebd8398389c2415a8d12c0c47f5f5dc5dfb9f65bd259ee8dff",
+      "attempted": 7,
+      "completed": 6,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "one_or_both_failed": 1,
+        "different": 3
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 1,
+          "mean_prefill_tps": 317.90567220246305,
+          "mean_decode_tps": 12.017820173976725,
+          "individual_runs": [
+            {
+              "prefill_tps": 317.90567220246305,
+              "decode_tps": 12.017820173976725,
+              "output_tokens_sha256": "144ef07f0ee534d77479c768c476d480e30157cd45ce9a533b7bf69994ea6bd2",
+              "case": "deepseek-matched-16384-2-peer"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 383.16084823659065,
+          "mean_decode_tps": 11.017349228277084,
+          "individual_runs": [
+            {
+              "prefill_tps": 383.06732085512107,
+              "decode_tps": 10.926769304314792,
+              "output_tokens_sha256": "21bf642ab4dd479aab6fe7173e60b2e95b8f83432f6e1983ee9c4e0d386a6572",
+              "case": "deepseek-matched-65536-1-peer"
+            },
+            {
+              "prefill_tps": 383.25437561806024,
+              "decode_tps": 11.107929152239377,
+              "output_tokens_sha256": "c11c4544656a6b8bdaa71f4a912ea4eddd7c4c951d9d46935771ef4fcc264827",
+              "case": "deepseek-matched-65536-2-peer"
+            }
+          ]
+        }
+      },
+      "native_phases": {
+        "deepseek-decode": {
+          "tg conv": {
+            "tokens": 777,
+            "tokens_per_second": 15.8623
+          },
+          "tg struct": {
+            "tokens": 6461,
+            "tokens_per_second": 41.5994
+          },
+          "tg prose": {
+            "tokens": 1136,
+            "tokens_per_second": 17.5451
+          }
+        },
+        "deepseek-prefill-16k": {
+          "pp16384": {
+            "tokens": 15435,
+            "tokens_per_second": 324.331
+          }
+        },
+        "deepseek-prefill-64k": {
+          "pp65536": {
+            "tokens": 61665,
+            "tokens_per_second": 386.918
+          }
+        }
+      }
+    },
+    "build8_256MiB_on": {
+      "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "966ab0133fd20620a5fc886fb28f343860b55ae038b360eae03e752efb2b54b9",
+      "attempted": 7,
+      "completed": 0,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "one_or_both_failed": 4
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 0,
+          "mean_prefill_tps": null,
+          "mean_decode_tps": null,
+          "individual_runs": []
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 0,
+          "mean_prefill_tps": null,
+          "mean_decode_tps": null,
+          "individual_runs": []
+        }
+      },
+      "native_phases": {}
+    },
+    "build8_16GiB_off": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "29976766309d620ba6b33e340edbac23ffebe011b09df34ba8c05c0572ff9653",
+      "attempted": 7,
+      "completed": 3,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "one_or_both_failed": 4
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 0,
+          "mean_prefill_tps": null,
+          "mean_decode_tps": null,
+          "individual_runs": []
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 0,
+          "mean_prefill_tps": null,
+          "mean_decode_tps": null,
+          "individual_runs": []
+        }
+      },
+      "native_phases": {
+        "deepseek-decode": {
+          "tg conv": {
+            "tokens": 785,
+            "tokens_per_second": 14.564
+          },
+          "tg struct": {
+            "tokens": 6461,
+            "tokens_per_second": 38.6498
+          },
+          "tg prose": {
+            "tokens": 1004,
+            "tokens_per_second": 16.14
+          }
+        },
+        "deepseek-prefill-16k": {
+          "pp16384": {
+            "tokens": 15435,
+            "tokens_per_second": 312.443
+          }
+        },
+        "deepseek-prefill-64k": {
+          "pp65536": {
+            "tokens": 61665,
+            "tokens_per_second": 392.516
+          }
+        }
+      }
+    },
+    "build8_16GiB_on": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "5aee5f905d52696746c520ecd13973e2a6dee47e176887ddfdd40cdce68fbe3a",
+      "attempted": 7,
+      "completed": 7,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "different": 4
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 273.6933931876057,
+          "mean_decode_tps": 12.685861368851054,
+          "individual_runs": [
+            {
+              "prefill_tps": 303.72012664892,
+              "decode_tps": 13.131235413300505,
+              "output_tokens_sha256": "896342e9e089676e5070fbbba127ba21ad321c5d4a184b793620efef9719785e",
+              "case": "deepseek-matched-16384-1-peer"
+            },
+            {
+              "prefill_tps": 243.66665972629144,
+              "decode_tps": 12.240487324401602,
+              "output_tokens_sha256": "eb2a90de4faec51bf278d82c04cd05460f88257427b3c6133dae1881a41e2b45",
+              "case": "deepseek-matched-16384-2-peer"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 384.0331652538723,
+          "mean_decode_tps": 12.51480101949532,
+          "individual_runs": [
+            {
+              "prefill_tps": 388.7568039559042,
+              "decode_tps": 12.848696559962256,
+              "output_tokens_sha256": "0a2dc2c8557753408ec542732665355d48d344f9d6a3dff14f3a67784641585b",
+              "case": "deepseek-matched-65536-1-peer"
+            },
+            {
+              "prefill_tps": 379.30952655184046,
+              "decode_tps": 12.180905479028382,
+              "output_tokens_sha256": "0a2dc2c8557753408ec542732665355d48d344f9d6a3dff14f3a67784641585b",
+              "case": "deepseek-matched-65536-2-peer"
+            }
+          ]
+        }
+      },
+      "native_phases": {
+        "deepseek-decode": {
+          "tg conv": {
+            "tokens": 801,
+            "tokens_per_second": 16.2315
+          },
+          "tg struct": {
+            "tokens": 6461,
+            "tokens_per_second": 39.014
+          },
+          "tg prose": {
+            "tokens": 1200,
+            "tokens_per_second": 15.8917
+          }
+        },
+        "deepseek-prefill-16k": {
+          "pp16384": {
+            "tokens": 15435,
+            "tokens_per_second": 329.137
+          }
+        },
+        "deepseek-prefill-64k": {
+          "pp65536": {
+            "tokens": 61665,
+            "tokens_per_second": 390.849
+          }
+        }
+      }
+    },
+    "pr294_16GiB_off": {
+      "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "source_summary_sha256": "fe2dd01aa89eb12673e22ede1f342f0d9111637757a64cf62842457167999961",
+      "attempted": 7,
+      "completed": 2,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "one_or_both_failed": 3,
+        "different": 1
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 0,
+          "mean_prefill_tps": null,
+          "mean_decode_tps": null,
+          "individual_runs": []
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 1,
+          "mean_prefill_tps": 370.75506495681236,
+          "mean_decode_tps": 12.77776668596642,
+          "individual_runs": [
+            {
+              "prefill_tps": 370.75506495681236,
+              "decode_tps": 12.77776668596642,
+              "output_tokens_sha256": "5518d3d9d1043ee16495ac8235cdcc2140ff3b519a7715978aff8e431a9c2ebd",
+              "case": "deepseek-matched-65536-2-peer"
+            }
+          ]
+        }
+      },
+      "native_phases": {
+        "deepseek-decode": {
+          "tg conv": {
+            "tokens": 968,
+            "tokens_per_second": 16.7922
+          },
+          "tg struct": {
+            "tokens": 6461,
+            "tokens_per_second": 43.4156
+          },
+          "tg prose": {
+            "tokens": 1200,
+            "tokens_per_second": 17.8424
+          }
+        }
+      }
+    },
+    "pr294_16GiB_on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "source_summary_sha256": "49291bfebcec173eef71af7b22aa217eeffa41369fde76abb3dab7463f272fa9",
+      "attempted": 7,
+      "completed": 7,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "different": 4
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 282.5857654701026,
+          "mean_decode_tps": 11.53849992039841,
+          "individual_runs": [
+            {
+              "prefill_tps": 288.5040368377957,
+              "decode_tps": 11.65357915101855,
+              "output_tokens_sha256": "bf8c415098ccecd0bf1f18887dd8cfd2180de55eaf4e5db4e8edb0f184fce21d",
+              "case": "deepseek-matched-16384-1-peer"
+            },
+            {
+              "prefill_tps": 276.66749410240953,
+              "decode_tps": 11.42342068977827,
+              "output_tokens_sha256": "1e1fe9b215fa5966d2878834780cb77891440c3b9f4dd2586c0548a227ce842d",
+              "case": "deepseek-matched-16384-2-peer"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 376.1142500749652,
+          "mean_decode_tps": 12.126358165615159,
+          "individual_runs": [
+            {
+              "prefill_tps": 374.93149101860126,
+              "decode_tps": 12.13574973808587,
+              "output_tokens_sha256": "0c6839a2412c464d0459bbf3e8cdd5087920bbb061136d4b9d0dc7de0c372c84",
+              "case": "deepseek-matched-65536-1-peer"
+            },
+            {
+              "prefill_tps": 377.2970091313291,
+              "decode_tps": 12.116966593144447,
+              "output_tokens_sha256": "6e0f05028ac52bf0ae6fa20e474160c71a4b0e1a307c7b9c20bef2a78f4883ce",
+              "case": "deepseek-matched-65536-2-peer"
+            }
+          ]
+        }
+      },
+      "native_phases": {
+        "deepseek-decode": {
+          "tg conv": {
+            "tokens": 738,
+            "tokens_per_second": 15.2138
+          },
+          "tg struct": {
+            "tokens": 6461,
+            "tokens_per_second": 39.7603
+          },
+          "tg prose": {
+            "tokens": 1200,
+            "tokens_per_second": 17.1802
+          }
+        },
+        "deepseek-prefill-16k": {
+          "pp16384": {
+            "tokens": 15435,
+            "tokens_per_second": 301.423
+          }
+        },
+        "deepseek-prefill-64k": {
+          "pp65536": {
+            "tokens": 61665,
+            "tokens_per_second": 384.116
+          }
+        }
+      }
+    },
+    "stock_16GiB": {
+      "driver": "stock-615.71.09-bar16g",
+      "source_summary_sha256": "009942de0d6d7a2daf0b81b1f3f71f6426cc65933d9b2fb90b068f1b35866222",
+      "attempted": 7,
+      "completed": 7,
+      "fixed_prompt_inputs_verified": 4,
+      "fixed_output_against_reference": {
+        "same": 4
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 346.13632159882786,
+          "mean_decode_tps": 13.180133218525949,
+          "individual_runs": [
+            {
+              "prefill_tps": 340.6491961976364,
+              "decode_tps": 13.700536247551563,
+              "output_tokens_sha256": "231bbfcdf845c2ac1949b25de3be7101123af6e6d782465fefca969ffb793877",
+              "case": "deepseek-matched-16384-1-peer"
+            },
+            {
+              "prefill_tps": 351.62344700001927,
+              "decode_tps": 12.659730189500337,
+              "output_tokens_sha256": "c1e0e4ac9e6056e61996fc28450a2d6c6f6f072c2dac215ee88e056f9fb93c84",
+              "case": "deepseek-matched-16384-2-peer"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 394.76871073550217,
+          "mean_decode_tps": 11.906283906227285,
+          "individual_runs": [
+            {
+              "prefill_tps": 397.13589008953977,
+              "decode_tps": 12.078491320943442,
+              "output_tokens_sha256": "2170392d99062b34bdf4a3ed9fb315f7a4e63e5b2fff37530643274f9b967257",
+              "case": "deepseek-matched-65536-1-peer"
+            },
+            {
+              "prefill_tps": 392.4015313814646,
+              "decode_tps": 11.734076491511129,
+              "output_tokens_sha256": "2170392d99062b34bdf4a3ed9fb315f7a4e63e5b2fff37530643274f9b967257",
+              "case": "deepseek-matched-65536-2-peer"
+            }
+          ]
+        }
+      },
+      "native_phases": {
+        "deepseek-decode": {
+          "tg conv": {
+            "tokens": 765,
+            "tokens_per_second": 16.0485
+          },
+          "tg struct": {
+            "tokens": 6461,
+            "tokens_per_second": 44.3656
+          },
+          "tg prose": {
+            "tokens": 1200,
+            "tokens_per_second": 17.1329
+          }
+        },
+        "deepseek-prefill-16k": {
+          "pp16384": {
+            "tokens": 15435,
+            "tokens_per_second": 330.052
+          }
+        },
+        "deepseek-prefill-64k": {
+          "pp65536": {
+            "tokens": 61665,
+            "tokens_per_second": 396.108
+          }
+        }
+      }
+    }
+  }
+}

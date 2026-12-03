@@ -1,0 +1,168 @@
+{
+  "driver": "stock-615.71.09-bar16g",
+  "family": "deepseek",
+  "sample_period_seconds": 5,
+  "input_sha256": "4a759a44ba263fac46945c73136584b08f9894f83a678db64bb9a6a4b96ea2fb",
+  "total_samples": 1768,
+  "cases": {
+    "deepseek-matched-16384-1-peer": {
+      "outcome": "ran",
+      "samples": 24,
+      "lowest_free_sample": {
+        "unix_us": 1796309057113226,
+        "zone_free_KiB": 195144,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1762388,
+        "zone_file_KiB": 448,
+        "guest_available_KiB": 10690048,
+        "service_anon_bytes": 80189636608,
+        "service_file_bytes": 7860269056
+      },
+      "activity_around_decode": {
+        "sample_lead_us": 2091322,
+        "sample_tail_us": 4242281,
+        "sample_span_us": 25019003,
+        "cgroup_delta_us": {
+          "cpu_usage": 923111242,
+          "cpu_throttled": 0,
+          "cpu_some": 302334,
+          "cpu_full": 127738,
+          "io_some": 287536,
+          "io_full": 180674
+        }
+      }
+    },
+    "deepseek-matched-16384-2-peer": {
+      "outcome": "ran",
+      "samples": 24,
+      "lowest_free_sample": {
+        "unix_us": 1796309198222901,
+        "zone_free_KiB": 197940,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1786904,
+        "zone_file_KiB": 18764,
+        "guest_available_KiB": 7140956,
+        "service_anon_bytes": 82962325504,
+        "service_file_bytes": 6193184768
+      },
+      "activity_around_decode": {
+        "sample_lead_us": 2804215,
+        "sample_tail_us": 2000780,
+        "sample_span_us": 25026595,
+        "cgroup_delta_us": {
+          "cpu_usage": 1005311980,
+          "cpu_throttled": 0,
+          "cpu_some": 296470,
+          "cpu_full": 162116,
+          "io_some": 333800,
+          "io_full": 212696
+        }
+      }
+    },
+    "deepseek-matched-65536-1-peer": {
+      "outcome": "ran",
+      "samples": 49,
+      "lowest_free_sample": {
+        "unix_us": 1796309313316112,
+        "zone_free_KiB": 197400,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1771276,
+        "zone_file_KiB": 56,
+        "guest_available_KiB": 6783112,
+        "service_anon_bytes": 82946408448,
+        "service_file_bytes": 3844698112
+      },
+      "activity_around_decode": {
+        "sample_lead_us": 4319204,
+        "sample_tail_us": 4519162,
+        "sample_span_us": 30033066,
+        "cgroup_delta_us": {
+          "cpu_usage": 1058348189,
+          "cpu_throttled": 0,
+          "cpu_some": 358937,
+          "cpu_full": 187884,
+          "io_some": 445528,
+          "io_full": 324766
+        }
+      }
+    },
+    "deepseek-matched-65536-2-peer": {
+      "outcome": "ran",
+      "samples": 49,
+      "lowest_free_sample": {
+        "unix_us": 1796309638588930,
+        "zone_free_KiB": 195792,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1775460,
+        "zone_file_KiB": 27244,
+        "guest_available_KiB": 7142736,
+        "service_anon_bytes": 82966847488,
+        "service_file_bytes": 8240844800
+      },
+      "activity_around_decode": {
+        "sample_lead_us": 4308520,
+        "sample_tail_us": 3907713,
+        "sample_span_us": 30033033,
+        "cgroup_delta_us": {
+          "cpu_usage": 1084519655,
+          "cpu_throttled": 0,
+          "cpu_some": 443648,
+          "cpu_full": 241836,
+          "io_some": 407943,
+          "io_full": 259773
+        }
+      }
+    },
+    "deepseek-decode": {
+      "outcome": "ran",
+      "samples": 65,
+      "lowest_free_sample": {
+        "unix_us": 1796309798717395,
+        "zone_free_KiB": 196952,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 146360,
+        "zone_file_KiB": 1031408,
+        "guest_available_KiB": 6726496,
+        "service_anon_bytes": 82956062720,
+        "service_file_bytes": 6441910272
+      }
+    },
+    "deepseek-prefill-16k": {
+      "outcome": "ran",
+      "samples": 21,
+      "lowest_free_sample": {
+        "unix_us": 1796310134039992,
+        "zone_free_KiB": 194524,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1331620,
+        "zone_file_KiB": 221856,
+        "guest_available_KiB": 7182368,
+        "service_anon_bytes": 82985238528,
+        "service_file_bytes": 8668135424
+      }
+    },
+    "deepseek-prefill-64k": {
+      "outcome": "ran",
+      "samples": 42,
+      "lowest_free_sample": {
+        "unix_us": 1796310339193289,
+        "zone_free_KiB": 191928,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1710980,
+        "zone_file_KiB": 77792,
+        "guest_available_KiB": 7088880,
+        "service_anon_bytes": 82992726016,
+        "service_file_bytes": 8799068160
+      }
+    }
+  },
+  "scope": "Each case reports the observed sample with least DMA32 memory free. Sampling can miss brief drops. Zone totals cover the guest. Per-service resident charges cover all zones and do not identify the owner of any DMA32 page.",
+  "decode_activity_scope": "The final protocol write and the engine's generation duration estimate the decode interval. The counters span the nearest samples on either side. Lead and tail give the extra time included. CPU usage sums all workload threads. Pressure totals measure time with some or all runnable tasks stalled on CPU or I/O."
+}

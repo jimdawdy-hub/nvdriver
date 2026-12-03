@@ -1,0 +1,377 @@
+{
+  "scope": "Two-card Qwen3.8 27B Q6_K_M GGUF with default application peer policy. All completed rows used the same model, build, batch, thread and placement settings for the corresponding phase, and offloaded 66 layers. Each median is recalculated from five wall-clock samples. Missing phases were not run on that boot.",
+  "settings_by_phase": {
+    "pp512": {
+      "build_commit": "0ce7f213b",
+      "model_size": 23077412864,
+      "model_n_params": 27320697856,
+      "n_batch": 2048,
+      "n_ubatch": 512,
+      "n_threads": 52,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 99,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": -1,
+      "tensor_split": "1.00/1.00",
+      "load_mode": "auto",
+      "lazy_mode": "auto",
+      "n_prompt": 512,
+      "n_gen": 0,
+      "n_depth": 0,
+      "model": "Qwen3.8-27B-UD-Q6_K_M.gguf"
+    },
+    "tg128": {
+      "build_commit": "0ce7f213b",
+      "model_size": 23077412864,
+      "model_n_params": 27320697856,
+      "n_batch": 2048,
+      "n_ubatch": 512,
+      "n_threads": 52,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 99,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": -1,
+      "tensor_split": "1.00/1.00",
+      "load_mode": "auto",
+      "lazy_mode": "auto",
+      "n_prompt": 0,
+      "n_gen": 128,
+      "n_depth": 0,
+      "model": "Qwen3.8-27B-UD-Q6_K_M.gguf"
+    },
+    "pp4096": {
+      "build_commit": "0ce7f213b",
+      "model_size": 23077412864,
+      "model_n_params": 27320697856,
+      "n_batch": 2048,
+      "n_ubatch": 512,
+      "n_threads": 52,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 99,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": -1,
+      "tensor_split": "1.00/1.00",
+      "load_mode": "auto",
+      "lazy_mode": "auto",
+      "n_prompt": 4096,
+      "n_gen": 0,
+      "n_depth": 0,
+      "model": "Qwen3.8-27B-UD-Q6_K_M.gguf"
+    },
+    "pp16384": {
+      "build_commit": "0ce7f213b",
+      "model_size": 23077412864,
+      "model_n_params": 27320697856,
+      "n_batch": 2048,
+      "n_ubatch": 512,
+      "n_threads": 52,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 99,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": -1,
+      "tensor_split": "1.00/1.00",
+      "load_mode": "auto",
+      "lazy_mode": "auto",
+      "n_prompt": 16384,
+      "n_gen": 0,
+      "n_depth": 0,
+      "model": "Qwen3.8-27B-UD-Q6_K_M.gguf"
+    }
+  },
+  "configurations": {
+    "stock_256MiB": {
+      "pp512": {
+        "tokens": 512,
+        "samples": 5,
+        "median_tokens_per_second": 942.4114505553424,
+        "min_tokens_per_second": 928.7552062670079,
+        "max_tokens_per_second": 951.1163586149083,
+        "stdout_sha256": "e0d06feedbef3391aefee8a504d960c237cedf7742b6e133c37a4d2fe5ed3462",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "tg128": {
+        "tokens": 128,
+        "samples": 5,
+        "median_tokens_per_second": 18.254796848229518,
+        "min_tokens_per_second": 18.245305258703603,
+        "max_tokens_per_second": 18.263563244760466,
+        "stdout_sha256": "e0d06feedbef3391aefee8a504d960c237cedf7742b6e133c37a4d2fe5ed3462",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      }
+    },
+    "stock_16GiB": {
+      "pp512": {
+        "tokens": 512,
+        "samples": 5,
+        "median_tokens_per_second": 946.7947839041225,
+        "min_tokens_per_second": 929.1295375524488,
+        "max_tokens_per_second": 953.176970397706,
+        "stdout_sha256": "e3112f549337dff15db1813652e4b83ee821e6d8aa2cee6289579b77f375cdec",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "tg128": {
+        "tokens": 128,
+        "samples": 5,
+        "median_tokens_per_second": 18.25408105067515,
+        "min_tokens_per_second": 18.23796707167047,
+        "max_tokens_per_second": 18.265156591040263,
+        "stdout_sha256": "e3112f549337dff15db1813652e4b83ee821e6d8aa2cee6289579b77f375cdec",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp4096": {
+        "tokens": 4096,
+        "samples": 5,
+        "median_tokens_per_second": 1524.6050460471836,
+        "min_tokens_per_second": 1517.1678298279905,
+        "max_tokens_per_second": 1539.8636206100073,
+        "stdout_sha256": "0366ed05e39f5405c94af8176596d1c2d61a6f10ad930f119c47aec519815900",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp16384": {
+        "tokens": 16384,
+        "samples": 5,
+        "median_tokens_per_second": 1553.2749016609137,
+        "min_tokens_per_second": 1548.208399316452,
+        "max_tokens_per_second": 1563.5337195493453,
+        "stdout_sha256": "c886a576448b0339abd6102e0c5c03ce2ebe48b3de3c133c1ea68ec26fdef903",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      }
+    },
+    "build8_off": {
+      "pp512": {
+        "tokens": 512,
+        "samples": 5,
+        "median_tokens_per_second": 938.0910494646084,
+        "min_tokens_per_second": 928.0350019421398,
+        "max_tokens_per_second": 946.4894656729964,
+        "stdout_sha256": "608f479f8445b5f7af7d80100de0d83d9c6c9d0111b56d50cd0e3188adc733ce",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "tg128": {
+        "tokens": 128,
+        "samples": 5,
+        "median_tokens_per_second": 18.259308544926476,
+        "min_tokens_per_second": 18.23604162170889,
+        "max_tokens_per_second": 18.26342000628679,
+        "stdout_sha256": "608f479f8445b5f7af7d80100de0d83d9c6c9d0111b56d50cd0e3188adc733ce",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      }
+    },
+    "build8_on": {
+      "pp512": {
+        "tokens": 512,
+        "samples": 5,
+        "median_tokens_per_second": 941.3750436169671,
+        "min_tokens_per_second": 925.2499091872636,
+        "max_tokens_per_second": 950.8830409718063,
+        "stdout_sha256": "5827c37fc4ad49218f74176139ac725cad5c99ba73c954ba0e240bf4a772614d",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "tg128": {
+        "tokens": 128,
+        "samples": 5,
+        "median_tokens_per_second": 18.22792095411268,
+        "min_tokens_per_second": 18.191872180970343,
+        "max_tokens_per_second": 18.253959996790353,
+        "stdout_sha256": "5827c37fc4ad49218f74176139ac725cad5c99ba73c954ba0e240bf4a772614d",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      }
+    },
+    "pr294_off": {
+      "pp512": {
+        "tokens": 512,
+        "samples": 5,
+        "median_tokens_per_second": 938.287700083667,
+        "min_tokens_per_second": 928.1867545977137,
+        "max_tokens_per_second": 953.2382000616715,
+        "stdout_sha256": "57c003c9c10546afe2c31ee8419bd6d74286468fb05589494536b72899ca026f",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "tg128": {
+        "tokens": 128,
+        "samples": 5,
+        "median_tokens_per_second": 18.264855822973715,
+        "min_tokens_per_second": 18.253431540493242,
+        "max_tokens_per_second": 18.268857323979407,
+        "stdout_sha256": "57c003c9c10546afe2c31ee8419bd6d74286468fb05589494536b72899ca026f",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp4096": {
+        "tokens": 4096,
+        "samples": 5,
+        "median_tokens_per_second": 1523.200811285312,
+        "min_tokens_per_second": 1509.018191495029,
+        "max_tokens_per_second": 1542.6189033590008,
+        "stdout_sha256": "9e43d7a15fb16e941e8c830f8351a009ea92f70dfb47406a8ee16fa2a10069d4",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp16384": {
+        "tokens": 16384,
+        "samples": 5,
+        "median_tokens_per_second": 1549.4405736912063,
+        "min_tokens_per_second": 1537.5084550225965,
+        "max_tokens_per_second": 1564.4476786955752,
+        "stdout_sha256": "0c398e14b59b77a07f405a257d29785ed2137bf3c7c10cf1b1a3a3d628d9d93b",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      }
+    },
+    "pr294_on": {
+      "pp512": {
+        "tokens": 512,
+        "samples": 5,
+        "median_tokens_per_second": 952.0626223801424,
+        "min_tokens_per_second": 927.4604926375233,
+        "max_tokens_per_second": 952.5835163597595,
+        "stdout_sha256": "75c2a86fd2a2fa0b533569b5a727e31d11b8a067f8509dd2854ac8d147ef294e",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "tg128": {
+        "tokens": 128,
+        "samples": 5,
+        "median_tokens_per_second": 18.245703454639525,
+        "min_tokens_per_second": 18.233911786610882,
+        "max_tokens_per_second": 18.260750139415265,
+        "stdout_sha256": "75c2a86fd2a2fa0b533569b5a727e31d11b8a067f8509dd2854ac8d147ef294e",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp4096": {
+        "tokens": 4096,
+        "samples": 5,
+        "median_tokens_per_second": 1520.496123481955,
+        "min_tokens_per_second": 1509.5360562106885,
+        "max_tokens_per_second": 1531.0427495954875,
+        "stdout_sha256": "517ffa4a7d9f3e8b4256b4780a783dcc7390be90e1377bab10af7990a9a75522",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp16384": {
+        "tokens": 16384,
+        "samples": 5,
+        "median_tokens_per_second": 1554.0115437666534,
+        "min_tokens_per_second": 1544.106685848895,
+        "max_tokens_per_second": 1562.1073495358814,
+        "stdout_sha256": "47012d7915df1a21c1160b36ab3212b0ca474f86004b4daaaa28539edd7cb403",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      }
+    },
+    "pr383_on_pr294_off": {
+      "pp512": {
+        "tokens": 512,
+        "samples": 5,
+        "median_tokens_per_second": 948.3015763187404,
+        "min_tokens_per_second": 926.9068000372102,
+        "max_tokens_per_second": 956.7805643602675,
+        "stdout_sha256": "4d3d40c9022d57103e956034797c4c19dbf7ed8033c7134910eb31f547e0c465",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "tg128": {
+        "tokens": 128,
+        "samples": 5,
+        "median_tokens_per_second": 18.275210929354202,
+        "min_tokens_per_second": 18.26771805726344,
+        "max_tokens_per_second": 18.28363387459802,
+        "stdout_sha256": "4d3d40c9022d57103e956034797c4c19dbf7ed8033c7134910eb31f547e0c465",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp4096": {
+        "tokens": 4096,
+        "samples": 5,
+        "median_tokens_per_second": 1539.3982667011421,
+        "min_tokens_per_second": 1523.6343001967189,
+        "max_tokens_per_second": 1549.0485610049668,
+        "stdout_sha256": "fdbb636320f722729217eecf6c35bf31a8c65d5f4ea726b81f4762184b45b8a9",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      },
+      "pp16384": {
+        "tokens": 16384,
+        "samples": 5,
+        "median_tokens_per_second": 1552.4032756958695,
+        "min_tokens_per_second": 1549.422121391846,
+        "max_tokens_per_second": 1559.4948533462139,
+        "stdout_sha256": "18901a766c0e6fa76f0af12cc6618d4e11e09261eaa852d7dcb20ec6ef450db3",
+        "model_buffer_MiB": {
+          "CUDA0": 9616.28,
+          "CUDA1": 11062.68
+        }
+      }
+    }
+  }
+}
