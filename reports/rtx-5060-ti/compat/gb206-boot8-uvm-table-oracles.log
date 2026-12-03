@@ -1,0 +1,33 @@
+Installed UVM module SHA-256 1dc51f708666c7bdadcb3ebe314539bb2f27f4e47ae21413a840d2391da988fa
+Vendor source 61dcc93722ecb418bb5f2e00923f05b4b8051dd1
+Replacement source a7d6b73bef722254cfbb895e8247f586dece4552
+version 615.71.09
+signer Canonical Ltd. Kernel Module Signing
+.text+065439  phys_mem_allocate  alloc_pages_noprof
+.text+065477  phys_mem_allocate  uvm_gpu_map_cpu_pages
+.text+0654e1  phys_mem_allocate  alloc_pages_noprof
+.text+065586  phys_mem_allocate  __free_pages
+.text+01bfe5  uvm_gpu_map_cpu_pages_no_invalidate  dma_map_page_attrs
+.text+01c05d  uvm_gpu_map_cpu_pages_no_invalidate  dma_unmap_page_attrs
+.text+01c33c  uvm_gpu_map_cpu_pages  uvm_gpu_map_cpu_pages_no_invalidate
+.text+01c362  uvm_gpu_map_cpu_pages  uvm_mmu_tlb_invalidate_phys
+.text+01c392  uvm_gpu_map_cpu_pages  dma_unmap_page_attrs
+.text+065632  phys_mem_deallocate  uvm_tracker_wait
+.text+065661  phys_mem_deallocate  uvm_parent_gpu_unmap_cpu_pages
+.text+065682  phys_mem_deallocate  __free_pages
+.text+01c3fd  uvm_parent_gpu_unmap_cpu_pages  dma_unmap_page_attrs
+
+PASS replacement and vendor source revisions and installed vendor module metadata
+PASS replacement live table allocator and zeroing
+PASS replacement child population precedes parent link
+PASS replacement tree detach and failed-UNSET retention
+PASS vendor sysmem allocator and mapping failure release
+PASS vendor DMA map, range validation, and GPU address conversion
+PASS vendor sysmem tree excludes CPU update shortcut
+PASS vendor Blackwell physical ATS branches
+PASS vendor signed ELF allocation, mapping and failure cleanup
+PASS vendor signed ELF requester map and range-rejection unmap
+PASS vendor signed ELF physical ATS invalidate and failure unmap
+PASS vendor signed ELF wait, unmap and page free
+PASS vendor signed ELF matching DMA unmap
+PASS local kernel exposes per-mapping DMA sync query

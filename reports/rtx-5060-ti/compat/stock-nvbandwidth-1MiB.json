@@ -1,0 +1,49 @@
+{
+	"nvbandwidth" : 
+	{
+		"CUDA Runtime Version" : 13040,
+		"Driver Version" : "615.71.09",
+		"GPU Device list" : null,
+		"git_version" : "",
+		"testcases" : 
+		[
+			{
+				"bandwidth_description" : "memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"6.7869",
+						"6.84505"
+					]
+				],
+				"name" : "host_to_device_memcpy_ce",
+				"status" : "Passed",
+				"sum" : 13.631949043000001
+			},
+			{
+				"bandwidth_description" : "memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"7.16975",
+						"7.16669"
+					]
+				],
+				"name" : "device_to_host_memcpy_ce",
+				"status" : "Passed",
+				"sum" : 14.336438167000001
+			},
+			{
+				"name" : "device_to_device_memcpy_read_ce",
+				"status" : "Waived"
+			},
+			{
+				"name" : "device_to_device_memcpy_write_ce",
+				"status" : "Waived"
+			}
+		],
+		"version" : "v0.9",
+		"warning" : "NOTE: You have chosen a buffer size that is smaller than the default buffer size. It is suggested to use the default buffer size (512MB) to achieve maximal peak bandwidth."
+	}
+}
+

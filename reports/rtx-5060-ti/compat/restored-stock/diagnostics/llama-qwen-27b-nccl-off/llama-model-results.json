@@ -1,0 +1,40 @@
+[
+  {
+    "workload": "qwen-27b-nccl-off",
+    "application_peer_policy": "default",
+    "exit_code": 0,
+    "stdout_sha256": "18b105d827863ac5420ae2724962a8746f6e004bd228745dbf86fdfa43ce9b54",
+    "model_buffer_MiB": {
+      "CUDA0": 9616.28,
+      "CUDA1": 11062.68
+    },
+    "offloaded_layers": 66,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 512,
+        "decode_tokens": 0,
+        "samples_ns": [
+          552617728,
+          545534268,
+          537421914,
+          537385898,
+          538190500
+        ],
+        "median_tokens_per_second": 951.336005
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 128,
+        "samples_ns": [
+          7005992612,
+          7008622556,
+          7008926429,
+          7014012988,
+          7010467408
+        ],
+        "median_tokens_per_second": 18.262426
+      }
+    ]
+  }
+]

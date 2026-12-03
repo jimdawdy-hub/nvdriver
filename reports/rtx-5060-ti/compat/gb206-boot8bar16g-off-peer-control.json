@@ -1,0 +1,21 @@
+{
+  "driver": "build 8, peer off, 16 GiB per GPU",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "both_gpu_owners": "nvidia_rs",
+  "bar1_bytes_per_card": 17179869184,
+  "two_directional_peer_access": [
+    0,
+    0
+  ],
+  "peer_probe_exit": 2,
+  "live_settings": {
+    "force_p2p": "0",
+    "dyn_bar1_p2p": "N",
+    "gsp_abi": "620",
+    "ga10x_gsp": "Y",
+    "driver_version": "615.71.09"
+  },
+  "native_and_peer_stage": "pair-probes-complete-qwen-submitted",
+  "peer_log_sha256": "99232d1415a9c3ae89d9f29e1fcd9be14ee5232d39d71237a09ff5ce4d77a6ab",
+  "stage": "Qwen benchmark suite active; model timings are recorded separately"
+}

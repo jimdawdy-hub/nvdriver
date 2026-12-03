@@ -1,0 +1,6 @@
+03854cc explicit_off_matches_the_released_pcie_override_in_both_user_queries
+  returned 0x47, expected 0x00. One failed test.
+03854cc rmapi::gpu_tests::nv50_p2p_alloc_and_free_matches_nv049876rm
+  returned 0x00, expected 0x56. One failed test.
+03854cc uvm::va_space_tests::pageable_on_gpu_atomics_and_maintenance_ioctls_match_580
+  returned 0x00, expected 0x56. One failed test.

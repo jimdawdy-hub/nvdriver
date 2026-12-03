@@ -1,0 +1,8 @@
+NVIDIA/open-gpu-kernel-modules a4b95f6a2db0bba10ccaccef79190a3c18dcf14a (620.73.04)
+Build in the official source directory, replacing the C source path with the downloaded oracle file.
+cc -std=gnu11 -Isrc/common/sdk/nvidia/inc -Isrc/common/inc -Isrc/nvidia/inc/kernel -Isrc/nvidia/inc/libraries -Isrc/nvidia/interface gmc-r620-header-oracle.c -o gmc-r620-header-oracle
+be7daf4ce9a3a4352ef4d1b4409fc3649b184c762924efd80601982bb0c02b40  src/nvidia/inc/kernel/gpu/gsp/gsp_init_args.h
+9c9d383d1d01b1a4ba687769a23b209778ac4b9535a4263800353a6357e52792  src/nvidia/inc/libraries/msgq/msgq_priv.h
+3934b3080c0d352096c635c99877da76acaaec7b67ec31b0df79c3a3571b6b48  src/nvidia/interface/gmcapi/gmcapi_base.h
+1092964a631de3af4b0f111be5dd9f04b37c7e7d1e9e7a6871c1da9d577089f3  src/nvidia/inc/kernel/gpu/gsp/message_queue_priv.h
+R620.73.04 pinned headers. RMARGS 200, GPU instance 100, queue header 32, GMC header 40, GMC payload 40, response flag 0x1000000

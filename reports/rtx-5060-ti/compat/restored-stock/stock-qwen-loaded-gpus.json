@@ -1,0 +1,27 @@
+{
+  "case": "qwen-control-16384-3-split",
+  "sampled": "2026-12-02T15:15:04.866773-06:00",
+  "scope": "One observation while the standalone model reported GPU expert placement.",
+  "gpus": [
+    {
+      "pci.bus_id": "00000000:02:00.0",
+      "utilization.gpu [%]": "0",
+      "memory.used [MiB]": "15228",
+      "clocks.current.sm [MHz]": "2850",
+      "clocks.current.memory [MHz]": "13801",
+      "power.draw [W]": "28.70",
+      "pcie.link.gen.current": "3",
+      "pcie.link.width.current": "8"
+    },
+    {
+      "pci.bus_id": "00000000:03:00.0",
+      "utilization.gpu [%]": "100",
+      "memory.used [MiB]": "15080",
+      "clocks.current.sm [MHz]": "2782",
+      "clocks.current.memory [MHz]": "13801",
+      "power.draw [W]": "105.80",
+      "pcie.link.gen.current": "3",
+      "pcie.link.width.current": "8"
+    }
+  ]
+}

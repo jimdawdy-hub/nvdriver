@@ -1,0 +1,261 @@
+{
+  "driver": "03854cc",
+  "module_sha256": "79307c70542a03840de98a0a0483c9a05d81c0befa7a922cbda5dab6223ce5f3",
+  "setting": "off",
+  "source_summary_sha256": "491f7e7ea96c9bb8a8cccce28038f9cfe355739ea49ff3c49a68c0d2e5abaf81",
+  "hash_verified_assets": [
+    "dq6",
+    "iq3",
+    "ple"
+  ],
+  "cases_attempted": 24,
+  "completed_inference_cases": 0,
+  "model_speeds_measured": 0,
+  "weight_arena_failures_by_byte_count": {
+    "214208000": 4,
+    "266636800": 14,
+    "776095488": 6
+  },
+  "cases": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-control-16384-2-split",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 776095488,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-control-16384-3-split",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 776095488,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-control-16384-4-peer",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-control-65536-1-peer",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-control-65536-2-split",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 776095488,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-control-65536-3-split",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 776095488,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-control-65536-4-peer",
+      "suite": "qwen-control",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-16384-1-peer-exclusive",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-16384-2-prefill8192",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-16384-3-prefill8192",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-16384-4-peer-exclusive",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-1-peer",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-2-split",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 776095488,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-3-split",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 776095488,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-4-peer",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-5-peer-exclusive",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-6-prefill8192",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-7-prefill8192",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-followup-followup-65536-8-peer-exclusive",
+      "suite": "qwen-followup",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 266636800,
+      "free_vram_MiB": 15370,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-1",
+      "suite": "qwen-iq3",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 214208000,
+      "free_vram_MiB": 15374,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-2",
+      "suite": "qwen-iq3",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 214208000,
+      "free_vram_MiB": 15374,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-1",
+      "suite": "qwen-iq3",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 214208000,
+      "free_vram_MiB": 15374,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-2",
+      "suite": "qwen-iq3",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "allocation_bytes": 214208000,
+      "free_vram_MiB": 15374,
+      "CUDA_error": "operation not supported",
+      "total_vram_MiB": 15524
+    }
+  ]
+}

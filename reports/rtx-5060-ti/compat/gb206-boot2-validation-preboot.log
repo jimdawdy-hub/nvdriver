@@ -1,0 +1,43 @@
+Running as unit: run-p370743-i339239.service
+PASS fmt
+PASS clippy
+PASS test
+PASS test_device_software
+PASS test_software_manager
+PASS test_timeout_runtime
+PASS test_pf_software
+PASS test_dma_bridge
+PASS test_clock_store
+PASS test_file_cleanup
+PASS test_gpu_arch_codegen
+PASS test_gpu_registry
+PASS test_pci_bridge
+PASS test_registry_bridge
+PASS test_rom_capture_bridge
+PASS test_system_memory_bridge
+PASS test_thread_state_bridge
+PASS test_wpr_shadow_owner
+SKIP test_native_compute (see target/validate-logs/test_native_compute.log)
+PASS test_kernel_module_gate
+PASS test_kernel_archive
+PASS test_gpu_firmware_owner
+PASS test_lsf_image_owner
+PASS modules
+PASS audit
+PASS native_codegen
+PASS gsp_620_headers
+PASS guest_build
+PASS initramfs
+PASS guest
+PASS guest_iommu
+PASS result_gate
+FAIL live (see target/validate-logs/live.log)
+tests passed 1029 failed 0
+7.3.0-11-generic SMP preempt mod_unload modversions 
+03bad19d24bc5be114a5b24e5fa159b48160c627a8be9b98916983659f87ea80  kernel-open/nvidia_rs.ko
+46c62d30313383476023c0cf684f76137c051c5808da74aeeb7e14d8d3081ced  target/vm-module/nv_rs_edu_test.ko
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=1/FAILURE
+               Service runtime: 8min 36.692s
+             CPU time consumed: 11min 5.083s
+                   Memory peak: 2G (swap: 0B)

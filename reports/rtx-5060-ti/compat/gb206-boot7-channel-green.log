@@ -1,0 +1,20 @@
+Running as unit: run-p31384-i90425.service
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-boot7-channel/src/nvidia)
+    Finished `test` profile [unoptimized] target(s) in 5.35s
+     Running tests/gsp_fifo_device_info.rs (toolchain/target-boot7-doorbell/debug/build/nv-rs-core/813e7506f6d987fc/out/gsp_fifo_device_info-813e7506f6d987fc)
+
+running 6 tests
+test fifo_can_advance_over_an_empty_device_window ... ok
+test gb206_lists_its_firmware_reported_copy_engines ... ok
+test nonstall_interrupt_control_uses_firmware_parameter_size ... ok
+test fifo_device_table_reads_second_engine_using_firmware_record_size ... ok
+test retained_channel_uses_its_own_registers_and_gpu_doorbell_layout ... ok
+test usermode_work_tokens_follow_the_doorbell_on_each_chip ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 5.400s
+             CPU time consumed: 5.525s
+                   Memory peak: 921.9M (swap: 0B)

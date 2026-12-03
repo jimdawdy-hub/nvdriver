@@ -1,0 +1,210 @@
+{
+  "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "full_weight_hashes_requested": true,
+  "weight_verification": {
+    "dq6": "ready",
+    "iq3": "ready",
+    "ple": "ready"
+  },
+  "source_summary_sha256": "98b2d651054f2e0ff12d088af78c98c3978884c20a2364736b9a5b0586e545f7",
+  "count": 24,
+  "outcomes": {
+    "ran": 24
+  },
+  "cases": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "af4239a9a8f9512b135c9d11d20c3aa4b13e231ba0cf7106c055129fc706bc53",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt: FileExpertSource: locked resident cache complement ready: resident 60.08 GiB, pinned 0.00 GiB in 199 s; page-locking refused (out of memory); mlock failed (raise ulimit -l)"
+      ]
+    },
+    {
+      "case": "qwen-control-16384-2-split",
+      "status": "ran",
+      "original_engine_log_sha256": "eda123ec1436bf600b2851f74cef6f2b87c95ab3c98769b3d36bb7f1f0d8bfb2",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-16384-3-split",
+      "status": "ran",
+      "original_engine_log_sha256": "51e0c4cd9843ce9e728cd6b8ec03d04e570614d391580a4bf1dbed4e23c5f37a",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-16384-4-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "254d0600e0dd1d92363e2f1274a710a8cbd88139d0a9ec0f875f087d39c4f052",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-65536-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "18289c1e04f3c0d0488a4b59bc083fb6377c1f8853c973bc82483ffcccae3fe9",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-65536-2-split",
+      "status": "ran",
+      "original_engine_log_sha256": "dbff736676a9a04984d4413e4ebc87216483b3c6b90de6b29c96c007b8c8bfcc",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-65536-3-split",
+      "status": "ran",
+      "original_engine_log_sha256": "8c8a46909d4a0fb014497464aeda6bfd2990aea419709bc3ddff2c6accefc396",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-65536-4-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "47c9dffaea1134cbb2499522e74204027a6968af3f21935f42c6af124d29e04c",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-1-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "413ff5b7135af7cc21bcd6558991c502de086b6f61dc1f9054d4e180e6a1ffd1",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-2-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "b163bdd341b69f60a5ade042b89477793b7d11aff219cd4f83eea721a21e6d4e",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-3-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "2e66ee04b1a5ada5e33767235ef5d97982dcac713458bc04693dd80c871bf7e4",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-4-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "2b8aeea209e93b1149fb74401b1d105acd6ca0bca9124cf687c1042c1e46b1f9",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "309c497a71cd08abb57f13d1c9b1c094b662d184de0db73a2623abadbd3807e2",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-2-split",
+      "status": "ran",
+      "original_engine_log_sha256": "08ff6c79366b367695e617223ea24a99a9e21f718732a73a212c1a508581c8ac",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-3-split",
+      "status": "ran",
+      "original_engine_log_sha256": "446e5d546c9fa32436d488795c53066558795bcf37b435d5b4826a8092c7b004",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-4-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "6d91623af8753e33c3d2e1f7f41721bff2e49366caabd58eaa1e1f1522c1d842",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-5-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "e4fbbfc3afe06280518971ae25eccd05d2a7196d26224b447fdf8a98f2b6c2b8",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-6-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "71dafa33d40e84d9ee80375b8241f05e98c80283fb29ef9b5d715486ddc5d4c2",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-7-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "290063865c7b7bbb150ff281713dfbd823a8ae5ab38b2cdd5c240f0f7ea8b114",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-8-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "a00791729e2cb34ec1a71fd25d42d6b84882befaceee6477a112a0dd521edd4f",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-1",
+      "status": "ran",
+      "original_engine_log_sha256": "39cae3630a5f08c09133af3bba85465d7ea5231db65c955b719cfaf84cb2d528",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-2",
+      "status": "ran",
+      "original_engine_log_sha256": "eb835ea909d5cdf62d132c884672a6fe099037a77e5e31fe4f00769b8d019c74",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-1",
+      "status": "ran",
+      "original_engine_log_sha256": "2800b39bb4835405ce7ca4246370aea7251d7fbc9daf9bb972f9473ab552b2dd",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-2",
+      "status": "ran",
+      "original_engine_log_sha256": "168b089d920c684bd56119ee53c59ae464aeb5a1b7513e422783d8b159564171",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": []
+    }
+  ]
+}

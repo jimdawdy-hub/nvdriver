@@ -1,0 +1,98 @@
+{
+  "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "full_weight_hashes_requested": true,
+  "weight_verification": {
+    "deepseek": "ready"
+  },
+  "source_summary_sha256": "966ab0133fd20620a5fc886fb28f343860b55ae038b360eae03e752efb2b54b9",
+  "count": 7,
+  "outcomes": {
+    "failed": 7
+  },
+  "cases": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "failed_weight": "blk.0.ffn_gate_inp.weight",
+      "engine_diagnostics": [
+        "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "failed_weight": "blk.0.ffn_gate_inp.weight",
+      "engine_diagnostics": [
+        "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "failed_weight": "blk.0.ffn_gate_inp.weight",
+      "engine_diagnostics": [
+        "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "failed_weight": "blk.0.ffn_gate_inp.weight",
+      "engine_diagnostics": [
+        "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-decode",
+      "status": "failed",
+      "original_engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "failed_weight": "blk.0.ffn_gate_inp.weight",
+      "engine_diagnostics": [
+        "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+      ],
+      "runner_diagnostic": "basalt-bench exited 1"
+    },
+    {
+      "case": "deepseek-prefill-16k",
+      "status": "failed",
+      "original_engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "failed_weight": "blk.0.ffn_gate_inp.weight",
+      "engine_diagnostics": [
+        "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+      ],
+      "runner_diagnostic": "basalt-bench exited 1"
+    },
+    {
+      "case": "deepseek-prefill-64k",
+      "status": "failed",
+      "original_engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "failed_weight": "blk.0.ffn_gate_inp.weight",
+      "engine_diagnostics": [
+        "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+      ],
+      "runner_diagnostic": "basalt-bench exited 1"
+    }
+  ]
+}

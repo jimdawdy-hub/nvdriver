@@ -1,0 +1,223 @@
+{
+  "as_of_utc": "2026-12-03T04:44Z",
+  "recorded_utc": "2026-12-03T04:56:35.300336+00:00",
+  "repository": "https://github.com/QuixiAI/nvdriver",
+  "master": "e15765dbe25877811863cde6fb6dc88f836f4842",
+  "number_of_public_PR_heads": 262,
+  "previous_ref_sweep_utc": "2026-12-03T03:17Z",
+  "new": [
+    373
+  ],
+  "changed": [
+    186,
+    350,
+    361,
+    363
+  ],
+  "metadata": [
+    {
+      "number": 186,
+      "title": "gsp/620: R620 queue framing, a GMCAPI GSP_INIT codec, and a parity oracle that runs",
+      "state": "open",
+      "merged_at": null,
+      "head": "e4037da87e990435c4d4a747fcae806b2b003241",
+      "base": "01a717efbaba70109cce80ad572634f4a189a2e4",
+      "merge": "c305e82d698ea768de830d5b7aa69679f2db5c52",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/186",
+      "updated_at": "2026-12-03T04:35:46Z"
+    },
+    {
+      "number": 350,
+      "title": "fix(security,uvm,gsp,kernel-open): Round 4 P0 security, 2M THP UAF, scatter DMA, GB20x & C-hardening fixes",
+      "state": "closed",
+      "merged_at": "2026-12-03T04:27:55Z",
+      "head": "63c8309915c1bf889d2678762aa27710c219872e",
+      "base": "01a717efbaba70109cce80ad572634f4a189a2e4",
+      "merge": "623e7b104907b44ef7a9cfc87f3659c349aad63d",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/350",
+      "updated_at": "2026-12-03T04:27:58Z"
+    },
+    {
+      "number": 361,
+      "title": "feat(gpu-nice): automatic Linux nice/renice and interactive desktop priority for GPU TSGs",
+      "state": "open",
+      "merged_at": null,
+      "head": "0efc1e383af5fbc78096fe8eb981aee82e125342",
+      "base": "01a717efbaba70109cce80ad572634f4a189a2e4",
+      "merge": null,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/361",
+      "updated_at": "2026-12-03T04:28:10Z"
+    },
+    {
+      "number": 363,
+      "title": "gsp/rmapi: add GA106 (RTX 3060) R620 GSP-RM host Vulkan and OpenGL support",
+      "state": "open",
+      "merged_at": null,
+      "head": "f714cad56e01e6e0b895329408265a5c7cb410bc",
+      "base": "e15765dbe25877811863cde6fb6dc88f836f4842",
+      "merge": "c88b71f934f7bfa9ef963ef0dc27dc1cae62bf7d",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/363",
+      "updated_at": "2026-12-03T04:39:45Z"
+    },
+    {
+      "number": 373,
+      "title": "rmapi/caps: stock DeviceFileMode + per-GPU mig dirs; tools: read compact __versions",
+      "state": "open",
+      "merged_at": null,
+      "head": "c275de37a3efc1fe56089e216a8ce0ad5cdeda1c",
+      "base": "88ee01b23f05a42884b598174b9eceb7f418d3a5",
+      "merge": "eba72b8ca39f7bafdd3b18e3673afc2114623c48",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/373",
+      "updated_at": "2026-12-03T04:28:07Z"
+    }
+  ],
+  "PR186": {
+    "code_commit": "504167838f80bcc788e4df9f97b4d06dcbda0d2b",
+    "port": "c2b08698f347873b4bd0c911445120d0402afd5b",
+    "frozen": "a7d6b73bef722254cfbb895e8247f586dece4552",
+    "fixture_sha256": "49c1cf3fb5ed351146b64c9290373d34cd21299039759c4a993a268c4840123f",
+    "fixture": "Two CPU-side public API tests: encode and read a valid 65,536-byte plaintext queue element and preserve two zero-count entries in a configuration message.",
+    "baseline": "Maximum-size element refused with BadLength. Both present empty entries were omitted.",
+    "port_tests": {
+      "patched": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      "rpc": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0
+      },
+      "gmcapi": {
+        "passed": 16,
+        "failed": 0,
+        "ignored": 0
+      },
+      "framing": {
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0
+      },
+      "gb206": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "workspace": {
+        "passed": 1072,
+        "failed": 0,
+        "ignored": 130
+      }
+    },
+    "oracle": {
+      "source_version": "620.73.04",
+      "compared_fields": 106,
+      "vendor_headers": 7,
+      "differences": [],
+      "oracle_unit_tests": 4
+    },
+    "guest_configured_rust_object_sha256": "007ba9d3b7ac4187f8b2659c73e9b663db78f5f40915dde2986ba33c0e6d9473",
+    "scope": "CPU and guest-configured kernel object. Physical throughput figures remain attached to the loaded module of each trial.",
+    "logs_sha256": {
+      "pr186-refresh-actual-headers.json": "f507d6fa87e738238fd5b19b72bd5252625cf347ad3c9f3f63ce08749433ee17",
+      "pr186-refresh-baseline.log": "d26bbc059a0b383c2ed74eb4eb53fdfea148d8a6da65f434c16ec4ea82fe9a72",
+      "pr186-refresh-framing.log": "1e1459abcee7271bfd81b7e231ab4363dc04aab31142b7ea7894d6a5de0117ef",
+      "pr186-refresh-gb206.log": "cc969d1cd4e19ac7fb939457cfe20319d045eab5dff59ba71f93fd52fc52d312",
+      "pr186-refresh-gmcapi.log": "bc9c30b5618867b2a7b0dc0cee6b38c0bd0d26a824933a5221acaf4259442236",
+      "pr186-refresh-kernel-rust.log": "ac08243060391f8f5cfa74faa07cd7811e089e4997944e3ee4ded2aad5101d2a",
+      "pr186-refresh-oracle-tests.log": "54c3a40d12fdcdee6f451a77459919bfe3a48bf32e5f7824a503cb77d2c34336",
+      "pr186-refresh-patched.log": "ab5a6315e9061f2dca3319d923215c11fd9a1e393321684f689cb8e208f1d9ef",
+      "pr186-refresh-rpc.log": "98d3a72bb19a3fe9ae28446efed6b8b4059b43c8984294b50d474c09afe90358",
+      "pr186-refresh-workspace.log": "566c9a6cb361a67dd3fca056341a57735eb1dba51c583310c42322c35c5ed7fe",
+      "pr186-refresh-clippy.log": "05fafde6a3babc676b546e0fa2af5c24bc86985694f39adda1a0d54e71bd2d80"
+    },
+    "upstream_three_file_diff_sha256": "cdad5028005c3827eec489b280e1d60d20135e18920fe55e15db4e398ccb6524",
+    "vm104_public_patch_sha256": "fd35fde7eda06b77e0bb976f476af5c118264efb5d2fd3749706990cfaf35fab",
+    "clippy": "All workspace targets completed with warnings treated as errors."
+  },
+  "PR350": {
+    "merge": "623e7b10",
+    "selected_function_sha256": {
+      "golden_classes": "aede7a61e4d739f01297f975373d4afa3981de37557c6d148e6fbbad5fc928aa",
+      "channel_class_for_family": "53723568dd7f261f5cddecf527c618c8c140b4763c3a1a8d9c6b9afab9361b1d"
+    },
+    "method": "Both GB206 selectors matched byte for byte between the previously tested head, final PR head and master merge."
+  },
+  "PR361": {
+    "tests": {
+      "passed": 39,
+      "failed": 0,
+      "ignored": 0
+    },
+    "module_sha256": "9c60cfb8b8c653b3cd51fceeef7e6b584506269c80c00993182ac558cd63f9b1",
+    "scope": "Latest pure scheduling-policy module compiled into the frozen Rust library. GPU scheduling policy on VM104 was unchanged."
+  },
+  "PR363": {
+    "scope": "Updated GA106 graphics PR. VM104 has GB206 cards."
+  },
+  "PR373": {
+    "compact_fixture_passed": [
+      "uvm",
+      "modeset"
+    ],
+    "modules": [
+      {
+        "module": "nvidia-modeset.ko",
+        "sha256": "fb9f0631d4c12812b6959b2f0c5f4fbe8d1682af22ae5d4f6ebfc5c26927c46a",
+        "expected_symbols": 108,
+        "section_bytes": 6912,
+        "readers": {
+          "uvm": {
+            "default_matches": true,
+            "fallback_symbols": 37,
+            "fallback_correct": 12
+          },
+          "modeset": {
+            "default_matches": true,
+            "fallback_symbols": 37,
+            "fallback_correct": 12
+          }
+        }
+      },
+      {
+        "module": "nvidia-uvm.ko",
+        "sha256": "1dc51f708666c7bdadcb3ebe314539bb2f27f4e47ae21413a840d2391da988fa",
+        "expected_symbols": 345,
+        "section_bytes": 22080,
+        "readers": {
+          "uvm": {
+            "default_matches": true,
+            "fallback_symbols": 142,
+            "fallback_correct": 39
+          },
+          "modeset": {
+            "default_matches": true,
+            "fallback_symbols": 142,
+            "fallback_correct": 39
+          }
+        }
+      },
+      {
+        "module": "nvidia_rs.ko",
+        "sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+        "expected_symbols": 218,
+        "section_bytes": 13952,
+        "readers": {
+          "uvm": {
+            "default_matches": true,
+            "fallback_symbols": 82,
+            "fallback_correct": 25
+          },
+          "modeset": {
+            "default_matches": true,
+            "fallback_symbols": 82,
+            "fallback_correct": 25
+          }
+        }
+      }
+    ],
+    "fixture_sha256": "ec5fdab0fdcdad3665449954a1df982238fc5207fde923abc3231f629d3f5c9f",
+    "scope": "Both public tool readers were compared against the actual Linux 7.3 extended symbol-name and CRC sections. Default kmod and direct fallback were tested separately. Compact-record fixture uses one valid symbol."
+  }
+}

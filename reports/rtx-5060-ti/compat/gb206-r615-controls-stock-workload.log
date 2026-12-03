@@ -1,0 +1,13 @@
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-pr186/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.70s
+     Running tests/gb206_r615_controls.rs (toolchain/target-pr186/debug/build/nv-rs-core/ca24c6a8752738ec/out/gb206_r615_controls-ca24c6a8752738ec)
+
+running 5 tests
+test accepts_captured_sizes_for_the_complete_native_cuda_workload ... ok
+test both_control_planners_accept_only_released_discovery_sizes ... ok
+test ecc_moves_flags_and_route_after_the_new_firmware_units ... ok
+test gpu_info_leaves_space_for_the_new_selector_and_checks_the_callers_capacity ... ok
+test nvlink_preserves_low_links_and_the_power_mask_without_hiding_unrepresentable_links ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

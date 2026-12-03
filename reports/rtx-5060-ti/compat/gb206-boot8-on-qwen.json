@@ -1,0 +1,424 @@
+{
+  "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "full_weight_hashes_requested": true,
+  "weight_verification": {
+    "dq6": "ready",
+    "iq3": "ready",
+    "ple": "ready"
+  },
+  "source_summary_sha256": "2c471713d546d5df1078ace1b8d99ac6e620ba09acfed8aa8c4fd78d0fc8c2d8",
+  "count": 24,
+  "outcomes": {
+    "failed": 24
+  },
+  "cases": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-16384-2-split",
+      "status": "failed",
+      "original_engine_log_sha256": "4c0b2f98e7aae210d0f5578f06b43079d8b050567eea396e162bc5229df5fd31",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 776095488,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(776095488) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-16384-3-split",
+      "status": "failed",
+      "original_engine_log_sha256": "afd4c134e93efa6531eacff5b385ce3ccf61876b3cfca5340491b7bdb0d25426",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 776095488,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(776095488) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-16384-4-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-65536-1-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-65536-2-split",
+      "status": "failed",
+      "original_engine_log_sha256": "cf8f025650278576796b793c50580b9bf744881438ad2639e35d925ca4817019",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 776095488,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(776095488) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-65536-3-split",
+      "status": "failed",
+      "original_engine_log_sha256": "cf8f025650278576796b793c50580b9bf744881438ad2639e35d925ca4817019",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 776095488,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(776095488) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-65536-4-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-16384-1-peer-exclusive",
+      "status": "failed",
+      "original_engine_log_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-16384-2-prefill8192",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-16384-3-prefill8192",
+      "status": "failed",
+      "original_engine_log_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-16384-4-peer-exclusive",
+      "status": "failed",
+      "original_engine_log_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-1-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-2-split",
+      "status": "failed",
+      "original_engine_log_sha256": "cf8f025650278576796b793c50580b9bf744881438ad2639e35d925ca4817019",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 776095488,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(776095488) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-3-split",
+      "status": "failed",
+      "original_engine_log_sha256": "64884752d64e034ec8e134d79edaed7137b1ee8147ec83be303846aa980f02be",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 776095488,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(776095488) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-4-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-5-peer-exclusive",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-6-prefill8192",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-7-prefill8192",
+      "status": "failed",
+      "original_engine_log_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-followup-followup-65536-8-peer-exclusive",
+      "status": "failed",
+      "original_engine_log_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 266636800,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15370,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(266636800) for the weight arena failed (operation not supported): 15370 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-1",
+      "status": "failed",
+      "original_engine_log_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 214208000,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15374,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(214208000) for the weight arena failed (operation not supported): 15374 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-2",
+      "status": "failed",
+      "original_engine_log_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 214208000,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15374,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(214208000) for the weight arena failed (operation not supported): 15374 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-1",
+      "status": "failed",
+      "original_engine_log_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 214208000,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15374,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(214208000) for the weight arena failed (operation not supported): 15374 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-2",
+      "status": "failed",
+      "original_engine_log_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "weight_arena_failure": {
+        "bytes": 214208000,
+        "cuda_error": "operation not supported",
+        "free_MiB": 15374,
+        "total_reported_MiB": 15524
+      },
+      "engine_diagnostics": [
+        "basalt generate: error: cudaMalloc(214208000) for the weight arena failed (operation not supported): 15374 MiB of 15524 MiB VRAM free on this GPU."
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    }
+  ]
+}

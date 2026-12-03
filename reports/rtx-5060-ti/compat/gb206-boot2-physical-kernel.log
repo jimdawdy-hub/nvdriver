@@ -1,0 +1,29 @@
+nvidia_rs 0000:03:00.0: Rust PCI/DMA preparation complete; engine initialization and CUDA unavailable
+nvidia_rs 0000:03:00.0: bringup note 47530002 00000009
+nvidia_rs 0000:03:00.0: bringup note 47530001 00000001
+nvidia_rs 0000:03:00.0: streaming DMA mask raised to 47 bits (DMA leases and the coherent mask stay at 32)
+nvidia_rs 0000:03:00.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi 1b6000a1 0 0 0
+nvidia_rs 0000:03:00.0: Direct firmware load for nvidia/620.70.06/gsp_ga10x.bin failed with error -2
+nvidia_rs 0000:03:00.0: ga10x: GSP firmware selected (ABI, family, bytes) 26c 9 116e898 0
+nvidia_rs 0000:03:00.0: ga10x: gsp_ga10x.bin: .fwimage bytes, pages, runs, signature bytes 1162000 1162 9 1000
+nvidia_rs 0000:03:00.0: ga10x: sysmem flush buffer programmed (dma) 31cfd000 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 external microcode (radix3 DMA, bytes, entries, fingerprint) 31d60000 3587400 4c7 1d258e32fe003951
+nvidia_rs 0000:03:00.0: ga10x: R620 boot DMA readback (RMARGS, command, status, external radix3) 31d11000 2db01000 2db41000 31d60000
+nvidia_rs 0000:03:00.0: ga10x: R620 queues (DMA, command bytes, status bytes, GPU instance) 2db00000 40000 80000 0
+nvidia_rs 0000:03:00.0: ga10x: WPR2: start, heap, ELF, FRTS 3f2300000 3f2400000 3fa450000 3fb600000
+nvidia_rs 0000:03:00.0: ga10x: FSP starting signed FMC (image, args, WPR, LibOS) 2d400000 31d14000 31d13000 31cfe000
+nvidia_rs 0000:03:00.0: ga10x: R620 CrashCat queue (DMA, bytes, first two words) 31d12000 1000 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 GSP firmware (mailbox0, mailbox1, RISC-V CPUCTL, HWCFG2) 0 0 180 818787f7
+nvidia_rs 0000:03:00.0: ga10x: R620 firmware (FMC error, FALCON_OS, OOM state, OOM count) 0 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: LibOS 3 log put (INIT, INTR, RM, MNOC) 0 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: LibOS 3 log put (DBG, ROOT, RMON, KERNEL) 0 e 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 CrashCat queue (DMA, bytes, first two words) 31d12000 1000 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 GSP firmware (mailbox0, mailbox1, RISC-V CPUCTL, HWCFG2) 31d120c8 0 180 818787f7
+nvidia_rs 0000:03:00.0: ga10x: R620 firmware (FMC error, FALCON_OS, OOM state, OOM count) 0 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: LibOS 3 log put (INIT, INTR, RM, MNOC) 50 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: LibOS 3 log put (DBG, ROOT, RMON, KERNEL) 0 13 0 2f
+nvidia_rs 0000:03:00.0: ga10x: R620 boot DMA readback (RMARGS, command, status, external radix3) 31d11000 2db01000 2db41000 31d60000
+nvidia_rs 0000:03:00.0: ga10x: R620 queue link (command tail|head, status tail|head, expected status DMA, RMARGS DMA) 0 0 2db41000 31d11000
+nvidia_rs 0000:03:00.0: ga10x: R620 status queue link timed out (major, bytes, data offset, slots) 0 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: boot failed ffffffffffffff92 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 GSP shutdown unconfirmed (status, mailbox, CPUCTL), preserving DMA 65 31d120c8 180 0

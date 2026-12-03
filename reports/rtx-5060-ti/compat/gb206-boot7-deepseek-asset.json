@@ -1,0 +1,10 @@
+{
+  "model_file": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+  "size_bytes": 259973824987,
+  "sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+  "full_file_sha256_matched": true,
+  "published_pointer": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt/raw/621661e913cb76e363bf14235667d3b5c0f787d4/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+  "engram_section_bytes": 110595290400,
+  "engram_section_sha256": "36ee7d378c25f61acf794b78a404eb4946b5233531f37f1024033bbd5f6b41a5",
+  "verification_observed_utc": "2026-12-02T11:04:40.562590+00:00"
+}

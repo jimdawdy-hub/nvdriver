@@ -1,0 +1,5 @@
+channel bytes=0x178 hObjectError=0 hContextShare=0x18 hVASpace=0x1c hHandleVASpace=0x20 hUserdMemory=0x24 userdOffset=0x48 engineType=0x88 cid=0x8c hObjectEccError=0x94 instanceMem=0x98 userdMem=0xb0 ramfcMem=0xc8 mthdbufMem=0xe0 hPhysChannelGroup=0xf8 internalFlags=0xfc errorNotifierMem=0x100 eccErrorNotifierMem=0x118 ProcessID=0x130 
+promote bytes=0x230 client bytes=0x78
+group bytes=0x20 hObjectError=0 hObjectEccError=0x4 hVASpace=0x8 engineType=0xc bIsCallingContextVgpuPlugin=0x10 reserved=0x14 reserved2=0x18 internalFlags=0x1c 
+share bytes=0x10 hVASpace=0 flags=0x4 subctxId=0x8 reserved=0xc 
+method query bytes=0x4 promote buffers bytes=0x58 methodBufferMemdesc=0 bar2Addr=0x40 numValidEntries=0x50 

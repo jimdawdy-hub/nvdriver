@@ -1,0 +1,129 @@
+{
+  "scope": "Four physical sysfs samples during the 256 MiB NVIDIA stock Qwen suite.",
+  "guest_pci_to_host_pci": {
+    "0000:02:00.0": "0000:03:00.0",
+    "0000:03:00.0": "0000:05:00.0"
+  },
+  "samples": [
+    {
+      "sample": "2026-12-02T15:29:43.534511-06:00",
+      "physical_link_readings": {
+        "0000:03:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:02.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "8"
+        },
+        "0000:05:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:03.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "16"
+        }
+      }
+    },
+    {
+      "sample": "2026-12-02T15:29:44.539496-06:00",
+      "physical_link_readings": {
+        "0000:03:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:02.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "8"
+        },
+        "0000:05:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:03.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "16"
+        }
+      }
+    },
+    {
+      "sample": "2026-12-02T15:29:45.540969-06:00",
+      "physical_link_readings": {
+        "0000:03:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:02.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "8"
+        },
+        "0000:05:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:03.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "16"
+        }
+      }
+    },
+    {
+      "sample": "2026-12-02T15:29:46.543487-06:00",
+      "physical_link_readings": {
+        "0000:03:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:02.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "8"
+        },
+        "0000:05:00.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "32.0 GT/s PCIe",
+          "max_link_width": "16"
+        },
+        "0000:00:03.0": {
+          "current_link_speed": "8.0 GT/s PCIe",
+          "current_link_width": "8",
+          "max_link_speed": "8.0 GT/s PCIe",
+          "max_link_width": "16"
+        }
+      }
+    }
+  ],
+  "benchmark_case": "qwen-followup-followup-65536-2-split",
+  "case_outcome": "ran",
+  "case_generated_tokens": 256,
+  "qemu_verification": "VM device definitions route host 03:00.0 through ich9-pcie-port-1 at guest 00:1c.0 and host 05:00.0 through ich9-pcie-port-2 at 00:1c.1. Guest sysfs resolves those root ports to buses 02 and 03."
+}

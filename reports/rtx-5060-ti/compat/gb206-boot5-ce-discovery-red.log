@@ -1,0 +1,30 @@
+Running as unit: run-p33463-i25141.service
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-ce-discovery/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.33s
+     Running tests/gsp_fifo_device_info.rs (toolchain/target-ce-discovery/debug/build/nv-rs-core/eb824c7f0295f4ce/out/gsp_fifo_device_info-eb824c7f0295f4ce)
+
+running 1 test
+test gb206_lists_its_firmware_reported_copy_engines ... FAILED
+
+failures:
+
+---- gb206_lists_its_firmware_reported_copy_engines stdout ----
+
+thread 'gb206_lists_its_firmware_reported_copy_engines' (34408) panicked at src/nvidia/tests/gsp_fifo_device_info.rs:16:5:
+assertion `left == right` failed
+  left: 129
+ right: 145
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gb206_lists_its_firmware_reported_copy_engines
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nv-rs-core --test gsp_fifo_device_info`
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=101/n/a
+               Service runtime: 16.374s
+             CPU time consumed: 16.753s
+                   Memory peak: 1.2G (swap: 0B)

@@ -1,0 +1,38 @@
+nvidia_rs: module verification failed: signature and/or required key missing - tainting kernel
+nvidia_rs: /proc/driver/nvidia already exists; skipping procfs tree
+nvidia_rs: /dev/nvidia-rsctl protocol 2; GPU/CUDA unsupported
+nvidia_rs: /proc/driver/nvidia already exists; skipping procfs tree
+nvidia_rs: /dev/nvidia-rsctl protocol 2; GPU/CUDA unsupported
+nvidia_rs 0000:03:00.0: Rust PCI/DMA preparation complete; engine initialization and CUDA unavailable
+nvidia_rs 0000:03:00.0: bringup note 47530002 00000009
+nvidia_rs 0000:03:00.0: bringup note 47530001 00000001
+nvidia_rs 0000:03:00.0: streaming DMA mask raised to 47 bits (DMA leases and the coherent mask stay at 32)
+nvidia_rs 0000:03:00.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi 1b6000a1 0 0 0
+nvidia_rs 0000:03:00.0: Direct firmware load for nvidia/620.70.06/gsp_ga10x.bin failed with error -2
+nvidia_rs 0000:03:00.0: ga10x: GSP firmware selected (ABI, family, bytes) 26c 9 116e898 0
+nvidia_rs 0000:03:00.0: ga10x: gsp_ga10x.bin: .fwimage bytes, pages, runs, signature bytes 1162000 1162 9 1000
+nvidia_rs 0000:03:00.0: ga10x: GB206 system timer offset (ns) 18eaed2437e28608 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: sysmem flush buffer programmed (dma) 31cfd000 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 external microcode (radix3 DMA, bytes, entries, fingerprint) 31d40000 3587400 4c7 1d258e32fe003951
+nvidia_rs 0000:03:00.0: ga10x: R620 RM state monitor (DMA, bytes) 31d12000 1000 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 boot DMA readback (RMARGS, command, status, external radix3) 31d11000 2db01000 2db41000 31d40000
+nvidia_rs 0000:03:00.0: ga10x: R620 queues (DMA, command bytes, status bytes, GPU instance) 2db00000 40000 80000 0
+nvidia_rs 0000:03:00.0: ga10x: WPR2: start, heap, ELF, FRTS 3f2300000 3f2400000 3fa450000 3fb600000
+nvidia_rs 0000:03:00.0: ga10x: FSP starting signed FMC (image, args, WPR, LibOS) 2da80000 31d15000 31d14000 31cfe000
+nvidia_rs 0000:03:00.0: ga10x: R620 CrashCat queue (DMA, bytes, first two words) 31d13000 1000 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 GSP firmware (mailbox0, mailbox1, RISC-V CPUCTL, HWCFG2) 0 0 180 818787f7
+nvidia_rs 0000:03:00.0: ga10x: R620 firmware (FMC error, FALCON_OS, OOM state, OOM count) 0 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: LibOS 3 log put (INIT, INTR, RM, MNOC) 0 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: LibOS 3 log put (DBG, ROOT, RMON, KERNEL) 0 e 0 0
+nvidia_rs 0000:03:00.0: ga10x: R620 GMCAPI init (system words, PCI ID, data DMA, queue TX) 41 2d0410de 2db00000 0
+nvidia_rs 0000:03:00.0: ga10x: R620 GMCAPI reply (command, sequence, status, bytes) 1010001 0 0 3e0
+nvidia_rs 0000:03:00.0: ga10x: R620 GSP-RM initialized (FB bytes, heap base, inclusive limit, RM client) 3fb700000 0 3ea54ffff c2000006
+nvidia_rs 0000:03:00.0: ga10x: heap split: user video memory to, kernel-side from, to 3ca3fffff 3ca400000 3ea400000 0
+nvidia_rs 0000:03:00.0: ga10x: BAR1 identity (bytes, root, tables, table bytes) 10000000 3ed365000 3ca400000 4000
+nvidia_rs 0000:03:00.0: ga10x: GR0 context buffers: main, PM, patch, FECS event 319000 e500 9000 10000
+nvidia_rs 0000:03:00.0: ga10x: runlists: GR0, CE2, CE3 0 0 0 0
+nvidia_rs 0000:03:00.0: ga10x: events off (error) ffffffffffffff87 0 0 0
+nvidia_rs: rt UVM cmd=0x4b rc=0 rmStatus=0x10006 a0=0x1000600000009 a1=0x0
+nvidia_rs 0000:03:00.0: bringup note 47530002 00000009
+nvidia_rs 0000:03:00.0: bringup note 47530001 00000001
+nvidia_rs: rt RM_CONTROL cmd=0x20810108 status=0x1f

@@ -1,0 +1,113 @@
+[
+  {
+    "workload": "qwen",
+    "application_peer_policy": "default",
+    "exit_code": 134,
+    "stdout_sha256": "19da103bbf4cf124a84d40a5020c419fa83d6758b7fce1f544f77ae2e07694d6",
+    "model_buffer_MiB": {
+      "CUDA0": 408.14,
+      "CUDA1": 526.56
+    },
+    "offloaded_layers": 29,
+    "failed_operation": "cuMemSetAccess",
+    "cuda_error": "operation not supported"
+  },
+  {
+    "workload": "qwen",
+    "application_peer_policy": "requested",
+    "exit_code": 1,
+    "stdout_sha256": "95d2b1934931691669cc35a87619518015336213dda0a60fe1b09f9b8e3e993d",
+    "failed_operation": "model buffer cudaMalloc",
+    "failed_allocation_bytes": 427970304,
+    "cuda_error": "operation not supported"
+  },
+  {
+    "workload": "stories",
+    "application_peer_policy": "default",
+    "exit_code": 0,
+    "stdout_sha256": "07cbc53d97b3c58779e7a6c1abbf90dbffd472bbc5b79bf273d3de7f8e752af3",
+    "model_buffer_MiB": {
+      "CUDA0": 2.15,
+      "CUDA1": 10.41
+    },
+    "offloaded_layers": 7,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 128,
+        "decode_tokens": 0,
+        "samples_ns": [
+          6940325,
+          1261417,
+          1402488,
+          1194679,
+          1293890,
+          1194934,
+          1265594,
+          1161884,
+          1406118,
+          1264773,
+          1442451,
+          1150898,
+          1218307,
+          1177292,
+          1426458
+        ],
+        "median_tokens_per_second": 101203.931456
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 64,
+        "samples_ns": [
+          23048414,
+          24492664,
+          18789667,
+          18726172,
+          18602247,
+          19119691,
+          18746996,
+          18908205,
+          18891424,
+          18885090,
+          18738805,
+          18725727,
+          18679252,
+          18742980,
+          18712939
+        ],
+        "median_tokens_per_second": 3413.880282
+      }
+    ]
+  },
+  {
+    "workload": "stories",
+    "application_peer_policy": "requested",
+    "exit_code": 134,
+    "stdout_sha256": "3c633e28e2327b0d0ef3b8ef085dd9631fd0b7d6bb32c8fbd0e1a15737f1459e",
+    "model_buffer_MiB": {
+      "CUDA0": 2.15,
+      "CUDA1": 10.41
+    },
+    "offloaded_layers": 7,
+    "failed_operation": "cuBLAS workspace cudaMalloc",
+    "cuda_error": "operation not supported"
+  },
+  {
+    "workload": "stories-text",
+    "application_peer_policy": "default",
+    "exit_code": 0,
+    "stdout_sha256": "e297fd0bfe46826f392391ed707a401ab87d55e570e04a1eed6a4e8d09076ec1",
+    "prompt_tokens": 8,
+    "decode_evaluations": 31,
+    "stdout_bytes": 118
+  },
+  {
+    "workload": "stories-text",
+    "application_peer_policy": "requested",
+    "exit_code": 0,
+    "stdout_sha256": "e297fd0bfe46826f392391ed707a401ab87d55e570e04a1eed6a4e8d09076ec1",
+    "prompt_tokens": 8,
+    "decode_evaluations": 31,
+    "stdout_bytes": 118
+  }
+]

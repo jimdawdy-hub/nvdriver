@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-02T00:01:12.047671-06:00",
+  "bdf": "0000:03:00.0",
+  "registers": {
+    "pmc_boot_0": "0x1b6000a1",
+    "pmc_boot_42": "0x1b6a1000",
+    "fsp_boot_complete": "0xff",
+    "fsp_cmd_head": "0x0",
+    "fsp_cmd_tail": "0x0",
+    "fsp_msg_head": "0x0",
+    "fsp_msg_tail": "0x0",
+    "fmc_error": "0x0",
+    "gsp_mailbox0": "0xcb",
+    "gsp_mailbox1": "0x0",
+    "gsp_falcon_os": "0x0",
+    "gsp_hwcfg2": "0x818787f7",
+    "gsp_riscv_cpuctl": "0x180",
+    "gsp_cmd_head": "0x1",
+    "gsp_cmd_tail": "0x0",
+    "gsp_msg_head": "0x0",
+    "gsp_msg_tail": "0x0",
+    "gfw_usable_fb_mib": "0x3fb7",
+    "flush_target_hi": "0x0",
+    "flush_target_lo": "0x31cbc000"
+  }
+}

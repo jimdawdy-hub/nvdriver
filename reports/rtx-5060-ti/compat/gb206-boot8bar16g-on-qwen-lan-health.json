@@ -1,0 +1,8 @@
+{
+  "observed_local": "2026-12-02T17:55:00.958716-06:00",
+  "observation_point": "Separate machine on guest LAN",
+  "ssh_identification_line_received": true,
+  "rdp_tcp_connection_opened": true,
+  "workload": "qwen-control-16384-1-peer",
+  "scope": "External SSH identification and remote-desktop TCP connection during the recorded model attempt."
+}

@@ -1,0 +1,7 @@
+Dec 01 23:59:48.434176 guest kernel: nvidia_rs 0000:03:00.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi 1b6000a1 0 0 0
+Dec 01 23:59:48.434401 guest kernel: nvidia_rs 0000:03:00.0: Direct firmware load for nvidia/620.70.06/gsp_ga10x.bin failed with error -2
+Dec 01 23:59:48.491744 guest kernel: nvidia_rs 0000:03:00.0: ga10x: GSP firmware selected (ABI, family, bytes) 26c 9 116e898 0
+Dec 01 23:59:48.498740 guest kernel: nvidia_rs 0000:03:00.0: ga10x: gsp_ga10x.bin: .fwimage bytes, pages, runs, signature bytes 1162000 1162 9 1000
+Dec 01 23:59:52.710778 guest kernel: nvidia_rs 0000:03:00.0: ga10x: R620 status queue link timed out (major, bytes, data offset, slots) 0 0 0 0
+Dec 01 23:59:52.711299 guest kernel: nvidia_rs 0000:03:00.0: ga10x: boot failed ffffffffffffff92 0 0 0
+Dec 01 23:59:59.103869 guest kernel: nvidia_rs 0000:03:00.0: ga10x: R620 GSP shutdown unconfirmed (status, mailbox, CPUCTL), preserving DMA 65 cb 180 0

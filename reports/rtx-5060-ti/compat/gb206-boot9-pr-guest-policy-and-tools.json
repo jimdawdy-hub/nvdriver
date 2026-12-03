@@ -1,0 +1,79 @@
+{
+  "reviewed_utc": "2026-12-03T07:15:36.312536+00:00",
+  "repository": "https://github.com/QuixiAI/nvdriver",
+  "tested_build8": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "tested_build9": "20a68b03c04c1e235f597cb8e17551df052940b1",
+  "PR284": {
+    "head": "28950ef49146001083fb8fe7c94fd8f79dd9bf65",
+    "tool_blob": "b257654787873b9de8ee6834885697a3be5ffa8f",
+    "version": "615.71.09",
+    "scope": "Offline symbol check using the installed R615 UVM module, the optional bridge and the build 9 main driver as a wrong-object control.",
+    "hashes": {
+      "nvidia-uvm.ko": "1dc51f708666c7bdadcb3ebe314539bb2f27f4e47ae21413a840d2391da988fa",
+      "nvidia_rs_uvm_bridge.ko": "3e9e016e443c0e442067cfd99711aa642d7e6135c214d38600370750a7d16e8b",
+      "nvidia_rs.ko": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9"
+    },
+    "required": 79,
+    "supplied": 81,
+    "missing": 0,
+    "wrong_input_import_count": 0,
+    "runs": [
+      {
+        "checker": "frozen_tool",
+        "input": "R615_UVM",
+        "exit": 0,
+        "diagnostic": [
+          "stock needs 79 nvUvmInterface* symbols; bridge exports 81; missing 0"
+        ]
+      },
+      {
+        "checker": "frozen_tool",
+        "input": "main_driver_instead_of_UVM",
+        "exit": 0,
+        "diagnostic": [
+          "stock needs 0 nvUvmInterface* symbols; bridge exports 81; missing 0"
+        ]
+      },
+      {
+        "checker": "merged_PR284_tool",
+        "input": "R615_UVM",
+        "exit": 0,
+        "diagnostic": [
+          "stock needs 79 nvUvmInterface* symbols; bridge exports 81; missing 0"
+        ]
+      },
+      {
+        "checker": "merged_PR284_tool",
+        "input": "main_driver_instead_of_UVM",
+        "exit": 1,
+        "diagnostic": [
+          "no undefined nvUvmInterface* symbols found in <benchmark>/nvdriver-pr186-boot9/kernel-open/nvidia_rs.ko"
+        ]
+      }
+    ]
+  },
+  "PR378": {
+    "sha": "e7ad73d61ed3cc995de70690c818b87f91453a41",
+    "source": "kernel-open/nvidia/uvm_pt_mode.h",
+    "source_git_blob": "1b6c901530ebc6c110eb208a6ed244f8873702aa",
+    "guest_virtualization": "kvm",
+    "test": "Compiled and executed the PR head C policy for where GPU page tables are held at load. Integer 0 means system RAM, 3 means undecided until a device probe.",
+    "guest_default": 0,
+    "guest_auto": 0,
+    "baremetal_auto_before_probe": 3,
+    "hardware_scope": "No GA100 firmware, module or platform setting was applied to the GB206 cards."
+  },
+  "PR361": {
+    "previous_head": "cab8b108c9386418842dcfea8d4740311d22613f",
+    "head": "ab64943a5e487cf39f643feca56981de620e8ef8",
+    "source_git_blob": "cb2ec3422255c7d6306a64ded53f7f906256f2f9",
+    "previous_tests": 46,
+    "new_tests": 50,
+    "scope": "Both versions were independently compiled with Rust 1.97.1 and tested as a scheduling-policy module on the desktop. The GPU driver used for the timed inference was unchanged.",
+    "log_sha256": "791909c3fb95ec4c519dbaf2919b5379b0380a40a3973943f48ff92b7cd136fd"
+  },
+  "other_recent_prs": {
+    "380": "Repository security reporting document.",
+    "382": "Pascal P100/P104 architecture-specific bring-up."
+  }
+}

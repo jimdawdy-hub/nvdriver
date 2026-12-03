@@ -1,0 +1,2616 @@
+{
+  "scope": "Engine-reported host cache sizes and registration times, measured output and logged GPU placement for each of the 24 canonical attempts per setting.",
+  "runs": {
+    "stock-615.71.09-restored": {
+      "driver": "stock-615.71.09-restored",
+      "cases": {
+        "qwen-control-16384-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "47330726e6f4559ff14cd1ec54ee70e7b9c4d92df3f073ffcac5344f794f91ae",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.8,
+          "resident_GiB": 59.78,
+          "pinned_GiB": 59.78,
+          "cache_ready_seconds": 38,
+          "pin": "all",
+          "decode_tps": 70.13122209133496,
+          "prefill_tps": 1443.3970575279711,
+          "gpu_experts": [
+            3630,
+            5667
+          ],
+          "output_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67
+          }
+        },
+        "qwen-control-16384-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "e7fa4fdfea6f781282580062eca8a16e259214a43bf3009cd6236d70710bd226",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.4,
+          "resident_GiB": 52.54,
+          "pinned_GiB": 52.54,
+          "cache_ready_seconds": 35,
+          "pin": "all",
+          "decode_tps": 53.576660667196855,
+          "prefill_tps": 1487.601805024651,
+          "gpu_experts": [
+            4036,
+            4295
+          ],
+          "output_sha256": "73f22dcd1a7cc477667a4918fcdf162a54aa61a3a31c2934887f2a547c1976ad",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 9,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 9,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 9
+          }
+        },
+        "qwen-control-16384-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "439701db5bd95c1ef6f80368bc15856fb396f5d153aab21f703877d964993e6f",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.0,
+          "resident_GiB": 52.54,
+          "pinned_GiB": 52.54,
+          "cache_ready_seconds": 36,
+          "pin": "all",
+          "decode_tps": 52.195897728662885,
+          "prefill_tps": 1488.0882099163496,
+          "gpu_experts": [
+            4036,
+            4295
+          ],
+          "output_sha256": "73f22dcd1a7cc477667a4918fcdf162a54aa61a3a31c2934887f2a547c1976ad",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 9,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 9,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 9
+          }
+        },
+        "qwen-control-16384-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "3d07ed7ca4d17cba90ae70c260bdf9aa6eca2a365b2bea13b19aea7e82a36548",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.6,
+          "resident_GiB": 59.78,
+          "pinned_GiB": 59.78,
+          "cache_ready_seconds": 40,
+          "pin": "all",
+          "decode_tps": 69.02129954165544,
+          "prefill_tps": 1452.3792638819943,
+          "gpu_experts": [
+            3630,
+            5667
+          ],
+          "output_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67
+          }
+        },
+        "qwen-control-65536-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "8977577f89149d97864be5ea09f703ee577dd87a2cfb039c961c1efbea6f5753",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 6.9,
+          "resident_GiB": 63.39,
+          "pinned_GiB": 63.39,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 64.68566808166565,
+          "prefill_tps": 2613.463708760862,
+          "gpu_experts": [
+            3515,
+            5665
+          ],
+          "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0
+          }
+        },
+        "qwen-control-65536-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "090336d236bfc57dea69d81bfbe13bd06f4e4b4dc7c9478f793ac68aa3d1b814",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 6.4,
+          "resident_GiB": 59.72,
+          "pinned_GiB": 59.72,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 56.55583784380868,
+          "prefill_tps": 2856.4952839234966,
+          "gpu_experts": [
+            3902,
+            4144
+          ],
+          "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152
+          }
+        },
+        "qwen-control-65536-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "c68b4c30ee992e03bff06acd90b256c07f26e9d19261fb468c1fe5bec2d73bd2",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 5.9,
+          "resident_GiB": 59.72,
+          "pinned_GiB": 59.72,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 55.283218519878204,
+          "prefill_tps": 2862.834177878735,
+          "gpu_experts": [
+            3902,
+            4144
+          ],
+          "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152
+          }
+        },
+        "qwen-control-65536-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "4077304efc0ecbc16dce7d7cd3d59d4f34a650b691d12678720e9ffdd66a56fb",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 6.7,
+          "resident_GiB": 63.39,
+          "pinned_GiB": 63.39,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 69.80041443996073,
+          "prefill_tps": 2604.9144229011154,
+          "gpu_experts": [
+            3515,
+            5665
+          ],
+          "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0
+          }
+        },
+        "qwen-followup-followup-16384-1-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "461e387a34dd88464c582be5de742ea24bcf05e31fe8a31754ab3532358a986d",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.6,
+          "resident_GiB": 45.32,
+          "pinned_GiB": 45.32,
+          "cache_ready_seconds": 33,
+          "pin": "all",
+          "decode_tps": 56.68984454581691,
+          "prefill_tps": 1452.8429042670166,
+          "gpu_experts": [
+            3630,
+            5713
+          ],
+          "output_sha256": "6aa11dacea7e90687114bae549ef1eafbe2dd3d7bd5ee7d9ef1865be5adbb8fb",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 69,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 69,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 69
+          }
+        },
+        "qwen-followup-followup-16384-2-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "f6f25cced344edc08d80ec063e75ece3adc6750aaec1a38eae59eedaf565b47f",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.8,
+          "resident_GiB": 57.53,
+          "pinned_GiB": 57.53,
+          "cache_ready_seconds": 37,
+          "pin": "all",
+          "decode_tps": 63.97121295417062,
+          "prefill_tps": 1036.1685038672915,
+          "gpu_experts": [
+            3630,
+            5669
+          ],
+          "output_sha256": "f978e94111f868be49333595ba8ae1620fe343ed5083f5c04a0756032189cf7e",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67
+          }
+        },
+        "qwen-followup-followup-16384-3-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "9cf840688d7e2d89ef16727ca9a98fb5a2f41723f876212f3570f626f2e6d5fd",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.8,
+          "resident_GiB": 57.53,
+          "pinned_GiB": 57.53,
+          "cache_ready_seconds": 38,
+          "pin": "all",
+          "decode_tps": 62.33108519393245,
+          "prefill_tps": 1031.5821286455448,
+          "gpu_experts": [
+            3630,
+            5669
+          ],
+          "output_sha256": "f978e94111f868be49333595ba8ae1620fe343ed5083f5c04a0756032189cf7e",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 67
+          }
+        },
+        "qwen-followup-followup-16384-4-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "b6033c1a393dbcbaf14aee21d52dfc9ea4416ee22f8ce8ed0cbbcbc3b847c852",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 5.2,
+          "resident_GiB": 45.32,
+          "pinned_GiB": 45.32,
+          "cache_ready_seconds": 33,
+          "pin": "all",
+          "decode_tps": 57.9999093751416,
+          "prefill_tps": 1460.7312571881994,
+          "gpu_experts": [
+            3630,
+            5713
+          ],
+          "output_sha256": "6aa11dacea7e90687114bae549ef1eafbe2dd3d7bd5ee7d9ef1865be5adbb8fb",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 69,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 69,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 69
+          }
+        },
+        "qwen-followup-followup-65536-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "b5a9b61e4832aa3e8e7dbcd6081ebb6edad38ba7f55beed774595c2b55786ea3",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 6.3,
+          "resident_GiB": 63.39,
+          "pinned_GiB": 63.39,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 67.04203221160141,
+          "prefill_tps": 2615.1114303385807,
+          "gpu_experts": [
+            3515,
+            5665
+          ],
+          "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0
+          }
+        },
+        "qwen-followup-followup-65536-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "80aa71e8ed5cd4914bc14f42402679f5d900a1d5518d557e3588580eaa5480bc",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 5.7,
+          "resident_GiB": 59.72,
+          "pinned_GiB": 59.72,
+          "cache_ready_seconds": 38,
+          "pin": "all",
+          "decode_tps": 57.3232719048792,
+          "prefill_tps": 2837.4493436320186,
+          "gpu_experts": [
+            3902,
+            4144
+          ],
+          "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152
+          }
+        },
+        "qwen-followup-followup-65536-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "5a86a103ee9b5e0615d37b168771dc663168f383511e119258e00e2fe4f1f5bb",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 6.2,
+          "resident_GiB": 59.72,
+          "pinned_GiB": 59.72,
+          "cache_ready_seconds": 38,
+          "pin": "all",
+          "decode_tps": 56.05430260564922,
+          "prefill_tps": 2870.0682744818105,
+          "gpu_experts": [
+            3902,
+            4144
+          ],
+          "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 152
+          }
+        },
+        "qwen-followup-followup-65536-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "02a18d6fa4cc5275cfeff6e472fabbcd7079bd332513ebd4eaa00c3d6de9eb32",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 6.5,
+          "resident_GiB": 63.39,
+          "pinned_GiB": 63.39,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 68.18121287985726,
+          "prefill_tps": 2618.7897847378454,
+          "gpu_experts": [
+            3515,
+            5665
+          ],
+          "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0
+          }
+        },
+        "qwen-followup-followup-65536-5-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "6170d7cbbf48b16ee000fe7562a4dcdd50b456f9c6d57b6360004b8b0018d396",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 4.8,
+          "resident_GiB": 48.93,
+          "pinned_GiB": 48.93,
+          "cache_ready_seconds": 33,
+          "pin": "all",
+          "decode_tps": 62.843676355066776,
+          "prefill_tps": 1867.862201840615,
+          "gpu_experts": [
+            3515,
+            5713
+          ],
+          "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 19,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 19,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 19
+          }
+        },
+        "qwen-followup-followup-65536-6-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "96b4cdda896e34f4cce2245faa0ce14d37736e2202e222ab80178d7c6c469a5c",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 5.5,
+          "resident_GiB": 58.35,
+          "pinned_GiB": 58.35,
+          "cache_ready_seconds": 34,
+          "pin": "all",
+          "decode_tps": 59.88164019555098,
+          "prefill_tps": 837.0468859163439,
+          "gpu_experts": [
+            3515,
+            5669
+          ],
+          "output_sha256": "296be9dc7f792b5515f8d0dcb785c4c6ba55bdd20c75d6f384c6fa28ac0cfcbb",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 120,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 120
+          }
+        },
+        "qwen-followup-followup-65536-7-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "b0c9d99f23c4a7fac393c878021c45310f26bf7027c9e7b4ee25e8f7372c5a54",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 5.9,
+          "resident_GiB": 58.35,
+          "pinned_GiB": 58.35,
+          "cache_ready_seconds": 37,
+          "pin": "all",
+          "decode_tps": 66.3143715677132,
+          "prefill_tps": 835.6487001006053,
+          "gpu_experts": [
+            3515,
+            5669
+          ],
+          "output_sha256": "296be9dc7f792b5515f8d0dcb785c4c6ba55bdd20c75d6f384c6fa28ac0cfcbb",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 120,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 120
+          }
+        },
+        "qwen-followup-followup-65536-8-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "c8decd8678597c8b9bee3736b612d0567a8e2fc9c1a15ff1a64f008a72ed9957",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 5.8,
+          "resident_GiB": 48.93,
+          "pinned_GiB": 48.93,
+          "cache_ready_seconds": 34,
+          "pin": "all",
+          "decode_tps": 60.67500948047024,
+          "prefill_tps": 1868.02724966508,
+          "gpu_experts": [
+            3515,
+            5713
+          ],
+          "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 19,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 19,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 19
+          }
+        },
+        "qwen-iq3-iq3-16384-1": {
+          "outcome": "ran",
+          "stderr_sha256": "fc13b1105d18136611b1dcbc68bb973731cde33650ab6ba4681046ca8ed6ce18",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 4.3,
+          "resident_GiB": 42.98,
+          "pinned_GiB": 42.98,
+          "cache_ready_seconds": 30,
+          "pin": "all",
+          "decode_tps": 97.22749715153817,
+          "prefill_tps": 1710.283203023059,
+          "gpu_experts": [
+            4883,
+            7743
+          ],
+          "output_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0
+          }
+        },
+        "qwen-iq3-iq3-16384-2": {
+          "outcome": "ran",
+          "stderr_sha256": "4445df9f094f9e541a06bb96e41c2bee4467839b9d1cd7c56c07291a9b1ef6e9",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 4.3,
+          "resident_GiB": 42.98,
+          "pinned_GiB": 42.98,
+          "cache_ready_seconds": 29,
+          "pin": "all",
+          "decode_tps": 102.69576379974325,
+          "prefill_tps": 1700.4670472236637,
+          "gpu_experts": [
+            4883,
+            7743
+          ],
+          "output_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 0
+          }
+        },
+        "qwen-iq3-iq3-65536-1": {
+          "outcome": "ran",
+          "stderr_sha256": "ac475b400b6fdef1a5866506a364a2ce9fff29d5751a284d6e0a2da43c8e89e3",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 4.5,
+          "resident_GiB": 46.71,
+          "pinned_GiB": 46.71,
+          "cache_ready_seconds": 34,
+          "pin": "all",
+          "decode_tps": 94.02776757511202,
+          "prefill_tps": 2645.8986874669445,
+          "gpu_experts": [
+            4730,
+            7737
+          ],
+          "output_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 79,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 79,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 79
+          }
+        },
+        "qwen-iq3-iq3-65536-2": {
+          "outcome": "ran",
+          "stderr_sha256": "5e9ff0fa8c0dcba384b1c5c4f06af8a3c25b93618c984b65cccb746bd1c8d131",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 4.6,
+          "resident_GiB": 46.71,
+          "pinned_GiB": 46.71,
+          "cache_ready_seconds": 33,
+          "pin": "all",
+          "decode_tps": 96.34563998344059,
+          "prefill_tps": 2650.5858419177275,
+          "gpu_experts": [
+            4730,
+            7737
+          ],
+          "output_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 79,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 79,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 79
+          }
+        }
+      },
+      "outcomes_by_cache": {
+        "all / ran": 24
+      }
+    },
+    "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": {
+      "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "cases": {
+        "qwen-control-16384-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "92d38d0d852dc81c1098f3780d04b1f73273418d5575d0e82edf9759a06a46ab",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 24.9,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 61,
+          "pin": "none",
+          "decode_tps": 34.385031765859424,
+          "prefill_tps": 1284.4856647824827,
+          "gpu_experts": [
+            3516,
+            5513
+          ],
+          "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "63cd4f48a716cd068b898b2d6ca20d3d7fa430926c2509db57c727dce86fb4d9",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 14.4,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 53,
+          "pin": "all",
+          "decode_tps": 52.58617148021856,
+          "prefill_tps": 1460.5880150480505,
+          "gpu_experts": [
+            3921,
+            4141
+          ],
+          "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 9,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "7894c1e2814b13a4888460ca73ba13dd5ce64605a405c76ffc5eec8d372c2e78",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 13.0,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 45,
+          "pin": "all",
+          "decode_tps": 51.370550226752826,
+          "prefill_tps": 1451.7872649618091,
+          "gpu_experts": [
+            3921,
+            4141
+          ],
+          "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 9,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "6f73cc4cc42a02aa6edae90753c3d836f013368febbc8d3d35c365fec2cec205",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 21.7,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 52,
+          "pin": "none",
+          "decode_tps": 37.24882506147511,
+          "prefill_tps": 1368.1608657892978,
+          "gpu_experts": [
+            3516,
+            5513
+          ],
+          "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-65536-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "32270536bfbf6825ee589d2b602fd346bc83624cc79b53cc8ece6ba71243aabf",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 19.1,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 54,
+          "pin": "none",
+          "decode_tps": 42.73575613909153,
+          "prefill_tps": 1758.416309139547,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "1082c1b378e00b8ebbff0f04bdedd4bd13b0aeaaf3772c496d202467459cba42",
+          "head_placement_messages": [
+            "all on GPU 0"
+          ],
+          "prompt_staged_buffer_failure_logged": true,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 91
+          }
+        },
+        "qwen-control-65536-2-split": {
+          "outcome": "failed",
+          "stderr_sha256": "768f136eb27b71ef36bfc55cb637d1576924ecc773d2cda8a874eef395242baa",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 25.4,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 57,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-65536-3-split": {
+          "outcome": "failed",
+          "stderr_sha256": "cc35af951fad683c5f80101e82280805550d236566728deacf9699f488f6553e",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 21.7,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 54,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-65536-4-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "c9c97ee7e2b7c8b3e9fe760b1bc38f4b9d1b883d796509cd372fe963581aa86b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 23.9,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 58,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": true
+        },
+        "qwen-followup-followup-16384-1-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "4ca7824b3c7b4c1ad6d601c644195760b56470efa9acd69381b19147e646f2cf",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 11.7,
+          "resident_GiB": 46.01,
+          "pinned_GiB": 46.01,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 62.041053728521916,
+          "prefill_tps": 1406.3760751257532,
+          "gpu_experts": [
+            3516,
+            5559
+          ],
+          "output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 69,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-2-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "353569adfed7f50ea2e3ac972151f5026cb15d5c4fcb73fb42388b944fdf4202",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 21.7,
+          "resident_GiB": 57.83,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 56,
+          "pin": "none",
+          "decode_tps": 33.39725777203763,
+          "prefill_tps": 926.4295932734336,
+          "gpu_experts": [
+            3516,
+            5515
+          ],
+          "output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-3-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "9e2e95319d9fecdc8eb1834e4c0e0246238ab9cbab75cc43af9d42b6bcc2e40c",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 22.9,
+          "resident_GiB": 57.83,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 55,
+          "pin": "none",
+          "decode_tps": 32.20895559945144,
+          "prefill_tps": 930.1374995742169,
+          "gpu_experts": [
+            3516,
+            5515
+          ],
+          "output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-4-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "7792644c87e13b0ed422d6595dda31e6ecac8e290497733a165764e3889bcce1",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 12.2,
+          "resident_GiB": 46.01,
+          "pinned_GiB": 46.01,
+          "cache_ready_seconds": 40,
+          "pin": "all",
+          "decode_tps": 61.30415000359204,
+          "prefill_tps": 1437.2560200008772,
+          "gpu_experts": [
+            3516,
+            5559
+          ],
+          "output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 69,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-1-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "845733a0835bc04f4d73522cdac7477b6a504cf78ea1078db086ecafc4a0af42",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 18.3,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 53,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": true
+        },
+        "qwen-followup-followup-65536-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "7b3ef8012a22eabb53923d7478616a7b4f0159b5d20a5b034ec6a42768c891fc",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 22.0,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 54,
+          "pin": "none",
+          "decode_tps": 46.1735476074527,
+          "prefill_tps": 2570.7449103675517,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-3-split": {
+          "outcome": "failed",
+          "stderr_sha256": "683b6e6553fb1d1502b11b50226d4f716c79737cfe2bf49b4fa79d92cb488430",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 25.2,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 57,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "bb6bf2970a98b819d321ac53bb6541140289e45e994ba8f949f94745114cd000",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 19.0,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 53,
+          "pin": "none",
+          "decode_tps": 37.954602736882684,
+          "prefill_tps": 2378.6985684834053,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-5-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "73bcbc763382b514bad7bda0b95c4958d9396a8e8cabaa2894b0069a94f18ef1",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 13.0,
+          "resident_GiB": 49.41,
+          "pinned_GiB": 49.41,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 59.9236909248379,
+          "prefill_tps": 1830.972536529489,
+          "gpu_experts": [
+            3401,
+            5559
+          ],
+          "output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 19,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-6-prefill8192": {
+          "outcome": "failed",
+          "stderr_sha256": "848663c16fa9ae4bba1aa267ed8906e8105193d875e778ca89dfe6840b178c69",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 21.7,
+          "resident_GiB": 58.64,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 52,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-7-prefill8192": {
+          "outcome": "failed",
+          "stderr_sha256": "de7f35e1c46cf2dfda5f7314fd7b40bb81872dcc52d9bdd2324a99403d0850c7",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 22.5,
+          "resident_GiB": 58.64,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 52,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-8-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "a591ad510061966b59df606a4e628358202028e2f191cf8ab900a45782839e5c",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 12.0,
+          "resident_GiB": 49.41,
+          "pinned_GiB": 49.41,
+          "cache_ready_seconds": 40,
+          "pin": "all",
+          "decode_tps": 59.45883172686099,
+          "prefill_tps": 1847.5677656710316,
+          "gpu_experts": [
+            3401,
+            5559
+          ],
+          "output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 19,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-16384-1": {
+          "outcome": "ran",
+          "stderr_sha256": "e71e93b62188e241ab6e47b77228a6a0066388d7fb7f06a7fd251fadc8629e08",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 10.1,
+          "resident_GiB": 43.3,
+          "pinned_GiB": 43.3,
+          "cache_ready_seconds": 36,
+          "pin": "all",
+          "decode_tps": 87.38394320043692,
+          "prefill_tps": 1669.5538753133471,
+          "gpu_experts": [
+            4714,
+            7532
+          ],
+          "output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-16384-2": {
+          "outcome": "ran",
+          "stderr_sha256": "b10db07700153ef6f0406ba55a863ffde6085833a3e8b34dfd422f2b7fec95b4",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 11.2,
+          "resident_GiB": 43.3,
+          "pinned_GiB": 43.3,
+          "cache_ready_seconds": 37,
+          "pin": "all",
+          "decode_tps": 86.79731470807621,
+          "prefill_tps": 1681.3587151726615,
+          "gpu_experts": [
+            4714,
+            7532
+          ],
+          "output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-65536-1": {
+          "outcome": "ran",
+          "stderr_sha256": "f6d1bc92a5011a98b5012d416f619a8f8c7ead569ef2e4a1fa66a4db35afeeb0",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 12.4,
+          "resident_GiB": 46.73,
+          "pinned_GiB": 46.73,
+          "cache_ready_seconds": 41,
+          "pin": "all",
+          "decode_tps": 91.30791454149875,
+          "prefill_tps": 2603.6311628461326,
+          "gpu_experts": [
+            4560,
+            7529
+          ],
+          "output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 79,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-65536-2": {
+          "outcome": "ran",
+          "stderr_sha256": "3b705a32c8b61a27b7114bf463067387664b05cae20d1922d1d9846a9f793274",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 11.7,
+          "resident_GiB": 46.73,
+          "pinned_GiB": 46.73,
+          "cache_ready_seconds": 40,
+          "pin": "all",
+          "decode_tps": 90.6933078258405,
+          "prefill_tps": 2620.014711996674,
+          "gpu_experts": [
+            4560,
+            7529
+          ],
+          "output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 79,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        }
+      },
+      "outcomes_by_cache": {
+        "none / ran": 7,
+        "all / ran": 10,
+        "none / failed": 7
+      }
+    },
+    "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": {
+      "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "cases": {
+        "qwen-control-16384-1-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-16384-2-split": {
+          "outcome": "failed",
+          "stderr_sha256": "4c0b2f98e7aae210d0f5578f06b43079d8b050567eea396e162bc5229df5fd31",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-16384-3-split": {
+          "outcome": "failed",
+          "stderr_sha256": "afd4c134e93efa6531eacff5b385ce3ccf61876b3cfca5340491b7bdb0d25426",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-16384-4-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-65536-1-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-65536-2-split": {
+          "outcome": "failed",
+          "stderr_sha256": "cf8f025650278576796b793c50580b9bf744881438ad2639e35d925ca4817019",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-65536-3-split": {
+          "outcome": "failed",
+          "stderr_sha256": "cf8f025650278576796b793c50580b9bf744881438ad2639e35d925ca4817019",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-control-65536-4-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-16384-1-peer-exclusive": {
+          "outcome": "failed",
+          "stderr_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-16384-2-prefill8192": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-16384-3-prefill8192": {
+          "outcome": "failed",
+          "stderr_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-16384-4-peer-exclusive": {
+          "outcome": "failed",
+          "stderr_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-1-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-2-split": {
+          "outcome": "failed",
+          "stderr_sha256": "cf8f025650278576796b793c50580b9bf744881438ad2639e35d925ca4817019",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-3-split": {
+          "outcome": "failed",
+          "stderr_sha256": "64884752d64e034ec8e134d79edaed7137b1ee8147ec83be303846aa980f02be",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-4-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-5-peer-exclusive": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-6-prefill8192": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-7-prefill8192": {
+          "outcome": "failed",
+          "stderr_sha256": "4004333f1db39c6c70bedf1c67911ebb01b68780e95d6f9d99c47a641f3b693c",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-followup-followup-65536-8-peer-exclusive": {
+          "outcome": "failed",
+          "stderr_sha256": "548cc0e57d5c187600f62726c3d91aceae90a973d20c78e9e816e0eac7520c5b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-iq3-iq3-16384-1": {
+          "outcome": "failed",
+          "stderr_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-iq3-iq3-16384-2": {
+          "outcome": "failed",
+          "stderr_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-iq3-iq3-65536-1": {
+          "outcome": "failed",
+          "stderr_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        },
+        "qwen-iq3-iq3-65536-2": {
+          "outcome": "failed",
+          "stderr_sha256": "dcc22920fb7cbf1cecf1937dd98bb0521e12424c761aeafada4cbbe153b33054",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false
+        }
+      },
+      "outcomes_by_cache": {
+        "not reported / failed": 24
+      }
+    },
+    "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "cases": {
+        "qwen-control-16384-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "af4239a9a8f9512b135c9d11d20c3aa4b13e231ba0cf7106c055129fc706bc53",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 161.6,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 199,
+          "pin": "none",
+          "decode_tps": 35.631272008573774,
+          "prefill_tps": 1343.809976870458,
+          "gpu_experts": [
+            3516,
+            5513
+          ],
+          "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "eda123ec1436bf600b2851f74cef6f2b87c95ab3c98769b3d36bb7f1f0d8bfb2",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 13.8,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 50.919940328194926,
+          "prefill_tps": 1455.7085739671256,
+          "gpu_experts": [
+            3921,
+            4141
+          ],
+          "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 9,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "51e0c4cd9843ce9e728cd6b8ec03d04e570614d391580a4bf1dbed4e23c5f37a",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 13.3,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 53.557605807652884,
+          "prefill_tps": 1446.28938146059,
+          "gpu_experts": [
+            3921,
+            4141
+          ],
+          "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 9,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "254d0600e0dd1d92363e2f1274a710a8cbd88139d0a9ec0f875f087d39c4f052",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 15.0,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 60.08,
+          "cache_ready_seconds": 41,
+          "pin": "all",
+          "decode_tps": 64.57308613948796,
+          "prefill_tps": 1440.5542757662618,
+          "gpu_experts": [
+            3516,
+            5513
+          ],
+          "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-65536-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "18289c1e04f3c0d0488a4b59bc083fb6377c1f8853c973bc82483ffcccae3fe9",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 15.2,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 63.47,
+          "cache_ready_seconds": 44,
+          "pin": "all",
+          "decode_tps": 64.18935860789328,
+          "prefill_tps": 2564.5681369940203,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 91
+          }
+        },
+        "qwen-control-65536-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "dbff736676a9a04984d4413e4ebc87216483b3c6b90de6b29c96c007b8c8bfcc",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 15.6,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 58.93050344144932,
+          "prefill_tps": 2818.473871401969,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-65536-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "8c8a46909d4a0fb014497464aeda6bfd2990aea419709bc3ddff2c6accefc396",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 14.8,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 58.151420848192984,
+          "prefill_tps": 2822.345868288229,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-65536-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "47c9dffaea1134cbb2499522e74204027a6968af3f21935f42c6af124d29e04c",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 16.4,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 63.47,
+          "cache_ready_seconds": 46,
+          "pin": "all",
+          "decode_tps": 64.26509351073177,
+          "prefill_tps": 2563.003519749707,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-1-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "413ff5b7135af7cc21bcd6558991c502de086b6f61dc1f9054d4e180e6a1ffd1",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 11.8,
+          "resident_GiB": 46.01,
+          "pinned_GiB": 46.01,
+          "cache_ready_seconds": 35,
+          "pin": "all",
+          "decode_tps": 64.51775498374455,
+          "prefill_tps": 1436.1473663911363,
+          "gpu_experts": [
+            3516,
+            5559
+          ],
+          "output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 69,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-2-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "b163bdd341b69f60a5ade042b89477793b7d11aff219cd4f83eea721a21e6d4e",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 14.7,
+          "resident_GiB": 57.83,
+          "pinned_GiB": 57.83,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 63.32558254588631,
+          "prefill_tps": 1015.0925627617655,
+          "gpu_experts": [
+            3516,
+            5515
+          ],
+          "output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-3-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "2e66ee04b1a5ada5e33767235ef5d97982dcac713458bc04693dd80c871bf7e4",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 14.4,
+          "resident_GiB": 57.83,
+          "pinned_GiB": 57.83,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 66.26287725837345,
+          "prefill_tps": 1009.2896040213882,
+          "gpu_experts": [
+            3516,
+            5515
+          ],
+          "output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-4-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "2b8aeea209e93b1149fb74401b1d105acd6ca0bca9124cf687c1042c1e46b1f9",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 11.5,
+          "resident_GiB": 46.01,
+          "pinned_GiB": 46.01,
+          "cache_ready_seconds": 34,
+          "pin": "all",
+          "decode_tps": 63.75930860999726,
+          "prefill_tps": 1420.4836094710467,
+          "gpu_experts": [
+            3516,
+            5559
+          ],
+          "output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 69,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "309c497a71cd08abb57f13d1c9b1c094b662d184de0db73a2623abadbd3807e2",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 16.2,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 63.47,
+          "cache_ready_seconds": 45,
+          "pin": "all",
+          "decode_tps": 65.22625356706074,
+          "prefill_tps": 2548.7496597052077,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "08ff6c79366b367695e617223ea24a99a9e21f718732a73a212c1a508581c8ac",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 14.8,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 58.455496186692244,
+          "prefill_tps": 2829.0834056403814,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "446e5d546c9fa32436d488795c53066558795bcf37b435d5b4826a8092c7b004",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 15.1,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 58.156705059179,
+          "prefill_tps": 2827.0941358157834,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "6d91623af8753e33c3d2e1f7f41721bff2e49366caabd58eaa1e1f1522c1d842",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 16.1,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 63.47,
+          "cache_ready_seconds": 46,
+          "pin": "all",
+          "decode_tps": 66.70488300588879,
+          "prefill_tps": 2552.6809849883534,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-5-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "e4fbbfc3afe06280518971ae25eccd05d2a7196d26224b447fdf8a98f2b6c2b8",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 11.8,
+          "resident_GiB": 49.41,
+          "pinned_GiB": 49.41,
+          "cache_ready_seconds": 36,
+          "pin": "all",
+          "decode_tps": 62.13592233009709,
+          "prefill_tps": 1834.216352222381,
+          "gpu_experts": [
+            3401,
+            5559
+          ],
+          "output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 19,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-6-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "71dafa33d40e84d9ee80375b8241f05e98c80283fb29ef9b5d715486ddc5d4c2",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 14.3,
+          "resident_GiB": 58.64,
+          "pinned_GiB": 58.64,
+          "cache_ready_seconds": 40,
+          "pin": "all",
+          "decode_tps": 61.67634374924712,
+          "prefill_tps": 822.0277755478847,
+          "gpu_experts": [
+            3401,
+            5514
+          ],
+          "output_sha256": "ba4b72b41012872641c059c840f15729da639466f656e3fcfd6a200315a63d78",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 120,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-7-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "290063865c7b7bbb150ff281713dfbd823a8ae5ab38b2cdd5c240f0f7ea8b114",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 14.4,
+          "resident_GiB": 58.64,
+          "pinned_GiB": 58.64,
+          "cache_ready_seconds": 40,
+          "pin": "all",
+          "decode_tps": 61.44245769830793,
+          "prefill_tps": 827.6638979362708,
+          "gpu_experts": [
+            3401,
+            5514
+          ],
+          "output_sha256": "ba4b72b41012872641c059c840f15729da639466f656e3fcfd6a200315a63d78",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 120,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-8-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "a00791729e2cb34ec1a71fd25d42d6b84882befaceee6477a112a0dd521edd4f",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 12.8,
+          "resident_GiB": 49.41,
+          "pinned_GiB": 49.41,
+          "cache_ready_seconds": 36,
+          "pin": "all",
+          "decode_tps": 60.87990487514863,
+          "prefill_tps": 1830.7321420091237,
+          "gpu_experts": [
+            3401,
+            5559
+          ],
+          "output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 19,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-16384-1": {
+          "outcome": "ran",
+          "stderr_sha256": "39cae3630a5f08c09133af3bba85465d7ea5231db65c955b719cfaf84cb2d528",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 10.5,
+          "resident_GiB": 43.3,
+          "pinned_GiB": 43.3,
+          "cache_ready_seconds": 33,
+          "pin": "all",
+          "decode_tps": 89.11166805903648,
+          "prefill_tps": 1672.775537291337,
+          "gpu_experts": [
+            4714,
+            7532
+          ],
+          "output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-16384-2": {
+          "outcome": "ran",
+          "stderr_sha256": "eb835ea909d5cdf62d132c884672a6fe099037a77e5e31fe4f00769b8d019c74",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 10.3,
+          "resident_GiB": 43.3,
+          "pinned_GiB": 43.3,
+          "cache_ready_seconds": 33,
+          "pin": "all",
+          "decode_tps": 88.93829905503057,
+          "prefill_tps": 1680.4619629321926,
+          "gpu_experts": [
+            4714,
+            7532
+          ],
+          "output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-65536-1": {
+          "outcome": "ran",
+          "stderr_sha256": "2800b39bb4835405ce7ca4246370aea7251d7fbc9daf9bb972f9473ab552b2dd",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 11.4,
+          "resident_GiB": 46.73,
+          "pinned_GiB": 46.73,
+          "cache_ready_seconds": 37,
+          "pin": "all",
+          "decode_tps": 91.72339663203152,
+          "prefill_tps": 2603.672538596617,
+          "gpu_experts": [
+            4560,
+            7529
+          ],
+          "output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 79,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-65536-2": {
+          "outcome": "ran",
+          "stderr_sha256": "168b089d920c684bd56119ee53c59ae464aeb5a1b7513e422783d8b159564171",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 11.2,
+          "resident_GiB": 46.73,
+          "pinned_GiB": 46.73,
+          "cache_ready_seconds": 37,
+          "pin": "all",
+          "decode_tps": 92.66632882067617,
+          "prefill_tps": 2608.283816429928,
+          "gpu_experts": [
+            4560,
+            7529
+          ],
+          "output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 79,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        }
+      },
+      "outcomes_by_cache": {
+        "none / ran": 1,
+        "all / ran": 23
+      }
+    },
+    "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "cases": {
+        "qwen-control-16384-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "894c589777273783981e54219e5026d6785ecea415143c082481950408e37ef8",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 32.1,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 65,
+          "pin": "none",
+          "decode_tps": 33.161480867379986,
+          "prefill_tps": 1299.8119778816174,
+          "gpu_experts": [
+            3516,
+            5513
+          ],
+          "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "0b1ff89dd2ff1adaacef4b855a8e376981a2bd5d8cfd674af8ad9829bc026128",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 13.9,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 42,
+          "pin": "all",
+          "decode_tps": 53.07239406252591,
+          "prefill_tps": 1452.3406405403728,
+          "gpu_experts": [
+            3921,
+            4141
+          ],
+          "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 9,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "b856bfbd11db86efb0f9fdc7e791e032e337de66e8b434e667f006ec939ee48a",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 13.4,
+          "resident_GiB": 53.23,
+          "pinned_GiB": 53.23,
+          "cache_ready_seconds": 38,
+          "pin": "all",
+          "decode_tps": 53.296691857681175,
+          "prefill_tps": 1456.9771991605305,
+          "gpu_experts": [
+            3921,
+            4141
+          ],
+          "output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 9,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-16384-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "7ab1e08359564e35ccb3c74be39dacc8bff7b1ae7159c4cee5225a2e29a0328e",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 15.4,
+          "resident_GiB": 60.08,
+          "pinned_GiB": 60.08,
+          "cache_ready_seconds": 41,
+          "pin": "all",
+          "decode_tps": 64.50637504409616,
+          "prefill_tps": 1428.4468778880191,
+          "gpu_experts": [
+            3516,
+            5513
+          ],
+          "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-65536-1-peer": {
+          "outcome": "failed",
+          "stderr_sha256": "57182f54000d40ad9bb5239c54ca42b16256d49724fce6432322c7f3f542d6f1",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 21.2,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 0.0,
+          "cache_ready_seconds": 51,
+          "pin": "none",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": true
+        },
+        "qwen-control-65536-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "a3dbf03f5ae034bdc72e2919809618116dbec32c49e829cba8ababb7e8bb5a89",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 14.8,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 41,
+          "pin": "all",
+          "decode_tps": 58.88847994111152,
+          "prefill_tps": 2821.45886161781,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-65536-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "750c3ee5361672c4bbddb39ff370a2e0c2b0fd65c33226924982105f0aba8e08",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 16.1,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 45,
+          "pin": "all",
+          "decode_tps": 26.77544189938291,
+          "prefill_tps": 2812.100407637846,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-control-65536-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "523b47cd9ba78a442acb3c0cb063cc9320fdeee9856eb2919cb866712d3bbbf0",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 15.6,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 63.47,
+          "cache_ready_seconds": 44,
+          "pin": "all",
+          "decode_tps": 64.63667121143261,
+          "prefill_tps": 2537.8041271845073,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-1-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "68824a35957a47fb72bfe3b68ea7fe244a3617676bc0b526b94cae32a84a4938",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 12.2,
+          "resident_GiB": 46.01,
+          "pinned_GiB": 46.01,
+          "cache_ready_seconds": 36,
+          "pin": "all",
+          "decode_tps": 65.7236014479731,
+          "prefill_tps": 1408.1650193382036,
+          "gpu_experts": [
+            3516,
+            5559
+          ],
+          "output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 69,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-2-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "a3907c19d6285e52157aa17b9fa3b245758c6924548f1a672e3dda4bfbb8e085",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 13.8,
+          "resident_GiB": 57.83,
+          "pinned_GiB": 57.83,
+          "cache_ready_seconds": 41,
+          "pin": "all",
+          "decode_tps": 61.619930196172824,
+          "prefill_tps": 995.2678609395026,
+          "gpu_experts": [
+            3516,
+            5515
+          ],
+          "output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-3-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "da759b0326378805999cd97a5d63d06e623bcbe31daaa9d295b302576228b043",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 15.6,
+          "resident_GiB": 57.83,
+          "pinned_GiB": 57.83,
+          "cache_ready_seconds": 43,
+          "pin": "all",
+          "decode_tps": 65.77088097012049,
+          "prefill_tps": 998.6955514647615,
+          "gpu_experts": [
+            3516,
+            5515
+          ],
+          "output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 67,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-16384-4-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "aeac8b9cbd167bcb24e01fb631544e5d73db36d7efbf44b33d951baf2099f5a5",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 12.6,
+          "resident_GiB": 46.01,
+          "pinned_GiB": 46.01,
+          "cache_ready_seconds": 36,
+          "pin": "all",
+          "decode_tps": 64.11059076907667,
+          "prefill_tps": 1397.5944724046747,
+          "gpu_experts": [
+            3516,
+            5559
+          ],
+          "output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 69,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-1-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "7c170056d327ffe9784e3e037040554d4000b8faf5a588893496ecf452073c44",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 16.5,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 63.47,
+          "cache_ready_seconds": 46,
+          "pin": "all",
+          "decode_tps": 60.51437216338881,
+          "prefill_tps": 2524.966095425965,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-2-split": {
+          "outcome": "ran",
+          "stderr_sha256": "9c04e2a96499c7b776739ab7628680cfe79231e25e18c488b0680e0dccdd3d5c",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 17.2,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 45,
+          "pin": "all",
+          "decode_tps": 55.967294112503005,
+          "prefill_tps": 2797.7067137960034,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-3-split": {
+          "outcome": "ran",
+          "stderr_sha256": "78b9ab1a8885837f836dc13908971d21a03c967e75f4bd6df4338c431f04048e",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 16.4,
+          "resident_GiB": 60.41,
+          "pinned_GiB": 60.41,
+          "cache_ready_seconds": 44,
+          "pin": "all",
+          "decode_tps": 56.7640080711324,
+          "prefill_tps": 2794.044918910623,
+          "gpu_experts": [
+            3788,
+            3989
+          ],
+          "output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 152,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-4-peer": {
+          "outcome": "ran",
+          "stderr_sha256": "5e2607addb2919403e4f4e300bc708ac0c8a3ac81f54001d3df7a1f948892dd6",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 16.5,
+          "resident_GiB": 63.47,
+          "pinned_GiB": 63.47,
+          "cache_ready_seconds": 46,
+          "pin": "all",
+          "decode_tps": 63.656256216431274,
+          "prefill_tps": 2522.4587198337244,
+          "gpu_experts": [
+            3401,
+            5511
+          ],
+          "output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-5-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "f995354034764c3e5fa72eada39f241ff8407b022143a844601b781c0fdb4c94",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 14.3,
+          "resident_GiB": 49.41,
+          "pinned_GiB": 49.41,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 57.05498228175355,
+          "prefill_tps": 1809.9317574863778,
+          "gpu_experts": [
+            3401,
+            5559
+          ],
+          "output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 19,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-6-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "336b9a83f14567590f7e431b08b5b4ff3ae3e31f0815dad6416654dbb6eb6e4b",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 15.7,
+          "resident_GiB": 58.64,
+          "pinned_GiB": 58.64,
+          "cache_ready_seconds": 41,
+          "pin": "all",
+          "decode_tps": 58.63087740191924,
+          "prefill_tps": 818.6770700215237,
+          "gpu_experts": [
+            3401,
+            5514
+          ],
+          "output_sha256": "ba4b72b41012872641c059c840f15729da639466f656e3fcfd6a200315a63d78",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 120,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-7-prefill8192": {
+          "outcome": "ran",
+          "stderr_sha256": "84c553e9c7682f3b4b73cee4da9e86c1a94e7da5afd38f126418c61903c5d923",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 15.3,
+          "resident_GiB": 58.64,
+          "pinned_GiB": 58.64,
+          "cache_ready_seconds": 41,
+          "pin": "all",
+          "decode_tps": 60.48148935667541,
+          "prefill_tps": 811.6757656524022,
+          "gpu_experts": [
+            3401,
+            5514
+          ],
+          "output_sha256": "ba4b72b41012872641c059c840f15729da639466f656e3fcfd6a200315a63d78",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 120,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-followup-followup-65536-8-peer-exclusive": {
+          "outcome": "ran",
+          "stderr_sha256": "a556d1cbaba96f715d467aa76b27c0f29b9d5f37046fd4b2f6c0bee0cc9dc569",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 14.7,
+          "resident_GiB": 49.41,
+          "pinned_GiB": 49.41,
+          "cache_ready_seconds": 39,
+          "pin": "all",
+          "decode_tps": 60.21545843722068,
+          "prefill_tps": 1809.3770879233136,
+          "gpu_experts": [
+            3401,
+            5559
+          ],
+          "output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+          "head_placement_messages": [
+            "vocabulary split"
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 19,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-16384-1": {
+          "outcome": "ran",
+          "stderr_sha256": "7b81f004d3a68e4be4e60647635b6d318a7d20ccefbdd4df4dbb21409a311dcc",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 10.7,
+          "resident_GiB": 43.3,
+          "pinned_GiB": 43.3,
+          "cache_ready_seconds": 34,
+          "pin": "all",
+          "decode_tps": 89.23591745677635,
+          "prefill_tps": 1668.70365843722,
+          "gpu_experts": [
+            4714,
+            7532
+          ],
+          "output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-16384-2": {
+          "outcome": "ran",
+          "stderr_sha256": "2274eb2e94b4d283fe8a1955b10946a1ce0301126f9244530b3882d457ca30c6",
+          "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+          "registration_seconds": 10.4,
+          "resident_GiB": 43.3,
+          "pinned_GiB": 43.3,
+          "cache_ready_seconds": 33,
+          "pin": "all",
+          "decode_tps": 91.22656973843632,
+          "prefill_tps": 1676.5241593844012,
+          "gpu_experts": [
+            4714,
+            7532
+          ],
+          "output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+          "head_placement_messages": [],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 0,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-65536-1": {
+          "outcome": "ran",
+          "stderr_sha256": "e2bfbe466e000c0665fcf1fa71cc39816f54482bd41598cd897833efcef3a4b1",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 11.7,
+          "resident_GiB": 46.73,
+          "pinned_GiB": 46.73,
+          "cache_ready_seconds": 38,
+          "pin": "all",
+          "decode_tps": 92.48889049459879,
+          "prefill_tps": 2598.057482656095,
+          "gpu_experts": [
+            4560,
+            7529
+          ],
+          "output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 79,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        },
+        "qwen-iq3-iq3-65536-2": {
+          "outcome": "ran",
+          "stderr_sha256": "bb651de4dd338d2e0f28ee1f4ef02451e3177c9eefbe290c5cb50165587af140",
+          "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+          "registration_seconds": 11.5,
+          "resident_GiB": 46.73,
+          "pinned_GiB": 46.73,
+          "cache_ready_seconds": 37,
+          "pin": "all",
+          "decode_tps": 92.4655060319295,
+          "prefill_tps": 2584.410565418681,
+          "gpu_experts": [
+            4560,
+            7529
+          ],
+          "output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+          "head_placement_messages": [],
+          "prompt_gpu1_layers": [
+            24,
+            47
+          ],
+          "prompt_staged_buffer_failure_logged": false,
+          "matching_prefix_with_other_runs": {
+            "stock-615.71.09-restored": 79,
+            "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256,
+            "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431": 256
+          }
+        }
+      },
+      "outcomes_by_cache": {
+        "none / ran": 1,
+        "all / ran": 22,
+        "none / failed": 1
+      }
+    }
+  }
+}

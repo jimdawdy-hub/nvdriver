@@ -1,0 +1,44 @@
+Build 7 OFF; Linux 7.3.0-11; both GB206 GPUs
+kernel module SHA-256 79307c70542a03840de98a0a0483c9a05d81c0befa7a922cbda5dab6223ce5f3
+nvbandwidth 0.9 executable SHA-256 d1067a660f8b21b31ea0453ba380f0a77c12885010195f525bc8177c3dc389af
+PCI BAR1 bytes (each GPU) 268435456
+identity VRAM span bytes (each GPU, driver initialization log) 268369920
+remaining bytes for the public doorbell 65536
+CUDA peer copy, direct kernel read and direct kernel write at 262144 bytes: data exact in both directions
+Matrix entries are GB/s in original nvbandwidth row/column order.
+1 MiB host_to_device_memcpy_ce Passed [["6.6026","6.47519"]]
+1 MiB device_to_host_memcpy_ce Passed [["6.94997","6.64707"]]
+1 MiB device_to_device_memcpy_read_ce Passed [["N/A","4.92289"],["4.92723","N/A"]]
+1 MiB device_to_device_memcpy_write_ce Passed [["N/A","5.17975"],["5.15746","N/A"]]
+source JSON SHA-256 40f48ac9fb4d912fbca8d4e4616e7667d3754ace842b3fc57fb7cbe2c1395291
+16 MiB host_to_device_memcpy_ce Passed [["6.82157","6.52397"]]
+16 MiB device_to_host_memcpy_ce Passed [["6.92737","6.58382"]]
+16 MiB device_to_device_memcpy_read_ce Passed [["N/A","5.20365"],["5.20083","N/A"]]
+16 MiB device_to_device_memcpy_write_ce Passed [["N/A","5.22299"],["5.22716","N/A"]]
+source JSON SHA-256 7fd2d8e6d2b9d6f08fe1f6f6687b40cba61d6000d6eeddf7338617d9f5790df0
+256 MiB host_to_device_memcpy_ce Passed [["6.2858","6.59797"]]
+256 MiB device_to_host_memcpy_ce Passed [["6.70662","7.09321"]]
+256 MiB device_to_device_memcpy_read_ce cuCtxEnablePeerAccess CUDA_ERROR_NOT_SUPPORTED before bandwidth was recorded
+256 MiB device_to_device_memcpy_write_ce unreached
+source JSON SHA-256 2c8404f24c81217ae7c85b65961a4ac97cbac7c96beb7bfcd4fc971441ab194b
+NVIDIA 615.71.09 and 620.73.04, matching public function-body SHA-256, from symbol name through closing brace with LF joins:
+2b27670fe91e53a0c16564176365406af0f9ac34a72b27af9c5ac839716ecdf5 kbusIsPcieBar1P2PMappingSupported_GH100
+a44b1a796f05a65a0f11b386d4e6a77e88c794f6e50be0260a4d2c444cac624b kbusIsStaticBar1Supported_TU102
+
+Independent OFF follow-up, three repetitions per nvbandwidth case
+64 MiB host_to_device, device_to_host, peer read and peer write passed; output SHA-256 7b6847788f16a6bb754c5ffa927155bd179cb721a1d9ca9300d44e9597c6a1df
+128 MiB host_to_device and device_to_host passed; peer read enable returned CUDA_ERROR_NOT_SUPPORTED; separate peer write returned the same error
+192 MiB host_to_device and device_to_host passed; peer read enable returned CUDA_ERROR_NOT_SUPPORTED; separate peer write returned the same error
+256 MiB peer read recorded alone, exit 1, CUDA_ERROR_NOT_SUPPORTED at memcpy.cpp:291; output SHA-256 0c02c880a96e3a8103c5e3def9749e33f986d69bfb4ec45b3a38be7fe5e4ec06
+256 MiB peer write recorded alone, exit 1, CUDA_ERROR_NOT_SUPPORTED at memcpy.cpp:291; output SHA-256 ce5c8b1d2a7da596ff06f8611167ff0029b14d6a02c439018d0237952e503705
+For each of the independent read and write recordings, UVM_MAP_EXTERNAL_ALLOCATION count at 268435456 bytes: 2 NV_OK, 1 NV_ERR_NOT_SUPPORTED; all 70 smaller requests NV_OK; no syscall errors
+Each mapping histogram SHA-256 90ab891a0aef23e6b16d4e2561c98588ebf64decc4e64f52604a84403502b138
+
+Qwen OFF, 24 attempts; both ordered peer directions enabled in every attempt; cudaMalloc for the weight arena returned operation not supported in every attempt
+count   arena_requested_bytes   free_MiB   total_MiB
+14      266636800               15370      15524
+6       776095488               15370      15524
+4       214208000               15374      15524
+
+Archived stock 615.71.09 NVML read and write recordings, NV0000_CTRL_CMD_SYSTEM_GET_P2P_CAPS_V2 for two GPUs
+Three calls per command, all six returned NV_OK, zero capability bitmask, READ=0x05, WRITE=0x05, PCI=0x05, PCI_BAR1=0x05

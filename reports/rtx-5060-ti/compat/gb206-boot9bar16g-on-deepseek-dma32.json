@@ -1,0 +1,198 @@
+{
+  "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+  "base_page_bytes": 4096,
+  "attempts": 7,
+  "case_status": {
+    "deepseek-matched-16384-1-peer": "ran",
+    "deepseek-matched-16384-2-peer": "ran",
+    "deepseek-matched-65536-1-peer": "ran",
+    "deepseek-matched-65536-2-peer": "ran",
+    "deepseek-decode": "ran",
+    "deepseek-prefill-16k": "ran",
+    "deepseek-prefill-64k": "ran"
+  },
+  "warnings": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "unix_microseconds": 1796284740072156,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 7168,
+        "boost": 6144,
+        "min": 7800,
+        "low": 9720,
+        "high": 11640
+      },
+      "global_free_kib": 935772
+    },
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "unix_microseconds": 1796284800505692,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 7680,
+        "boost": 6144,
+        "min": 7800,
+        "low": 9720,
+        "high": 11640
+      },
+      "global_free_kib": 2465760
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "unix_microseconds": 1796284897791677,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1780,
+        "boost": 2048,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 1050632
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "unix_microseconds": 1796284961272980,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 5156,
+        "boost": 4096,
+        "min": 5752,
+        "low": 7672,
+        "high": 9592
+      },
+      "global_free_kib": 585892
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "unix_microseconds": 1796285048834532,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4248,
+        "boost": 8244,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 564216
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "unix_microseconds": 1796285226282708,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 3024,
+        "boost": 2048,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 1107488
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "unix_microseconds": 1796285311554352,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4484,
+        "boost": 8244,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 1034872
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "unix_microseconds": 1796285490614532,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 5992,
+        "boost": 8244,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 1654520
+    },
+    {
+      "case": "deepseek-decode",
+      "unix_microseconds": 1796285577120327,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4820,
+        "boost": 4096,
+        "min": 5752,
+        "low": 7672,
+        "high": 9592
+      },
+      "global_free_kib": 1857952
+    },
+    {
+      "case": "deepseek-decode",
+      "unix_microseconds": 1796285642064071,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1580,
+        "boost": 8192,
+        "min": 9848,
+        "low": 11768,
+        "high": 13688
+      },
+      "global_free_kib": 493228
+    },
+    {
+      "case": "deepseek-prefill-16k",
+      "unix_microseconds": 1796285939510823,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4416,
+        "boost": 8192,
+        "min": 9848,
+        "low": 11768,
+        "high": 13688
+      },
+      "global_free_kib": 776832
+    },
+    {
+      "case": "deepseek-prefill-16k",
+      "unix_microseconds": 1796285995037420,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1876,
+        "boost": 6144,
+        "min": 7800,
+        "low": 9720,
+        "high": 11640
+      },
+      "global_free_kib": 588500
+    },
+    {
+      "case": "deepseek-prefill-64k",
+      "unix_microseconds": 1796286062321052,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 2504,
+        "boost": 2048,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 532728
+    }
+  ]
+}

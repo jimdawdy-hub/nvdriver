@@ -1,0 +1,48 @@
+{
+  "external_lan_observation": {
+    "observation_point": "Separate machine on guest LAN",
+    "ssh_identification_line_received": true,
+    "rdp_tcp_connection_opened": true,
+    "observed_local": "2026-12-02T14:23:09.513053-06:00",
+    "workload": "deepseek-matched-16384-1-peer",
+    "scope": "External SSH identification and remote-desktop TCP connection during the recorded model attempt."
+  },
+  "guest_agent_journal_during_model_attempts": [
+    {
+      "utc": "2026-12-02T20:23:13.395335+00:00",
+      "operation": "guest-ping",
+      "case": "deepseek-matched-65536-2-peer"
+    },
+    {
+      "utc": "2026-12-02T20:23:13.598767+00:00",
+      "operation": "guest-ping",
+      "case": "deepseek-decode"
+    },
+    {
+      "utc": "2026-12-02T20:23:13.699255+00:00",
+      "operation": "guest-exec-status",
+      "case": "deepseek-decode"
+    },
+    {
+      "utc": "2026-12-02T20:23:15.702914+00:00",
+      "operation": "guest-ping",
+      "case": "deepseek-prefill-16k"
+    },
+    {
+      "utc": "2026-12-02T20:23:15.803405+00:00",
+      "operation": "stock-release check from host",
+      "case": "deepseek-prefill-64k"
+    },
+    {
+      "utc": "2026-12-02T20:23:15.905810+00:00",
+      "operation": "guest-ping",
+      "case": "deepseek-prefill-64k"
+    },
+    {
+      "utc": "2026-12-02T20:23:16.006223+00:00",
+      "operation": "guest-exec-status",
+      "case": "deepseek-prefill-64k"
+    }
+  ],
+  "scope": "LAN connections came from a separate machine. The guest agent journal records host commands received and status queries during the attempts."
+}

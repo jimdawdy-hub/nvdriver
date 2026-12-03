@@ -1,0 +1,127 @@
+Running as unit: run-p112335-i67996.service
+   Compiling nv-rs-abi v0.1.0 (compat/nvdriver-pr186-boot6/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-pr186-boot6/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.76s
+     Running tests/gb206_boot_probe.rs (toolchain/target-pr186/debug/build/nv-rs-core/c494c028f6098069/out/gb206_boot_probe-c494c028f6098069)
+
+running 5 tests
+test discrete_blackwell_requires_an_external_descriptor_for_r620 ... ok
+test gb206_flush_uses_a_byte_address_in_fbhub ... ok
+test signed_bootloader_descriptor ... ok
+test external_offsets_reach_boot_metadata ... ok
+test release_matched_external_ucodes_and_radix3_size ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/gb206_channel_alloc.rs (toolchain/target-pr186/debug/build/nv-rs-core/b468b03d6dfdcf15/out/gb206_channel_alloc-b468b03d6dfdcf15)
+
+running 2 tests
+test gsp_packets_match_both_vendor_headers_and_exclude_user_owned_descriptors ... ok
+test native_channel_with_zero_param_size_copies_the_installed_userspace_struct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_channel_group.rs (toolchain/target-pr186/debug/build/nv-rs-core/a2772389f9885f08/out/gb206_channel_group-a2772389f9885f08)
+
+running 2 tests
+test native_group_and_share_copy_the_installed_userspace_size ... ok
+test group_and_context_share_rpc_keep_the_public_fields_at_each_firmware_size ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_crashcat.rs (toolchain/target-pr186/debug/build/nv-rs-core/34cdc60c954da12a/out/gb206_crashcat-34cdc60c954da12a)
+
+running 3 tests
+test releases_only_the_owned_production_queue_in_nvidia_order ... ok
+test packet_lengths_and_types_follow_the_r620_header ... ok
+test signed_libos3_report_uses_the_r620_packet_header_and_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_fsp.rs (toolchain/target-pr186/debug/build/nv-rs-core/c7050247ee32e991/out/gb206_fsp-c7050247ee32e991)
+
+running 9 tests
+test a_mailbox_error_after_lockdown_release_does_not_start_gsp_rm ... ok
+test cot_reply_consumes_the_entire_packet_and_acknowledges_its_head ... ok
+test post_fmc_uses_the_descriptor_app_version_and_requires_an_active_riscv ... ok
+test gb206_cold_boot_sets_wall_clock_offset_from_a_consistent_secure_timer_sample ... ok
+test boot_args_match_r620_wpr_and_libos_fields ... ok
+test cot_write_and_completion_follow_the_fsp_queue_protocol ... ok
+test rm_boot_version_comes_from_the_descriptor_not_the_archive_version ... ok
+test shutdown_waits_for_the_suspend_mailbox_and_a_real_riscv_halt ... ok
+test signed_fmc_cot_uses_only_the_extracted_sections ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/gb206_golden_classes.rs (toolchain/target-pr186/debug/build/nv-rs-core/70770beff6dadc4e/out/gb206_golden_classes-70770beff6dadc4e)
+
+running 5 tests
+test gb206_golden_context_maps_the_stock_buffer_sizes_without_aliases ... ok
+test golden_channel_requires_both_classes_and_a_valid_reported_count ... ok
+test gb206_golden_channel_uses_highest_fifo_and_last_matching_gr_class ... ok
+test r620_golden_ranges_skip_absent_buffers_and_reject_invalid_geometry ... ok
+test golden_device_and_vas_match_r620_internal_client_allocations ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_gr_info.rs (toolchain/target-pr186/debug/build/nv-rs-core/b67e3b0422c351f3/out/gb206_gr_info-b67e3b0422c351f3)
+
+running 2 tests
+test r615_gr_info_reads_the_reported_63_element_array ... ok
+test gr0_uses_the_data_word_of_the_requested_firmware_slot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_libos.rs (toolchain/target-pr186/debug/build/nv-rs-core/bedbc9e37d126cd9/out/gb206_libos-bedbc9e37d126cd9)
+
+running 4 tests
+test gb206_last_log_site_reads_one_metadata_word_and_confirms_the_producer_cursor ... ok
+test gb206_oom_heap_sizes_require_a_published_release_report ... ok
+test gb206_rmargs_publish_optional_state_monitor_without_overwriting_ucode_address ... ok
+test gb206_release_firmware_receives_the_libos3_logs_and_rmargs_in_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_memory.rs (toolchain/target-pr186/debug/build/nv-rs-core/96c4fc6828c0cea2/out/gb206_memory-96c4fc6828c0cea2)
+
+running 9 tests
+test ga102_page_directory_and_leaves_keep_the_original_wire_format ... ok
+test bar1_tables_translate_both_edges_of_256_mib_and_leave_the_next_page_invalid ... ok
+test gb206_usermode_bar1_rejects_invalid_table_geometry_before_writing ... ok
+test partial_bar1_directory_covers_only_installed_memory ... ok
+test gb206_directory_walk_preserves_high_va_and_leaf_address_bits ... ok
+test replacing_a_single_peer_page_keeps_neighbors_and_submission_attributes ... ok
+test peer_pte_uses_requester_dma_address_with_checked_bar_window ... ok
+test uvm_owned_system_pages_use_the_architecture_memory_kind ... ok
+test gb206_usermode_bar1_maps_only_unprivileged_message_pages ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_r615_controls.rs (toolchain/target-pr186/debug/build/nv-rs-core/ca24c6a8752738ec/out/gb206_r615_controls-ca24c6a8752738ec)
+
+running 6 tests
+test copy_engine_topology_uses_the_export_of_the_bound_release ... ok
+test both_control_planners_accept_only_released_discovery_sizes ... ok
+test accepts_captured_sizes_for_the_complete_native_cuda_workload ... ok
+test ecc_moves_flags_and_route_after_the_new_firmware_units ... ok
+test gpu_info_leaves_space_for_the_new_selector_and_checks_the_callers_capacity ... ok
+test nvlink_preserves_low_links_and_the_power_mask_without_hiding_unrepresentable_links ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gsp_fifo_device_info.rs (toolchain/target-pr186/debug/build/nv-rs-core/eb824c7f0295f4ce/out/gsp_fifo_device_info-eb824c7f0295f4ce)
+
+running 5 tests
+test fifo_can_advance_over_an_empty_device_window ... ok
+test fifo_device_table_reads_second_engine_using_firmware_record_size ... ok
+test gb206_lists_its_firmware_reported_copy_engines ... ok
+test nonstall_interrupt_control_uses_firmware_parameter_size ... ok
+test retained_channel_uses_its_own_registers_and_gpu_doorbell_layout ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 25.565s
+             CPU time consumed: 29.974s
+                   Memory peak: 1G (swap: 0B)

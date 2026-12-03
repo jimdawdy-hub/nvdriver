@@ -1,0 +1,2616 @@
+diff --git a/kernel-open/nvidia/rmapi_node.c b/kernel-open/nvidia/rmapi_node.c
+index 9cc144bc38a3461304d0e87384c509b1e607409c..6640d2f974275d63cd92029c63bb488b06a4abf8 100644
+--- a/kernel-open/nvidia/rmapi_node.c
++++ b/kernel-open/nvidia/rmapi_node.c
+@@ -47,7 +47,7 @@ struct nv_rs_rmapi_gpu {
+     u8 revision;
+     u32 boot0;
+ };
+-struct nv_rs_rmapi_write { u64 address; const u8 *data; size_t length; };
++struct nv_rs_rmapi_write { u64 address; const u8 *data; size_t length; u8 inline_data[64]; bool use_inline; };
+ extern size_t nv_rs_rmapi_state_size(void);
+ extern size_t nv_rs_rmapi_state_align(void);
+ extern int nv_rs_rmapi_init(void *node);
+@@ -59,7 +59,7 @@ extern int nv_rs_rmapi_prepare(void *node, u64 owner, bool admin, bool control_n
+                                u64 *address, size_t *length, int *result);
+ extern int nv_rs_rmapi_nested_plan(const u8 *top, size_t top_length, const u8 *params,
+                                    size_t params_length, u64 *input, u64 *output, size_t *length);
+-extern int nv_rs_rmapi_execute(void *node, u64 owner, bool admin, bool control_node,
++extern int nv_rs_rmapi_execute(void *node, u64 owner, u64 file_owner, bool admin, bool control_node,
+                                u32 gpu_access, u32 escape, u8 *top, size_t top_length,
+                                u8 *params, size_t params_length, u8 *nested, size_t nested_length,
+                                struct nv_rs_rmapi_write *writes, u32 *write_count);
+@@ -71,6 +71,8 @@ extern int nv_rs_rmapi_gpu_attach_registers(void *node, u32 minor, const u32 *va
+ extern int nv_rs_rmapi_set_host_bridge(void *node, u16 vendor, u16 device);
+ extern int nv_rs_rmapi_set_force_p2p(void *node, u32 force_p2p_mask);
+ extern bool nv_rs_rmapi_set_gsp_abi(u32 gsp_abi_ver);
++extern void nv_rs_rmapi_set_strict_version_check(bool strict);
++extern size_t nv_rs_rmapi_get_driver_version(char *version, size_t len);
+ extern void nv_rs_rmapi_set_driver_version(const char *version, size_t len);
+ extern int nv_rs_rmapi_gpu_release(void *node, u32 minor);
+ extern u32 nv_rs_rmapi_register_fd(bool caller_registered, bool target_control,
+@@ -105,6 +107,19 @@ void nv_rs_rmapi_node_unlock(void)
+ {
+     mutex_unlock(&nv_rs_rmapi_lock);
+ }
++/* Leaf mutex serializing GLOBAL_VERSION_STORE reads/writes so preemptible and PREEMPT_RT
++ * kernels cannot livelock a same-CPU reader against a preempted writer. Zero inner locks. */
++static DEFINE_MUTEX(nv_rs_version_lock_mtx);
++void nv_rs_version_lock(void);
++void nv_rs_version_lock(void)
++{
++    mutex_lock(&nv_rs_version_lock_mtx);
++}
++void nv_rs_version_unlock(void);
++void nv_rs_version_unlock(void)
++{
++    mutex_unlock(&nv_rs_version_lock_mtx);
++}
+ static void *nv_rs_rmapi_state;
+ #define NV_RS_RMAPI_MAX_GPUS 32
+ #define NV_RS_ESC_RM_GET_EVENT_DATA 0x52
+@@ -314,10 +329,25 @@ module_param(gsp_abi, uint, 0444);
+ MODULE_PARM_DESC(gsp_abi,
+                  "GSP-RM wire protocol ABI for Turing-Blackwell-Rubin (620=620.70.06/620.73.04 MCTP+NVDM default, 580=580.178.04); independent of driver_version");
+ 
++#ifdef NV_RS_PCI_TEST_EDU
+ static char *driver_version = "580.178.04";
++static bool strict_version_check = true;
++module_param(driver_version, charp, 0444);
++MODULE_PARM_DESC(driver_version,
++                 "Reported NVIDIA userspace driver version string (NV_RS_PCI_TEST_EDU default \"580.178.04\"; set \"auto\" to derive from gsp_abi and adopt valid client versions when strict_version_check=0)");
++module_param(strict_version_check, bool, 0444);
++MODULE_PARM_DESC(strict_version_check,
++                 "Enforce strict stock NV_ESC_CHECK_VERSION_STR matching against driver_version (NV_RS_PCI_TEST_EDU default 1=strict stock, 0=permissive auto-negotiation)");
++#else
++static char *driver_version = "auto";
++static bool strict_version_check;
+ module_param(driver_version, charp, 0444);
+ MODULE_PARM_DESC(driver_version,
+-                 "Reported NVIDIA userspace driver version string for NVML/libcuda matching (default 580.178.04, independent of gsp_abi; set e.g. 620.73.04 on 620 userspace hosts)");
++                 "Reported NVIDIA userspace driver version string (default \"auto\": derives 620.73.04/580.178.04 from gsp_abi, and adopts valid client versions when strict_version_check=0; or set an explicit string)");
++module_param(strict_version_check, bool, 0444);
++MODULE_PARM_DESC(strict_version_check,
++                 "Enforce strict stock NV_ESC_CHECK_VERSION_STR matching against driver_version (0=permissive auto-negotiation default, 1=strict stock)");
++#endif
+ 
+ static DEFINE_MUTEX(nv_rs_sysmem_pool_lock);
+ static LIST_HEAD(nv_rs_sysmem_pool);
+@@ -338,9 +368,20 @@ static int nv_rs_proc_params_show(struct seq_file *m, void *v)
+ 
+ static int nv_rs_proc_version_show(struct seq_file *m, void *v)
+ {
+-    const char *ver = (driver_version && *driver_version) ? driver_version : "580.178.04";
++    char ver[64];
++    size_t len = 0;
++
+     (void)v;
+-    seq_printf(m, "NVRM version: nvdriver (clean-room Rust) %s (GSP-RM 620.70.06)\n", ver);
++    memset(ver, 0, sizeof(ver));
++    if (nv_rs_rmapi_state) {
++        mutex_lock(&nv_rs_rmapi_lock);
++        len = nv_rs_rmapi_get_driver_version(ver, sizeof(ver));
++        mutex_unlock(&nv_rs_rmapi_lock);
++    }
++    if (len == 0 || ver[0] == '\0')
++        strscpy(ver, (gsp_abi == 580) ? "580.178.04" : "620.73.04", sizeof(ver));
++    seq_printf(m, "NVRM version: nvdriver (clean-room Rust) %s (GSP-RM %s)\n",
++               ver, (gsp_abi == 580) ? "580.178.04" : "620.70.06");
+     return 0;
+ }
+ 
+@@ -1440,7 +1481,8 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned
+     struct nv_rs_rmapi_write writes[3];
+     void __user *user;
+     u8 *top, *params = NULL, *nested = NULL;
+-    u64 address = 0, owner = context->owner, nested_in = 0, nested_out = 0;
++    u64 address = 0, owner = context->owner, file_owner = context->owner;
++    u64 nested_in = 0, nested_out = 0;
+     size_t length = 0, nested_len = 0;
+     u32 write_count = 0, index;
+     bool admin = capable(CAP_SYS_ADMIN), control_node = context->gpu < 0;
+@@ -1562,7 +1604,7 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned
+         }
+     }
+     gpu_access = nv_rs_rmapi_gpu_access(&access);
+-    result = nv_rs_rmapi_execute(nv_rs_rmapi_state, owner, admin, control_node,
++    result = nv_rs_rmapi_execute(nv_rs_rmapi_state, owner, file_owner, admin, control_node,
+                                  gpu_access, request.command, top, request.size, params, length,
+                                  nested, nested_len, writes, &write_count);
+     mutex_unlock(&nv_rs_rmapi_lock);
+@@ -1583,7 +1625,8 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned
+         }
+     }
+     for (index = 0; index < write_count; index++) {
+-        if (copy_to_user(u64_to_user_ptr(writes[index].address), writes[index].data,
++        const void *src = writes[index].use_inline ? writes[index].inline_data : writes[index].data;
++        if (copy_to_user(u64_to_user_ptr(writes[index].address), src,
+                          writes[index].length)) {
+             nv_rs_rmapi_copy_fault(request.command, top, request.size, true);
+             break;
+@@ -2111,8 +2154,9 @@ int nv_rs_rmapi_node_init(void)
+         if (!nv_rs_rmapi_set_gsp_abi(gsp_abi))
+             pr_warn("nvidia_rs: gsp_abi=%u is not 580 or 620, keeping the default GSP-RM ABI\n",
+                     gsp_abi);
+-        if (driver_version && *driver_version)
+-            nv_rs_rmapi_set_driver_version(driver_version, strlen(driver_version));
++        nv_rs_rmapi_set_strict_version_check(strict_version_check);
++        nv_rs_rmapi_set_driver_version(driver_version ? driver_version : "",
++                                       driver_version ? strlen(driver_version) : 0);
+     }
+     nv_rs_rmapi_state = state;
+     result = misc_register(&nv_rs_rmapi_device);
+diff --git a/src/nvidia/Makefile b/src/nvidia/Makefile
+index 898e8387c1325e48c73d42e1892e86803dc70eb1..baa737bf8ea2e526144914facb085802c14737f5 100644
+--- a/src/nvidia/Makefile
++++ b/src/nvidia/Makefile
+@@ -19,7 +19,7 @@ $(OUT)/libnv_rs_kernel.a: kernel/lib.rs $(KERNEL_SRC) $(OUT)/libnv_rs_core.rlib
+ $(OUT)/libnv_rs_kernel.kernel.a: $(OUT)/libnv_rs_kernel.a $(ROOT)/tools/prepare_kernel_archive.py Makefile
+ 	python3 $(ROOT)/tools/prepare_kernel_archive.py $< $@ --ar "$(AR)" --nm "$(NM)"
+ $(OUT)/nv-rust.o_binary: $(OUT)/libnv_rs_kernel.kernel.a
+-	$(LD) -r --gc-sections --whole-archive $< --no-whole-archive $(foreach name,protocol_version rmapi_state_size rmapi_state_align rmapi_init rmapi_gpu_add rmapi_gpu_remove rmapi_gpu_minor rmapi_gpu_open rmapi_attach_register_count rmapi_attach_register rmapi_gpu_needs_registers rmapi_gpu_attach_registers rmapi_set_host_bridge rmapi_set_force_p2p rmapi_set_gsp_abi rmapi_set_driver_version rmapi_gpu_release rmapi_register_fd rmapi_prepare rmapi_nested_plan rmapi_execute rmapi_copy_fault rmapi_close rmapi_rc_recover_fault alloc_reg_can_admit alloc_reg_insert alloc_reg_find alloc_reg_retain alloc_reg_mark_freed_and_put alloc_reg_put_ptr alloc_reg_for_each alloc_reg_total_pages alloc_reg_pop_any alloc_reg_release_storage dma_reg_find dma_reg_insert dma_reg_pop_for_alloc dma_reg_pop_for_dev file_map_insert_alloc file_map_insert_io file_map_get file_map_remove gpu_slot_activate gpu_slot_deactivate gpu_slot_is_live_gen gpu_slot_set_numa gpu_slot_validate_bar0 gpu_slot_validate_bar1 uvm_file_size uvm_file_align uvm_file_init uvm_route_size uvm_route_status_offset uvm_file_ioctl uvm_file_mmap uvm_file_vma_closed uvm_file_release uvm_service_replayable_faults uvm_node_cleanup uvm_iface_register_uvm_callbacks uvm_iface_deregister_uvm_ops uvm_iface_register_gpu uvm_iface_unregister_gpu uvm_iface_session_create uvm_iface_session_destroy uvm_iface_device_create uvm_iface_device_destroy uvm_iface_get_gpu_info uvm_iface_get_fb_info uvm_iface_get_ecc_info uvm_iface_get_nvlink_info uvm_iface_query_caps uvm_iface_query_copy_engines_caps uvm_iface_memory_alloc_fb uvm_iface_memory_alloc_sys uvm_iface_memory_free uvm_iface_service_device_interrupts_rm uvm_iface_own_page_fault_intr uvm_iface_address_space_create uvm_iface_address_space_destroy uvm_iface_set_page_directory uvm_iface_unset_page_directory uvm_iface_p2p_object_create uvm_iface_p2p_object_destroy uvm_iface_tsg_allocate uvm_iface_tsg_destroy uvm_iface_channel_allocate uvm_iface_channel_destroy uvm_iface_paging_channel_allocate uvm_iface_paging_channel_destroy uvm_iface_toggle_prefetch_faults uvm_iface_report_fatal_error uvm_iface_init_access_cntr_info uvm_iface_destroy_access_cntr_info uvm_iface_enable_access_cntr uvm_iface_disable_access_cntr uvm_iface_flush_replayable_fault_buffer uvm_iface_has_pending_non_replayable_faults uvm_iface_dup_address_space uvm_iface_dup_allocation uvm_iface_dup_memory uvm_iface_free_duped_handle uvm_iface_memory_cpu_map uvm_iface_memory_cpu_unmap uvm_iface_retain_channel uvm_iface_bind_channel_resources uvm_iface_stop_channel uvm_iface_release_channel uvm_iface_paging_channels_map uvm_iface_paging_channels_unmap uvm_iface_paging_channel_push_stream uvm_iface_report_non_replayable_fault uvm_iface_get_non_replayable_faults uvm_iface_get_pma_object uvm_iface_pma_register_eviction_callbacks uvm_iface_pma_unregister_eviction_callbacks uvm_iface_init_fault_info uvm_iface_destroy_fault_info uvm_iface_get_external_alloc_ptes uvm_iface_get_external_alloc_phys_addrs uvm_iface_get_channel_resource_ptes uvm_iface_pma_alloc_pages uvm_iface_pma_pin_pages uvm_iface_pma_free_pages uvm_iface_csl_init_context uvm_iface_deinit_csl_context uvm_iface_csl_rotate_key uvm_iface_csl_rotate_iv uvm_iface_csl_increment_iv uvm_iface_csl_query_message_pool uvm_iface_csl_log_encryption uvm_iface_csl_encrypt uvm_iface_csl_decrypt uvm_iface_get_p2p_caps uvm_iface_csl_sign uvm_iface_access_bits_buf_alloc uvm_iface_access_bits_buf_free uvm_iface_access_bits_buf_dump uvm_iface_register_uvm_events uvm_iface_deregister_uvm_events modeset_get_rm_ops modeset_alloc_stack modeset_free_stack modeset_enumerate_gpus modeset_open_gpu modeset_close_gpu modeset_op modeset_set_callbacks modeset_register_gpu modeset_unregister_gpu modeset_notify_suspend modeset_notify_resume gpu_capabilities device_size file_size state_align device_init file_open file_close ioctl nested_plan nested_copy_error rm_preflight rm_ioctl event_selftest pci_admitted gpu_state_size gpu_state_align gpu_prepare gpu_prepare_owned gpu_software_prepare gpu_first_open gpu_pm_suspend_begin gpu_pm_suspend_rollback gpu_pm_resume_begin gpu_pm_resume_finish gpu_pm_runtime_suspend gpu_pm_runtime_resume gpu_pm_is_suspended gpu_pm_verify_alive software_manager_init software_manager_shutdown gpu_set_probe_identity gpu_registry_publish gpu_registry_retire gpu_close gpu_set_cleanup gpu_mark_removed gpu_release_driver gpu_retry_cleanup sysmem_state_size sysmem_state_align sysmem_pin_size sysmem_pin_align sysmem_prepare sysmem_allocate sysmem_info sysmem_pin sysmem_unpin sysmem_sync sysmem_close gpu_events gpu_events_retry,-u nv_rs_$(name)) -o $@
++	$(LD) -r --gc-sections --whole-archive $< --no-whole-archive $(foreach name,protocol_version rmapi_state_size rmapi_state_align rmapi_init rmapi_gpu_add rmapi_gpu_remove rmapi_gpu_minor rmapi_gpu_open rmapi_attach_register_count rmapi_attach_register rmapi_gpu_needs_registers rmapi_gpu_attach_registers rmapi_set_host_bridge rmapi_set_force_p2p rmapi_set_gsp_abi rmapi_set_driver_version rmapi_get_driver_version rmapi_set_strict_version_check rmapi_gpu_release rmapi_register_fd rmapi_prepare rmapi_nested_plan rmapi_execute rmapi_copy_fault rmapi_close rmapi_rc_recover_fault alloc_reg_can_admit alloc_reg_insert alloc_reg_find alloc_reg_retain alloc_reg_mark_freed_and_put alloc_reg_put_ptr alloc_reg_for_each alloc_reg_total_pages alloc_reg_pop_any alloc_reg_release_storage dma_reg_find dma_reg_insert dma_reg_pop_for_alloc dma_reg_pop_for_dev file_map_insert_alloc file_map_insert_io file_map_get file_map_remove gpu_slot_activate gpu_slot_deactivate gpu_slot_is_live_gen gpu_slot_set_numa gpu_slot_validate_bar0 gpu_slot_validate_bar1 uvm_file_size uvm_file_align uvm_file_init uvm_route_size uvm_route_status_offset uvm_file_ioctl uvm_file_mmap uvm_file_vma_closed uvm_file_release uvm_service_replayable_faults uvm_node_cleanup uvm_iface_register_uvm_callbacks uvm_iface_deregister_uvm_ops uvm_iface_register_gpu uvm_iface_unregister_gpu uvm_iface_session_create uvm_iface_session_destroy uvm_iface_device_create uvm_iface_device_destroy uvm_iface_get_gpu_info uvm_iface_get_fb_info uvm_iface_get_ecc_info uvm_iface_get_nvlink_info uvm_iface_query_caps uvm_iface_query_copy_engines_caps uvm_iface_memory_alloc_fb uvm_iface_memory_alloc_sys uvm_iface_memory_free uvm_iface_service_device_interrupts_rm uvm_iface_own_page_fault_intr uvm_iface_address_space_create uvm_iface_address_space_destroy uvm_iface_set_page_directory uvm_iface_unset_page_directory uvm_iface_p2p_object_create uvm_iface_p2p_object_destroy uvm_iface_tsg_allocate uvm_iface_tsg_destroy uvm_iface_channel_allocate uvm_iface_channel_destroy uvm_iface_paging_channel_allocate uvm_iface_paging_channel_destroy uvm_iface_toggle_prefetch_faults uvm_iface_report_fatal_error uvm_iface_init_access_cntr_info uvm_iface_destroy_access_cntr_info uvm_iface_enable_access_cntr uvm_iface_disable_access_cntr uvm_iface_flush_replayable_fault_buffer uvm_iface_has_pending_non_replayable_faults uvm_iface_dup_address_space uvm_iface_dup_allocation uvm_iface_dup_memory uvm_iface_free_duped_handle uvm_iface_memory_cpu_map uvm_iface_memory_cpu_unmap uvm_iface_retain_channel uvm_iface_bind_channel_resources uvm_iface_stop_channel uvm_iface_release_channel uvm_iface_paging_channels_map uvm_iface_paging_channels_unmap uvm_iface_paging_channel_push_stream uvm_iface_report_non_replayable_fault uvm_iface_get_non_replayable_faults uvm_iface_get_pma_object uvm_iface_pma_register_eviction_callbacks uvm_iface_pma_unregister_eviction_callbacks uvm_iface_init_fault_info uvm_iface_destroy_fault_info uvm_iface_get_external_alloc_ptes uvm_iface_get_external_alloc_phys_addrs uvm_iface_get_channel_resource_ptes uvm_iface_pma_alloc_pages uvm_iface_pma_pin_pages uvm_iface_pma_free_pages uvm_iface_csl_init_context uvm_iface_deinit_csl_context uvm_iface_csl_rotate_key uvm_iface_csl_rotate_iv uvm_iface_csl_increment_iv uvm_iface_csl_query_message_pool uvm_iface_csl_log_encryption uvm_iface_csl_encrypt uvm_iface_csl_decrypt uvm_iface_get_p2p_caps uvm_iface_csl_sign uvm_iface_access_bits_buf_alloc uvm_iface_access_bits_buf_free uvm_iface_access_bits_buf_dump uvm_iface_register_uvm_events uvm_iface_deregister_uvm_events modeset_get_rm_ops modeset_alloc_stack modeset_free_stack modeset_enumerate_gpus modeset_open_gpu modeset_close_gpu modeset_op modeset_set_callbacks modeset_register_gpu modeset_unregister_gpu modeset_notify_suspend modeset_notify_resume gpu_capabilities device_size file_size state_align device_init file_open file_close ioctl nested_plan nested_copy_error rm_preflight rm_ioctl event_selftest pci_admitted gpu_state_size gpu_state_align gpu_prepare gpu_prepare_owned gpu_software_prepare gpu_first_open gpu_pm_suspend_begin gpu_pm_suspend_rollback gpu_pm_resume_begin gpu_pm_resume_finish gpu_pm_runtime_suspend gpu_pm_runtime_resume gpu_pm_is_suspended gpu_pm_verify_alive software_manager_init software_manager_shutdown gpu_set_probe_identity gpu_registry_publish gpu_registry_retire gpu_close gpu_set_cleanup gpu_mark_removed gpu_release_driver gpu_retry_cleanup sysmem_state_size sysmem_state_align sysmem_pin_size sysmem_pin_align sysmem_prepare sysmem_allocate sysmem_info sysmem_pin sysmem_unpin sysmem_sync sysmem_close gpu_events gpu_events_retry,-u nv_rs_$(name)) -o $@
+ 	$(OBJCOPY) --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table $@
+ clean:
+ 	$(RM) $(OUT)/libnv_rs_kernel.kernel.a $(OUT)/libnv_rs_kernel.a $(OUT)/nv-rust.o_binary $(OUT)/libnv_rs_abi.rlib $(OUT)/libnv_rs_core.rlib
+diff --git a/src/nvidia/kernel/host-fixtures.c b/src/nvidia/kernel/host-fixtures.c
+index a8420ebb3e8fd9392cc19cf3b446c31d3a91598a..6401b7fd6bb6c5fbb7e3d1a567337634367a0f73 100644
+--- a/src/nvidia/kernel/host-fixtures.c
++++ b/src/nvidia/kernel/host-fixtures.c
+@@ -1,10 +1,14 @@
+ /* Fixtures execute the same Rust FFI and shared C envelope policy. No driver. */
+ #include <assert.h>
++#include <pthread.h>
+ #include <stdbool.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+ #include "../../../kernel-open/nvidia/ioctl_policy.h"
++static pthread_mutex_t nv_rs_version_mtx = PTHREAD_MUTEX_INITIALIZER;
++void nv_rs_version_lock(void) { pthread_mutex_lock(&nv_rs_version_mtx); }
++void nv_rs_version_unlock(void) { pthread_mutex_unlock(&nv_rs_version_mtx); }
+ extern size_t nv_rs_device_size(void), nv_rs_file_size(void);
+ extern int nv_rs_device_init(void *),nv_rs_file_open(void *,void *),nv_rs_file_close(void *,void *);
+ extern int nv_rs_nested_copy_error(uint32_t,uint8_t*,size_t,bool);
+@@ -51,7 +55,13 @@ int main(void){
+     struct version version={.cmd='2'};memset(version.text,0x5a,64);direct(&version,sizeof(version));assert(!call(d,f,ioc(210,72),&version));assert(version.reply==1&&!strcmp(version.text,"580.178.04")&&version.text[63]==0x5a);fixtures++;
+     version.cmd=0;direct(&version,72);assert(!call(d,f,ioc(210,72),&version));fixtures++;
+     version.cmd='1';strcpy(version.text,"580.999.99");assert(!call(d,f,ioc(210,72),&version));fixtures++;
+-    version.cmd=0;memset(version.text,'X',64);assert(call(d,f,ioc(210,72),&version)==-22);assert(version.reply==1&&!strcmp(version.text,"580.178.04")&&version.text[63]==0);fixtures++;
++    version.cmd=0;memset(version.text,'X',64);assert(call(d,f,ioc(210,72),&version)==-22);assert(version.reply==1&&!strcmp(version.text,"580.999.99")&&version.text[63]==0);fixtures++;
++    struct version v_g={.cmd='2'};memset(v_g.text,0x5a,64);direct(&v_g,sizeof(v_g));assert(!call(d,g,ioc(210,72),&v_g));assert(v_g.reply==1&&!strcmp(v_g.text,"580.178.04")&&v_g.text[63]==0x5a);
++    v_g.cmd=0;strcpy(v_g.text,"620.73.04");assert(!call(d,g,ioc(210,72),&v_g));
++    v_g.cmd='2';memset(v_g.text,0,64);assert(!call(d,g,ioc(210,72),&v_g));assert(!strcmp(v_g.text,"620.73.04"));
++    assert(!nv_rs_file_close(d,g));assert(!nv_rs_file_open(d,g));
++    v_g.cmd='2';memset(v_g.text,0,64);assert(!call(d,g,ioc(210,72),&v_g));assert(!strcmp(v_g.text,"580.178.04"));
++    direct(&version,72);version.cmd=0;strcpy(version.text,"580.178.04");assert(!call(d,f,ioc(210,72),&version));fixtures++;
+     version.cmd=99;strcpy(version.text,"580.178.04");assert(!call(d,f,ioc(210,72),&version));fixtures++;
+     uint8_t saved[72];memcpy(saved,&version,72);direct(&version,72);assert(call(d,f,ioc(210,71),&version)==-22);assert(!memcmp(saved,&version,72));fixtures++;
+     direct(&version,71);assert(call(d,f,ioc(210,72),&version)==-14&&reads==0);fixtures++;
+diff --git a/src/nvidia/kernel/modeset_ffi.rs b/src/nvidia/kernel/modeset_ffi.rs
+index 20cc1764cf88184edf6f6759cf6132dcd4fec292..c9831c6da9f8be029baf7d569486ccc9f10ec040 100644
+--- a/src/nvidia/kernel/modeset_ffi.rs
++++ b/src/nvidia/kernel/modeset_ffi.rs
+@@ -25,7 +25,7 @@ unsafe extern "C" {
+ static mut MODESET_REG: ModesetRegistry = ModesetRegistry::new();
+ static mut DISP_IRQS: DispIrqRegistry = DispIrqRegistry::new();
+ static mut DISP_ENGINE: DisplayEngineState = DisplayEngineState::new_headless();
+-static mut VERSION_CSTR_BUF: [u8; 64] = *b"580.178.04\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
++static mut MODESET_VERSION_CSTR: [u8; 64] = [0; 64];
+ 
+ /// Configures the live `DisplayEngineState` when a GPU's `NV_FUSE_STATUS_OPT_DISPLAY`
+ /// (`0x21c04`, REA `_nv030372rm`) reports display hardware is NOT fused off (`bit 0 == 0`).
+@@ -443,8 +443,27 @@ pub unsafe extern "C" fn nv_rs_modeset_set_callbacks(cb: *const NvModesetCallbac
+     }
+ }
+ 
+-/// Fills `nvidia_modeset_rm_ops_t` after validating `version_string` against the active
+-/// `driver_version=` module parameter (default `"580.178.04"`).
++unsafe fn publish_modeset_version_cstr(ver: &[u8]) -> usize {
++    unsafe {
++        let len = ver.len().min(63);
++        let dst = ptr::addr_of_mut!(MODESET_VERSION_CSTR).cast::<u8>();
++        let mut i = 0usize;
++        while i < len {
++            ptr::write_volatile(dst.add(i), ver[i]);
++            i += 1;
++        }
++        ptr::write_volatile(dst.add(len), 0);
++        dst as usize
++    }
++}
++
++/// Fills `nvidia_modeset_rm_ops_t` after validating `version_string` against the exact
++/// in-kernel callback ABI implemented by this table (`NV_MODESET_VERSION_STRING`).
++///
++/// Permissive userspace RMAPI negotiation (`strict_version_check=0`) intentionally does NOT
++/// relax this kernel-to-kernel callback handshake: newer `nvidia-modeset.ko` releases (e.g.
++/// 610+/620+) declare incompatible `open_gpu`/`close_gpu` signatures (`reset_aware` arg) that
++/// this 580-ABI table does not implement.
+ #[unsafe(no_mangle)]
+ pub unsafe extern "C" fn nv_rs_modeset_get_rm_ops(rm_ops: *mut NvModesetRmOps) -> u32 {
+     unsafe {
+@@ -455,35 +474,35 @@ pub unsafe extern "C" fn nv_rs_modeset_get_rm_ops(rm_ops: *mut NvModesetRmOps) -
+         if ver_ptr.is_null() {
+             return NvStatus(0x1f).0;
+         }
+-        let mut ver_buf = [0u8; 64];
+-        let ver_len = nv_rs_core::rmapi::client::copy_driver_version(&mut ver_buf);
+-        let expected = if ver_len > 0 {
+-            &ver_buf[..ver_len]
+-        } else {
+-            NV_MODESET_VERSION_STRING.as_bytes()
+-        };
+-        let dst = &mut *ptr::addr_of_mut!(VERSION_CSTR_BUF);
+-        let copy_len = expected.len().min(63);
+-        let mut k = 0;
+-        while k < copy_len {
+-            ptr::write_volatile(&mut dst[k], expected[k]);
+-            k += 1;
++        let mut caller = [0u8; 64];
++        let mut caller_len = 0usize;
++        let mut found_nul = false;
++        while caller_len < caller.len() {
++            let b = *ver_ptr.add(caller_len);
++            caller[caller_len] = b;
++            if b == 0 {
++                found_nul = true;
++                break;
++            }
++            caller_len += 1;
+         }
+-        ptr::write_volatile(&mut dst[copy_len], 0);
+-
+-        let mut i = 0;
+-        while i < copy_len {
+-            if *ver_ptr.add(i) != dst[i] {
+-                (*rm_ops).version_string = dst.as_ptr() as usize;
+-                return NvStatus(0xffff).0; // NV_ERR_GENERIC (matches nv-modeset-interface.c)
++        let _guard = LockGuard::acquire();
++        let expected = NV_MODESET_VERSION_STRING.as_bytes();
++        let mut matched = found_nul && caller_len == expected.len();
++        if matched {
++            let mut i = 0usize;
++            while i < caller_len {
++                if core::hint::black_box(caller[i]) != expected[i] {
++                    matched = false;
++                    break;
++                }
++                i += 1;
+             }
+-            i += 1;
+         }
+-        if *ver_ptr.add(copy_len) != 0 {
+-            (*rm_ops).version_string = dst.as_ptr() as usize;
+-            return NvStatus(0xffff).0;
++        (*rm_ops).version_string = publish_modeset_version_cstr(expected);
++        if !matched {
++            return NvStatus(0xffff).0; // NV_ERR_GENERIC (matches nv-modeset-interface.c)
+         }
+-        (*rm_ops).version_string = dst.as_ptr() as usize;
+         (*rm_ops).system_info = NvModesetSystemInfo {
+             allow_write_combining: 1,
+         };
+diff --git a/src/nvidia/kernel/protocol.rs b/src/nvidia/kernel/protocol.rs
+index 592e530949a0e3eeec281fb370a658c6ba8654ec..9c7362663cdcbd4dcb0738b40eac2d57e7fb6273 100644
+--- a/src/nvidia/kernel/protocol.rs
++++ b/src/nvidia/kernel/protocol.rs
+@@ -1,7 +1,5 @@
+ //! Safe copied-buffer control protocol. Never dereferences wire pointers.
+-use nv_rs_abi::{
+-    AllocOsEvent, FreeOsEvent, NvStatus, RmApiVersion, RmControl, Wire,
+-};
++use nv_rs_abi::{AllocOsEvent, FreeOsEvent, NvStatus, RmControl, Wire};
+ use nv_rs_core::events::{EventError, EventTable, FileHandle};
+ pub const OUTER_MAX: usize = 16_384;
+ pub const EINVAL: i32 = -22;
+@@ -15,10 +13,14 @@ pub struct Device {
+ pub struct File {
+     pub(crate) handle: Option<FileHandle>,
+     rm: nv_rs_core::rm::PerFileRm<64>,
++    negotiated_version: [u8; 64],
++    negotiated_version_len: u8,
+ }
+ pub static EMPTY_FILE: File = File {
+     handle: None,
+     rm: nv_rs_core::rm::PerFileRm::new(),
++    negotiated_version: [0; 64],
++    negotiated_version_len: 0,
+ };
+ impl Device {
+     pub const fn new() -> Self {
+@@ -37,6 +39,8 @@ impl Device {
+         match self.events.close_file(h) {
+             Ok(()) => {
+                 file.handle = None;
++                file.negotiated_version[0] = 0;
++                file.negotiated_version_len = 0;
+                 0
+             }
+             Err(_) => -16,
+@@ -90,7 +94,7 @@ impl Device {
+         }
+         match command {
+             200 => nv_rs_core::inventory::card_info(bytes, &nv_rs_core::inventory::EmptyInventory),
+-            210 => version_check(bytes),
++            210 => version_check(file, bytes),
+             206 => {
+                 let Ok(mut request) = AllocOsEvent::decode(bytes) else {
+                     return EINVAL;
+@@ -134,60 +138,34 @@ impl Device {
+         }
+     }
+ }
+-pub fn version_check(bytes: &mut [u8]) -> i32 {
+-    let Ok(mut request) = RmApiVersion::decode(bytes) else {
+-        return EINVAL;
+-    };
+-    request.reply = 1;
+-    let relaxed = request.cmd == u32::from(b'1');
+-    let query = request.cmd == u32::from(b'2');
+-    let mut ver_buf = [0u8; 64];
+-    let ver_len = nv_rs_core::rmapi::client::copy_driver_version(&mut ver_buf);
+-    let active_ver = &ver_buf[..ver_len];
+-    let mut matched = false;
+-    if !query {
+-        for (i, &expected) in active_ver
+-            .iter()
+-            .chain(core::iter::once(&0))
+-            .enumerate()
+-        {
+-            let actual = request.version_string[i];
+-            if actual != expected {
+-                break;
+-            }
+-            if expected == 0 || (relaxed && expected == b'.') {
+-                matched = true;
+-                break;
+-            }
+-        }
++pub fn version_check(file: &mut File, bytes: &mut [u8]) -> i32 {
++    let _ver_guard = crate::rmapi_node::VersionLockGuard::acquire();
++    let cur_len = usize::from(file.negotiated_version_len).min(63);
++    let mut cur_buf = [0u8; 64];
++    let mut i = 0usize;
++    while i < cur_len {
++        cur_buf[i] = core::hint::black_box(file.negotiated_version[i]);
++        i += 1;
+     }
+-    if !query && !matched {
+-        request.version_string[63] = 0;
+-        for byte in &mut request.version_string {
+-            if *byte == 0 {
+-                break;
++    let per_file = (cur_len > 0).then_some(&cur_buf[..cur_len]);
++    nv_rs_core::rmapi::client::global_version_store().perform_version_check(
++        bytes,
++        per_file,
++        |negotiated| {
++            let len = negotiated.len().min(63);
++            if len == 0 {
++                return false;
+             }
+-            if *byte < 0x20 || *byte == 0x7f {
+-                *byte = b'?';
++            let mut j = 0usize;
++            while j < len {
++                file.negotiated_version[j] = core::hint::black_box(negotiated[j]);
++                j += 1;
+             }
+-        }
+-    }
+-    if query || !matched {
+-        let mut i = 0usize;
+-        while i < ver_len {
+-            request.version_string[i] = core::hint::black_box(active_ver[i]);
+-            i += 1;
+-        }
+-        request.version_string[ver_len] = 0;
+-    }
+-    if request.encode(bytes).is_err() {
+-        return EINVAL;
+-    }
+-    if query || matched {
+-        0
+-    } else {
+-        EINVAL
+-    }
++            file.negotiated_version[len] = 0;
++            file.negotiated_version_len = len as u8;
++            true
++        },
++    )
+ }
+ // Keep the status import checked against the core's explicit unsupported result.
+ const _: u32 = NvStatus::NOT_SUPPORTED.0;
+diff --git a/src/nvidia/kernel/rmapi_node.rs b/src/nvidia/kernel/rmapi_node.rs
+index 2cec9a704b9360a5bccfb0ae7c8717ceb82e357a..6b6707fe832aaa3b5e255b005da2b41277621133 100644
+--- a/src/nvidia/kernel/rmapi_node.rs
++++ b/src/nvidia/kernel/rmapi_node.rs
+@@ -10,7 +10,6 @@
+ #[path = "rmapi_memory.rs"]
+ mod memory_os;
+ 
+-use crate::protocol;
+ #[cfg(not(nv_rs_edu_guest))]
+ use crate::rmapi_engine::LiveEnginePool;
+ use core::{mem, ptr, slice};
+@@ -34,6 +33,49 @@ const EINVAL: i32 = -22;
+ /// all dynamic RM slabs and release kernel-heap storage before `kvfree(nv_rs_rmapi_state)`.
+ const CLOSE_SHUTDOWN_OWNER: u64 = u64::MAX;
+ 
++/// Leaf mutex guard for kernel-side reads and writes of `GLOBAL_VERSION_STORE`.
++pub(crate) struct VersionLockGuard;
++
++impl VersionLockGuard {
++    #[inline(always)]
++    pub(crate) fn acquire() -> Self {
++        #[cfg(not(test))]
++        unsafe {
++            unsafe extern "C" {
++                fn nv_rs_version_lock();
++            }
++            nv_rs_version_lock();
++        }
++        Self
++    }
++}
++
++impl Drop for VersionLockGuard {
++    #[inline(always)]
++    fn drop(&mut self) {
++        #[cfg(not(test))]
++        unsafe {
++            unsafe extern "C" {
++                fn nv_rs_version_unlock();
++            }
++            nv_rs_version_unlock();
++        }
++    }
++}
++
++#[inline(always)]
++fn is_build_version_escape(escape: u32, top: &[u8]) -> bool {
++    if escape != 0x2a || top.len() < 12 {
++        return false;
++    }
++    let cmd = u32::from_le_bytes([top[8], top[9], top[10], top[11]]);
++    matches!(
++        cmd,
++        nv_rs_core::rmapi::client::CMD_BUILD_VERSION
++            | nv_rs_core::rmapi::client::CMD_BUILD_VERSION_V2
++    )
++}
++
+ mod kernel_alloc {
+     use core::ffi::c_void;
+     use core::mem::{self, MaybeUninit};
+@@ -1514,6 +1556,8 @@ pub struct RmapiWrite {
+     pub address: u64,
+     pub data: *const u8,
+     pub length: usize,
++    pub inline_data: [u8; 64],
++    pub use_inline: bool,
+ }
+ 
+ fn valid(node: *mut Node) -> bool {
+@@ -1858,6 +1902,11 @@ pub(crate) unsafe fn execute_kernel_rmapi_op(ops_cmd: *mut core::ffi::c_void) {
+             _ => &mut [],
+         };
+         let mut pending = UserWrites::default();
++        let _ver_guard = if is_build_version_escape(escape, top) {
++            Some(VersionLockGuard::acquire())
++        } else {
++            None
++        };
+         #[cfg(not(nv_rs_edu_guest))]
+         let _ = (&mut *node).execute_full(
+             &mut KernelOs,
+@@ -1878,10 +1927,11 @@ pub(crate) unsafe fn execute_kernel_rmapi_op(ops_cmd: *mut core::ffi::c_void) {
+             nested,
+             &mut pending,
+         );
+-        for write in &pending.writes[..pending.count] {
++        for (index, write) in pending.writes[..pending.count].iter().enumerate() {
++            let text = pending.text(index);
+             let dst = write.address as *mut u8;
+-            let src = write.text.as_ptr();
+-            let len = write.text.len();
++            let src = text.as_ptr();
++            let len = text.len();
+             if !dst.is_null() && len != 0 && (dst as usize) != (src as usize) {
+                 let mut i = 0;
+                 while i < len {
+@@ -1904,6 +1954,7 @@ pub(crate) unsafe fn execute_kernel_rmapi_op(ops_cmd: *mut core::ffi::c_void) {
+ pub unsafe extern "C" fn nv_rs_rmapi_execute(
+     node: *mut Node,
+     owner: u64,
++    file_owner: u64,
+     admin: bool,
+     control_node: bool,
+     gpu_access: u32,
+@@ -1933,7 +1984,8 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
+         if escape == ESC_CHECK_VERSION_STR {
+             // rm_perform_version_check; nv.c accepts it on the control node only.
+             return if control_node {
+-                protocol::version_check(top)
++                let _ver_guard = VersionLockGuard::acquire();
++                (&mut *node).check_version_str(file_owner, top)
+             } else {
+                 EINVAL
+             };
+@@ -2006,14 +2058,20 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
+             control_node,
+         };
+         let mut pending = UserWrites::default();
++        let _ver_guard = if is_build_version_escape(escape, top) {
++            Some(VersionLockGuard::acquire())
++        } else {
++            None
++        };
+         #[cfg(not(nv_rs_edu_guest))]
+         let mut va_request =
+             nv_rs_core::rmapi::vaspace::allocation_input(escape, top, block(params, params_length));
+         #[cfg(not(nv_rs_edu_guest))]
+-        let value = (&mut *node).execute_full(
++        let value = (&mut *node).execute_full_with_file_owner(
+             &mut KernelOs,
+             &mut *ptr::addr_of_mut!(LIVE_ENGINES),
+             &call,
++            file_owner,
+             top,
+             block(params, params_length),
+             block(nested, nested_length),
+@@ -2048,35 +2106,36 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
+             }
+         }
+         #[cfg(nv_rs_edu_guest)]
+-        let value = (&mut *node).execute_full(
++        let value = (&mut *node).execute_full_with_file_owner(
+             &mut KernelOs,
+             &mut nv_rs_core::rmapi::channel::NoEngine,
+             &call,
++            file_owner,
+             top,
+             block(params, params_length),
+             block(nested, nested_length),
+             &mut pending,
+         );
+         for (index, write) in pending.writes[..pending.count].iter().enumerate() {
+-            let (data, length) = if write.text.as_ptr()
+-                == nv_rs_core::rmapi::client::DRIVER_VERSION_Z.as_ptr()
+-                && DRIVER_VERSION_Z_LEN != 0
+-            {
+-                (
+-                    ptr::addr_of!(DRIVER_VERSION_Z_BUF).cast::<u8>(),
+-                    DRIVER_VERSION_Z_LEN + 1,
+-                )
+-            } else {
+-                (write.text.as_ptr(), write.text.len())
++            let mut out_write = RmapiWrite {
++                address: write.address,
++                data: write.text.as_ptr(),
++                length: write.text.len(),
++                inline_data: [0; 64],
++                use_inline: false,
+             };
+-            ptr::write(
+-                writes.add(index),
+-                RmapiWrite {
+-                    address: write.address,
+-                    data,
+-                    length,
+-                },
+-            );
++            if write.is_driver_version && pending.driver_version_len != 0 {
++                let len = pending.driver_version_len.min(63);
++                let mut i = 0usize;
++                while i <= len {
++                    out_write.inline_data[i] = core::hint::black_box(pending.driver_version[i]);
++                    i += 1;
++                }
++                out_write.data = ptr::null();
++                out_write.length = len + 1;
++                out_write.use_inline = true;
++            }
++            ptr::write(writes.add(index), out_write);
+         }
+         ptr::write(write_count, pending.count as u32);
+         value
+@@ -2264,33 +2323,88 @@ pub unsafe extern "C" fn nv_rs_rmapi_set_force_p2p(node: *mut Node, force_p2p: u
+     }
+ }
+ 
+-static mut DRIVER_VERSION_Z_BUF: [u8; 64] = [0; 64];
+-static mut DRIVER_VERSION_Z_LEN: usize = 0;
++fn auto_default_version_for_abi() -> &'static [u8] {
++    #[cfg(not(nv_rs_edu_guest))]
++    {
++        match crate::gsp_bringup::gsp_abi() {
++            nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580 => b"580.178.04",
++            nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620 => b"620.73.04",
++        }
++    }
++    #[cfg(nv_rs_edu_guest)]
++    {
++        b"580.178.04"
++    }
++}
+ 
+-/// Sets an optional runtime override for the reported NVIDIA driver version string
+-/// (default `580.178.04`, e.g. `driver_version=580.196.07` on newer 580.x userspace).
++/// Configures strict stock `NV_ESC_CHECK_VERSION_STR` matching (`strict_version_check`
++/// module param; default `false`).
++#[unsafe(no_mangle)]
++pub extern "C" fn nv_rs_rmapi_set_strict_version_check(strict: bool) {
++    let _ver_guard = VersionLockGuard::acquire();
++    nv_rs_core::rmapi::client::set_strict_version_check(strict);
++}
++
++/// Copies the active global/auto driver version string (NUL-terminated) into `out` and
++/// returns its byte length excluding NUL (`0` if `out` is null or `out_len == 0`).
+ ///
+ /// # Safety
+-/// `ptr` must be valid for `len` bytes when `len != 0`. Called once during module init.
++/// `out` must be writable for `out_len` bytes when non-null.
+ #[unsafe(no_mangle)]
+-pub unsafe extern "C" fn nv_rs_rmapi_set_driver_version(ptr: *const u8, len: usize) {
++pub unsafe extern "C" fn nv_rs_rmapi_get_driver_version(out: *mut u8, out_len: usize) -> usize {
+     unsafe {
+-        if ptr.is_null() || len == 0 {
+-            nv_rs_core::rmapi::client::set_driver_version_override(&[]);
+-            DRIVER_VERSION_Z_LEN = 0;
+-            return;
++        if out.is_null() || out_len == 0 {
++            return 0;
+         }
+-        let bytes = slice::from_raw_parts(ptr, len.min(63));
+-        nv_rs_core::rmapi::client::set_driver_version_override(bytes);
+         let mut buf = [0u8; 64];
+-        let out_len = nv_rs_core::rmapi::client::copy_driver_version(&mut buf);
+-        let dst = ptr::addr_of_mut!(DRIVER_VERSION_Z_BUF).cast::<u8>();
++        let len = {
++            let _ver_guard = VersionLockGuard::acquire();
++            nv_rs_core::rmapi::client::copy_driver_version(&mut buf)
++        };
++        let copy_len = len.min(out_len - 1);
+         let mut i = 0usize;
+-        while i <= out_len {
+-            ptr::write_volatile(dst.add(i), buf[i]);
++        while i < copy_len {
++            ptr::write_volatile(out.add(i), buf[i]);
+             i += 1;
+         }
+-        DRIVER_VERSION_Z_LEN = out_len;
++        ptr::write_volatile(out.add(copy_len), 0);
++        copy_len
++    }
++}
++
++/// Sets an optional runtime override for the reported NVIDIA driver version string.
++/// Empty or `"auto"` enables auto-selection from `gsp_abi` (`620.73.04` / `580.178.04`)
++/// and adopts valid versions negotiated by userspace clients.
++///
++/// # Safety
++/// `ptr` must be valid for `len` bytes when `len != 0`. Called once during module init.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn nv_rs_rmapi_set_driver_version(ptr: *const u8, len: usize) {
++    unsafe {
++        let raw = if ptr.is_null() || len == 0 {
++            &[][..]
++        } else {
++            let s = slice::from_raw_parts(ptr, len.min(63));
++            let end = s.iter().position(|&b| b == 0).unwrap_or(s.len());
++            &s[..end]
++        };
++        let is_auto = raw.is_empty()
++            || (raw.len() == 4
++                && raw[0] == b'a'
++                && raw[1] == b'u'
++                && raw[2] == b't'
++                && raw[3] == b'o');
++        let _ver_guard = VersionLockGuard::acquire();
++        if is_auto {
++            let default_ver = auto_default_version_for_abi();
++            nv_rs_core::rmapi::client::set_auto_driver_version(true);
++            nv_rs_core::rmapi::client::set_configured_driver_version(default_ver);
++            nv_rs_core::rmapi::client::set_driver_version_override(default_ver);
++        } else {
++            nv_rs_core::rmapi::client::set_auto_driver_version(false);
++            nv_rs_core::rmapi::client::set_configured_driver_version(raw);
++            nv_rs_core::rmapi::client::set_driver_version_override(raw);
++        }
+     }
+ }
+ 
+diff --git a/src/nvidia/src/rmapi/client.rs b/src/nvidia/src/rmapi/client.rs
+index 827e71f1c75a8bd6e2b948e450f1fa1a44895673..02f0a7f00a426401a0d69d35f530e2edb7630549 100644
+--- a/src/nvidia/src/rmapi/client.rs
++++ b/src/nvidia/src/rmapi/client.rs
+@@ -80,7 +80,7 @@ pub const IMPLEMENTED: [u32; 20] = [
+     CMD_SET_INHERITED_SHARE_POLICY,
+ ];
+ 
+-use core::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
++use core::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
+ 
+ /// Strings the original returns for 0x13e and 0x101 (read from its replies under emulation).
+ /// A driver that presents the 580.178.04 interface has to report this identity: the
+@@ -96,46 +96,395 @@ pub const VERSION_Z: &[u8] = b"rel/gpu_drv/r580/r582_73-627\0";
+ pub const TITLE_Z: &[u8] = b"Private r582_73 rel/gpu_drv/r580/r582_73-627 unknown\0";
+ 
+ const MAX_DRIVER_VERSION_LEN: usize = 63;
+-static DRIVER_VERSION_OVERRIDE: [AtomicU8; 64] = [const { AtomicU8::new(0) }; 64];
+-static DRIVER_VERSION_OVERRIDE_LEN: AtomicUsize = AtomicUsize::new(0);
+ 
+-/// Sets an optional runtime override for the reported driver version string (e.g.
+-/// `driver_version=580.196.07` for hosts running newer 580.x userspace). Pass an empty
+-/// slice to revert to the default `580.178.04`.
+-pub fn set_driver_version_override(version: &[u8]) {
+-    let mut len = 0usize;
+-    for &b in version.iter().take(MAX_DRIVER_VERSION_LEN) {
+-        if b == 0 {
+-            break;
++/// Returns `true` when `version` is a non-empty ASCII version string of digits and dots
++/// (e.g. `"620.73.04"`, `"580.178.04"`, `"570.124.06"`), starting and ending with a digit
++/// and without consecutive dots, within the 63-byte wire field limit.
++pub fn is_valid_version_bytes(version: &[u8]) -> bool {
++    if version.is_empty() || version.len() > MAX_DRIVER_VERSION_LEN {
++        return false;
++    }
++    if !version[0].is_ascii_digit() || !version[version.len() - 1].is_ascii_digit() {
++        return false;
++    }
++    let mut prev_dot = false;
++    for &b in version {
++        if b == b'.' {
++            if prev_dot {
++                return false;
++            }
++            prev_dot = true;
++        } else if b.is_ascii_digit() {
++            prev_dot = false;
++        } else {
++            return false;
+         }
+-        DRIVER_VERSION_OVERRIDE[len].store(b, Ordering::Relaxed);
+-        len += 1;
+     }
+-    DRIVER_VERSION_OVERRIDE[len].store(0, Ordering::Relaxed);
+-    DRIVER_VERSION_OVERRIDE_LEN.store(len, Ordering::Release);
++    true
+ }
+ 
+-/// Copies the active driver version string (with trailing NUL) into `out` and returns
+-/// its byte length excluding the NUL terminator.
+-pub fn copy_driver_version(out: &mut [u8; 64]) -> usize {
+-    let len = DRIVER_VERSION_OVERRIDE_LEN.load(Ordering::Acquire);
+-    if len == 0 {
++/// Validates a NUL-terminated 64-byte version string field (`NV_ESC_CHECK_VERSION_STR`)
++/// and returns its byte length excluding the NUL terminator.
++pub fn parse_cstr_version(field: &[u8; 64]) -> Option<usize> {
++    let len = field.iter().position(|&b| b == 0)?;
++    is_valid_version_bytes(&field[..len]).then_some(len)
++}
++
++/// Thread-safe driver version configuration and auto-negotiation policy store.
++///
++/// Uses a writer spinlock (`write_lock`) paired with an even/odd seqlock (`seq`) so
++/// readers (`copy_version`, `copy_configured`) and writers (`set_override`,
++/// `set_configured`) observe a complete, tear-free `(bytes, len)` snapshot in unit tests.
++/// In kernel builds (`nvidia_rs.ko`, `nv_rs_edu_test.ko`), every read/write of
++/// `GLOBAL_VERSION_STORE` is additionally serialized by the leaf `nv_rs_version_lock`
++/// mutex (`kernel-open/nvidia/rmapi_node.c`) so a preempted writer cannot livelock a
++/// same-CPU reader under `CONFIG_PREEMPT` / `PREEMPT_RT`.
++pub struct VersionStore {
++    seq: AtomicUsize,
++    write_lock: AtomicBool,
++    configured_buf: [AtomicU8; 64],
++    configured_len: AtomicUsize,
++    override_buf: [AtomicU8; 64],
++    override_len: AtomicUsize,
++    auto_mode: AtomicBool,
++    strict_check: AtomicBool,
++}
++
++impl Default for VersionStore {
++    fn default() -> Self {
++        Self::new()
++    }
++}
++
++impl VersionStore {
++    pub const fn new() -> Self {
++        Self {
++            seq: AtomicUsize::new(0),
++            write_lock: AtomicBool::new(false),
++            configured_buf: [const { AtomicU8::new(0) }; 64],
++            configured_len: AtomicUsize::new(0),
++            override_buf: [const { AtomicU8::new(0) }; 64],
++            override_len: AtomicUsize::new(0),
++            auto_mode: AtomicBool::new(false),
++            strict_check: AtomicBool::new(false),
++        }
++    }
++
++    fn write_slot(&self, buf: &[AtomicU8; 64], len_atom: &AtomicUsize, version: &[u8]) {
++        while self
++            .write_lock
++            .compare_exchange_weak(false, true, Ordering::Acquire, Ordering::Relaxed)
++            .is_err()
++        {
++            core::hint::spin_loop();
++        }
++        let mut len = 0usize;
++        for &b in version.iter().take(MAX_DRIVER_VERSION_LEN) {
++            if b == 0 {
++                break;
++            }
++            len += 1;
++        }
++        let seq = self.seq.load(Ordering::Relaxed);
++        self.seq.store(seq.wrapping_add(1), Ordering::Relaxed);
++        core::sync::atomic::fence(Ordering::SeqCst);
+         let mut i = 0usize;
+-        while i < DRIVER_VERSION.len() {
+-            out[i] = core::hint::black_box(DRIVER_VERSION[i]);
++        while i < len {
++            buf[i].store(version[i], Ordering::Relaxed);
+             i += 1;
+         }
+-        out[DRIVER_VERSION.len()] = 0;
+-        return DRIVER_VERSION.len();
++        buf[len].store(0, Ordering::Relaxed);
++        len_atom.store(len, Ordering::Relaxed);
++        self.seq.store(seq.wrapping_add(2), Ordering::Release);
++        self.write_lock.store(false, Ordering::Release);
+     }
+-    let clamped = len.min(MAX_DRIVER_VERSION_LEN);
+-    let mut i = 0usize;
+-    while i < clamped {
+-        out[i] = core::hint::black_box(DRIVER_VERSION_OVERRIDE[i].load(Ordering::Relaxed));
+-        i += 1;
++
++    fn copy_slot(&self, buf: &[AtomicU8; 64], len_atom: &AtomicUsize, out: &mut [u8; 64]) -> usize {
++        let mut tmp = [0u8; 64];
++        loop {
++            let s1 = self.seq.load(Ordering::Acquire);
++            if (s1 & 1) != 0 {
++                core::hint::spin_loop();
++                continue;
++            }
++            let len = len_atom.load(Ordering::Relaxed).min(MAX_DRIVER_VERSION_LEN);
++            let mut i = 0usize;
++            while i < len {
++                tmp[i] = buf[i].load(Ordering::Relaxed);
++                i += 1;
++            }
++            core::sync::atomic::fence(Ordering::SeqCst);
++            let s2 = self.seq.load(Ordering::Relaxed);
++            if s1 == s2 {
++                if len == 0 {
++                    let mut j = 0usize;
++                    while j < DRIVER_VERSION.len() {
++                        out[j] = core::hint::black_box(DRIVER_VERSION[j]);
++                        j += 1;
++                    }
++                    out[DRIVER_VERSION.len()] = 0;
++                    return DRIVER_VERSION.len();
++                }
++                let mut j = 0usize;
++                while j < len {
++                    out[j] = core::hint::black_box(tmp[j]);
++                    j += 1;
++                }
++                out[len] = 0;
++                return len;
++            }
++            core::hint::spin_loop();
++        }
++    }
++
++    /// Sets the configured driver version (module-init `driver_version=` or `auto`
++    /// default derived from `gsp_abi`) used for GSP firmware selection.
++    pub fn set_configured(&self, version: &[u8]) {
++        self.write_slot(&self.configured_buf, &self.configured_len, version);
++    }
++
++    /// Copies the configured driver version string (with trailing NUL) into `out` and
++    /// returns its byte length excluding the NUL terminator.
++    pub fn copy_configured(&self, out: &mut [u8; 64]) -> usize {
++        self.copy_slot(&self.configured_buf, &self.configured_len, out)
++    }
++
++    pub fn set_override(&self, version: &[u8]) {
++        self.write_slot(&self.override_buf, &self.override_len, version);
++    }
++
++    pub fn copy_version(&self, out: &mut [u8; 64]) -> usize {
++        self.copy_slot(&self.override_buf, &self.override_len, out)
++    }
++
++    pub fn set_auto_mode(&self, auto: bool) {
++        self.auto_mode.store(auto, Ordering::Release);
++    }
++
++    pub fn is_auto_mode(&self) -> bool {
++        self.auto_mode.load(Ordering::Acquire)
++    }
++
++    pub fn set_strict_check(&self, strict: bool) {
++        self.strict_check.store(strict, Ordering::Release);
++    }
++
++    pub fn is_strict_check(&self) -> bool {
++        self.strict_check.load(Ordering::Acquire)
++    }
++
++    fn copy_effective_with_strict(
++        &self,
++        out: &mut [u8; 64],
++        negotiated: Option<&[u8]>,
++        strict: bool,
++    ) -> usize {
++        if !strict {
++            if let Some(neg) = negotiated {
++                let len = neg
++                    .iter()
++                    .position(|&b| b == 0)
++                    .unwrap_or(neg.len())
++                    .min(MAX_DRIVER_VERSION_LEN);
++                if len > 0 {
++                    let mut i = 0usize;
++                    while i < len {
++                        out[i] = core::hint::black_box(neg[i]);
++                        i += 1;
++                    }
++                    out[len] = 0;
++                    return len;
++                }
++            }
++        }
++        self.copy_version(out)
+     }
+-    out[clamped] = 0;
+-    clamped
++
++    /// Copies `negotiated` (if present and non-empty when not in strict mode) or falls
++    /// back to [`Self::copy_version`]. Returns the byte length excluding NUL.
++    pub fn copy_effective(&self, out: &mut [u8; 64], negotiated: Option<&[u8]>) -> usize {
++        self.copy_effective_with_strict(out, negotiated, self.is_strict_check())
++    }
++
++    fn rewrite_mismatch_reply(version_string: &mut [u8; 64], active_ver: &[u8]) {
++        version_string[63] = 0;
++        for byte in version_string.iter_mut() {
++            if *byte == 0 {
++                break;
++            }
++            if *byte < 0x20 || *byte == 0x7f {
++                *byte = b'?';
++            }
++        }
++        let mut i = 0usize;
++        while i < active_ver.len() {
++            version_string[i] = core::hint::black_box(active_ver[i]);
++            i += 1;
++        }
++        version_string[active_ver.len()] = 0;
++    }
++
++    /// Executes `NV_ESC_CHECK_VERSION_STR` (`0xd2`) against `bytes`.
++    ///
++    /// `record_negotiated` stores the per-file negotiated version before any global
++    /// auto-mode fallback update or reply encoding occurs; returning `false` aborts
++    /// the request with `-ENOMEM` (`-12`) leaving both the global fallback and
++    /// `bytes` unchanged.
++    pub fn perform_version_check(
++        &self,
++        bytes: &mut [u8],
++        per_file_negotiated: Option<&[u8]>,
++        record_negotiated: impl FnOnce(&[u8]) -> bool,
++    ) -> i32 {
++        let Ok(mut request) = <nv_rs_abi::RmApiVersion as nv_rs_abi::Wire>::decode(bytes) else {
++            return -22; // EINVAL
++        };
++        request.reply = 1;
++        let exact = request.cmd == 0;
++        let relaxed = request.cmd == u32::from(b'1');
++        let query = request.cmd == u32::from(b'2');
++        let strict = self.is_strict_check();
++        let mut ver_buf = [0u8; 64];
++        let ver_len = self.copy_effective_with_strict(&mut ver_buf, per_file_negotiated, strict);
++        let active_ver = &ver_buf[..ver_len];
++
++        if query {
++            let mut i = 0usize;
++            while i < ver_len {
++                request.version_string[i] = core::hint::black_box(active_ver[i]);
++                i += 1;
++            }
++            request.version_string[ver_len] = 0;
++            if nv_rs_abi::Wire::encode(&request, bytes).is_err() {
++                return -22;
++            }
++            return 0;
++        }
++
++        if !strict && (exact || relaxed) {
++            if let Some(in_len) = parse_cstr_version(&request.version_string) {
++                let mut neg = [0u8; 64];
++                let mut i = 0usize;
++                while i < in_len {
++                    neg[i] = core::hint::black_box(request.version_string[i]);
++                    i += 1;
++                }
++                let neg_slice = &neg[..in_len];
++                if !record_negotiated(neg_slice) {
++                    return -12; // ENOMEM
++                }
++                if self.is_auto_mode() {
++                    self.set_override(neg_slice);
++                }
++                if nv_rs_abi::Wire::encode(&request, bytes).is_err() {
++                    return -22;
++                }
++                return 0;
++            }
++            let matches_cstr = |expected: &[u8]| -> bool {
++                let mut idx = 0usize;
++                while idx < expected.len() {
++                    if request.version_string[idx] != expected[idx] {
++                        return false;
++                    }
++                    idx += 1;
++                }
++                request.version_string[expected.len()] == 0
++            };
++            let mut echoed_match = matches_cstr(active_ver);
++            if !echoed_match && !self.is_auto_mode() {
++                let mut cfg_buf = [0u8; 64];
++                let cfg_len = self.copy_configured(&mut cfg_buf);
++                echoed_match = matches_cstr(&cfg_buf[..cfg_len]);
++            }
++            if echoed_match {
++                if nv_rs_abi::Wire::encode(&request, bytes).is_err() {
++                    return -22;
++                }
++                return 0;
++            }
++            Self::rewrite_mismatch_reply(&mut request.version_string, active_ver);
++            if nv_rs_abi::Wire::encode(&request, bytes).is_err() {
++                return -22;
++            }
++            return -22;
++        }
++
++        let mut matched = false;
++        // Stock NVIDIA `RmPerformVersionCheck` semantics (used when `strict_version_check=1`):
++        // - `cmd == 0` (`NV_RM_API_VERSION_CMD_STRICT`): exact full-string match through `\0`.
++        // - `cmd == '1'` (`NV_RM_API_VERSION_CMD_RELAXED`): major-version prefix match up to the
++        //   first `'.'` (so e.g. `580.999.99` matches `580.178.04` while `570.178.04` fails).
++        // - `cmd == '2'` (`NV_RM_API_VERSION_CMD_QUERY`): handled above, returns active version.
++        for (i, &expected) in active_ver.iter().chain(core::iter::once(&0)).enumerate() {
++            let actual = request.version_string[i];
++            if actual != expected {
++                break;
++            }
++            if expected == 0 || (relaxed && expected == b'.') {
++                matched = true;
++                break;
++            }
++        }
++        if !matched {
++            Self::rewrite_mismatch_reply(&mut request.version_string, active_ver);
++        }
++        if nv_rs_abi::Wire::encode(&request, bytes).is_err() {
++            return -22;
++        }
++        if matched {
++            0
++        } else {
++            -22
++        }
++    }
++}
++
++static GLOBAL_VERSION_STORE: VersionStore = VersionStore::new();
++
++pub fn global_version_store() -> &'static VersionStore {
++    &GLOBAL_VERSION_STORE
++}
++
++/// Sets the module-configured driver version string (from `driver_version=` or `gsp_abi`
++/// auto default), kept separate from runtime `0xd2` userspace negotiations.
++pub fn set_configured_driver_version(version: &[u8]) {
++    GLOBAL_VERSION_STORE.set_configured(version);
++}
++
++/// Copies the module-configured driver version string (with trailing NUL) into `out` and
++/// returns its byte length excluding the NUL terminator.
++pub fn copy_configured_driver_version(out: &mut [u8; 64]) -> usize {
++    GLOBAL_VERSION_STORE.copy_configured(out)
++}
++
++/// Sets an optional runtime override for the reported driver version string (e.g.
++/// `driver_version=580.196.07` for hosts running newer 580.x userspace). Pass an empty
++/// slice to revert to the default `580.178.04`.
++pub fn set_driver_version_override(version: &[u8]) {
++    GLOBAL_VERSION_STORE.set_override(version);
++}
++
++/// Copies the active driver version string (with trailing NUL) into `out` and returns
++/// its byte length excluding the NUL terminator.
++pub fn copy_driver_version(out: &mut [u8; 64]) -> usize {
++    GLOBAL_VERSION_STORE.copy_version(out)
++}
++
++pub fn set_strict_version_check(strict: bool) {
++    GLOBAL_VERSION_STORE.set_strict_check(strict);
++}
++
++pub fn strict_version_check() -> bool {
++    GLOBAL_VERSION_STORE.is_strict_check()
++}
++
++pub fn set_auto_driver_version(auto: bool) {
++    GLOBAL_VERSION_STORE.set_auto_mode(auto);
++}
++
++pub fn is_auto_driver_version() -> bool {
++    GLOBAL_VERSION_STORE.is_auto_mode()
+ }
+ 
+ /// One entry of the GPU manager's probed table (`gpumgr+0x48`, 0x48 bytes each, 32 slots).
+@@ -709,11 +1058,24 @@ fn put_string(params: &mut [u8], offset: usize, text: &[u8]) {
+ /// 0x13e `NV0000_CTRL_CMD_SYSTEM_GET_BUILD_VERSION_V2` (1032 bytes). The original clears
+ /// the block before filling the four 256-byte strings and the two changelist numbers.
+ pub fn build_version_v2(params: &mut [u8]) -> NvStatus {
++    build_version_v2_with_version(params, &GLOBAL_VERSION_STORE, None)
++}
++
++/// [`build_version_v2`] using an explicit [`VersionStore`] and optional per-file negotiated
++/// driver version override.
++pub fn build_version_v2_with_version(
++    params: &mut [u8],
++    store: &VersionStore,
++    negotiated: Option<&[u8]>,
++) -> NvStatus {
++    if params.len() < 1032 {
++        return status::INVALID_PARAM_STRUCT;
++    }
+     for byte in params.iter_mut() {
+         *byte = core::hint::black_box(0);
+     }
+     let mut ver = [0u8; 64];
+-    let ver_len = copy_driver_version(&mut ver);
++    let ver_len = store.copy_effective(&mut ver, negotiated);
+     put_string(params, 0, &ver[..ver_len]);
+     put_string(params, 256, VERSION);
+     put_string(params, 512, DRIVER_BRANCH);
+@@ -728,13 +1090,46 @@ pub fn build_version_v2(params: &mut [u8]) -> NvStatus {
+ pub struct UserWrite {
+     pub address: u64,
+     pub text: &'static [u8],
++    pub is_driver_version: bool,
+ }
+ 
+ /// The three string copies of 0x101. Each `text` ends with its terminator.
+-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub struct UserWrites {
+     pub writes: [UserWrite; 3],
+     pub count: usize,
++    pub driver_version: [u8; 64],
++    pub driver_version_len: usize,
++}
++
++impl UserWrites {
++    pub const fn new() -> Self {
++        Self {
++            writes: [UserWrite {
++                address: 0,
++                text: &[],
++                is_driver_version: false,
++            }; 3],
++            count: 0,
++            driver_version: [0; 64],
++            driver_version_len: 0,
++        }
++    }
++
++    pub fn text(&self, index: usize) -> &[u8] {
++        if self.writes[index].is_driver_version && self.driver_version_len != 0 {
++            let len = self.driver_version_len.min(MAX_DRIVER_VERSION_LEN);
++            &self.driver_version[..=len]
++        } else {
++            self.writes[index].text
++        }
++    }
++}
++
++impl Default for UserWrites {
++    fn default() -> Self {
++        Self::new()
++    }
+ }
+ 
+ /// 0x101 `NV0000_CTRL_CMD_SYSTEM_GET_BUILD_VERSION` (40 bytes, deprecated): `sizeOfStrings`,
+@@ -743,28 +1138,61 @@ pub struct UserWrites {
+ /// smaller `sizeOfStrings` is INVALID_PARAM_STRUCT and nothing is written. Otherwise the
+ /// three strings are copied and the changelist numbers stored.
+ pub fn build_version(params: &mut [u8], writes: &mut UserWrites) -> NvStatus {
++    build_version_with_version(params, writes, &GLOBAL_VERSION_STORE, None)
++}
++
++/// [`build_version`] using an explicit [`VersionStore`] and optional per-file negotiated
++/// driver version override.
++pub fn build_version_with_version(
++    params: &mut [u8],
++    writes: &mut UserWrites,
++    store: &VersionStore,
++    negotiated: Option<&[u8]>,
++) -> NvStatus {
+     writes.count = 0;
++    writes.driver_version_len = 0;
++    if params.len() < 40 {
++        return status::INVALID_PARAM_STRUCT;
++    }
++    let mut ver = [0u8; 64];
++    let ver_len = store.copy_effective(&mut ver, negotiated);
++    let mut i = 0usize;
++    while i < ver_len {
++        writes.driver_version[i] = core::hint::black_box(ver[i]);
++        i += 1;
++    }
++    writes.driver_version[ver_len] = 0;
++    writes.driver_version_len = ver_len;
+     let texts = [DRIVER_VERSION_Z, VERSION_Z, TITLE_Z];
+-    let required = TITLE_Z
+-        .len()
+-        .max(VERSION_Z.len())
+-        .max(DRIVER_VERSION_Z.len());
++    let required = TITLE_Z.len().max(VERSION_Z.len()).max(ver_len + 1);
+     let mut addresses = [0u64; 3];
+     for (index, address) in addresses.iter_mut().enumerate() {
+         let field = 8 + 8 * index;
+         *address = u64::from_le_bytes(params[field..field + 8].try_into().unwrap());
+     }
+     if addresses.contains(&0) {
+-        put(params, 0, required as u32);
++        writes.driver_version_len = 0;
++        // In permissive mode (`!strict_check`), any caller (auto-mode or fixed-permissive,
++        // whether unnegotiated or already negotiated) may later negotiate or renegotiate a
++        // longer (up to 63-byte + NUL) version before its write call. Report the 64-byte
++        // upper bound so callers allocate enough space across renegotiations.
++        let query_size = if !store.is_strict_check() {
++            required.max(MAX_DRIVER_VERSION_LEN + 1)
++        } else {
++            required
++        };
++        put(params, 0, query_size as u32);
+         return status::OK;
+     }
+     if (get(params, 0) as usize) < required {
++        writes.driver_version_len = 0;
+         return status::INVALID_PARAM_STRUCT;
+     }
+     for (index, text) in texts.into_iter().enumerate() {
+         writes.writes[index] = UserWrite {
+             address: addresses[index],
+             text,
++            is_driver_version: index == 0,
+         };
+     }
+     writes.count = 3;
+@@ -989,7 +1417,22 @@ pub(crate) mod tests {
+         put(&mut query, 0, 4);
+         put(&mut query, 32, 0);
+         assert_eq!(build_version(&mut query, &mut writes), status::OK);
+-        assert_eq!((get(&query, 0), get(&query, 32), writes.count), (53, 0, 0));
++        assert_eq!((get(&query, 0), get(&query, 32), writes.count), (64, 0, 0));
++
++        let strict = VersionStore::new();
++        strict.set_strict_check(true);
++        let mut strict_query = block;
++        strict_query[16..24].fill(0);
++        put(&mut strict_query, 0, 4);
++        put(&mut strict_query, 32, 0);
++        assert_eq!(
++            build_version_with_version(&mut strict_query, &mut writes, &strict, None),
++            status::OK
++        );
++        assert_eq!(
++            (get(&strict_query, 0), get(&strict_query, 32), writes.count),
++            (53, 0, 0)
++        );
+     }
+     #[test]
+     fn share_policy_statuses() {
+@@ -1175,4 +1618,322 @@ pub(crate) mod tests {
+         assert_eq!(get(&mat, 72 + 4 * 8), 0x57);
+         assert_eq!(get(&mat, 72 + 4 * 9), 0x67);
+     }
++
++    fn make_version_ioctl(cmd: u32, text: &[u8]) -> [u8; 72] {
++        use nv_rs_abi::{RmApiVersion, Wire};
++        let mut version_string = [0u8; 64];
++        let copy_len = text.len().min(64);
++        version_string[..copy_len].copy_from_slice(&text[..copy_len]);
++        let req = RmApiVersion {
++            cmd,
++            reply: 0,
++            version_string,
++        };
++        let mut buf = [0u8; 72];
++        req.encode(&mut buf).unwrap();
++        buf
++    }
++
++    fn read_cstr(bytes: &[u8]) -> &[u8] {
++        let len = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
++        &bytes[..len]
++    }
++
++    #[test]
++    fn version_validation_accepts_valid_and_rejects_garbage() {
++        for valid in [
++            &b"620.73.04"[..],
++            b"580.178.04",
++            b"570.124.06",
++            b"550.54.14",
++            b"620.73",
++        ] {
++            assert!(is_valid_version_bytes(valid), "expected valid: {:?}", valid);
++        }
++        for invalid in [
++            &b""[..],
++            b"XXXX",
++            b"bad\x01",
++            b"580.178.04 ",
++            b".580",
++            b"580.",
++            b"580..1",
++            b"...",
++            b"v580.178.04",
++        ] {
++            assert!(
++                !is_valid_version_bytes(invalid),
++                "expected invalid: {:?}",
++                invalid
++            );
++        }
++        let unterminated = [b'5'; 64];
++        assert_eq!(parse_cstr_version(&unterminated), None);
++    }
++
++    #[test]
++    fn permissive_auto_negotiation_and_strict_mode_behave_correctly() {
++        use nv_rs_abi::{RmApiVersion, Wire};
++        let store = VersionStore::new();
++        store.set_strict_check(false);
++        store.set_auto_mode(true);
++        store.set_override(b"620.73.04");
++
++        for ver in [
++            &b"620.73.04"[..],
++            b"580.178.04",
++            b"570.124.06",
++            b"550.54.14",
++        ] {
++            for cmd in [0u32, u32::from(b'1')] {
++                let mut buf = make_version_ioctl(cmd, ver);
++                let mut recorded = [0u8; 64];
++                let mut recorded_len = 0usize;
++                let rc = store.perform_version_check(&mut buf, None, |neg| {
++                    recorded[..neg.len()].copy_from_slice(neg);
++                    recorded_len = neg.len();
++                    true
++                });
++                assert_eq!(rc, 0);
++                let dec = RmApiVersion::decode(&buf).unwrap();
++                assert_eq!(dec.reply, 1);
++                assert_eq!(read_cstr(&dec.version_string), ver);
++                assert_eq!(&recorded[..recorded_len], ver);
++
++                let mut qbuf = make_version_ioctl(u32::from(b'2'), b"");
++                assert_eq!(
++                    store.perform_version_check(&mut qbuf, Some(ver), |_| true),
++                    0
++                );
++                let qdec = RmApiVersion::decode(&qbuf).unwrap();
++                assert_eq!(qdec.reply, 1);
++                assert_eq!(read_cstr(&qdec.version_string), ver);
++
++                let mut v2 = [0u8; 1032];
++                assert_eq!(
++                    build_version_v2_with_version(&mut v2, &store, Some(ver)),
++                    status::OK
++                );
++                assert_eq!(read_cstr(&v2[..256]), ver);
++            }
++        }
++
++        for bad in [&b""[..], b"XXXX", b"bad\x01"] {
++            let mut buf = make_version_ioctl(0, bad);
++            let rc = store.perform_version_check(&mut buf, None, |_| {
++                panic!("invalid version must not negotiate");
++            });
++            assert_eq!(rc, -22);
++            let dec = RmApiVersion::decode(&buf).unwrap();
++            assert_eq!(dec.reply, 1);
++            assert_eq!(read_cstr(&dec.version_string), b"550.54.14");
++        }
++
++        let strict_store = VersionStore::new();
++        strict_store.set_strict_check(true);
++        strict_store.set_auto_mode(false);
++        strict_store.set_override(b"580.178.04");
++
++        let mut mismatch = make_version_ioctl(0, b"620.73.04");
++        assert_eq!(
++            strict_store.perform_version_check(&mut mismatch, None, |_| true),
++            -22
++        );
++        let dec = RmApiVersion::decode(&mismatch).unwrap();
++        assert_eq!(dec.reply, 1);
++        assert_eq!(read_cstr(&dec.version_string), b"580.178.04");
++
++        let mut exact_ok = make_version_ioctl(0, b"580.178.04");
++        assert_eq!(
++            strict_store.perform_version_check(&mut exact_ok, None, |_| true),
++            0
++        );
++        // Stock `NV_RM_API_VERSION_CMD_RELAXED` ('1') compares only up to the first '.',
++        // so strict mode accepts a matching major version with a different minor/patch,
++        // and rejects a mismatched major version.
++        let mut relaxed_ok = make_version_ioctl(u32::from(b'1'), b"580.999.99");
++        assert_eq!(
++            strict_store.perform_version_check(&mut relaxed_ok, None, |_| true),
++            0
++        );
++        let mut relaxed_bad = make_version_ioctl(u32::from(b'1'), b"570.178.04");
++        assert_eq!(
++            strict_store.perform_version_check(&mut relaxed_bad, None, |_| true),
++            -22
++        );
++        let rdec = RmApiVersion::decode(&relaxed_bad).unwrap();
++        assert_eq!(rdec.reply, 1);
++        assert_eq!(read_cstr(&rdec.version_string), b"580.178.04");
++
++        // Verify `UserWrite::is_driver_version` marks slot 0 explicitly without relying on
++        // constant pointer identity.
++        let mut writes = UserWrites::default();
++        let mut bver = [0u8; 40];
++        put(&mut bver, 0, 0x50);
++        for index in 0..3 {
++            bver[8 + 8 * index..16 + 8 * index]
++                .copy_from_slice(&(0x1000u64 * (index as u64 + 1)).to_le_bytes());
++        }
++        assert_eq!(
++            build_version_with_version(&mut bver, &mut writes, &store, Some(b"620.73.04")),
++            status::OK
++        );
++        assert!(writes.writes[0].is_driver_version);
++        assert!(!writes.writes[1].is_driver_version);
++        assert!(!writes.writes[2].is_driver_version);
++        assert_eq!(read_cstr(writes.text(0)), b"620.73.04");
++    }
++
++    #[test]
++    fn version_store_seqlock_snapshot_and_empty_fallback() {
++        extern crate std;
++        let store = VersionStore::new();
++        let mut buf = [0u8; 64];
++        let len = store.copy_version(&mut buf);
++        assert_eq!(&buf[..len], DRIVER_VERSION);
++
++        store.set_override(b"620.73.04");
++        let len = store.copy_version(&mut buf);
++        assert_eq!(&buf[..len], b"620.73.04");
++
++        // Clearing the override restores the stock fallback.
++        store.set_override(b"");
++        let len = store.copy_version(&mut buf);
++        assert_eq!(&buf[..len], DRIVER_VERSION);
++
++        std::thread::scope(|s| {
++            s.spawn(|| {
++                for i in 0..2000 {
++                    let v = match i % 3 {
++                        0 => &b"580.178.04"[..],
++                        1 => b"620.73.04",
++                        _ => b"",
++                    };
++                    store.set_override(v);
++                }
++            });
++            for _ in 0..2 {
++                s.spawn(|| {
++                    let mut out = [0u8; 64];
++                    for _ in 0..4000 {
++                        let n = store.copy_version(&mut out);
++                        assert_eq!(out[n], 0);
++                        let got = &out[..n];
++                        assert!(
++                            got == b"580.178.04" || got == b"620.73.04",
++                            "torn version observed: {:?}",
++                            got
++                        );
++                    }
++                });
++            }
++        });
++    }
++
++    #[test]
++    fn configured_version_is_isolated_from_negotiated_overrides() {
++        let store = VersionStore::new();
++        let mut buf = [0u8; 64];
++        let n = store.copy_configured(&mut buf);
++        assert_eq!(&buf[..n], DRIVER_VERSION);
++
++        // Auto mode configured with 620.73.04; userspace 0xd2 negotiates 580.196.07.
++        store.set_strict_check(false);
++        store.set_auto_mode(true);
++        store.set_configured(b"620.73.04");
++        store.set_override(b"620.73.04");
++
++        let mut req = make_version_ioctl(0, b"580.196.07");
++        assert_eq!(store.perform_version_check(&mut req, None, |_| true), 0);
++        let n = store.copy_version(&mut buf);
++        assert_eq!(&buf[..n], b"580.196.07");
++        let n = store.copy_configured(&mut buf);
++        assert_eq!(&buf[..n], b"620.73.04");
++
++        // Direct set_override also leaves configured untouched.
++        store.set_override(b"570.124.06");
++        let n = store.copy_version(&mut buf);
++        assert_eq!(&buf[..n], b"570.124.06");
++        let n = store.copy_configured(&mut buf);
++        assert_eq!(&buf[..n], b"620.73.04");
++
++        // Explicit configured version (e.g. driver_version=580.196.07) is preserved.
++        store.set_configured(b"580.196.07");
++        let n = store.copy_configured(&mut buf);
++        assert_eq!(&buf[..n], b"580.196.07");
++    }
++
++    #[test]
++    fn mismatch_reply_sanitizes_control_bytes_past_active_version() {
++        use nv_rs_abi::{RmApiVersion, Wire};
++        for strict in [false, true] {
++            let store = VersionStore::new();
++            store.set_strict_check(strict);
++            store.set_auto_mode(false);
++            store.set_override(b"580.178.04");
++            let mut input = [0u8; 64];
++            input[..23].copy_from_slice(b"bad_version_01234567\x01ab");
++            let mut buf = [0u8; 72];
++            RmApiVersion {
++                cmd: 0,
++                reply: 0,
++                version_string: input,
++            }
++            .encode(&mut buf)
++            .unwrap();
++            assert_eq!(store.perform_version_check(&mut buf, None, |_| true), -22);
++            let dec = RmApiVersion::decode(&buf).unwrap();
++            assert_eq!(read_cstr(&dec.version_string), b"580.178.04");
++            // Control byte 0x01 at index 20 (past active_ver NUL at 10) must be sanitized to '?'.
++            assert_eq!(dec.version_string[20], b'?');
++        }
++    }
++
++    #[test]
++    fn permissive_accepts_exact_echo_of_custom_configured_version() {
++        use nv_rs_abi::{RmApiVersion, Wire};
++        let store = VersionStore::new();
++        store.set_strict_check(false);
++        store.set_auto_mode(false);
++        store.set_configured(b"580.178.04-custom");
++        store.set_override(b"580.178.04-custom");
++
++        // Exact echo of the non-grammar configured version succeeds without recording.
++        let mut req = make_version_ioctl(0, b"580.178.04-custom");
++        let mut recorded = false;
++        assert_eq!(
++            store.perform_version_check(&mut req, None, |_| {
++                recorded = true;
++                true
++            }),
++            0
++        );
++        assert!(!recorded);
++        let dec = RmApiVersion::decode(&req).unwrap();
++        assert_eq!(dec.reply, 1);
++        assert_eq!(read_cstr(&dec.version_string), b"580.178.04-custom");
++
++        // Exact echo of the configured custom version still succeeds even after the
++        // file has already negotiated a numeric version, leaving the per-file record intact.
++        let mut req_after_neg = make_version_ioctl(0, b"580.178.04-custom");
++        let mut recorded_after_neg = false;
++        assert_eq!(
++            store.perform_version_check(&mut req_after_neg, Some(b"580.999.99"), |_| {
++                recorded_after_neg = true;
++                true
++            }),
++            0
++        );
++        assert!(!recorded_after_neg);
++        let dec_after = RmApiVersion::decode(&req_after_neg).unwrap();
++        assert_eq!(dec_after.reply, 1);
++        assert_eq!(read_cstr(&dec_after.version_string), b"580.178.04-custom");
++
++        // Malformed non-matching string still returns -EINVAL.
++        let mut bad = make_version_ioctl(0, b"580.178.04-other");
++        assert_eq!(
++            store.perform_version_check(&mut bad, Some(b"580.999.99"), |_| true),
++            -22
++        );
++    }
+ }
+diff --git a/src/nvidia/src/rmapi/node.rs b/src/nvidia/src/rmapi/node.rs
+index 32865eea1adb1e0a7652d97b37b99a660a8a8410..7c9220c76fd9641ea77db37110dc1bbbbfd492e3 100644
+--- a/src/nvidia/src/rmapi/node.rs
++++ b/src/nvidia/src/rmapi/node.rs
+@@ -208,6 +208,13 @@ impl<A: RmAlloc> ExportFdTable<A> {
+     }
+ }
+ 
++#[derive(Clone, Copy)]
++struct NegotiatedVersion {
++    owner: u64,
++    len: u8,
++    version: [u8; 64],
++}
++
+ pub struct ControlNode<const C: usize, const R: usize, A: RmAlloc = DefaultAlloc> {
+     pub server: Server<C, R, A>,
+     pub gpus: GpuTable,
+@@ -219,6 +226,11 @@ pub struct ControlNode<const C: usize, const R: usize, A: RmAlloc = DefaultAlloc
+     memblock_size: u64,
+     /// POSIX FD export/import state (`NV_ESC_ATTACH_GPUS_TO_FD`, `0x3d05..0x3d0c`).
+     exports: ExportFdTable<A>,
++    /// Per-file (`owner`) negotiated driver version from `NV_ESC_CHECK_VERSION_STR` (`0xd2`).
++    negotiated_versions: Slab<NegotiatedVersion, 0, A>,
++    /// Optional isolated policy store for unit tests.
++    #[cfg(test)]
++    test_version_store: Option<client::VersionStore>,
+ }
+ 
+ fn word(bytes: &[u8], offset: usize) -> u32 {
+@@ -303,6 +315,9 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+             cache: ControlCache::new(),
+             memblock_size: 0,
+             exports: ExportFdTable::new(),
++            negotiated_versions: Slab::new(),
++            #[cfg(test)]
++            test_version_store: None,
+         }
+     }
+ 
+@@ -373,6 +388,104 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+         }
+     }
+ 
++    #[cfg(test)]
++    #[inline]
++    fn version_store(&self) -> &client::VersionStore {
++        if let Some(ref store) = self.test_version_store {
++            return store;
++        }
++        client::global_version_store()
++    }
++
++    /// Configures an isolated [`client::VersionStore`] on this node for unit tests.
++    #[cfg(test)]
++    pub fn configure_version_for_test(&mut self, strict: bool, auto_mode: bool, fallback: &[u8]) {
++        let store = client::VersionStore::new();
++        store.set_strict_check(strict);
++        store.set_auto_mode(auto_mode);
++        store.set_override(fallback);
++        self.test_version_store = Some(store);
++    }
++
++    #[cfg(test)]
++    pub fn active_version_for_test(&self, out: &mut [u8; 64]) -> usize {
++        self.version_store().copy_version(out)
++    }
++
++    fn copy_negotiated_version(&self, owner: u64, out: &mut [u8; 64]) -> usize {
++        for entry in self.negotiated_versions.iter().flatten() {
++            if entry.owner == owner {
++                let len = usize::from(entry.len).min(63);
++                let mut i = 0usize;
++                while i < len {
++                    out[i] = core::hint::black_box(entry.version[i]);
++                    i += 1;
++                }
++                out[len] = 0;
++                return len;
++            }
++        }
++        0
++    }
++
++    #[inline(never)]
++    fn set_negotiated_version_in(
++        slots: &mut Slab<NegotiatedVersion, 0, A>,
++        owner: u64,
++        version: &[u8],
++    ) -> bool {
++        let len = version.len().min(63);
++        if len == 0 {
++            return false;
++        }
++        for entry in slots.iter_mut().flatten() {
++            if entry.owner == owner {
++                entry.len = len as u8;
++                let mut i = 0usize;
++                while i < len {
++                    entry.version[i] = core::hint::black_box(version[i]);
++                    i += 1;
++                }
++                entry.version[len] = 0;
++                return true;
++            }
++        }
++        if let Some(slot) = slots.ensure_slot() {
++            let mut entry = NegotiatedVersion {
++                owner,
++                len: len as u8,
++                version: [0; 64],
++            };
++            let mut i = 0usize;
++            while i < len {
++                entry.version[i] = core::hint::black_box(version[i]);
++                i += 1;
++            }
++            *slot = Some(entry);
++            true
++        } else {
++            false
++        }
++    }
++
++    /// Executes `NV_ESC_CHECK_VERSION_STR` (`0xd2`) for file `owner`.
++    pub fn check_version_str(&mut self, owner: u64, bytes: &mut [u8]) -> i32 {
++        let mut cur_buf = [0u8; 64];
++        let cur_len = self.copy_negotiated_version(owner, &mut cur_buf);
++        let cur_slice = (cur_len > 0).then_some(&cur_buf[..cur_len]);
++        #[cfg(test)]
++        let store = self
++            .test_version_store
++            .as_ref()
++            .unwrap_or_else(|| client::global_version_store());
++        #[cfg(not(test))]
++        let store = client::global_version_store();
++        let slots = &mut self.negotiated_versions;
++        store.perform_version_check(bytes, cur_slice, |negotiated| {
++            Self::set_negotiated_version_in(slots, owner, negotiated)
++        })
++    }
++
+     /// The cache key of a request the cache may answer or keep: the command is cacheable
+     /// in the current mode and the request passed what `_nv015942rm` checks before the
+     /// lookup (not a NULL command, `flags & 3` clear, an existing client, the table's size
+@@ -1196,6 +1309,28 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+         self.execute_full(os, &mut NoEngine, call, top, params, &mut [], writes)
+     }
+ 
++    /// [`Self::execute`] with an explicit physical issuing file `file_owner` (distinct from
++    /// `call.caller.owner` when `NV_ESC_REGISTER_FD` redirects RM handle checks).
++    pub fn execute_with_file_owner(
++        &mut self,
++        call: &Call,
++        file_owner: u64,
++        top: &mut [u8],
++        params: &mut [u8],
++        writes: &mut UserWrites,
++    ) -> i32 {
++        self.execute_full_with_file_owner(
++            &mut NoOs,
++            &mut NoEngine,
++            call,
++            file_owner,
++            top,
++            params,
++            &mut [],
++            writes,
++        )
++    }
++
+     /// [`Self::execute_with`] with the hardware side of the channel classes and the
+     /// nested buffer [`Self::nested_plan`] asked for (empty when it asked for none).
+     #[allow(clippy::too_many_arguments)]
+@@ -1208,6 +1343,33 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+         params: &mut [u8],
+         nested: &mut [u8],
+         writes: &mut UserWrites,
++    ) -> i32 {
++        self.execute_full_with_file_owner(
++            os,
++            engine,
++            call,
++            call.caller.owner,
++            top,
++            params,
++            nested,
++            writes,
++        )
++    }
++
++    /// [`Self::execute_full`] using `file_owner` (the physical open file) for per-file
++    /// version negotiation (`0xd2`) and build-version (`0x101`/`0x13e`) lookups while keeping
++    /// `call.caller.owner` (which may be a `NV_ESC_REGISTER_FD` target) for RM handle checks.
++    #[allow(clippy::too_many_arguments)]
++    pub fn execute_full_with_file_owner(
++        &mut self,
++        os: &mut dyn OsMemory,
++        engine: &mut dyn Engine,
++        call: &Call,
++        file_owner: u64,
++        top: &mut [u8],
++        params: &mut [u8],
++        nested: &mut [u8],
++        writes: &mut UserWrites,
+     ) -> i32 {
+         let Call {
+             caller,
+@@ -1233,10 +1395,14 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+             system::ESC_WAIT_OPEN_COMPLETE => {
+                 return system::wait_open_complete(top);
+             }
++            system::ESC_CHECK_VERSION_STR if control_node => {
++                return self.check_version_str(file_owner, top);
++            }
+             system::ESC_CARD_INFO
+             | system::ESC_ATTACH_GPUS_TO_FD
+             | system::ESC_SYS_PARAMS
+-            | system::ESC_NUMA_INFO => {
++            | system::ESC_NUMA_INFO
++            | system::ESC_CHECK_VERSION_STR => {
+                 return EINVAL;
+             }
+             // rm_ioctl handles the OS event escapes itself, on either node kind; the
+@@ -1341,7 +1507,9 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+             }
+             escape::RM_CONTROL => {
+                 let request = control_request(top);
+-                let result = self.control(os, engine, caller, &request, params, nested, writes);
++                let result = self.control(
++                    os, engine, caller, file_owner, &request, params, nested, writes,
++                );
+                 if result == status::OK {
+                     // The key is taken after the handler, as the original stores at
+                     // copy-out; an object without a GPU attribute stores nothing.
+@@ -1527,11 +1695,32 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+         os: &mut dyn OsMemory,
+         engine: &mut dyn Engine,
+         caller: &Caller,
++        file_owner: u64,
+         request: &Control,
+         params: &mut [u8],
+         nested: &mut [u8],
+         writes: &mut UserWrites,
+     ) -> NvStatus {
++        let mut neg_buf = [0u8; 64];
++        let neg_slice = if request.cmd == client::CMD_BUILD_VERSION
++            || request.cmd == client::CMD_BUILD_VERSION_V2
++        {
++            // Select the negotiated version from `file_owner` (the physical issuing file)
++            // rather than `caller.owner` (which may be a registered control file) or
++            // `request.client`'s owner, while preserving `Server::control_with_version`'s
++            // RM handle ownership check on `caller.owner`.
++            let len = self.copy_negotiated_version(file_owner, &mut neg_buf);
++            (len > 0).then_some(&neg_buf[..len])
++        } else {
++            None
++        };
++        #[cfg(test)]
++        let store = self
++            .test_version_store
++            .as_ref()
++            .unwrap_or(client::global_version_store());
++        #[cfg(not(test))]
++        let store = client::global_version_store();
+         if request.object == request.client
+             && request.cmd != memory::CMD_ADDR_SPACE_TYPE
+             && request.cmd != 0x275
+@@ -1548,8 +1737,16 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+                 return self.handle_os_unix_fd_control(os, caller, request, params);
+             }
+             // Commands of the client object read the GPU table and no object state.
+-            self.server
+-                .control(caller, request, params, &self.gpus, &mut NoObjects, writes)
++            self.server.control_with_version(
++                caller,
++                request,
++                params,
++                &self.gpus,
++                &mut NoObjects,
++                writes,
++                store,
++                neg_slice,
++            )
+         } else {
+             let mut bound = Bound {
+                 classes: &mut self.classes,
+@@ -1558,8 +1755,9 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+                 engine,
+                 nested,
+             };
+-            self.server
+-                .control(caller, request, params, &NoSystem, &mut bound, writes)
++            self.server.control_with_version(
++                caller, request, params, &NoSystem, &mut bound, writes, store, neg_slice,
++            )
+         }
+     }
+ 
+@@ -2003,6 +2201,11 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+             }
+         }
+         self.exports.purge_owner(owner);
++        for slot in self.negotiated_versions.iter_mut() {
++            if slot.is_some_and(|entry| entry.owner == owner) {
++                *slot = None;
++            }
++        }
+         let mut bound = Bound {
+             classes: &mut self.classes,
+             gpus: &mut self.gpus,
+@@ -2160,3 +2363,539 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+         freed
+     }
+ }
++
++#[cfg(test)]
++mod version_negotiation_tests {
++    use super::*;
++    use nv_rs_abi::{RmApiVersion, Wire};
++
++    fn caller_for(owner: u64) -> Caller {
++        Caller {
++            owner,
++            pid: 0,
++            admin: false,
++            gpu_access: 0,
++            pinned: false,
++        }
++    }
++
++    fn read_cstr(bytes: &[u8]) -> &[u8] {
++        let len = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
++        &bytes[..len]
++    }
++
++    fn run_version_ioctl(
++        node: &mut ControlNode<0, 0>,
++        owner: u64,
++        control_node: bool,
++        cmd: u32,
++        text: &[u8],
++    ) -> (i32, RmApiVersion) {
++        let mut version_string = [0u8; 64];
++        let copy_len = text.len().min(64);
++        version_string[..copy_len].copy_from_slice(&text[..copy_len]);
++        let req = RmApiVersion {
++            cmd,
++            reply: 0,
++            version_string,
++        };
++        let mut buf = [0u8; 72];
++        req.encode(&mut buf).unwrap();
++        let call = Call {
++            caller: caller_for(owner),
++            escape: system::ESC_CHECK_VERSION_STR,
++            control_node,
++        };
++        let mut writes = UserWrites::default();
++        let rc = node.execute(&call, &mut buf, &mut [], &mut writes);
++        let decoded = RmApiVersion::decode(&buf).unwrap();
++        (rc, decoded)
++    }
++
++    fn alloc_root(node: &mut ControlNode<0, 0>, owner: u64, client: u32) {
++        let mut top = [0u8; 48];
++        set_word(&mut top, 0, client);
++        set_word(&mut top, 4, 0);
++        set_word(&mut top, 8, client);
++        set_word(&mut top, 12, 0x41);
++        let call = Call {
++            caller: caller_for(owner),
++            escape: escape::RM_ALLOC,
++            control_node: true,
++        };
++        let mut writes = UserWrites::default();
++        assert_eq!(node.execute(&call, &mut top, &mut [], &mut writes), 0);
++        assert_eq!(word(&top, 40), 0);
++    }
++
++    fn query_build_version_v2(node: &mut ControlNode<0, 0>, owner: u64, client: u32) -> [u8; 1032] {
++        let mut top = [0u8; 32];
++        set_word(&mut top, 0, client);
++        set_word(&mut top, 4, client);
++        set_word(&mut top, 8, client::CMD_BUILD_VERSION_V2);
++        top[16..24].copy_from_slice(&0x1000u64.to_le_bytes());
++        set_word(&mut top, 24, 1032);
++        let mut params = [0u8; 1032];
++        let call = Call {
++            caller: caller_for(owner),
++            escape: escape::RM_CONTROL,
++            control_node: true,
++        };
++        let mut writes = UserWrites::default();
++        assert_eq!(node.execute(&call, &mut top, &mut params, &mut writes), 0);
++        assert_eq!(word(&top, 28), 0);
++        params
++    }
++
++    fn query_build_version_v1(node: &mut ControlNode<0, 0>, owner: u64, client: u32) -> [u8; 64] {
++        let mut top = [0u8; 32];
++        set_word(&mut top, 0, client);
++        set_word(&mut top, 4, client);
++        set_word(&mut top, 8, client::CMD_BUILD_VERSION);
++        top[16..24].copy_from_slice(&0x1000u64.to_le_bytes());
++        set_word(&mut top, 24, 40);
++        let mut params = [0u8; 40];
++        set_word(&mut params, 0, 0x50);
++        for index in 0..3 {
++            params[8 + 8 * index..16 + 8 * index]
++                .copy_from_slice(&(0x2000u64 * (index as u64 + 1)).to_le_bytes());
++        }
++        let call = Call {
++            caller: caller_for(owner),
++            escape: escape::RM_CONTROL,
++            control_node: true,
++        };
++        let mut writes = UserWrites::default();
++        assert_eq!(node.execute(&call, &mut top, &mut params, &mut writes), 0);
++        assert_eq!(word(&top, 28), 0);
++        assert_eq!(writes.count, 3);
++        let mut out = [0u8; 64];
++        let text = writes.text(0);
++        let copy_len = text.len().min(64);
++        out[..copy_len].copy_from_slice(&text[..copy_len]);
++        out
++    }
++
++    #[test]
++    fn mixed_concurrent_clients_negotiate_without_colliding() {
++        let mut node: ControlNode<0, 0> = ControlNode::new();
++        node.configure_version_for_test(false, true, b"620.73.04");
++
++        let owner_580 = 0x1001u64;
++        let owner_620 = 0x1002u64;
++        let owner_570 = 0x1003u64;
++
++        // 580.178.04 client negotiates first, then 620.73.04 client, then 570.124.06 client.
++        let (rc, dec) = run_version_ioctl(&mut node, owner_580, true, 0, b"580.178.04");
++        assert_eq!(rc, 0);
++        assert_eq!(dec.reply, 1);
++        assert_eq!(read_cstr(&dec.version_string), b"580.178.04");
++
++        let (rc, dec) = run_version_ioctl(&mut node, owner_620, true, 0, b"620.73.04");
++        assert_eq!(rc, 0);
++        assert_eq!(dec.reply, 1);
++        assert_eq!(read_cstr(&dec.version_string), b"620.73.04");
++
++        let (rc, dec) =
++            run_version_ioctl(&mut node, owner_570, true, u32::from(b'1'), b"570.124.06");
++        assert_eq!(rc, 0);
++        assert_eq!(dec.reply, 1);
++        assert_eq!(read_cstr(&dec.version_string), b"570.124.06");
++
++        // Auto fallback tracks the most recently negotiated valid version.
++        let mut global_ver = [0u8; 64];
++        let global_len = node.active_version_for_test(&mut global_ver);
++        assert_eq!(&global_ver[..global_len], b"570.124.06");
++
++        // Each concurrent client still sees its own negotiated version across 0xd2 cmd='2', 0x13e, and 0x101.
++        alloc_root(&mut node, owner_580, 0xc100_0001);
++        alloc_root(&mut node, owner_620, 0xc200_0001);
++        alloc_root(&mut node, owner_570, 0xc300_0001);
++
++        for (owner, client, expected) in [
++            (owner_580, 0xc100_0001u32, &b"580.178.04"[..]),
++            (owner_620, 0xc200_0001u32, &b"620.73.04"[..]),
++            (owner_570, 0xc300_0001u32, &b"570.124.06"[..]),
++        ] {
++            let (rc, qdec) = run_version_ioctl(&mut node, owner, true, u32::from(b'2'), b"");
++            assert_eq!(rc, 0);
++            assert_eq!(qdec.reply, 1);
++            assert_eq!(read_cstr(&qdec.version_string), expected);
++
++            let v2 = query_build_version_v2(&mut node, owner, client);
++            assert_eq!(read_cstr(&v2[..256]), expected);
++
++            let v1 = query_build_version_v1(&mut node, owner, client);
++            assert_eq!(read_cstr(&v1), expected);
++        }
++
++        // Device-node 0xd2 is still rejected with EINVAL.
++        let (rc, _) = run_version_ioctl(&mut node, owner_580, false, 0, b"580.178.04");
++        assert_eq!(rc, EINVAL);
++
++        // Closing one file removes only its per-file state.
++        node.close(owner_580);
++        let (rc, qdec) = run_version_ioctl(&mut node, owner_580, true, u32::from(b'2'), b"");
++        assert_eq!(rc, 0);
++        assert_eq!(read_cstr(&qdec.version_string), b"570.124.06");
++        let v2_620 = query_build_version_v2(&mut node, owner_620, 0xc200_0001);
++        assert_eq!(read_cstr(&v2_620[..256]), b"620.73.04");
++    }
++
++    #[test]
++    fn control_node_rejects_garbage_and_enforces_strict_mode() {
++        let mut node: ControlNode<0, 0> = ControlNode::new();
++        node.configure_version_for_test(false, true, b"620.73.04");
++        let owner = 0x2001u64;
++
++        for bad in [&b""[..], b"XXXX", b"bad\x01"] {
++            let (rc, dec) = run_version_ioctl(&mut node, owner, true, 0, bad);
++            assert_eq!(rc, EINVAL);
++            assert_eq!(dec.reply, 1);
++            assert_eq!(read_cstr(&dec.version_string), b"620.73.04");
++        }
++
++        node.configure_version_for_test(true, false, b"580.178.04");
++        let (rc, dec) = run_version_ioctl(&mut node, owner, true, 0, b"620.73.04");
++        assert_eq!(rc, EINVAL);
++        assert_eq!(dec.reply, 1);
++        assert_eq!(read_cstr(&dec.version_string), b"580.178.04");
++
++        let (rc, dec) = run_version_ioctl(&mut node, owner, true, 0, b"580.178.04");
++        assert_eq!(rc, 0);
++        assert_eq!(dec.reply, 1);
++    }
++
++    #[test]
++    fn cross_file_0x101_uses_caller_owner_negotiated_version() {
++        let mut node: ControlNode<0, 0> = ControlNode::new();
++        node.configure_version_for_test(false, false, b"550.54.14");
++
++        let owner_a = 0x3001u64;
++        let owner_b = 0x3002u64;
++        let owner_c = 0x3003u64;
++        let client_a = 0xc100_0001u32;
++
++        let (rc, _) = run_version_ioctl(&mut node, owner_a, true, 0, b"580.178.04");
++        assert_eq!(rc, 0);
++        let (rc, _) = run_version_ioctl(&mut node, owner_b, true, 0, b"620.73.04");
++        assert_eq!(rc, 0);
++        alloc_root(&mut node, owner_a, client_a);
++
++        // File B querying 0x101 with File A's live client handle receives B's negotiated version.
++        let v1_b = query_build_version_v1(&mut node, owner_b, client_a);
++        assert_eq!(read_cstr(&v1_b), b"620.73.04");
++
++        // Unnegotiated File C querying 0x101 with File A's handle falls back to the store default.
++        let v1_c = query_build_version_v1(&mut node, owner_c, client_a);
++        assert_eq!(read_cstr(&v1_c), b"550.54.14");
++
++        // Legacy converter's client-handle existence check still rejects unknown handles.
++        let mut top = [0u8; 32];
++        set_word(&mut top, 0, 0xdead_beef);
++        set_word(&mut top, 4, 0xdead_beef);
++        set_word(&mut top, 8, client::CMD_BUILD_VERSION);
++        top[16..24].copy_from_slice(&0x1000u64.to_le_bytes());
++        set_word(&mut top, 24, 40);
++        let mut params = [0u8; 40];
++        set_word(&mut params, 0, 0x50);
++        let call = Call {
++            caller: caller_for(owner_b),
++            escape: escape::RM_CONTROL,
++            control_node: true,
++        };
++        let mut writes = UserWrites::default();
++        assert_eq!(node.execute(&call, &mut top, &mut params, &mut writes), 0);
++        assert_eq!(word(&top, 28), status::INVALID_CLIENT.0);
++    }
++
++    #[test]
++    fn negotiated_version_slot_alloc_failure_returns_enomem() {
++        extern crate std;
++        use crate::rmapi::slab::{RmAlloc, SlotStorage};
++
++        struct CappedSlots<T, const N: usize>(std::vec::Vec<Option<T>>);
++        impl<T, const N: usize> SlotStorage<T> for CappedSlots<T, N> {
++            const EMPTY: Self = Self(std::vec::Vec::new());
++            fn as_slice(&self) -> &[Option<T>] {
++                self.0.as_slice()
++            }
++            fn as_mut_slice(&mut self) -> &mut [Option<T>] {
++                self.0.as_mut_slice()
++            }
++            fn push_none(&mut self) -> Option<usize> {
++                if self.0.len() >= N {
++                    return None;
++                }
++                let idx = self.0.len();
++                self.0.push(None);
++                Some(idx)
++            }
++        }
++        struct CappedAlloc<const N: usize>;
++        impl<const N: usize> RmAlloc for CappedAlloc<N> {
++            type Slots<T> = CappedSlots<T, N>;
++            type Vec<T> = std::vec::Vec<T>;
++        }
++
++        let make_req = |cmd: u32, text: &[u8]| {
++            let mut version_string = [0u8; 64];
++            version_string[..text.len()].copy_from_slice(text);
++            let mut buf = [0u8; 72];
++            RmApiVersion {
++                cmd,
++                reply: 0,
++                version_string,
++            }
++            .encode(&mut buf)
++            .unwrap();
++            buf
++        };
++
++        let mut node: ControlNode<0, 0, CappedAlloc<2>> = ControlNode::new();
++        node.configure_version_for_test(false, true, b"620.73.04");
++
++        let mut req1 = make_req(0, b"580.178.04");
++        assert_eq!(node.check_version_str(0x4001, &mut req1), 0);
++
++        let mut req2 = make_req(0, b"620.73.04");
++        assert_eq!(node.check_version_str(0x4002, &mut req2), 0);
++
++        // Updating an existing owner when the table is full must not allocate and must succeed.
++        let mut req1_upd = make_req(0, b"570.124.06");
++        assert_eq!(node.check_version_str(0x4001, &mut req1_upd), 0);
++
++        // A new owner when no slot can be allocated fails with -ENOMEM (-12) WITHOUT
++        // publishing the rejected version to the global auto fallback or modifying the buffer.
++        let mut req3 = make_req(0, b"550.54.14");
++        let req3_before = req3;
++        assert_eq!(node.check_version_str(0x4003, &mut req3), -12);
++        assert_eq!(req3, req3_before);
++
++        // Unnegotiated owner still observes the previous auto fallback (`570.124.06`), not `550.54.14`.
++        let mut q_unneg = make_req(u32::from(b'2'), b"");
++        assert_eq!(node.check_version_str(0x4099, &mut q_unneg), 0);
++        assert_eq!(
++            read_cstr(&RmApiVersion::decode(&q_unneg).unwrap().version_string),
++            b"570.124.06"
++        );
++
++        // Freeing one owner allows the retry to succeed and publish `550.54.14` to the auto fallback.
++        node.close(0x4002);
++        let mut req3_retry = make_req(0, b"550.54.14");
++        assert_eq!(node.check_version_str(0x4003, &mut req3_retry), 0);
++        let mut q_after = make_req(u32::from(b'2'), b"");
++        assert_eq!(node.check_version_str(0x4099, &mut q_after), 0);
++        assert_eq!(
++            read_cstr(&RmApiVersion::decode(&q_after).unwrap().version_string),
++            b"550.54.14"
++        );
++
++        // Existing owner retained its version.
++        let mut q1 = make_req(u32::from(b'2'), b"");
++        assert_eq!(node.check_version_str(0x4001, &mut q1), 0);
++        assert_eq!(
++            read_cstr(&RmApiVersion::decode(&q1).unwrap().version_string),
++            b"570.124.06"
++        );
++    }
++
++    #[test]
++    fn build_version_0x101_size_query_survives_auto_version_growth() {
++        let mut node: ControlNode<0, 0> = ControlNode::new();
++        node.configure_version_for_test(false, true, b"580.178.04");
++        let owner_a = 0x5001u64;
++        let owner_b = 0x5002u64;
++        let client_a = 0xc100_0001u32;
++        alloc_root(&mut node, owner_a, client_a);
++
++        // Unnegotiated owner_a queries 0x101 buffer size in auto mode -> gets 64-byte upper bound.
++        let mut top = [0u8; 32];
++        set_word(&mut top, 0, client_a);
++        set_word(&mut top, 4, client_a);
++        set_word(&mut top, 8, client::CMD_BUILD_VERSION);
++        top[16..24].copy_from_slice(&0x1000u64.to_le_bytes());
++        set_word(&mut top, 24, 40);
++        let mut size_params = [0u8; 40];
++        let call = Call {
++            caller: caller_for(owner_a),
++            escape: escape::RM_CONTROL,
++            control_node: true,
++        };
++        let mut writes = UserWrites::default();
++        assert_eq!(
++            node.execute(&call, &mut top, &mut size_params, &mut writes),
++            0
++        );
++        assert_eq!(word(&top, 28), status::OK.0);
++        let reported_size = word(&size_params, 0);
++        assert_eq!(reported_size, 64);
++
++        // Another file negotiates a maximum-length 63-byte version string.
++        let long_ver = b"620.73.04.12345678901234567890123456789012345678901234567890123";
++        assert_eq!(long_ver.len(), 63);
++        let (rc, _) = run_version_ioctl(&mut node, owner_b, true, 0, long_ver);
++        assert_eq!(rc, 0);
++
++        // owner_a's write call using `reported_size` succeeds with the new 63-byte auto fallback.
++        let mut write_params = [0u8; 40];
++        set_word(&mut write_params, 0, reported_size);
++        for index in 0..3 {
++            write_params[8 + 8 * index..16 + 8 * index]
++                .copy_from_slice(&(0x1000u64 * (index as u64 + 1)).to_le_bytes());
++        }
++        assert_eq!(
++            node.execute(&call, &mut top, &mut write_params, &mut writes),
++            0
++        );
++        assert_eq!(word(&top, 28), status::OK.0);
++        assert_eq!(read_cstr(writes.text(0)), long_ver);
++    }
++
++    #[test]
++    fn build_version_0x101_size_query_survives_fixed_permissive_renegotiation() {
++        let mut node: ControlNode<0, 0> = ControlNode::new();
++        node.configure_version_for_test(false, false, b"580.178.04");
++        let owner = 0x5101u64;
++        let client = 0xc100_0001u32;
++        alloc_root(&mut node, owner, client);
++
++        // Negotiate short version first, then query 0x101 size in fixed-permissive mode.
++        let (rc, _) = run_version_ioctl(&mut node, owner, true, 0, b"580.178.04");
++        assert_eq!(rc, 0);
++
++        let mut top = [0u8; 32];
++        set_word(&mut top, 0, client);
++        set_word(&mut top, 4, client);
++        set_word(&mut top, 8, client::CMD_BUILD_VERSION);
++        top[16..24].copy_from_slice(&0x1000u64.to_le_bytes());
++        set_word(&mut top, 24, 40);
++        let mut size_params = [0u8; 40];
++        let call = Call {
++            caller: caller_for(owner),
++            escape: escape::RM_CONTROL,
++            control_node: true,
++        };
++        let mut writes = UserWrites::default();
++        assert_eq!(
++            node.execute(&call, &mut top, &mut size_params, &mut writes),
++            0
++        );
++        assert_eq!(word(&top, 28), status::OK.0);
++        let reported_size = word(&size_params, 0);
++        assert_eq!(reported_size, 64);
++
++        // Same file renegotiates to a 63-byte version; size from earlier query must still fit.
++        let long_ver = b"580.178.04.1234567890123456789012345678901234567890123456789012";
++        assert_eq!(long_ver.len(), 63);
++        let (rc, _) = run_version_ioctl(&mut node, owner, true, 0, long_ver);
++        assert_eq!(rc, 0);
++
++        let mut write_params = [0u8; 40];
++        set_word(&mut write_params, 0, reported_size);
++        for index in 0..3 {
++            write_params[8 + 8 * index..16 + 8 * index]
++                .copy_from_slice(&(0x1000u64 * (index as u64 + 1)).to_le_bytes());
++        }
++        assert_eq!(
++            node.execute(&call, &mut top, &mut write_params, &mut writes),
++            0
++        );
++        assert_eq!(word(&top, 28), status::OK.0);
++        assert_eq!(read_cstr(writes.text(0)), long_ver);
++    }
++
++    #[test]
++    fn registered_file_negotiation_and_close_do_not_clobber_target() {
++        let mut node: ControlNode<0, 0> = ControlNode::new();
++        node.configure_version_for_test(false, false, b"550.54.14");
++
++        let owner_a = 0x6001u64;
++        let owner_b = 0x6002u64;
++        let client_a = 0xc100_0001u32;
++
++        // Control file A negotiates 580.178.04 and allocates client_a.
++        let (rc, _) = run_version_ioctl(&mut node, owner_a, true, 0, b"580.178.04");
++        assert_eq!(rc, 0);
++        alloc_root(&mut node, owner_a, client_a);
++
++        // Control file B registered to control file A (caller.owner = owner_a, file_owner = owner_b)
++        // negotiates 620.73.04 via 0xd2.
++        let mut ver_req = [0u8; 72];
++        let mut version_string = [0u8; 64];
++        version_string[..b"620.73.04".len()].copy_from_slice(b"620.73.04");
++        RmApiVersion {
++            cmd: 0,
++            reply: 0,
++            version_string,
++        }
++        .encode(&mut ver_req)
++        .unwrap();
++        let reg_ver_call = Call {
++            caller: caller_for(owner_a),
++            escape: system::ESC_CHECK_VERSION_STR,
++            control_node: true,
++        };
++        let mut writes = UserWrites::default();
++        assert_eq!(
++            node.execute_with_file_owner(
++                &reg_ver_call,
++                owner_b,
++                &mut ver_req,
++                &mut [],
++                &mut writes
++            ),
++            0
++        );
++
++        // File A still retains 580.178.04 across 0xd2 query, 0x13e, and 0x101.
++        let (rc, q_a) = run_version_ioctl(&mut node, owner_a, true, u32::from(b'2'), b"");
++        assert_eq!(rc, 0);
++        assert_eq!(read_cstr(&q_a.version_string), b"580.178.04");
++        assert_eq!(
++            read_cstr(&query_build_version_v2(&mut node, owner_a, client_a)[..256]),
++            b"580.178.04"
++        );
++        assert_eq!(
++            read_cstr(&query_build_version_v1(&mut node, owner_a, client_a)),
++            b"580.178.04"
++        );
++
++        // File B querying 0x13e on A's client handle (using registered owner_a for handle
++        // ownership and physical owner_b for version lookup) sees B's 620.73.04.
++        let mut top_v2 = [0u8; 32];
++        set_word(&mut top_v2, 0, client_a);
++        set_word(&mut top_v2, 4, client_a);
++        set_word(&mut top_v2, 8, client::CMD_BUILD_VERSION_V2);
++        top_v2[16..24].copy_from_slice(&0x1000u64.to_le_bytes());
++        set_word(&mut top_v2, 24, 1032);
++        let mut params_v2 = [0u8; 1032];
++        let reg_ctrl_call = Call {
++            caller: caller_for(owner_a),
++            escape: escape::RM_CONTROL,
++            control_node: true,
++        };
++        assert_eq!(
++            node.execute_with_file_owner(
++                &reg_ctrl_call,
++                owner_b,
++                &mut top_v2,
++                &mut params_v2,
++                &mut writes
++            ),
++            0
++        );
++        assert_eq!(word(&top_v2, 28), status::OK.0);
++        assert_eq!(read_cstr(&params_v2[..256]), b"620.73.04");
++
++        // Closing file B (physical owner_b) leaves file A's negotiated version and client intact.
++        assert_eq!(node.close(owner_b), 0);
++        let (rc, q_a_after) = run_version_ioctl(&mut node, owner_a, true, u32::from(b'2'), b"");
++        assert_eq!(rc, 0);
++        assert_eq!(read_cstr(&q_a_after.version_string), b"580.178.04");
++        assert_eq!(
++            read_cstr(&query_build_version_v2(&mut node, owner_a, client_a)[..256]),
++            b"580.178.04"
++        );
++    }
++}
+diff --git a/src/nvidia/src/rmapi/server.rs b/src/nvidia/src/rmapi/server.rs
+index 1e86ef37d91e42e2becef902ad605a56596e7872..daaf325c3e339614051691d1bb066232c10c497a 100644
+--- a/src/nvidia/src/rmapi/server.rs
++++ b/src/nvidia/src/rmapi/server.rs
+@@ -1195,8 +1195,35 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
+         system: &S,
+         objects: &mut O,
+         writes: &mut UserWrites,
++    ) -> NvStatus {
++        self.control_with_version(
++            caller,
++            request,
++            params,
++            system,
++            objects,
++            writes,
++            client::global_version_store(),
++            None,
++        )
++    }
++
++    /// [`Self::control`] with an explicit [`client::VersionStore`] and optional per-file
++    /// negotiated driver version string for `0x101` and `0x13e`.
++    #[allow(clippy::too_many_arguments)]
++    pub fn control_with_version<O: Objects, S: SystemView>(
++        &mut self,
++        caller: &Caller,
++        request: &Control,
++        params: &mut [u8],
++        system: &S,
++        objects: &mut O,
++        writes: &mut UserWrites,
++        version_store: &client::VersionStore,
++        negotiated_version: Option<&[u8]>,
+     ) -> NvStatus {
+         writes.count = 0;
++        writes.driver_version_len = 0;
+         let expected = match self.control_plan(caller, request) {
+             ControlPlan::Done(status) => return status,
+             ControlPlan::Copy(size) => size,
+@@ -1210,7 +1237,12 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
+             if !self.client_exists(request.client) {
+                 return status::INVALID_CLIENT;
+             }
+-            return client::build_version(params, writes);
++            return client::build_version_with_version(
++                params,
++                writes,
++                version_store,
++                negotiated_version,
++            );
+         }
+         let Some(object) = self.object(request.client, request.object) else {
+             return status::OBJECT_NOT_FOUND;
+@@ -1250,7 +1282,9 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
+             return objects.control(&object, method, params);
+         }
+         match request.cmd {
+-            client::CMD_BUILD_VERSION_V2 => client::build_version_v2(params),
++            client::CMD_BUILD_VERSION_V2 => {
++                client::build_version_v2_with_version(params, version_store, negotiated_version)
++            }
+             client::CMD_FEATURES => client::features(system, params),
+             client::CMD_ATTACHED_IDS => client::attached_ids(system, params),
+             client::CMD_ID_INFO => client::id_info(system, params),
+diff --git a/tools/live_control_test.py b/tools/live_control_test.py
+index ccc222350313643917ae299f4d14b2c2965208e8..f748c789c65cbd1ee785df0b683d67fe937a1697 100644
+--- a/tools/live_control_test.py
++++ b/tools/live_control_test.py
+@@ -26,10 +26,28 @@ def expect_errno(name,fn,value):
+  except OSError as e:check(name,e.errno==value)
+  else:check(name,False)
+ 
++def expected_default_version():
++ p=pathlib.Path('/sys/module/nvidia_rs/parameters')
++ dv=(p/'driver_version').read_text().strip() if (p/'driver_version').exists() else '580.178.04'
++ if not dv or dv=='auto':
++  abi=(p/'gsp_abi').read_text().strip() if (p/'gsp_abi').exists() else '620'
++  return b'580.178.04' if abi=='580' else b'620.73.04'
++ return dv.encode()
++
++def is_strict_mode():
++ p=pathlib.Path('/sys/module/nvidia_rs/parameters/strict_version_check')
++ return p.exists() and p.read_text().strip().lower() in ('y','1','true')
++
++exp_ver=expected_default_version()
+ fd=os.open('/dev/nvidia-rsctl',os.O_RDWR);other=os.open('/dev/nvidia-rsctl',os.O_RDWR)
+ try:
+- b=bytearray(72);struct.pack_into('<I',b,0,ord('2'));call(fd,210,b);check('version query',bytes(b[8:]).split(b'\0')[0]==b'580.178.04')
+- bad=bytearray(72);bad[8:12]=b'bad\0';expect_errno('mismatched version EINVAL',lambda:call(fd,210,bad),errno.EINVAL);check('mismatch still copies correct version',bytes(bad[8:]).split(b'\0')[0]==b'580.178.04')
++ b=bytearray(72);struct.pack_into('<I',b,0,ord('2'));call(fd,210,b);check('version query',bytes(b[8:]).split(b'\0')[0]==exp_ver)
++ bad=bytearray(72);bad[8:12]=b'bad\0';expect_errno('mismatched version EINVAL',lambda:call(fd,210,bad),errno.EINVAL);check('mismatch still copies correct version',bytes(bad[8:]).split(b'\0')[0]==exp_ver)
++ if not is_strict_mode():
++  n1=bytearray(72);n1[8:19]=b'580.178.04\0';call(fd,210,n1);check('permissive negotiate fd',bytes(n1[8:]).split(b'\0')[0]==b'580.178.04')
++  n2=bytearray(72);n2[8:19]=b'570.124.06\0';call(other,210,n2);check('permissive negotiate other',bytes(n2[8:]).split(b'\0')[0]==b'570.124.06')
++  q1=bytearray(72);struct.pack_into('<I',q1,0,ord('2'));call(fd,210,q1);check('per-file version query fd',bytes(q1[8:]).split(b'\0')[0]==b'580.178.04')
++  q2=bytearray(72);struct.pack_into('<I',q2,0,ord('2'));call(other,210,q2);check('per-file version query other',bytes(q2[8:]).split(b'\0')[0]==b'570.124.06')
+  h=root(fd);g=root(other);check('per-file roots distinct',h!=g)
+  c=bytearray(struct.pack('<IIIIQII',h,h,0xd02,0,0,0,0));call(other,0x2a,c);check('foreign client rejected',struct.unpack_from('<I',c,28)[0]==0x23)
+  e=bytearray(struct.pack('<IIII',h,0,1234,0));call(fd,206,e);check('event allocation',struct.unpack_from('<I',e,12)[0]==0)
+diff --git a/tools/vm/build_guest_test.sh b/tools/vm/build_guest_test.sh
+index 025a4fcc34bc6203c7f16fd13149492d5b36948d..b89ba1b6c4c536536451cf12775135f6e3ebf2f5 100755
+--- a/tools/vm/build_guest_test.sh
++++ b/tools/vm/build_guest_test.sh
+@@ -20,7 +20,7 @@ RUSTFLAGS="--cfg=nv_rs_build_product_resolved --cfg=nv_rs_edu_guest --edition=20
+ "$RUSTC" $RUSTFLAGS --crate-name nv_rs_core --crate-type=rlib src/nvidia/src/lib.rs --extern nv_rs_abi="$OUT/libnv_rs_abi.rlib" -o "$OUT/libnv_rs_core.rlib"
+ "$RUSTC" $RUSTFLAGS --crate-name vm_rust_backing --crate-type=staticlib -C lto=fat tests/vm/rust_backing.rs --extern nv_rs_abi="$OUT/libnv_rs_abi.rlib" --extern nv_rs_core="$OUT/libnv_rs_core.rlib" -L dependency="$OUT" -o "$OUT/libvm_rust_backing.a"
+ python3 "$ROOT/tools/prepare_kernel_archive.py" "$OUT/libvm_rust_backing.a" "$OUT/libvm_rust_backing.kernel.a"
+-ld -r --gc-sections --whole-archive "$OUT/libvm_rust_backing.kernel.a" --no-whole-archive -u vm_rust_backing -u vm_rust_backing_size -u vm_rust_backing_align -u vm_gpu_lease_size -u vm_gpu_lease_acquire -u vm_gpu_lease_ready -u vm_gpu_lease_drop -u vm_gpu_registers_size -u vm_gpu_registers_acquire -u vm_gpu_registers_read -u vm_gpu_registers_write -u vm_gpu_registers_drop -u vm_gpu_locked_size -u vm_gpu_locked_acquire -u vm_cold_msi_config -u vm_gpu_locked_read -u vm_gpu_locked_write -u vm_gpu_locked_drop -u vm_gpu_waited_acquire -u vm_native_memory -u vm_gpu_registry_probe -u vm_gpu_registry_removed -u vm_nano_timer -u vm_os_event -u vm_device_software -u vm_first_open_cpu_state -u vm_software_manager_init -u vm_software_manager_shutdown -u vm_nano_size -u vm_nano_hold -u vm_nano_removed -u vm_host_services -u vm_host_irq_services -u vm_thread_state -u nv_rs_gpu_state_size -u nv_rs_gpu_state_align -u nv_rs_gpu_prepare_owned -u nv_rs_gpu_set_probe_identity -u nv_rs_gpu_first_open -u nv_rs_gpu_registry_publish -u nv_rs_gpu_registry_retire -u nv_rs_gpu_mark_removed -u nv_rs_gpu_release_driver -u nv_rs_gpu_retry_cleanup -u nv_rs_gpu_close -u nv_rs_sysmem_state_size -u nv_rs_sysmem_state_align -u nv_rs_sysmem_prepare -u nv_rs_sysmem_allocate -u nv_rs_sysmem_close -u nv_rs_rmapi_state_size -u nv_rs_rmapi_state_align -u nv_rs_rmapi_init -u nv_rs_rmapi_gpu_add -u nv_rs_rmapi_gpu_remove -u nv_rs_rmapi_gpu_minor -u nv_rs_rmapi_gpu_open -u nv_rs_rmapi_attach_register_count -u nv_rs_rmapi_attach_register -u nv_rs_rmapi_gpu_needs_registers -u nv_rs_rmapi_gpu_attach_registers -u nv_rs_rmapi_set_host_bridge -u nv_rs_rmapi_set_force_p2p -u nv_rs_rmapi_set_gsp_abi -u nv_rs_rmapi_set_driver_version -u nv_rs_rmapi_gpu_release -u nv_rs_rmapi_register_fd -u nv_rs_rmapi_prepare -u nv_rs_rmapi_nested_plan -u nv_rs_rmapi_execute -u nv_rs_rmapi_copy_fault -u nv_rs_rmapi_close -u nv_rs_rmapi_rc_recover_fault -u nv_rs_alloc_reg_can_admit -u nv_rs_alloc_reg_insert -u nv_rs_alloc_reg_find -u nv_rs_alloc_reg_retain -u nv_rs_alloc_reg_mark_freed_and_put -u nv_rs_alloc_reg_put_ptr -u nv_rs_alloc_reg_for_each -u nv_rs_alloc_reg_total_pages -u nv_rs_alloc_reg_pop_any -u nv_rs_alloc_reg_release_storage -u nv_rs_dma_reg_find -u nv_rs_dma_reg_insert -u nv_rs_dma_reg_pop_for_alloc -u nv_rs_dma_reg_pop_for_dev -u nv_rs_file_map_insert_alloc -u nv_rs_file_map_insert_io -u nv_rs_file_map_get -u nv_rs_file_map_remove -u nv_rs_gpu_slot_activate -u nv_rs_gpu_slot_deactivate -u nv_rs_gpu_slot_is_live_gen -u nv_rs_gpu_slot_set_numa -u nv_rs_gpu_slot_validate_bar0 -u nv_rs_gpu_slot_validate_bar1 -u nv_rs_modeset_register_gpu -u nv_rs_modeset_unregister_gpu -o "$OUT/rust_backing.o_binary"
++ld -r --gc-sections --whole-archive "$OUT/libvm_rust_backing.kernel.a" --no-whole-archive -u vm_rust_backing -u vm_rust_backing_size -u vm_rust_backing_align -u vm_gpu_lease_size -u vm_gpu_lease_acquire -u vm_gpu_lease_ready -u vm_gpu_lease_drop -u vm_gpu_registers_size -u vm_gpu_registers_acquire -u vm_gpu_registers_read -u vm_gpu_registers_write -u vm_gpu_registers_drop -u vm_gpu_locked_size -u vm_gpu_locked_acquire -u vm_cold_msi_config -u vm_gpu_locked_read -u vm_gpu_locked_write -u vm_gpu_locked_drop -u vm_gpu_waited_acquire -u vm_native_memory -u vm_gpu_registry_probe -u vm_gpu_registry_removed -u vm_nano_timer -u vm_os_event -u vm_device_software -u vm_first_open_cpu_state -u vm_software_manager_init -u vm_software_manager_shutdown -u vm_nano_size -u vm_nano_hold -u vm_nano_removed -u vm_host_services -u vm_host_irq_services -u vm_thread_state -u nv_rs_gpu_state_size -u nv_rs_gpu_state_align -u nv_rs_gpu_prepare_owned -u nv_rs_gpu_set_probe_identity -u nv_rs_gpu_first_open -u nv_rs_gpu_registry_publish -u nv_rs_gpu_registry_retire -u nv_rs_gpu_mark_removed -u nv_rs_gpu_release_driver -u nv_rs_gpu_retry_cleanup -u nv_rs_gpu_close -u nv_rs_sysmem_state_size -u nv_rs_sysmem_state_align -u nv_rs_sysmem_prepare -u nv_rs_sysmem_allocate -u nv_rs_sysmem_close -u nv_rs_rmapi_state_size -u nv_rs_rmapi_state_align -u nv_rs_rmapi_init -u nv_rs_rmapi_gpu_add -u nv_rs_rmapi_gpu_remove -u nv_rs_rmapi_gpu_minor -u nv_rs_rmapi_gpu_open -u nv_rs_rmapi_attach_register_count -u nv_rs_rmapi_attach_register -u nv_rs_rmapi_gpu_needs_registers -u nv_rs_rmapi_gpu_attach_registers -u nv_rs_rmapi_set_host_bridge -u nv_rs_rmapi_set_force_p2p -u nv_rs_rmapi_set_gsp_abi -u nv_rs_rmapi_set_driver_version -u nv_rs_rmapi_get_driver_version -u nv_rs_rmapi_set_strict_version_check -u nv_rs_rmapi_gpu_release -u nv_rs_rmapi_register_fd -u nv_rs_rmapi_prepare -u nv_rs_rmapi_nested_plan -u nv_rs_rmapi_execute -u nv_rs_rmapi_copy_fault -u nv_rs_rmapi_close -u nv_rs_rmapi_rc_recover_fault -u nv_rs_alloc_reg_can_admit -u nv_rs_alloc_reg_insert -u nv_rs_alloc_reg_find -u nv_rs_alloc_reg_retain -u nv_rs_alloc_reg_mark_freed_and_put -u nv_rs_alloc_reg_put_ptr -u nv_rs_alloc_reg_for_each -u nv_rs_alloc_reg_total_pages -u nv_rs_alloc_reg_pop_any -u nv_rs_alloc_reg_release_storage -u nv_rs_dma_reg_find -u nv_rs_dma_reg_insert -u nv_rs_dma_reg_pop_for_alloc -u nv_rs_dma_reg_pop_for_dev -u nv_rs_file_map_insert_alloc -u nv_rs_file_map_insert_io -u nv_rs_file_map_get -u nv_rs_file_map_remove -u nv_rs_gpu_slot_activate -u nv_rs_gpu_slot_deactivate -u nv_rs_gpu_slot_is_live_gen -u nv_rs_gpu_slot_set_numa -u nv_rs_gpu_slot_validate_bar0 -u nv_rs_gpu_slot_validate_bar1 -u nv_rs_modeset_register_gpu -u nv_rs_modeset_unregister_gpu -o "$OUT/rust_backing.o_binary"
+ # --strip-debug: with -C lto=fat the object carries core's DWARF, which pahole cannot encode
+ # when the kernel builds module BTF (same failure #42 fixed for the production module).
+ objcopy --strip-debug --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table "$OUT/rust_backing.o_binary"

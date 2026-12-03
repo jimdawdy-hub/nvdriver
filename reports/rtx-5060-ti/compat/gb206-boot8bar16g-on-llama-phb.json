@@ -1,0 +1,30 @@
+{
+  "automatic": {
+    "default": {
+      "pp512_median_tokens_s": 941.375044,
+      "tg128_median_tokens_s": 18.227921,
+      "repetitions": 5
+    },
+    "requested": {
+      "pp512_median_tokens_s": 935.732186,
+      "tg128_median_tokens_s": 18.236549,
+      "repetitions": 5
+    }
+  },
+  "automatic_receipt_sha256": "c3c1a1da8ba5f09eccda94b9c0e0342e68cadc578850c8ce92cf2c6b3b05087a",
+  "PHB": {
+    "default": {
+      "pp512_median_tokens_s": 942.4767,
+      "tg128_median_tokens_s": 18.255651,
+      "repetitions": 5
+    },
+    "requested": {
+      "pp512_median_tokens_s": 937.54058,
+      "tg128_median_tokens_s": 18.268514,
+      "repetitions": 5
+    }
+  },
+  "PHB_receipt_sha256": "7c03131fe32f00bf7bc4de9307a4bd2061e2df004601b682667c545bb739bdeb",
+  "phb_nccl_debug_files": 0,
+  "scope": "Qwen 27B, llama-bench layer splitting, 66 layers offloaded, 16 GiB BAR1, nvdriver build 8 with both peer directions enabled. The PHB run requested NCCL logging. It emitted no NCCL debug file, so transport use by this application was unconfirmed."
+}

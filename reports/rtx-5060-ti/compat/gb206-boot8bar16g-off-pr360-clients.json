@@ -1,0 +1,187 @@
+{
+  "build": "boot8bar16g",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "settings": {
+    "driver_version": "615.71.09",
+    "force_p2p": "0",
+    "dyn_bar1_p2p": "N",
+    "gsp_abi": "620"
+  },
+  "cards": [
+    "0000:02:00.0",
+    "0000:03:00.0"
+  ],
+  "clients": {
+    "615.71.09": {
+      "cuda_sha256": "85a8cc8cf00419ceb295ec62c481d05b4cdbdab10f25c5375d6d24bdbe00b4d9",
+      "nvml_sha256": "283793c0c30dc32f87c0e9fc9b5326fe764bad156e61afa3e997684c47b29a95",
+      "smi_sha256": "23448637d24ac559d1eafff075cde5ec97c1e6779c55d5d3fbdfb431d5bf3657",
+      "native": [
+        {
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true,
+          "card": "0000:02:00.0"
+        },
+        {
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true,
+          "card": "0000:02:00.0"
+        },
+        {
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true,
+          "card": "0000:03:00.0"
+        },
+        {
+          "status": "passed",
+          "exit": 0,
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true,
+          "card": "0000:03:00.0"
+        }
+      ],
+      "nvml": {
+        "exit": 0,
+        "output": "[N/A], 615.71.09\n[N/A], 615.71.09"
+      }
+    },
+    "620.73.04": {
+      "cuda_sha256": "33d4cbb6bc86ccc76c1e60af3b83c316ea49d7cb311efa79efc8ade96114cd8e",
+      "nvml_sha256": "1a23a2e34c2a06403e52c0afad43453322f4bf6c3e7bb12565e2ce4391956585",
+      "smi_sha256": "616dd34c46398fdd01b73eea69bef30d1388698d494a6e2bc187857f38a938ea",
+      "native": [
+        {
+          "status": "failed",
+          "exit": 1,
+          "message": "cuInit: CUDA status 803",
+          "card": "0000:02:00.0",
+          "seed": 305419896
+        },
+        {
+          "status": "failed",
+          "exit": 1,
+          "message": "cuInit: CUDA status 803",
+          "card": "0000:02:00.0",
+          "seed": 2718281828
+        },
+        {
+          "status": "failed",
+          "exit": 1,
+          "message": "cuInit: CUDA status 803",
+          "card": "0000:03:00.0",
+          "seed": 305419896
+        },
+        {
+          "status": "failed",
+          "exit": 1,
+          "message": "cuInit: CUDA status 803",
+          "card": "0000:03:00.0",
+          "seed": 2718281828
+        }
+      ],
+      "nvml": {
+        "exit": 18,
+        "output": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 620.73"
+      }
+    }
+  },
+  "completed": true,
+  "mixed_nvml": [
+    {
+      "order": [
+        "615.71.09",
+        "620.73.04"
+      ],
+      "initial": {
+        "615.71.09": {
+          "init_status": 0,
+          "version_status": 0,
+          "count_status": 0,
+          "reported_driver": "615.71.09",
+          "gpu_count": 2
+        },
+        "620.73.04": {
+          "init_status": 18
+        }
+      },
+      "with_both_processes": {
+        "615.71.09": {
+          "init_status": 0,
+          "version_status": 0,
+          "count_status": 0,
+          "reported_driver": "615.71.09",
+          "gpu_count": 2
+        },
+        "620.73.04": {
+          "init_status": 18
+        }
+      },
+      "shutdown": {
+        "620.73.04": null,
+        "615.71.09": 0
+      },
+      "final_survivor": {
+        "init_status": 0,
+        "version_status": 0,
+        "count_status": 0,
+        "reported_driver": "615.71.09",
+        "gpu_count": 2
+      }
+    },
+    {
+      "order": [
+        "620.73.04",
+        "615.71.09"
+      ],
+      "initial": {
+        "620.73.04": {
+          "init_status": 18
+        },
+        "615.71.09": {
+          "init_status": 0,
+          "version_status": 0,
+          "count_status": 0,
+          "reported_driver": "615.71.09",
+          "gpu_count": 2
+        }
+      },
+      "with_both_processes": {
+        "620.73.04": {
+          "init_status": 18
+        },
+        "615.71.09": {
+          "init_status": 0,
+          "version_status": 0,
+          "count_status": 0,
+          "reported_driver": "615.71.09",
+          "gpu_count": 2
+        }
+      },
+      "shutdown": {
+        "615.71.09": 0,
+        "620.73.04": null
+      },
+      "final_survivor": {
+        "init_status": 18
+      }
+    }
+  ]
+}

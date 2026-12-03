@@ -1,0 +1,31 @@
+{
+  "driver": "615.71.09",
+  "kernel": "7.3.0-11-generic",
+  "gpus": {
+    "0000:02:00.0": {
+      "owner": "nvidia",
+      "bar1_bytes": 268435456,
+      "supported_resize_mask": "0000000000000100",
+      "streaming_dma_bits": 52,
+      "coherent_dma_bits": 52
+    },
+    "0000:03:00.0": {
+      "owner": "nvidia",
+      "bar1_bytes": 268435456,
+      "supported_resize_mask": "0000000000000100",
+      "streaming_dma_bits": 52,
+      "coherent_dma_bits": 52
+    }
+  },
+  "firmware": "SeaBIOS",
+  "guest_high_pci_root_window_bytes": [
+    77309411328
+  ],
+  "guest_vcpus": "0-51",
+  "headless_startup": "success",
+  "production_services": {
+    "basalt-flash-next": "inactive",
+    "basalt-lan-proxy": "inactive",
+    "basalt-tailnet-proxy": "inactive"
+  }
+}

@@ -1,0 +1,13 @@
+Running as unit: vm104-stock-latency.service
+driver_version, memory.free [MiB], utilization.gpu [%]
+615.71.09, 15941 MiB, 100 %
+615.71.09, 15941 MiB, 100 %
+RESULT {"writer":0,"reader":1,"route":"host","bytes":262144,"handoffs_per_batch":200,"measured_batches":6,"median_us":101.243488,"min_us":99.797320,"max_us":106.529350,"correct":true}
+CUDA0 -> CUDA1: captured receiver-VRAM hand-off passed 16 rounds of 65536 words
+RESULT {"writer":1,"reader":0,"route":"host","bytes":262144,"handoffs_per_batch":200,"measured_batches":6,"median_us":98.736063,"min_us":96.943125,"max_us":102.695335,"correct":true}
+CUDA1 -> CUDA0: captured receiver-VRAM hand-off passed 16 rounds of 65536 words
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 10.973s
+             CPU time consumed: 1.864s
+                   Memory peak: 152M (swap: 0B)

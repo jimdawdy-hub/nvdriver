@@ -1,0 +1,34 @@
+{
+  "scope": "CPU replay of build 8 page-table generation with framebuffer lengths reported by the two cards on the smaller-window boot. Physical PCI assignment, requester DMA mapping and model execution are separate hardware measurements.",
+  "source_revision": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "oracle_sha256": "26841c760581a8307c6688c6ce6b9cc934aab74d910a7d87757db7a39be21fdb",
+  "r620_reported_framebuffer_bytes": {
+    "0000:03:00.0": 17103323136,
+    "0000:02:00.0": 17103323136
+  },
+  "scratch_owner_offset_bytes": 685768704,
+  "scratch_length_bytes": 2097152,
+  "checks": "Both ends of every 2 MiB identity leaf, every 4 KiB subpage of the final leaf, all 16 doorbell page targets, first byte beyond the mapped layout, table allocation bounds and both ends of the traced scratch range.",
+  "results": [
+    {
+      "pci_window_bytes": 268435456,
+      "rounded_framebuffer_or_aperture_bytes": 268435456,
+      "leaf_directories": 1,
+      "mapped_video_bytes": 268369920,
+      "traced_range_maps_to_owner_vram": false
+    },
+    {
+      "pci_window_bytes": 17179869184,
+      "rounded_framebuffer_or_aperture_bytes": 17102274560,
+      "leaf_directories": 32,
+      "mapped_video_bytes": 17102209024,
+      "traced_range_maps_to_owner_vram": true
+    }
+  ],
+  "measured_small_window_driver_identity_bytes": {
+    "0000:02:00.0": 268369920,
+    "0000:03:00.0": 268369920
+  },
+  "original_driver_kernel_log_sha256": "b3adea408151e8df041abafceb49bcadd7200c0b15f4a45718e472c0ce63d8d0"
+}

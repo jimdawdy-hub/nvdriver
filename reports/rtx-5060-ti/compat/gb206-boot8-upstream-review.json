@@ -1,0 +1,419 @@
+{
+  "as_of_utc": "2026-12-03T01:51:51.334571+00:00",
+  "repository": "QuixiAI/nvdriver",
+  "master": "f1b46716e7cda5ea2a8dd7a6a76fcdd360301246",
+  "tested_build": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "tested_pr186_base": "772fcf0a3c73f2511ea0235f1c0fe01ea238fddb",
+  "public_pr186_head": "f5ccbce402af46b209b8b1e09c28f570b2878a74",
+  "total_published_PR_heads_compared": 259,
+  "changed_local_paths": 83,
+  "path_overlaps": 121,
+  "identical_changed_files_on_master": [],
+  "local_paths_missing_on_master": [
+    "analysis/gsp-620-framing.md",
+    "captures/golden/controls-r615-gb206.tsv",
+    "kernel-open/uvm_abi.mk",
+    "kernel-open/uvm_bridge/nv_rs_uvm_submission.h",
+    "src/nvidia/kernel/ga10x_gsp_r620.rs",
+    "src/nvidia/src/gpu/gb20x_fsp.rs",
+    "src/nvidia/src/gpu/gmcapi.rs",
+    "src/nvidia/src/gpu/gsp_msgq_v2.rs",
+    "src/nvidia/src/rmapi/channel_params.rs",
+    "src/nvidia/src/rmapi/control_layout.rs",
+    "src/nvidia/src/uvm/page_table.rs",
+    "src/nvidia/tests/gb206_boot_probe.rs",
+    "src/nvidia/tests/gb206_channel_alloc.rs",
+    "src/nvidia/tests/gb206_channel_group.rs",
+    "src/nvidia/tests/gb206_crashcat.rs",
+    "src/nvidia/tests/gb206_fsp.rs",
+    "src/nvidia/tests/gb206_golden_classes.rs",
+    "src/nvidia/tests/gb206_gr_info.rs",
+    "src/nvidia/tests/gb206_libos.rs",
+    "src/nvidia/tests/gb206_memory.rs",
+    "src/nvidia/tests/gb206_peer_policy.rs",
+    "src/nvidia/tests/gb206_r615_controls.rs",
+    "src/nvidia/tests/gsp_fifo_device_info.rs",
+    "tools/ioctl_capture/build_r615.sh",
+    "tools/ioctl_capture/r615_alloc_sizes.py",
+    "tools/ioctl_capture/test_r615_capture.py"
+  ],
+  "exact_matches_in_inspected_PR_heads": {},
+  "pr186_changes_since_test_base": [
+    "analysis/gsp-620-claim-audit.md"
+  ],
+  "reviewed": {
+    "186": {
+      "title": "gsp/620: R620 queue framing, a GMCAPI GSP_INIT codec, and a parity oracle that runs",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/186",
+      "state": "open",
+      "head": "f5ccbce402af46b209b8b1e09c28f570b2878a74",
+      "merged_at": null,
+      "actual_files": 8,
+      "overlap_with_local_paths": [
+        "analysis/gsp-620-framing.md",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/gpu/gmcapi.rs",
+        "src/nvidia/src/gpu/gsp_boot.rs"
+      ]
+    },
+    "201": {
+      "title": "rmapi/uvm: move sysmem page pool and UVM CPU-DMA table out of C into Rust (#142)",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/201",
+      "state": "merged",
+      "head": "97781cf59187ad920ef3d3029f2871263147b52e",
+      "merged_at": "2026-12-03T00:24:57Z",
+      "actual_files": 7,
+      "overlap_with_local_paths": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/uvm_node.c",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/src/rmapi/alloc_registry.rs"
+      ]
+    },
+    "204": {
+      "title": "ga10x: build the BAR1 window when BAR1 is shorter than one PD0",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/204",
+      "state": "merged",
+      "head": "2f7e23d5b57911c6fee111cf2ef7f8fee9c28ac3",
+      "merged_at": "2026-12-02T17:18:39Z",
+      "actual_files": 2,
+      "overlap_with_local_paths": [
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "209": {
+      "title": "mmu/vram: per-BDF vram_limit_mb_map, WPR2-safe GSP client clamp & CMP 100-100/170HX IDs (#174)",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/209",
+      "state": "open",
+      "head": "1dd16b667ab0f73b1d67bb6df0df594355b33371",
+      "merged_at": null,
+      "actual_files": 16,
+      "overlap_with_local_paths": [
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs"
+      ]
+    },
+    "211": {
+      "title": "gsp/pm: fix GA10x/AD10x S3/s2idle/RTD3/shutdown GSP-RM teardown & resume lifecycle",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/211",
+      "state": "merged",
+      "head": "29bfd868e9fb84ea37d13fb39431da38ddecb761",
+      "merged_at": "2026-12-02T18:35:00Z",
+      "actual_files": 8,
+      "overlap_with_local_paths": [
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/pci_adapter.h",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs"
+      ]
+    },
+    "219": {
+      "title": "rmapi/r620: fix kernel panic on 68B 0x20800110, 73-entry 0x20800102, 10264B 0x2080121b & 0x3d0f dispatch (#129)",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/219",
+      "state": "closed",
+      "head": "b3117195b2ac08788214ad593d39171f5ca57d11",
+      "merged_at": null,
+      "actual_files": 3,
+      "overlap_with_local_paths": [
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/server.rs"
+      ]
+    },
+    "231": {
+      "title": "kernel-open: guard ReBAR on primary/framebuffer GPUs, remove fake hwmon defaults, harden probe/dmabuf",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/231",
+      "state": "merged",
+      "head": "61ae4770317f7e7fb5a3a015dc162d86cfce9b52",
+      "merged_at": "2026-12-03T00:08:20Z",
+      "actual_files": 9,
+      "overlap_with_local_paths": [
+        "kernel-open/nvidia/pci_adapter.c",
+        "src/nvidia/kernel/rmapi_node.rs"
+      ]
+    },
+    "234": {
+      "title": "uvm: fix MMU V2 ADDRESS_SYS 53:8 mask, eliminate RM/GPU lock & handle leaks, guard PTE range wrap",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/234",
+      "state": "merged",
+      "head": "7639ba2243e8655e0e5bda73c543efc1e3430d39",
+      "merged_at": "2026-12-02T18:57:20Z",
+      "actual_files": 4,
+      "overlap_with_local_paths": []
+    },
+    "241": {
+      "title": "fix(rmapi): merge overlapping extents before reverse alloc, guard system/vaspace bounds",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/241",
+      "state": "merged",
+      "head": "aba1540246071ada424dd434dd29ae8067a5fdbe",
+      "merged_at": "2026-12-02T21:13:14Z",
+      "actual_files": 3,
+      "overlap_with_local_paths": [
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/vaspace.rs"
+      ]
+    },
+    "242": {
+      "title": "fix(uvm-bridge): guard GPU-lost BAR0 reads, PAGE_ALIGN overflows, and callback barriers",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/242",
+      "state": "merged",
+      "head": "97b8ba7744d505f0ab63250ff85df2da13632cf6",
+      "merged_at": "2026-12-02T18:57:30Z",
+      "actual_files": 1,
+      "overlap_with_local_paths": [
+        "kernel-open/uvm_bridge/uvm_bridge.c"
+      ]
+    },
+    "251": {
+      "title": "rmapi: bounds-check client/channel controls, make p2p matrix atomic, isolate promote/evict per client",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/251",
+      "state": "merged",
+      "head": "6df1745fab13d4438e91f9ea6fc19a4c9aa51cf1",
+      "merged_at": "2026-12-02T18:57:47Z",
+      "actual_files": 2,
+      "overlap_with_local_paths": [
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/client.rs"
+      ]
+    },
+    "266": {
+      "title": "feat(ga10x,drm,rmapi): live Vulkan 1.4 compute/transfer + DRM/NVKMS UAPI parity (#148, #172)",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/266",
+      "state": "open",
+      "head": "11782f4a24b975b860209dea853e162e60336a88",
+      "merged_at": null,
+      "actual_files": 18,
+      "overlap_with_local_paths": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/client.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs"
+      ]
+    },
+    "283": {
+      "title": "fix(uvm): fix swapped UVM_SET_RANGE_GROUP ABI offsets, add non-migratable migration & live GA10x CUDA 12 workload matrix",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/283",
+      "state": "merged",
+      "head": "21693fc494a1ee1646c8a5adb1799c7342465494",
+      "merged_at": "2026-12-02T18:35:28Z",
+      "actual_files": 4,
+      "overlap_with_local_paths": [
+        "src/nvidia/src/uvm/va_space.rs",
+        "src/nvidia/src/uvm/va_space_tests.rs",
+        "tools/check_uvm_ioctl_layout.py"
+      ]
+    },
+    "291": {
+      "title": "RTX 4090 (AD102): CUDA, PyTorch and nvidia-smi through the R620 Ada GSP-RM runtime",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/291",
+      "state": "open",
+      "head": "111b4dd0d5a8dbd322e49d51e817a25b5c50b293",
+      "merged_at": null,
+      "actual_files": 187,
+      "overlap_with_local_paths": [
+        "kernel-open/Kbuild",
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/pci_adapter.h",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/rmapi_node.h",
+        "kernel-open/nvidia/uvm_node.c",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/protocol.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gsp_boot.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/gpu/gsp_rpc.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "src/nvidia/src/gpu/timer/init.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/channel_tests.rs",
+        "src/nvidia/src/rmapi/client.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/mod.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "src/nvidia/src/uvm/ioctl.rs",
+        "src/nvidia/src/uvm/va_space.rs",
+        "src/nvidia/src/uvm/va_space_tests.rs",
+        "tools/check_uvm_ioctl_layout.py"
+      ]
+    },
+    "294": {
+      "title": "feat(rmapi,uvm): support non-contiguous VRAM allocation fallback and scatter-gather PTE mapping (#243)",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/294",
+      "state": "merged",
+      "head": "60e1a521ff2ff96819e1fe3fd7b4943dcfb32354",
+      "merged_at": "2026-12-02T18:35:38Z",
+      "actual_files": 13,
+      "overlap_with_local_paths": [
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/channel_tests.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/node.rs"
+      ]
+    },
+    "333": {
+      "title": "rmapi: wrap fixed-alloc size math, check default-VA map range",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/333",
+      "state": "merged",
+      "head": "22a801d2aa10b854fd54914afc7b32433c07e0e1",
+      "merged_at": "2026-12-02T17:18:18Z",
+      "actual_files": 2,
+      "overlap_with_local_paths": [
+        "src/nvidia/src/rmapi/memory.rs"
+      ]
+    },
+    "334": {
+      "title": "uvm: check RM object access for VA space, external mapping and channel registration",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/334",
+      "state": "merged",
+      "head": "a6e2b48edac1cdbcdd7b7b7bbc9b35cc356f5642",
+      "merged_at": "2026-12-02T17:18:23Z",
+      "actual_files": 4,
+      "overlap_with_local_paths": [
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/server.rs"
+      ]
+    },
+    "336": {
+      "title": "rmapi: refuse RM_MAP_MEMORY contexts on another GPU's device node",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/336",
+      "state": "merged",
+      "head": "60b607c7e035a2e4b52f9808ad77991c2bfa680d",
+      "merged_at": "2026-12-02T17:18:29Z",
+      "actual_files": 2,
+      "overlap_with_local_paths": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/rmapi_memory.rs"
+      ]
+    },
+    "337": {
+      "title": "rmapi: forward GSP-RM escapes and run PMU/MIG controls only for the caller's own clients",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/337",
+      "state": "merged",
+      "head": "0b51a9645ea7267d115b91c1ade5625fde864cfc",
+      "merged_at": "2026-12-03T00:05:06Z",
+      "actual_files": 4,
+      "overlap_with_local_paths": [
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs"
+      ]
+    },
+    "350": {
+      "title": "fix(security,uvm,gsp,kernel-open): Round 4 P0 security, 2M THP UAF, scatter DMA, GB20x & C-hardening fixes",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/350",
+      "state": "open",
+      "head": "1d0e760c57ed8dd30f100ad0701896e7ee8c5e81",
+      "merged_at": null,
+      "actual_files": 18,
+      "overlap_with_local_paths": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/uvm_node.c",
+        "kernel-open/uvm_bridge/uvm_bridge.c",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs"
+      ]
+    },
+    "352": {
+      "title": "fix(gsp,rmapi,install): address CodeRabbit & live Tesla P100 follow-up findings (#204, #205, #267, #268, #286, #335)",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/352",
+      "state": "merged",
+      "head": "25d6f6f05ea8a9149572a7f7e510d2ebd1e0ba59",
+      "merged_at": "2026-12-02T22:32:50Z",
+      "actual_files": 9,
+      "overlap_with_local_paths": [
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs"
+      ]
+    },
+    "360": {
+      "title": "rmapi: automatic per-file userspace driver version negotiation with opt-in strict mode",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/360",
+      "state": "open",
+      "head": "4dae64ee0f575b7afec8efc0c2bc1e76a282ac98",
+      "merged_at": null,
+      "actual_files": 12,
+      "overlap_with_local_paths": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/protocol.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/client.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs"
+      ]
+    },
+    "363": {
+      "title": "gsp/rmapi: add GA106 (RTX 3060) R620 GSP-RM host Vulkan and OpenGL support",
+      "url": "https://github.com/QuixiAI/nvdriver/pull/363",
+      "state": "open",
+      "head": "18586ece06e0c1334c44a18c4671dd2990621fe5",
+      "merged_at": null,
+      "actual_files": 35,
+      "overlap_with_local_paths": [
+        "kernel-open/Kbuild",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gsp_boot.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/gpu/gsp_rpc.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/client.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs"
+      ]
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "family": "deepseek",
+  "sample_period_seconds": 5,
+  "input_sha256": "459472a9a175323b83173787ec7973e08eb1339c4e391b66ba30270bf140c5ad",
+  "total_samples": 738,
+  "cases": {
+    "deepseek-matched-16384-1-peer": {
+      "outcome": "ran",
+      "samples": 28,
+      "lowest_free_sample": {
+        "unix_us": 1796261596904775,
+        "zone_free_KiB": 3712,
+        "zone_min_KiB": 9900,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1719952,
+        "zone_file_KiB": 0,
+        "guest_available_KiB": 7689292,
+        "service_anon_bytes": 83995291648,
+        "service_file_bytes": 8582909952
+      }
+    },
+    "deepseek-matched-16384-2-peer": {
+      "outcome": "ran",
+      "samples": 32,
+      "lowest_free_sample": {
+        "unix_us": 1796261701968762,
+        "zone_free_KiB": 2396,
+        "zone_min_KiB": 9900,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1706396,
+        "zone_file_KiB": 4,
+        "guest_available_KiB": 7943556,
+        "service_anon_bytes": 83876302848,
+        "service_file_bytes": 3723505664
+      }
+    },
+    "deepseek-matched-65536-1-peer": {
+      "outcome": "ran",
+      "samples": 50,
+      "lowest_free_sample": {
+        "unix_us": 1796261857077968,
+        "zone_free_KiB": 4312,
+        "zone_min_KiB": 9900,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1710316,
+        "zone_file_KiB": 0,
+        "guest_available_KiB": 7812328,
+        "service_anon_bytes": 83973914624,
+        "service_file_bytes": 3860873216
+      }
+    },
+    "deepseek-matched-65536-2-peer": {
+      "outcome": "ran",
+      "samples": 53,
+      "lowest_free_sample": {
+        "unix_us": 1796262117270813,
+        "zone_free_KiB": 1076,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1718452,
+        "zone_file_KiB": 0,
+        "guest_available_KiB": 7538580,
+        "service_anon_bytes": 83988541440,
+        "service_file_bytes": 6964703232
+      }
+    },
+    "deepseek-decode": {
+      "outcome": "ran",
+      "samples": 74,
+      "lowest_free_sample": {
+        "unix_us": 1796262432475404,
+        "zone_free_KiB": 199088,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 888916,
+        "zone_file_KiB": 89844,
+        "guest_available_KiB": 7478788,
+        "service_anon_bytes": 84114694144,
+        "service_file_bytes": 6075195392
+      }
+    },
+    "deepseek-prefill-16k": {
+      "outcome": "ran",
+      "samples": 23,
+      "lowest_free_sample": {
+        "unix_us": 1796262772756161,
+        "zone_free_KiB": 198980,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 43024,
+        "zone_file_KiB": 1301060,
+        "guest_available_KiB": 7311048,
+        "service_anon_bytes": 84332609536,
+        "service_file_bytes": 7188926464
+      }
+    },
+    "deepseek-prefill-64k": {
+      "outcome": "ran",
+      "samples": 47,
+      "lowest_free_sample": {
+        "unix_us": 1796262857813199,
+        "zone_free_KiB": 9828,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 427784,
+        "zone_file_KiB": 1301644,
+        "guest_available_KiB": 7970544,
+        "service_anon_bytes": 83739918336,
+        "service_file_bytes": 6105145344
+      }
+    }
+  },
+  "scope": "Each case reports the observed sample with least DMA32 memory free. Sampling can miss brief drops. Zone totals cover the guest. Per-service resident charges cover all zones and do not identify the owner of any DMA32 page."
+}

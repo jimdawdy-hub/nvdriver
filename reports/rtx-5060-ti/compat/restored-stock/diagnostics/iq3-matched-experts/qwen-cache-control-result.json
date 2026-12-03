@@ -1,0 +1,65 @@
+{
+  "driver": "stock-615.71.09-restored",
+  "nvdriver_module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "original_case": "qwen-iq3-iq3-16384-1",
+  "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+  "model_sha256": "b59b35000409e7a0f1ecaaae2d6c1cbbd4a933697183cffa4724f5dcf1dd9a11",
+  "rank_profile_sha256": "c31d790ae2274ad370e5181e680dd6b65c404bf393a3f6d7d8d5f05afd1feb50",
+  "executable_sha256": "4a58a90cf3315d7e9d0bb566a884f6a5ec652976c1c8ff10d3356d0f52e52ff1",
+  "stock_automatic_experts": [
+    4883,
+    7743
+  ],
+  "target_nvdriver_experts": [
+    4714,
+    7532
+  ],
+  "stock_automatic_output": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+  "nvdriver_automatic_output": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+  "scope": "The engine reports expert counts before the prompt. Individual resident IDs and later adaptive moves are unrecorded.",
+  "expert_count_order": [
+    "primary_gpu",
+    "second_gpu"
+  ],
+  "attempts": [
+    {
+      "requested_expert_cache": 3642,
+      "peer_reserve_mib": 1010,
+      "utc_started": "2026-12-02T23:16:47.581479+00:00",
+      "utc_finished": "2026-12-02T23:17:48.800281+00:00",
+      "stderr_sha256": "85388f790162b1bbd292d8131f9d3e035a8660fc4f1fd68fe3fa017e3db6519f",
+      "protocol_sha256": "8f95860afa74741db27b0b7b41a4af6ce51595e0bd056f0c47ac5b8c68e32f50",
+      "observed_experts": [
+        4714,
+        7530
+      ],
+      "output_tokens_sha256": "82f705a669bc8024507b2d5301f016563b3cfac5ec7d4d85202b77bdb78bea43",
+      "decode_tps": 91.51354829484521,
+      "generated_tokens": 256,
+      "matching_prefix_with_stock": 0,
+      "matching_prefix_with_nvdriver": 153,
+      "same_output_as_stock": false,
+      "same_output_as_nvdriver": false
+    },
+    {
+      "requested_expert_cache": 3642,
+      "peer_reserve_mib": 1006,
+      "utc_started": "2026-12-02T23:17:48.831262+00:00",
+      "utc_finished": "2026-12-02T23:18:47.504986+00:00",
+      "stderr_sha256": "2d6ef2ec41783e81ce44ddc373e5562b884694bb70c5330bb46ea7120d84d7d8",
+      "protocol_sha256": "c309c9d94b5cf97848e2981aed1e6ea6f5a7c3869ca7f0cb506e7e5a3a7d034d",
+      "observed_experts": [
+        4714,
+        7532
+      ],
+      "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+      "decode_tps": 77.84230851096179,
+      "generated_tokens": 256,
+      "matching_prefix_with_stock": 0,
+      "matching_prefix_with_nvdriver": 256,
+      "same_output_as_stock": false,
+      "same_output_as_nvdriver": true
+    }
+  ],
+  "status": "expert counts matched"
+}

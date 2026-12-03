@@ -1,0 +1,30 @@
+Running as unit: run-p138678-i23519.service
+   Compiling nv-rs-abi v0.1.0 (compat/nvdriver-pr186/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-pr186/src/nvidia)
+    Finished `test` profile [unoptimized] target(s) in 15.41s
+     Running tests/gb206_boot_probe.rs (toolchain/target-pr186/debug/build/nv-rs-core/d4abf953b9cc988a/out/gb206_boot_probe-d4abf953b9cc988a)
+
+running 2 tests
+test external_offsets_reach_boot_metadata ... Driver requests nvidia/gb202/gsp/bootloader-580.bin
+
+thread 'external_offsets_reach_boot_metadata' (139331) panicked at src/nvidia/tests/gb206_boot_probe.rs:48:5:
+assertion `left == right` failed
+  left: (0, 0, 0)
+ right: (61952, 2560, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test signed_bootloader_descriptor ... ok
+
+failures:
+
+failures:
+    external_offsets_reach_boot_metadata
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p nv-rs-core --test gb206_boot_probe`
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=101/n/a
+               Service runtime: 15.475s
+             CPU time consumed: 15.537s
+                   Memory peak: 787.8M (swap: 0B)

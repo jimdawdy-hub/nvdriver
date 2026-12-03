@@ -1,0 +1,15 @@
+[A] GB206 selects the GB202 kfifoGenerateWorkSubmitTokenHal in R620.73.04 g_kernel_fifo_nvoc.c, lines 597-600. The HAL sets RUNLIST_DOORBELL_ENABLE, the channel VECTOR, and the RUNLIST_ID from the owning channel.
+[A] R620.73.04 nvGpuOpsRetainChannel obtains its user and CLEAR_FAULTED tokens from the same GPFIFO GET_WORK_SUBMIT_TOKEN method. Only pre-Hopper UVM submission replaces that value with the internal CHID doorbell token.
+[A] NVIDIA R620.73.04 public dev_vm.h/nvmisc.h compiled oracle (NV_VIRTUAL_FUNCTION_DOORBELL)
+runlist=0 channel=2 token=0x40000002
+runlist=13 channel=6 token=0x400d0006
+runlist=16 channel=3 token=0x40100003
+runlist=73 channel=683 token=0x404902ab
+runlist=127 channel=4095 token=0x407f0fff
+[A] Installed R615.71.09 RM and packaged R620.73.04 RM instructions respectively (kfifoGenerateWorkSubmitTokenHal_GB202)
+c19a18c5c99651b026f3feaef17dec42447e30099c6774a2f35c7b2dc5155e3f
+  2194e7:	c1 e3 10             	shl    $0x10,%ebx
+c8b97a974b05d6566d8c4f8aad48e9364ea34fdd6f242c23ad05c69fe1a70cbb
+  1d55e7:	c1 e3 10             	shl    $0x10,%ebx
+[O] R615 same physical card returned 16 tokens for runlists [0, 0, 0, 0, 0, 0, 0, 0, 13, 13, 13, 13, 16, 16, 16, 16] bit 30 set in 16
+[replacement] Boot6 same physical card returned 16 tokens for runlists [0, 0, 0, 0, 0, 0, 0, 0, 13, 13, 13, 13, 16, 16, 16, 16] bit 30 set in 0

@@ -1,0 +1,16 @@
+NVIDIA/open-gpu-doc 9fdf5c4062007929d9f4e6cbad9c9771fe61b880 classes/compute/clc3c0qmd.h
+761286640c931b8cea41e414dc8be5170bc60c50294b2b7b46ec1ed6c3db482b  toolchain/public-compute-headers/clc3c0qmd.h
+Running as unit: run-p403338-i339773.service
+
+running 3 tests
+test validates_page_namespaces_and_does_not_truncate_addresses ... ok
+test pushbuffer_targets_pcas_signaling_instead_of_legacy_delta_method ... ok
+test payload_matches_independent_vendor_header_packing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 14.301s
+             CPU time consumed: 15.936s
+                   Memory peak: 825.7M (swap: 0B)

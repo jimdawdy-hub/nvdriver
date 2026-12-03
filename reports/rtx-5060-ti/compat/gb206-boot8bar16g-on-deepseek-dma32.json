@@ -1,0 +1,68 @@
+{
+  "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "base_page_bytes": 4096,
+  "attempts": 7,
+  "case_status": {
+    "deepseek-matched-16384-1-peer": "ran",
+    "deepseek-matched-16384-2-peer": "ran",
+    "deepseek-matched-65536-1-peer": "ran",
+    "deepseek-matched-65536-2-peer": "ran",
+    "deepseek-decode": "ran",
+    "deepseek-prefill-16k": "ran",
+    "deepseek-prefill-64k": "ran"
+  },
+  "warnings": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "unix_microseconds": 1796261557038463,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4968,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 399408
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "unix_microseconds": 1796261698660211,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4448,
+        "min": 9848,
+        "low": 11768,
+        "high": 13688
+      },
+      "global_free_kib": 381328
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "unix_microseconds": 1796261852504016,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 3532,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 657296
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "unix_microseconds": 1796262107114527,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 2148,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 915548
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "mappings": [
+    {
+      "length_bytes": 2097152,
+      "rm_status": "0x0",
+      "count": 60
+    },
+    {
+      "length_bytes": 6209536,
+      "rm_status": "0x0",
+      "count": 2
+    },
+    {
+      "length_bytes": 14680064,
+      "rm_status": "0x0",
+      "count": 2
+    },
+    {
+      "length_bytes": 41943040,
+      "rm_status": "0x0",
+      "count": 2
+    },
+    {
+      "length_bytes": 90177536,
+      "rm_status": "0x0",
+      "count": 2
+    },
+    {
+      "length_bytes": 102760448,
+      "rm_status": "0x0",
+      "count": 2
+    },
+    {
+      "length_bytes": 268435456,
+      "rm_status": "0x0",
+      "count": 2
+    },
+    {
+      "length_bytes": 268435456,
+      "rm_status": "0x56",
+      "count": 1
+    }
+  ],
+  "syscall_errors": []
+}

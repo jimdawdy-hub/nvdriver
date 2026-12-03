@@ -1,0 +1,38 @@
+{
+  "first_wrapper_status": "The original shell stopped with a syntax error after both commands recorded their receipts.",
+  "repeated_results": [
+    {
+      "workload": "qwen-27b",
+      "application_peer_policy": "default",
+      "exit_code": 134,
+      "model_buffer_MiB": {
+        "CUDA0": 9616.28,
+        "CUDA1": 11062.68
+      },
+      "offloaded_layers": 66,
+      "failed_operation": "cuMemSetAccess",
+      "cuda_error": "operation not supported"
+    },
+    {
+      "workload": "qwen-27b",
+      "application_peer_policy": "requested",
+      "exit_code": 1,
+      "failed_operation": "model buffer cudaMalloc",
+      "failed_allocation_bytes": 10083400704,
+      "cuda_error": "operation not supported"
+    }
+  ],
+  "verified_harness_inputs": {
+    "run-gb206-llama-matrix.sh": "1e8a83e23753290ff59188189958a62ab2ecec134e158f70005f76403e3d79df",
+    "llama-gb206-bench.sh": "d84b6859f1d973badee0d377490bbd818c0507f646e7a0618ec38d2d6e1ef44f",
+    "llama_matrix_result.py": "e976a150db845f4f74275788f8df7c0c6e94c0f0091cf40053eb6d15cf55fef9"
+  },
+  "first_stdout_sha256": [
+    "818170a5561f58f13d352bfd9dcf95aeca72f750b993ccb70ac12167db4c08c1",
+    "95d2b1934931691669cc35a87619518015336213dda0a60fe1b09f9b8e3e993d"
+  ],
+  "repeated_stdout_sha256": [
+    "6aacdf227174155816860a9e6e39f27dc4428d85bd025fa4f50907c59429badf",
+    "95d2b1934931691669cc35a87619518015336213dda0a60fe1b09f9b8e3e993d"
+  ]
+}

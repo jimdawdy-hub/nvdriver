@@ -1,0 +1,10 @@
+2026-12-01T23:59:29-06:00
+86c24847b69f1149ac510efcd003c49b1eb442a2a9d57cb10dba1d33c217917a  ../nvdriver-pr186-boot1/kernel-open/nvidia_rs.ko
+insmod ../nvdriver-pr186-boot1/kernel-open/nvidia_rs.ko pci_target=0000:03:00.0 ga10x_gsp=1 gsp_abi=620 driver_version=615.71.09 bringup=0 runtime_engines=1 hardware_inventory=0 dyn_bar1_p2p=0 force_p2p=0 unlock_ada_tensor=0
+nvidia_rs
+0000:03:00.0
+0000:03:00.0
+../../../../bus/pci/drivers/nvidia_rs
+../../../../bus/pci/drivers/nvidia
+crw------- 1 root root 10, 267 Dec  1 23:59 /dev/nvidia-rs-0000:03:00.0
+2026-12-01T23:59:29-06:00

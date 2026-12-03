@@ -1,0 +1,300 @@
+{
+  "tested_build": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "allocator_PR294": {
+    "upstream_merge": "7739b5dc85cb181d8df348789a0581ff26a53111",
+    "case": "ten_mib_with_twelve_free_but_only_eight_contiguous",
+    "case_source_sha256": "4884663b0483c2d760c36f8e73735564bbdd877d7721c4ec1eec476a01df54f5",
+    "arena_MiB": 16,
+    "occupied_middle_MiB": 4,
+    "total_free_MiB": 12,
+    "largest_free_region_MiB": 8,
+    "request_MiB": 10,
+    "contiguous_only": "NO_MEMORY on both versions",
+    "allow_noncontiguous_before": "NOT_SUPPORTED, 0x56",
+    "allow_noncontiguous_after": "10 MiB granted",
+    "baseline_log_sha256": "f69271a3c203c9d9cd1825375aff4e1d90ff3c84296da13ce8498b83f5d7764e",
+    "candidate_log_sha256": "acce3169ea3927bed88fbbd5c5ffc3e4c250222e44eba56d744ad7a71e68567c",
+    "scope": "The same library unit fixture ran on both versions. A cfg attribute initializes the added scatter_id field in the patched contiguous fixture. This is a CPU-side driver test. Physical DeepSeek replay is pending.",
+    "port_commit": "20a68b03c04c1e235f597cb8e17551df052940b1",
+    "unpatched_hardware": {
+      "probe": "tools/vm/vram_scatter_probe.py",
+      "unmodified_probe_sha256": "e3c155a759e74d4db7ee89fece9ea87e413841efa9bcfdc8a5cfcb990405be56",
+      "per_card": [
+        {
+          "pci": "0000:02:00.0",
+          "probe_exit": 1,
+          "free_MiB_reported": 15328,
+          "total_MiB_reported": 15524,
+          "block_MiB_from_printed_free": 3218,
+          "scatter_target_MiB_from_printed_free": 5630,
+          "failed_call": "cuMemAlloc scatter",
+          "cuda_result": 801,
+          "raw_combined_log_sha256": "e9b9a127031ff53908739ec862d21fba77eb95b39f913d0a5d9e83f9492c1f36"
+        },
+        {
+          "pci": "0000:03:00.0",
+          "probe_exit": 1,
+          "free_MiB_reported": 15328,
+          "total_MiB_reported": 15524,
+          "block_MiB_from_printed_free": 3218,
+          "scatter_target_MiB_from_printed_free": 5630,
+          "failed_call": "cuMemAlloc scatter",
+          "cuda_result": 801,
+          "raw_combined_log_sha256": "f0313959e8df244802033163de59ff57685117f6f49dfd2b3897ffa2258d9978"
+        }
+      ],
+      "size_note": "The probe prints free memory rounded down to MiB. Block and target sizes here are computed from that rounded value; all possible sub-MiB remainders give the same 2 MiB-aligned sizes for this run."
+    },
+    "guest_build": {
+      "kernel": "7.3.0-11-generic",
+      "module_sha256": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "main_suite_tests_passed": 1071,
+      "extra_tests_with_vendor_images_passed": 54,
+      "virtual_guest": "passed",
+      "virtual_guest_iommu": "passed",
+      "live_control": "deferred to fresh guest boot before candidate bind; build 8 owns both cards",
+      "preboot_log_sha256": "5939519b1d06d21deeb1d4aa0401f64a26658b592903b5f464e76016fb4cd118",
+      "vendor_image_tests_log_sha256": "bd571295aea8cfae1126582a9d66c60e55a3261b9274e5e6c8bf24b70aa4d081"
+    }
+  },
+  "tools": {
+    "215": {
+      "tests_passed": 8,
+      "exit_code": 0,
+      "log_sha256": "57bc06625ba1ac889f61541b2df21729e5125119a6bb54843c3b5d9231f6fc85"
+    },
+    "244": {
+      "tests_passed": 6,
+      "exit_code": 0,
+      "log_sha256": "99a601d73c3180a425cbfed91352ce323fbb79c038267bccf13e6613bcb2dae4"
+    },
+    "250": {
+      "tests_passed": 4,
+      "exit_code": 0,
+      "log_sha256": "58a09aef591f6b4655cf587bf2d840669abf05c2a2c9a778964d4d8df8acd808"
+    },
+    "284": {
+      "tests_passed": 8,
+      "exit_code": 0,
+      "log_sha256": "1a23d0f0f8e19025d38050bf7ccb5d938b516f17a8c52874519be39e8e70dcbe"
+    },
+    "287": {
+      "tests_passed": 4,
+      "exit_code": 0,
+      "log_sha256": "09e7de89cb49ed80cbb6e314b840bdee45059f879b9cd8ac790d139bafbe9060"
+    }
+  },
+  "pr240": {
+    "check": "bash -n of resize-bar1.sh, bind_dev_nodes.sh and vbios_flash.sh",
+    "exit_code": 0
+  },
+  "control_note": "The first integration-test harness used the external library NoAlloc test backend and failed while creating the fixture. The reported red/green results use the normal HostAlloc backend and confirm the free-space accounting before the request.",
+  "additional_source_tests": {
+    "baseline": {
+      "regressions": {
+        "passed": 21,
+        "ignored": 1,
+        "log_sha256": "2d0c91c86894b1b808b45f71b4b47528c11249d0b9c0b0b26e9718fe55506c06"
+      }
+    },
+    "pr251": {
+      "regressions": {
+        "passed": 8,
+        "ignored": 0,
+        "log_sha256": "7edb1c0618b204f71894e92d880b5c16cc43bf49f13338dc1d056fc51cee33bd"
+      },
+      "gb206": {
+        "passed": 6,
+        "ignored": 0,
+        "log_sha256": "98cb52368c862ff76a3c1f40097b198777ad23b56d1a3531730a1ec738a0362f"
+      }
+    },
+    "pr294": {
+      "regressions": {
+        "passed": 24,
+        "ignored": 1,
+        "log_sha256": "ea39ac62fd92ae3048c51a7a8f8764a9351bb84a97beb0b6cb95a95569a5b2b7"
+      },
+      "gb206": {
+        "passed": 6,
+        "ignored": 0,
+        "log_sha256": "1027bf23980ef34f9acf000c880c5d365ed7512dd9e40bfb6e2f104b3810b1c4"
+      }
+    },
+    "pr333": {
+      "regressions": {
+        "passed": 22,
+        "ignored": 1,
+        "log_sha256": "dda020a0b748ac880cd796115a25faf871be5d1b6929a91bf4f3bcb6cf940c55"
+      }
+    },
+    "pr334": {
+      "regressions": {
+        "passed": 7,
+        "ignored": 0,
+        "log_sha256": "5f96b0b660d29f63c6f99726cb0c857b5dcdf50c132a704ed408bb5d9175ead0"
+      },
+      "gb206": {
+        "passed": 6,
+        "ignored": 0,
+        "log_sha256": "227ac81570bfc208b1ed7e61d74b99572d41dcdbf01224044ac54cda575b8b32"
+      }
+    }
+  },
+  "class_selectors_PR350": {
+    "upstream_before": "9c5d74c469c867c877268751a3ff8531e75e5bd7",
+    "upstream_after": "1d0e760c57ed8dd30f100ad0701896e7ee8c5e81",
+    "boot_id_registers": [
+      "0x1b6000a1",
+      "0x1b6a1000"
+    ],
+    "prior_FIFO_GR": [
+      "0xc96f",
+      "0xcd97"
+    ],
+    "patched_FIFO_GR": [
+      "0xca6f",
+      "0xce97"
+    ],
+    "measured_GR_on_both_build8_cards": "0xce97",
+    "measured_GR_status": 0,
+    "scope": "Both upstream selectors ran using the tested build's chip decoder and the physical register pair. The complete PR has eight conflicting files. The recorded hardware result covers the GR class.",
+    "fixture_sha256": "890f5027bcc3b51f1a28edbd2c3a98a62ee50221f9a5f0d33fbec47dc5c5b88f",
+    "test_log_sha256": "b3cc92508922d1ab0433e2ecfe6fa656bdefe6303a857bfd1ef99eb5e4fb252a"
+  },
+  "version_negotiation_PR360": {
+    "upstream_head": "4dae64ee0f575b7afec8efc0c2bc1e76a282ac98",
+    "port_commit": "88d9d45f1c1505fe1b755179b04f8f37c09290f9",
+    "isolated_revisions": [
+      "615.71.09",
+      "620.73.04"
+    ],
+    "local_check": "Two file owners independently negotiate, then query each version with the version request plus V1 and V2 build-version controls.",
+    "version_filter": {
+      "passed": 19,
+      "ignored": 1,
+      "ignored_reason": "unrelated GV100 oracle test also matches the substring version"
+    },
+    "local_gb206_peer_and_golden": 6,
+    "kernel_rust_object_sha256": "602bb51975d5f326da54c8f85a4f2cd60d1d755347a04e7b7fe50490ed9ea2d6",
+    "scope": "CPU and guest-configured kernel Rust object. The production negotiation path and the separately configured R620 firmware selection still require an actual GPU trial before deployment. A lost test attribute in the initial local merge made a non-test build fail; reinstating the upstream guard fixed it.",
+    "fixture_sha256": "e41d4e3fa1dc2b3b5e8cc2d9601aa4a82a8cf111b1af4efa8db98288e952d02c",
+    "logs_sha256": {
+      "pr360-all-version.log": "0056dece7974788e963ed3553d103aa7fbce454f725c1821e283bbfcb21c0c6e",
+      "pr360-gb206-port-red.log": "8b6fa9153d278ae858467e60d5650c75a25f5241f521cb0ed5dc8a803d67d3e8",
+      "pr360-gb206.log": "0d8111fff0abe63e48570adc25d82a5828017649a849106db2c2cb9bf9de9ccc",
+      "pr360-kernel-rust.log": "c502485632c517d05d6547b25d306501b54d769131132faed24219ffbd891cd3"
+    },
+    "merged_followup": {
+      "upstream_merge": "1345b1fc8f7aaef11ef8bb70127c00f14bfcd7bb",
+      "upstream_head": "156657d84479ac42929bff017fa35e7d0bb02ec2",
+      "port": "61f2fbaff2dc17498c21d8fd4e75ccbbdd25eb88",
+      "change": "Use one strict-mode snapshot for selecting the effective version in each operation.",
+      "merged_version_filter_passes": 19,
+      "unrelated_ignored": 1,
+      "merged_version_log_sha256": "d5712107a4712f084c73ffa24729c06ac7516159b559c006230fe3cf58833878",
+      "merged_gb206_log_sha256": "4e7932c3e20d3dab82dd62089f19e912fc1ca22061dc25536cb90f5223522092",
+      "merged_rust_kernel_object_sha256": "499fc140628f6e1742a3b4dbfb61f96c1e929fd81b5944bed93feae4ffccdf89",
+      "workspace_checks": {
+        "clippy": {
+          "exit_code": 0,
+          "log_sha256": "613a485e14e8f726425aada3ab87ce8dd6b094f70324f66a38e3e2cc5e61cf91"
+        },
+        "entire-workspace": {
+          "exit_code": 0,
+          "log_sha256": "04c1d6a0abb917e92442ca23b62305755e579a46662e26d989d764467d77e68d",
+          "passed": 1081,
+          "failed": 0,
+          "ignored": 130,
+          "test_binaries_or_doc_groups": 25
+        }
+      }
+    }
+  },
+  "PR204_and_PR352_windows": {
+    "upstream_204_merge": "af6738be4836f0047e9b5d1665b88d7592d301e5",
+    "upstream_352_merge": "b8575e739a022ad30b1c37f044fd123c2ead642f",
+    "framebuffer_bytes_per_GPU": 17103323136,
+    "small_aperture_bytes": 268435456,
+    "large_aperture_bytes": 17179869184,
+    "before_204_small": "refused; zero directory pages",
+    "after_204_small": [
+      268435456,
+      1
+    ],
+    "build8_small": [
+      268435456,
+      1
+    ],
+    "after_204_large": [
+      17179869184,
+      32
+    ],
+    "build8_large": [
+      17102274560,
+      32
+    ],
+    "large_204_extent_over_reported_framebuffer_bytes": 76546048,
+    "build8_large_video_bytes_after_doorbell": 17102209024,
+    "bar352_heap_check": "Both builds selected an in-range word for the actual heap base zero. The PR chose offset 4096 and build 8 chose 0. With one final 4 KiB page available the old path selected the first address past the end, #352 rejected it, and build 8 selected the remaining in-range page.",
+    "scope": "CPU replay of the actual changed size and bounds expressions with the measured register values and normal aperture boundary fixtures. No hardware MMIO executed in this test.",
+    "fixture_sha256": "146295fb1e96eb652794f2a54d3653d86ede3c464506e4a6524ed62319e7cad0",
+    "tests_passed": 2,
+    "log_sha256": "c7d4c7fcc324af6dc14ff25394609ce1066af4e102fdf8aed4618354002b9a44"
+  },
+  "range_group_PR283": {
+    "upstream_merge": "059e91b2505f017250ce9ce71c803a17df9e0208",
+    "request": "UVM_SET_RANGE_GROUP specifying the no-group ID at offset 0, base at 8 and length at 16 on the caller's 256 KiB managed mapping",
+    "build8_rm_status": 30,
+    "patched_rm_status": 0,
+    "local_fixture_passed": 1,
+    "range_group_filter_passed": 4,
+    "short_R615_buffer_test_passed": 1,
+    "scope": "Rust UVM ioctl simulation, no physical migration or model-speed measurement.",
+    "fixture_sha256": "f5a80a1358c91cab59ca884772f885be7dd1ae2df5074751c55c19a6ffd879a1",
+    "baseline_log_sha256": "4fd71b1f81d9daf7be215593c3d63286f6637856445bc3555b8c0be38ca8dc03",
+    "candidate_log_sha256": "121205c1c0d998a20a61769e104d6043720e1cdc176e2b2151543eb68c6d05bc",
+    "range_group_log_sha256": "8394e42324972fea24b4d70cc87efbccfd63f87ddee14b7699b3ca47ff99804a",
+    "r615_log_sha256": "bb6130ac06cab9818d873adcc29ede92b67645fa71b29bf6fe729c40abc1fc27"
+  },
+  "system_memory_PR201": {
+    "upstream_merge": "902f9acd5824716be13b8b3308ceec137c2f01ef",
+    "passes": [
+      "system page pool recycling and trim order",
+      "CPU-to-DMA map ledger"
+    ],
+    "scope": "Two new Rust unit cases and the guest-configured Rust kernel object. The verified DMA32 pressure occurs in a separately allocated UVM external-table page. This patch does not widen the coherent DMA mask.",
+    "sysmem_log_sha256": "50e77f2eac405dca74ae4b0365655fbe0743af2aa16c929f7eb3f15f4c57727e",
+    "cpu_dma_log_sha256": "7c21ba0bf482519dd9a9bab969737dfe96765594fc87c087111d157dd6e6438e",
+    "rust_kernel_object_sha256": "7705a1ec0e7f2eedd751f4ada854746be44ad8d270981a63cc6a6dcaa60c80ed"
+  },
+  "PR370_guest_fixture": {
+    "upstream_merge": "800c0b054ff969850fcc6c257f1272c0f64b371e",
+    "case": "Use the PR's DMA mock PCI serial-number function in the measured source and execute its C and Rust DMA bridge test harness.",
+    "rust_tests_passed": 52,
+    "log_sha256": "cb38a541ca525e935d979071b124db421f4ce7b2a97dd36ac76d3498cffb035e",
+    "scope": "The guest architecture helper guarded upstream does not exist on frozen build 8. The three GV100/telemetry formatting changes were outside this runtime case. Build 8 and build 9 had already passed their original guest suites."
+  },
+  "PR372_reference_retrieval": {
+    "head": "469c83933218fc116441efd1b61aa4ddd7718f9f",
+    "purpose": "Fetch the 580.178.04 reference object used by the GV100 extractor",
+    "checks": {
+      "shell_syntax": "passed",
+      "missing_local_header_exit": 3,
+      "different_local_object_exit": 4,
+      "output_published": false
+    },
+    "log_sha256": "99d19403bf220a4012c28bd11075426f957cca396e97d87cfa9adca66cc749e1",
+    "script_sha256": "36a53d4faa2e5cb68cc3749ae7d5017b5b2ab98d0b2d2516e892c7d3792baed3",
+    "scope": "Offline tool behavior; this reference object is unrelated to the Blackwell R620 boot image."
+  },
+  "PR361_scheduling_policy": {
+    "upstream_head": "cab60e80170dfcfbb25ed6c48ada52762665a93b",
+    "base": "a7d6b73bef722254cfbb895e8247f586dece4552",
+    "fixture": "Upstream gpu_nice.rs and its module declaration compiled in the measured source.",
+    "passed": 26,
+    "log_sha256": "1ef8ca979d732ee635990c139f31664af07d47d065687eb539362c9cfdac29a1",
+    "scope": "CPU-side policy tests for priorities, timeslices, channel tracking and updates. The physical runs use the original scheduling policy."
+  }
+}

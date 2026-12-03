@@ -1,0 +1,93 @@
+{
+  "driver": "03854cc",
+  "module_sha256": "79307c70542a03840de98a0a0483c9a05d81c0befa7a922cbda5dab6223ce5f3",
+  "setting": "off",
+  "source_summary_sha256": "80189661a5cdafd779d047f27a66fb164ea40de0ec293c7afa55be06cd8211e7",
+  "weight_file": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+  "weight_bytes": 259973824987,
+  "staged_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+  "cases_attempted": 7,
+  "completed_inference_cases": 0,
+  "model_speeds_measured": 0,
+  "cuda_error_code": null,
+  "error_detail": "The DeepSeek loader uses the same message for every unsuccessful cudaMalloc. It does not log a numeric CUDA status or free VRAM at this site.",
+  "cases": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "suite": "deepseek-matched",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "model_error": "deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight",
+      "engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "wrapper_error": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "suite": "deepseek-matched",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "model_error": "deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight",
+      "engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "wrapper_error": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "suite": "deepseek-matched",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "model_error": "deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight",
+      "engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "wrapper_error": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "suite": "deepseek-matched",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "model_error": "deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight",
+      "engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "wrapper_error": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "deepseek-decode",
+      "suite": "deepseek-native",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "model_error": "deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight",
+      "engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "wrapper_error": "basalt-bench exited 1"
+    },
+    {
+      "case": "deepseek-prefill-16k",
+      "suite": "deepseek-native",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "model_error": "deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight",
+      "engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "wrapper_error": "basalt-bench exited 1"
+    },
+    {
+      "case": "deepseek-prefill-64k",
+      "suite": "deepseek-native",
+      "status": "failed",
+      "ordered_peer_links_enabled": 2,
+      "model_error": "deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight",
+      "engine_log_sha256": "e4b5d8b805fb3e6438c5f44735d2f2288257d01830b462fe77e1b4571e576749",
+      "wrapper_error": "basalt-bench exited 1"
+    }
+  ],
+  "weight_allocation_from_verified_metadata": {
+    "tensor": "blk.0.ffn_gate_inp.weight",
+    "type": "F32",
+    "shape": [
+      5120,
+      384
+    ],
+    "cudaMalloc_requested_bytes": 7864320,
+    "preceding_dense_tensor_count_in_loader_order": 12,
+    "preceding_dense_tensor_bytes_in_loader_order": 116429056,
+    "metadata_sha256": "c1010c5aaa0f64c472074d25b64b574d10baf542d3f2f0aa0ee9b09996425649",
+    "loader_source_revision": "400b411c58031d064812ea21a259b2381acdaa3e",
+    "evidence_scope": "Size and order follow the verified pack directory and the pinned sorted loader. Device address and numeric CUDA result are unavailable in these seven runs."
+  }
+}

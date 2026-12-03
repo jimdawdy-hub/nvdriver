@@ -1,0 +1,9 @@
+{
+  "observed_local": "2026-12-02T13:28:48.954421-06:00",
+  "observation_point": "Proxmox host",
+  "guest_agent_ping": "answered",
+  "ssh_identification_line_received": true,
+  "rdp_tcp_connection_opened": true,
+  "workload": "qwen-control-16384-1-peer",
+  "scope": "External guest-agent command, SSH identification and remote-desktop TCP connection during the recorded model attempt."
+}

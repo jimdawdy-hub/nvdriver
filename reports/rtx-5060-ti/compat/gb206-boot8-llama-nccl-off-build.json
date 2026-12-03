@@ -1,0 +1,57 @@
+{
+  "llama_cpp_commit": "0ce7f213b0749fa4dee4e87d8ae7bf63e621c1ad",
+  "source_tracked_tree_clean": true,
+  "build_type": "Release",
+  "requested_cuda_architectures": [
+    "75",
+    "120"
+  ],
+  "compiled_cuda_architectures": [
+    "compute_120a",
+    "compute_75"
+  ],
+  "flash_attention_quantization": "all",
+  "comparison_of_ggml_llama_boolean_and_string_options": 142,
+  "option_differences": {
+    "GGML_CUDA_NCCL": [
+      "ON",
+      "OFF"
+    ]
+  },
+  "default_cuda_elf_dependencies": [
+    "libggml-base.so.1",
+    "libcudart.so.13",
+    "libcublas.so.13",
+    "libcublasLt.so.13",
+    "libcuda.so.1",
+    "libnccl.so.2",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-x86-64.so.2"
+  ],
+  "alternate_cuda_elf_dependencies": [
+    "libggml-base.so.1",
+    "libcudart.so.13",
+    "libcublas.so.13",
+    "libcublasLt.so.13",
+    "libcuda.so.1",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-x86-64.so.2"
+  ],
+  "alternate_executable_and_loaded_libraries_sha256": {
+    "llama-bench": "cf0de1aa23df6daec228e198e1f0aa7f3416731d8971d8524e8a92f44d383059",
+    "libllama-bench-impl.so": "6dd663fb896ecb2c864d93690816314cf481f734d859384b7f34d2cf7e26cec1",
+    "libllama-common.so.1.0.0": "d1aa2e2981884c1639e35ad975190721050b448d2419a37ef2f94583381f0d99",
+    "libllama.so.1.0.0": "ed805ef3ccbcc84074a65355ec207d5ce39ec1eaffab5f2f219f9825c52a849c",
+    "libggml.so.1.0.0": "4b58461e3ada4769c619133f80fdaf3bf6ad21e0452626b4479ff023fa88bfbd",
+    "libggml-base.so.1.0.0": "c59613ae182de429bb0c9945ed239d477711459bb9347ff5ea88adf65450d71f",
+    "libggml-cpu.so.1.0.0": "ddcba2fa06d9383dd2b3ff3e52e1455dfb6d3bd14b0e8101c87e389c01de898a",
+    "libggml-cuda.so.1.0.0": "13699b1375d55e4d00792bb6f28e51c9d9d178d7ae61c5674907e3022f875087"
+  },
+  "all_loaded_llama_ggml_libraries_from_alternate_build": true
+}

@@ -1,0 +1,204 @@
+[
+  {
+    "workload": "qwen",
+    "application_peer_policy": "default",
+    "exit_code": 0,
+    "stdout_sha256": "d5366ac43c7a996445dde2e1d84a574dbcbd92349c5434e37afe8eab286a9f6e",
+    "model_buffer_MiB": {
+      "CUDA0": 408.14,
+      "CUDA1": 526.56
+    },
+    "offloaded_layers": 29,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 512,
+        "decode_tokens": 0,
+        "samples_ns": [
+          47517106,
+          38571605,
+          39578701
+        ],
+        "median_tokens_per_second": 12936.250737
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 128,
+        "samples_ns": [
+          409526879,
+          404384453,
+          405003756
+        ],
+        "median_tokens_per_second": 316.046452
+      }
+    ]
+  },
+  {
+    "workload": "qwen",
+    "application_peer_policy": "requested",
+    "exit_code": 0,
+    "stdout_sha256": "a2298d774052336e3a8d46e5c4bf720598cee24a31c9a10b0a6c9faa8c18fae4",
+    "model_buffer_MiB": {
+      "CUDA0": 408.14,
+      "CUDA1": 526.56
+    },
+    "offloaded_layers": 29,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 512,
+        "decode_tokens": 0,
+        "samples_ns": [
+          47044354,
+          39514666,
+          39291896
+        ],
+        "median_tokens_per_second": 12957.214418
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 128,
+        "samples_ns": [
+          406393610,
+          403660854,
+          406861359
+        ],
+        "median_tokens_per_second": 314.965582
+      }
+    ]
+  },
+  {
+    "workload": "stories",
+    "application_peer_policy": "default",
+    "exit_code": 0,
+    "stdout_sha256": "5d75a38e769be4beb9bc12dc651f8f2454e8f70502cea61bfbf5f21629575c61",
+    "model_buffer_MiB": {
+      "CUDA0": 2.15,
+      "CUDA1": 10.41
+    },
+    "offloaded_layers": 7,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 128,
+        "decode_tokens": 0,
+        "samples_ns": [
+          4351618,
+          1198156,
+          1143106,
+          1136368,
+          1130355,
+          1127418,
+          1146909,
+          1125639,
+          1125038,
+          1121706,
+          1151817,
+          1134167,
+          1136893,
+          1137286,
+          1141000
+        ],
+        "median_tokens_per_second": 112587.552215
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 64,
+        "samples_ns": [
+          19848650,
+          18179697,
+          18208725,
+          18551194,
+          18189170,
+          18168653,
+          18001346,
+          18044373,
+          17988389,
+          17913627,
+          20064313,
+          18777558,
+          18564130,
+          18098706,
+          18012098
+        ],
+        "median_tokens_per_second": 3520.410709
+      }
+    ]
+  },
+  {
+    "workload": "stories",
+    "application_peer_policy": "requested",
+    "exit_code": 0,
+    "stdout_sha256": "196a5de7063da75383af1c6f70fcb402f498fc7dd45bad6850af6cdffcafc975",
+    "model_buffer_MiB": {
+      "CUDA0": 2.15,
+      "CUDA1": 10.41
+    },
+    "offloaded_layers": 7,
+    "build_commit": "0ce7f213b",
+    "tests": [
+      {
+        "prompt_tokens": 128,
+        "decode_tokens": 0,
+        "samples_ns": [
+          4199266,
+          1176476,
+          1115881,
+          1211746,
+          1191726,
+          1113837,
+          1098617,
+          1087096,
+          1115335,
+          1104348,
+          1105642,
+          1167325,
+          1110435,
+          1113039,
+          1103326
+        ],
+        "median_tokens_per_second": 114918.071495
+      },
+      {
+        "prompt_tokens": 0,
+        "decode_tokens": 64,
+        "samples_ns": [
+          20745582,
+          18817356,
+          18523827,
+          18684367,
+          18483294,
+          18445156,
+          17807412,
+          17354364,
+          17451086,
+          23686909,
+          17526012,
+          17542482,
+          17525049,
+          17821827,
+          17803770
+        ],
+        "median_tokens_per_second": 3591.102079
+      }
+    ]
+  },
+  {
+    "workload": "stories-text",
+    "application_peer_policy": "default",
+    "exit_code": 0,
+    "stdout_sha256": "e297fd0bfe46826f392391ed707a401ab87d55e570e04a1eed6a4e8d09076ec1",
+    "prompt_tokens": 8,
+    "decode_evaluations": 31,
+    "stdout_bytes": 118
+  },
+  {
+    "workload": "stories-text",
+    "application_peer_policy": "requested",
+    "exit_code": 0,
+    "stdout_sha256": "e297fd0bfe46826f392391ed707a401ab87d55e570e04a1eed6a4e8d09076ec1",
+    "prompt_tokens": 8,
+    "decode_evaluations": 31,
+    "stdout_bytes": 118
+  }
+]

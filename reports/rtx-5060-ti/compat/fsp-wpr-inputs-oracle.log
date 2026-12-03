@@ -1,0 +1,32 @@
+Running as unit: run-p394012-i416827.service
+{
+  "container": {
+    "bytes": 18278552,
+    "sha256": "db14c665049472a75bc2f1f1ba8f96345da76188aa9debc287c694445a3f19f2"
+  },
+  "fwimage": {
+    "bytes": 18227200,
+    "sha256": "0183abe621b687ec39e805e724fdec51056c0e1bfd6d407b598d6333e2c00d24"
+  },
+  "signature_gb20x": {
+    "bytes": 4096,
+    "sha256": "c734f26c0ae1bd22c62d20ec61fc0521e5771dbf6c1f63cadbb39e9204d4ee6b"
+  },
+  "prod_boot_image": {
+    "bytes": 290816,
+    "sha256": "fc42d2683f131df161c3afb1fcf9895b9fca8661e86234f3283fdcaacea3c4c1"
+  },
+  "prod_boot_descriptor": {
+    "bytes": 96,
+    "sha256": "cbbf2635efc3af81173d3ca848e4614d3c62a1ad9c7ea8f5d4064730601f4d79"
+  },
+  "c_rust_wpr_metadata": {
+    "bytes": 256,
+    "sha256": "026ce70834b2a75b81a2d297c1fae2e7e2f44c9aa102a82441aa861c56e97af3"
+  }
+}
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 14.013s
+             CPU time consumed: 15.886s
+                   Memory peak: 847.5M (swap: 0B)

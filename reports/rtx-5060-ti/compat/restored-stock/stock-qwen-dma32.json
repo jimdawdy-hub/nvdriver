@@ -1,0 +1,32 @@
+{
+  "driver": "stock-615.71.09-restored",
+  "base_page_bytes": 4096,
+  "attempts": 24,
+  "case_status": {
+    "qwen-control-16384-1-peer": "ran",
+    "qwen-control-16384-2-split": "ran",
+    "qwen-control-16384-3-split": "ran",
+    "qwen-control-16384-4-peer": "ran",
+    "qwen-control-65536-1-peer": "ran",
+    "qwen-control-65536-2-split": "ran",
+    "qwen-control-65536-3-split": "ran",
+    "qwen-control-65536-4-peer": "ran",
+    "qwen-followup-followup-16384-1-peer-exclusive": "ran",
+    "qwen-followup-followup-16384-2-prefill8192": "ran",
+    "qwen-followup-followup-16384-3-prefill8192": "ran",
+    "qwen-followup-followup-16384-4-peer-exclusive": "ran",
+    "qwen-followup-followup-65536-1-peer": "ran",
+    "qwen-followup-followup-65536-2-split": "ran",
+    "qwen-followup-followup-65536-3-split": "ran",
+    "qwen-followup-followup-65536-4-peer": "ran",
+    "qwen-followup-followup-65536-5-peer-exclusive": "ran",
+    "qwen-followup-followup-65536-6-prefill8192": "ran",
+    "qwen-followup-followup-65536-7-prefill8192": "ran",
+    "qwen-followup-followup-65536-8-peer-exclusive": "ran",
+    "qwen-iq3-iq3-16384-1": "ran",
+    "qwen-iq3-iq3-16384-2": "ran",
+    "qwen-iq3-iq3-65536-1": "ran",
+    "qwen-iq3-iq3-65536-2": "ran"
+  },
+  "warnings": []
+}

@@ -1,0 +1,66 @@
+{
+  "case": "qwen-control-16384-1-peer",
+  "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "verified_inputs": {
+    "dq6": "ready",
+    "iq3": "ready",
+    "ple": "ready"
+  },
+  "historical_stock": {
+    "prompt_tokens": 16384,
+    "generated_tokens": 256,
+    "prefill_ms": 11403.9,
+    "decode_ms": 3791.1,
+    "prefill_tps": 1436.7014793184787,
+    "decode_tps": 67.5265754002796,
+    "draft_accepted": 164,
+    "draft_offered": 218,
+    "decode_windows": 93,
+    "decode_file_reads": 0,
+    "output_tokens_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+    "engine_info": {
+      "pool_workers": "48",
+      "cpu_l3": "0-35;36-71",
+      "expert_slots": "9297",
+      "expert_slots_primary": "3630",
+      "expert_cache_primary_mib": "9572",
+      "ram_experts_mib": "61217",
+      "pcie_frac": "0.18",
+      "quant": "NVFP4",
+      "gpus": "0000:02:00.0,0000:03:00.0",
+      "commit": "400b411c58-dirty"
+    }
+  },
+  "build8_off": {
+    "prompt_tokens": 16384,
+    "generated_tokens": 256,
+    "prefill_ms": 12755.3,
+    "decode_ms": 7445.1,
+    "prefill_tps": 1284.4856647824827,
+    "decode_tps": 34.385031765859424,
+    "draft_accepted": 154,
+    "draft_offered": 204,
+    "decode_windows": 102,
+    "decode_file_reads": 0,
+    "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+    "engine_info": {
+      "pool_workers": "48",
+      "cpu_l3": "0-25;26-51",
+      "expert_slots": "9029",
+      "expert_slots_primary": "3516",
+      "expert_cache_primary_mib": "9271",
+      "ram_experts_mib": "61517",
+      "pcie_frac": "0.18",
+      "quant": "NVFP4",
+      "gpus": "0000:02:00.0,0000:03:00.0",
+      "commit": "400b411c58-dirty"
+    }
+  },
+  "matching_prefix_tokens": 67,
+  "historical_identical_command_cases": [
+    "qwen-control-16384-1-peer",
+    "qwen-control-16384-4-peer"
+  ],
+  "historical_identical_command_unique_output_hashes": 1,
+  "current_guest_online_cpus": "0-51"
+}

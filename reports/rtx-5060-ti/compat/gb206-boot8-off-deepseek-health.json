@@ -1,0 +1,8 @@
+{
+    "observed_local": "2026-12-02T07:55:03.224964-06:00",
+    "workload": "two-card DeepSeek, 16K matched fixture, nvdriver direct access off",
+    "observation_point": "Proxmox host",
+    "guest_agent_ping": "answered",
+    "ssh_identification_line_received": true,
+    "rdp_tcp_connection_opened": true
+}

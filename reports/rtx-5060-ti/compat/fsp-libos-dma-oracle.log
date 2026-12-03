@@ -1,0 +1,7 @@
+Running as unit: run-p361854-i415732.service
+{"cot": {"bytes": 1124, "sha256": "65c0bd372379e174580481b9ce063aa44e8b5224c6492bb25de6fc3adef273c5", "c_rust_match": true}, "cot_coherent_libos": {"bytes": 1124, "sha256": "a490e9bbbedacf929b6326be805ee8f1c165c0ee194977dfc0c6f2ad7db2d395", "c_rust_match": true}, "libos": {"bytes": 4096, "sha256": "00d2d7196443228aad15cb828d778d6a399abe78f2c2ff59897861624d1b0b03", "c_rust_match": true}}
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 14.869s
+             CPU time consumed: 16.595s
+                   Memory peak: 837.3M (swap: 0B)

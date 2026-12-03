@@ -1,0 +1,14 @@
+a7d6b73bef722254cfbb895e8247f586dece4552
+cargo test --offline --locked -j1 -p nv-rs-core --test gb206_peer_policy
+cargo test --offline --locked -j1 -p nv-rs-core --lib p2p
+cargo test --offline --locked -j1 -p nv-rs-core --lib pageable_on_gpu_atomics_and_maintenance_ioctls_match_580
+PASS explicit_off_matches_the_released_pcie_override_in_both_user_queries
+PASS rmapi::client::tests::p2p_get_caps_v2_and_matrix_force_p2p_atomics_opt_in
+PASS rmapi::client::tests::p2p_get_caps_v2_and_matrix_two_gpus_pcie_bar1
+PASS gpu::gsp_rpc::tests::unlock_registry_packs_dynbar1_p2p_unpriv_prof_and_ecc
+PASS rmapi::client::tests::p2p_get_caps_v2_matches_nv019707rm_and_stock_v100
+PASS gpu::multi_gpu::tests::gv100_sxm2_and_blackwell_p2p_caps_match_580_topology
+PASS rmapi::gpu_tests::nv50_p2p_alloc_and_free_matches_nv049876rm
+PASS gpu::base_post_load::tests::p2p_caps_reach_every_visited_gpu_and_are_removed_after_a_failure
+PASS uvm::va_space_tests::pageable_on_gpu_atomics_and_maintenance_ioctls_match_580
+9 passed, 0 failed.

@@ -1,0 +1,167 @@
+{
+  "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "full_weight_hashes_requested": true,
+  "weight_verification": {
+    "dq6": "ready",
+    "iq3": "ready",
+    "ple": "ready"
+  },
+  "source_summary_sha256": "25e4d7e4c712f4772dfc5b1789f37fe7b2d40849e2412e6420e8a1c0a984a7b5",
+  "count": 24,
+  "outcomes": {
+    "ran": 23,
+    "failed": 1
+  },
+  "cases": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "894c589777273783981e54219e5026d6785ecea415143c082481950408e37ef8",
+      "engine_diagnostics": [
+        "basalt: FileExpertSource: locked resident cache complement ready: resident 60.08 GiB, pinned 0.00 GiB in 65 s; page-locking refused (out of memory); mlock failed (raise ulimit -l)"
+      ]
+    },
+    {
+      "case": "qwen-control-16384-2-split",
+      "status": "ran",
+      "original_engine_log_sha256": "0b1ff89dd2ff1adaacef4b855a8e376981a2bd5d8cfd674af8ad9829bc026128",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-16384-3-split",
+      "status": "ran",
+      "original_engine_log_sha256": "b856bfbd11db86efb0f9fdc7e791e032e337de66e8b434e667f006ec939ee48a",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-16384-4-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "7ab1e08359564e35ccb3c74be39dacc8bff7b1ae7159c4cee5225a2e29a0328e",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-65536-1-peer",
+      "status": "failed",
+      "original_engine_log_sha256": "57182f54000d40ad9bb5239c54ca42b16256d49724fce6432322c7f3f542d6f1",
+      "engine_diagnostics": [
+        "basalt: FileExpertSource: locked resident cache complement ready: resident 63.47 GiB, pinned 0.00 GiB in 51 s; page-locking refused (out of memory); mlock failed (raise ulimit -l)",
+        "basalt serve: error: verify: the device arena (88 MiB) does not fit"
+      ],
+      "runner_diagnostic": "[Errno 32] Broken pipe"
+    },
+    {
+      "case": "qwen-control-65536-2-split",
+      "status": "ran",
+      "original_engine_log_sha256": "a3dbf03f5ae034bdc72e2919809618116dbec32c49e829cba8ababb7e8bb5a89",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-65536-3-split",
+      "status": "ran",
+      "original_engine_log_sha256": "750c3ee5361672c4bbddb39ff370a2e0c2b0fd65c33226924982105f0aba8e08",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-control-65536-4-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "523b47cd9ba78a442acb3c0cb063cc9320fdeee9856eb2919cb866712d3bbbf0",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-1-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "68824a35957a47fb72bfe3b68ea7fe244a3617676bc0b526b94cae32a84a4938",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-2-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "a3907c19d6285e52157aa17b9fa3b245758c6924548f1a672e3dda4bfbb8e085",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-3-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "da759b0326378805999cd97a5d63d06e623bcbe31daaa9d295b302576228b043",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-16384-4-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "aeac8b9cbd167bcb24e01fb631544e5d73db36d7efbf44b33d951baf2099f5a5",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "7c170056d327ffe9784e3e037040554d4000b8faf5a588893496ecf452073c44",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-2-split",
+      "status": "ran",
+      "original_engine_log_sha256": "9c04e2a96499c7b776739ab7628680cfe79231e25e18c488b0680e0dccdd3d5c",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-3-split",
+      "status": "ran",
+      "original_engine_log_sha256": "78b9ab1a8885837f836dc13908971d21a03c967e75f4bd6df4338c431f04048e",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-4-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "5e2607addb2919403e4f4e300bc708ac0c8a3ac81f54001d3df7a1f948892dd6",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-5-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "f995354034764c3e5fa72eada39f241ff8407b022143a844601b781c0fdb4c94",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-6-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "336b9a83f14567590f7e431b08b5b4ff3ae3e31f0815dad6416654dbb6eb6e4b",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-7-prefill8192",
+      "status": "ran",
+      "original_engine_log_sha256": "84c553e9c7682f3b4b73cee4da9e86c1a94e7da5afd38f126418c61903c5d923",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-followup-followup-65536-8-peer-exclusive",
+      "status": "ran",
+      "original_engine_log_sha256": "a556d1cbaba96f715d467aa76b27c0f29b9d5f37046fd4b2f6c0bee0cc9dc569",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-1",
+      "status": "ran",
+      "original_engine_log_sha256": "7b81f004d3a68e4be4e60647635b6d318a7d20ccefbdd4df4dbb21409a311dcc",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-2",
+      "status": "ran",
+      "original_engine_log_sha256": "2274eb2e94b4d283fe8a1955b10946a1ce0301126f9244530b3882d457ca30c6",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-1",
+      "status": "ran",
+      "original_engine_log_sha256": "e2bfbe466e000c0665fcf1fa71cc39816f54482bd41598cd897833efcef3a4b1",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-2",
+      "status": "ran",
+      "original_engine_log_sha256": "bb651de4dd338d2e0f28ee1f4ef02451e3177c9eefbe290c5cb50165587af140",
+      "engine_diagnostics": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+Info                   588
+Info.gpuInfoList         4   584
+Ecc                   1824
+Ecc.units                0  1800
+Ecc.bFatalPoisonError  1800     1
+Ecc.flags             1804     4
+Ecc.grRouteInfo       1808    16
+Fabric                 320
+Fabric.fabricCliques    44   256
+Fabric.numProbeReqs    312     8
+Links                27704
+Links.enabledLinkMask     0     4
+Links.enabledLinks       8    24
+Links.bSublinkStateInst    32     1
+Links.bNvleModeEnabled    33     1
+Links.linkInfo          40 27648
+Links.enabledNvlpwMask 27688     8
+NV2080_CTRL_NVLINK_LINK_STATUS_INFO   216
+NV2080_CTRL_GPU_GET_NAME_STRING_PARAMS    68
+NV2080_CTRL_GPU_GET_SKYLINE_INFO_PARAMS   688
+NV2080_CTRL_GR_GET_GLOBAL_SM_ORDER_PARAMS 10264

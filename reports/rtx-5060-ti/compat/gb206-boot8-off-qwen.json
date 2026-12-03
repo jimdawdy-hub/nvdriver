@@ -1,0 +1,269 @@
+{
+  "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "weight_hashes_verified": true,
+  "cuda_pair": "0000:02:00.0,0000:03:00.0",
+  "successes": 17,
+  "failures": 7,
+  "canonical_cases": [
+    {
+      "id": "qwen-control-16384-1-peer",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 1,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1284.4856647824827,
+      "decode_tps": 34.385031765859424,
+      "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-control-16384-2-split",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1460.5880150480505,
+      "decode_tps": 52.58617148021856,
+      "output_tokens_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-control-16384-3-split",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1451.7872649618091,
+      "decode_tps": 51.370550226752826,
+      "output_tokens_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-control-16384-4-peer",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 1,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1368.1608657892978,
+      "decode_tps": 37.24882506147511,
+      "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-control-65536-1-peer",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [],
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 1758.416309139547,
+      "decode_tps": 42.73575613909153,
+      "output_tokens_sha256": "1082c1b378e00b8ebbff0f04bdedd4bd13b0aeaaf3772c496d202467459cba42",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-control-65536-2-split",
+      "status": "failed",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [
+        "prefill: the layer split's hand-off buffers"
+      ]
+    },
+    {
+      "id": "qwen-control-65536-3-split",
+      "status": "failed",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [
+        "prefill: the layer split's hand-off buffers"
+      ]
+    },
+    {
+      "id": "qwen-control-65536-4-peer",
+      "status": "failed",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [
+        "verify: the device arena (88 MiB) does not fit"
+      ]
+    },
+    {
+      "id": "qwen-followup-followup-16384-1-peer-exclusive",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1406.3760751257532,
+      "decode_tps": 62.041053728521916,
+      "output_tokens_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-followup-followup-16384-2-prefill8192",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 1,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 926.4295932734336,
+      "decode_tps": 33.39725777203763,
+      "output_tokens_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-followup-followup-16384-3-prefill8192",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 1,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 930.1374995742169,
+      "decode_tps": 32.20895559945144,
+      "output_tokens_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-followup-followup-16384-4-peer-exclusive",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1437.2560200008772,
+      "decode_tps": 61.30415000359204,
+      "output_tokens_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-followup-followup-65536-1-peer",
+      "status": "failed",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [
+        "verify: device-planned MoE buffers"
+      ]
+    },
+    {
+      "id": "qwen-followup-followup-65536-2-split",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 1,
+      "model_errors": [],
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 2570.7449103675517,
+      "decode_tps": 46.1735476074527,
+      "output_tokens_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-followup-followup-65536-3-split",
+      "status": "failed",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [
+        "prefill: the layer split's hand-off buffers"
+      ]
+    },
+    {
+      "id": "qwen-followup-followup-65536-4-peer",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 1,
+      "model_errors": [],
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 2378.6985684834053,
+      "decode_tps": 37.954602736882684,
+      "output_tokens_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-followup-followup-65536-5-peer-exclusive",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 1830.972536529489,
+      "decode_tps": 59.9236909248379,
+      "output_tokens_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-followup-followup-65536-6-prefill8192",
+      "status": "failed",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [
+        "verify: the device arena (88 MiB) does not fit"
+      ]
+    },
+    {
+      "id": "qwen-followup-followup-65536-7-prefill8192",
+      "status": "failed",
+      "replacement_page_table_allocation_warnings": 2,
+      "model_errors": [
+        "verify: the device arena (88 MiB) does not fit"
+      ]
+    },
+    {
+      "id": "qwen-followup-followup-65536-8-peer-exclusive",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 1847.5677656710316,
+      "decode_tps": 59.45883172686099,
+      "output_tokens_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-iq3-iq3-16384-1",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1669.5538753133471,
+      "decode_tps": 87.38394320043692,
+      "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-iq3-iq3-16384-2",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 1681.3587151726615,
+      "decode_tps": 86.79731470807621,
+      "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-iq3-iq3-65536-1",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 2603.6311628461326,
+      "decode_tps": 91.30791454149875,
+      "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+      "output_matches_november_stock": false
+    },
+    {
+      "id": "qwen-iq3-iq3-65536-2",
+      "status": "ran",
+      "replacement_page_table_allocation_warnings": 0,
+      "model_errors": [],
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 2620.014711996674,
+      "decode_tps": 90.6933078258405,
+      "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+      "output_matches_november_stock": false
+    }
+  ]
+}

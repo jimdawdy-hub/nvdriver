@@ -1,0 +1,19 @@
+Proxmox host. Both devices are assigned exclusively to the tested VM.
+0000:03:00.0 vfio-pci
+BAR1 resize sizes mask 0000000000007fc0
+	Capabilities: [134 v1] Physical Resizable BAR
+		BAR 1: current size: 256MB, supported: 64MB 128MB 256MB 512MB 1GB 2GB 4GB 8GB 16GB
+	Region 1: Memory at <assigned> (64-bit, prefetchable) [size=256M]
+0000:05:00.0 vfio-pci
+BAR1 resize sizes mask 0000000000007fc0
+	Capabilities: [134 v1] Physical Resizable BAR
+		BAR 1: current size: 256MB, supported: 64MB 128MB 256MB 512MB 1GB 2GB 4GB 8GB 16GB
+	Region 1: Memory at <assigned> (64-bit, prefetchable) [size=256M]
+
+Guest.
+0000:02:00.0 nvidia_rs
+BAR1 resize sizes mask 0000000000000100
+BAR 1: current size: 256MB, supported: 256MB
+0000:03:00.0 nvidia_rs
+BAR1 resize sizes mask 0000000000000100
+BAR 1: current size: 256MB, supported: 256MB

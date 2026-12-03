@@ -1,0 +1,97 @@
+{
+  "case": "deepseek-matched-16384-1-peer",
+  "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "verified_model_bytes": 259973824987,
+  "verified_model_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+  "prompt_sha256": "f832121d8481a44c7f32b7711a063b53388a052afee958af083128704e807ad4",
+  "outcome": "ran",
+  "wall_seconds": 140.66,
+  "measurements": {
+    "prompt_tokens": 16384,
+    "generated_tokens": 256,
+    "prefill_tps": 303.72012664892,
+    "decode_tps": 13.131235413300505,
+    "output_tokens_sha256": "896342e9e089676e5070fbbba127ba21ad321c5d4a184b793620efef9719785e"
+  },
+  "engine_log_sha256": "edefef06c5ba5a764135adc28f521bf31cc95662a90e7824a69ef296b61d9d9c",
+  "engine_observations": [
+    "basalt: peer access: 2 of 2 ordered pairs enabled",
+    "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+    "basalt serve: 1044 MiB of VRAM free with everything loaded",
+    "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer"
+  ],
+  "small_peer_on": {
+    "outcome": "failed",
+    "engine_errors": [
+      "basalt: error: deepseek41: out of device memory loading blk.0.ffn_gate_inp.weight"
+    ]
+  },
+  "small_peer_off": {
+    "outcome": "failed",
+    "engine_errors": [
+      "basalt: error: prefill mmq: iota: out of memory"
+    ]
+  },
+  "small_stock": {
+    "outcome": "ran",
+    "decode_tps": 12.470893130291605,
+    "same_output": false
+  },
+  "passive_memory_sample": {
+    "samples": 28,
+    "lowest_free_sample": {
+      "unix_us": 1796261596904775,
+      "zone_free_KiB": 3712,
+      "zone_min_KiB": 9900,
+      "zone_managed_KiB": 2015052,
+      "zone_anon_KiB": 1719952,
+      "zone_file_KiB": 0,
+      "guest_available_KiB": 7689292,
+      "service_anon_bytes": 83995291648,
+      "service_file_bytes": 8582909952
+    }
+  },
+  "sample_scope": "Five-second samples. The DMA32 totals cover the guest and the independent service memory charges cover all zones.",
+  "memory_sample_before_case": {
+    "unix_us": 1796261496844941,
+    "zone_free_KiB": 198348,
+    "zone_min_KiB": 1656,
+    "zone_managed_KiB": 2015052,
+    "zone_anon_KiB": 260,
+    "zone_file_KiB": 1765532,
+    "guest_available_KiB": 94165372,
+    "service_anon_bytes": 11358208,
+    "service_file_bytes": 87125356544
+  },
+  "kernel_page_allocation_failures": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "unix_microseconds": 1796261557038463,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4968,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 399408
+    }
+  ],
+  "reported_basalt_page_allocation_stalls": 0,
+  "decode_expert_cache": {
+    "large_peer_on": [
+      "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+      "basalt deepseek41: TIER final: 57066 lookups: 0.0% VRAM, 41.6% second card, 0.0% bus copy, 58.4% CPU (file 2.0%); promoted 563, dropped 4"
+    ],
+    "fresh_small_stock": [
+      "basalt deepseek41: TIER final: 55624 lookups: 22.0% VRAM, 22.7% second card, 0.0% bus copy, 55.3% CPU (file 2.0%); promoted 592, dropped 4"
+    ]
+  },
+  "cache_reopen_code": {
+    "engine_revision": "400b411c58031d064812ea21a259b2381acdaa3e",
+    "function": "ExpertTier::reopen_base",
+    "file": "src/core/expert_tier.cpp",
+    "on_error": "Clears the base cache after allocation fails. The second GPU and CPU can still provide expert weights."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "driver_commit": "33810325e515e5bd40c822f45269f623de68ab3a",
+  "module_sha256": "955f952879548ee5ac9bf8cf8aece2261559ef389648c187ab1c26db9eda16a7",
+  "firmware": "NVIDIA 620.73.04",
+  "kernel": "7.3.0-11-generic",
+  "p2p_setting": "off",
+  "stock_cuda": [
+    {
+      "bdf": "0000:03:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 305419896,
+      "verified_words": 64,
+      "context_destroyed": true
+    },
+    {
+      "bdf": "0000:03:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 2718281828,
+      "verified_words": 64,
+      "context_destroyed": true
+    },
+    {
+      "bdf": "0000:02:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 305419896,
+      "verified_words": 64,
+      "context_destroyed": true
+    },
+    {
+      "bdf": "0000:02:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 2718281828,
+      "verified_words": 64,
+      "context_destroyed": true
+    }
+  ],
+  "empty_pci_control_passed": true,
+  "replacement_first_open": {
+    "node": "/dev/nvidia-rs-0000:03:00.0",
+    "opened": true,
+    "seconds": 3.4896963810000017
+  },
+  "gmc_init_reply_hex": "1010001 0 0 3e0",
+  "gpu_returned_initialized_memory_hex": "3fb700000 0 3ea54ffff c2000006",
+  "replacement_cuda_init": {
+    "cuInit": 100
+  },
+  "stock_cuda_init": {
+    "cuInit": 0,
+    "cuDeviceGetCount": 0,
+    "count": 1,
+    "pci0": "0000:02:00.0"
+  },
+  "driver_stage": "cuda-0000:03:00.0",
+  "first_query_after_which_paths_split": {
+    "command": "0x2080012f",
+    "name": "NV2080_CTRL_CMD_GPU_QUERY_ECC_STATUS",
+    "input_bytes": 1664,
+    "stock_rm_status": "0x56",
+    "replacement_rm_status": "0x1f",
+    "physical_stock_next": "0x20801303",
+    "physical_replacement_next": "RM_FREE"
+  },
+  "replacement_cuda_kernel_executed": false,
+  "gpu_bindings": {
+    "0000:02:00.0": "nvidia",
+    "0000:03:00.0": "nvidia_rs"
+  }
+}

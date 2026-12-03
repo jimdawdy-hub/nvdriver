@@ -1,0 +1,31 @@
+{
+  "case": "qwen-control-16384-1-peer",
+  "driver": "build 8 with 16 GiB BAR1 on both GPUs, peer access disabled in RM and UVM",
+  "output_tokens": 256,
+  "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+  "decode_tokens_per_second": 33.161480867379986,
+  "prefill_tokens_per_second": 1299.8119778816174,
+  "wall_seconds": 105.45,
+  "primary_expert_slots": 3516,
+  "secondary_expert_slots": 5513,
+  "host_cache": {
+    "registration_seconds": 32.1,
+    "resident_GiB": 60.08,
+    "pinned_GiB": 0.0,
+    "cache_ready_seconds": 65,
+    "pin": "none"
+  },
+  "cuda_peer_directions_advertised": [
+    0,
+    0
+  ],
+  "order_0_DMA32_page_failures_in_case": 1,
+  "failure_path": "dma_alloc_attrs, nv_rs_uvm_alloc_pt_page_for_dev, UVM external mapping",
+  "observed_anonymous_DMA32_pages": 425426,
+  "pages_charged_to_benchmark": 425423,
+  "observed_free_KiB": 9824,
+  "observed_min_KiB": 9900,
+  "confirmed_output_matches_peer_on_first_case": true,
+  "engine_log_sha256": "894c589777273783981e54219e5026d6785ecea415143c082481950408e37ef8",
+  "scope": "The peer-off observer measured cgroup charges at the low watermark. The separate full-window peer-on replay identified one cache mapping as the owner. The kernel journal and cache refusal occurred in this peer-off case as well."
+}

@@ -1,0 +1,2 @@
+Boot 2 INIT: 23 packed records; final sites 0x5708 (OOM mapping, 16 KiB), 0x56f0 (status 1), 0x4e98 (status 1).
+Signed INIT: 0x010027b6 maps RMARGS fields 136 and 144; its nonzero return feeds both observed records.

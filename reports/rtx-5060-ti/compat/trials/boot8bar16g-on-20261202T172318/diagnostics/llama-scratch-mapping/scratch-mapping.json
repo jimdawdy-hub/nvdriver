@@ -1,0 +1,167 @@
+{
+  "external_map_requests": 106,
+  "two_mib_single_target_zero_offset_requests": 82,
+  "matched_to_live_two_mib_video_object_and_gpu": 52,
+  "allocation_bytes": 2097152,
+  "original_owner_pci": "0000:02:00.0",
+  "original_framebuffer_offset_bytes": 685768704,
+  "same_offset_peer_groups": [
+    {
+      "owner_pci": "0000:02:00.0",
+      "allocation_framebuffer_offset_bytes": 685768704,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    }
+  ],
+  "all_two_mib_peer_groups": [
+    {
+      "owner_pci": "0000:02:00.0",
+      "allocation_framebuffer_offset_bytes": 685768704,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:02:00.0",
+      "allocation_framebuffer_offset_bytes": 44040192,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:02:00.0",
+      "allocation_framebuffer_offset_bytes": 46137344,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:02:00.0",
+      "allocation_framebuffer_offset_bytes": 48234496,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:03:00.0",
+      "allocation_framebuffer_offset_bytes": 1029701632,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:03:00.0",
+      "allocation_framebuffer_offset_bytes": 44040192,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:03:00.0",
+      "allocation_framebuffer_offset_bytes": 46137344,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:03:00.0",
+      "allocation_framebuffer_offset_bytes": 48234496,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:02:00.0",
+      "allocation_framebuffer_offset_bytes": 75497472,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    },
+    {
+      "owner_pci": "0000:03:00.0",
+      "allocation_framebuffer_offset_bytes": 132120576,
+      "maps": [
+        {
+          "target_pci": "0000:02:00.0",
+          "status": "0x0"
+        },
+        {
+          "target_pci": "0000:03:00.0",
+          "status": "0x0"
+        }
+      ]
+    }
+  ],
+  "recording_sha256": "4ee9943f239f4985f68c29064ab73de33e785a3a764eead6fb4a17a9bd60eadc"
+}

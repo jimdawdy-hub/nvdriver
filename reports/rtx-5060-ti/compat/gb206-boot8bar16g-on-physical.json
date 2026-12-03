@@ -1,0 +1,628 @@
+{
+  "setting": "on",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "kernel": "7.3.0-11-generic",
+  "bindings": {
+    "0000:02:00.0": "nvidia_rs",
+    "0000:03:00.0": "nvidia_rs"
+  },
+  "live_parameters": {
+    "force_p2p": "17",
+    "dyn_bar1_p2p": "Y",
+    "gsp_abi": "620",
+    "ga10x_gsp": "Y",
+    "driver_version": "615.71.09"
+  },
+  "guest_bar1": {
+    "0000:02:00.0": {
+      "driver": "nvidia_rs",
+      "bar1_bytes": 17179869184,
+      "resize_mask_hex": "0x4000",
+      "advertised_bar1_bytes": [
+        17179869184
+      ]
+    },
+    "0000:03:00.0": {
+      "driver": "nvidia_rs",
+      "bar1_bytes": 17179869184,
+      "resize_mask_hex": "0x4000",
+      "advertised_bar1_bytes": [
+        17179869184
+      ]
+    }
+  },
+  "empty_pci_control_passed": true,
+  "first_open_seconds": {
+    "0000:03:00.0": 2.852181833000003,
+    "0000:02:00.0": 2.8495652200000166
+  },
+  "same_boot": {
+    "stock": {
+      "cuda_ordinal_to_pci": [
+        "0000:02:00.0",
+        "0000:03:00.0"
+      ],
+      "nvml_read": {
+        "0->1": "NS",
+        "1->0": "NS"
+      },
+      "nvml_write": {
+        "0->1": "NS",
+        "1->0": "NS"
+      },
+      "cuda_peer": {
+        "0->1": {
+          "can_access": 0,
+          "verified_bytes_per_operation": null
+        },
+        "1->0": {
+          "can_access": 0,
+          "verified_bytes_per_operation": null
+        }
+      },
+      "native_calculations": [
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        }
+      ]
+    },
+    "nvdriver": {
+      "cuda_ordinal_to_pci": [
+        "0000:02:00.0",
+        "0000:03:00.0"
+      ],
+      "nvml_read": {
+        "0->1": "OK",
+        "1->0": "OK"
+      },
+      "nvml_write": {
+        "0->1": "OK",
+        "1->0": "OK"
+      },
+      "cuda_peer": {
+        "0->1": {
+          "can_access": 1,
+          "verified_bytes_per_operation": 262144
+        },
+        "1->0": {
+          "can_access": 1,
+          "verified_bytes_per_operation": 262144
+        }
+      },
+      "native_calculations": [
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        }
+      ]
+    }
+  },
+  "handoffs": [
+    {
+      "writer": 0,
+      "reader": 1,
+      "route": "host",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 99.373713,
+      "min_us": 98.777385,
+      "max_us": 100.35619,
+      "correct": true
+    },
+    {
+      "writer": 0,
+      "reader": 1,
+      "route": "peer",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 65.3444,
+      "min_us": 64.820735,
+      "max_us": 67.826855,
+      "correct": true
+    },
+    {
+      "writer": 1,
+      "reader": 0,
+      "route": "host",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 98.354325,
+      "min_us": 97.75967,
+      "max_us": 99.495665,
+      "correct": true
+    },
+    {
+      "writer": 1,
+      "reader": 0,
+      "route": "peer",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 65.922022,
+      "min_us": 64.920565,
+      "max_us": 66.388245,
+      "correct": true
+    }
+  ],
+  "nvbandwidth_GB_per_s": {
+    "nvbandwidth-16MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.39223",
+              "6.78467"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.50469",
+              "6.73682"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.20526"
+            ],
+            [
+              "5.19861",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22238"
+            ],
+            [
+              "5.22746",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "nvbandwidth-1MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.33102",
+              "6.54593"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.40841",
+              "6.26951"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "4.92868"
+            ],
+            [
+              "4.92723",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.17496"
+            ],
+            [
+              "5.16858",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "nvbandwidth-256MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.28746",
+              "6.74591"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.8057",
+              "6.7747"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.213"
+            ],
+            [
+              "5.2106",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22611"
+            ],
+            [
+              "5.23046",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "peer-window/nvbandwidth-1024MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.43378",
+              "6.89282"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "7.05466",
+              "7.03711"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.21327"
+            ],
+            [
+              "5.21069",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22621"
+            ],
+            [
+              "5.23059",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "peer-window/nvbandwidth-128MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.44989",
+              "6.68323"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "7.09323",
+              "7.03814"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.21268"
+            ],
+            [
+              "5.20941",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22615"
+            ],
+            [
+              "5.23049",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "peer-window/nvbandwidth-192MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.6388",
+              "6.90414"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "7.04173",
+              "7.01647"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.21279"
+            ],
+            [
+              "5.20968",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22624"
+            ],
+            [
+              "5.23068",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "peer-window/nvbandwidth-256MiB-read.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.21331"
+            ],
+            [
+              "5.21005",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "peer-window/nvbandwidth-256MiB-write.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22646"
+            ],
+            [
+              "5.23092",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "peer-window/nvbandwidth-64MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.43815",
+              "6.85138"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.71038",
+              "6.93367"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.21075"
+            ],
+            [
+              "5.20721",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22583"
+            ],
+            [
+              "5.23031",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  "supplemental_sweep_complete": true
+}

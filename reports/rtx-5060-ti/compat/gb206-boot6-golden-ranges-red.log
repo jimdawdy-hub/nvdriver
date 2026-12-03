@@ -1,0 +1,28 @@
+Running as unit: run-p76099-i164693.service
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-boot6-compute/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.87s
+     Running tests/gb206_golden_classes.rs (toolchain/target-engines/debug/build/nv-rs-core/70770beff6dadc4e/out/gb206_golden_classes-70770beff6dadc4e)
+
+running 1 test
+test gb206_golden_context_maps_the_stock_buffer_sizes_without_aliases ... FAILED
+
+failures:
+
+---- gb206_golden_context_maps_the_stock_buffer_sizes_without_aliases stdout ----
+
+thread 'gb206_golden_context_maps_the_stock_buffer_sizes_without_aliases' (76791) panicked at src/nvidia/tests/gb206_golden_classes.rs:26:13:
+buffers 0 and 5 overlap by 0x258000 bytes
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gb206_golden_context_maps_the_stock_buffer_sizes_without_aliases
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nv-rs-core --test gb206_golden_classes`
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=101/n/a
+               Service runtime: 7.925s
+             CPU time consumed: 8.001s
+                   Memory peak: 929.7M (swap: 0B)

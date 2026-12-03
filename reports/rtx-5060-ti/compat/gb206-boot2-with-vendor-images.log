@@ -1,0 +1,61 @@
+Running as unit: run-p370738-i309946.service
+   Compiling nv-rs-abi v0.1.0 (compat/nvdriver-pr186-boot2/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-pr186-boot2/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.50s
+     Running tests/gb206_boot_probe.rs (toolchain/target-pr186/debug/build/nv-rs-core/c494c028f6098069/out/gb206_boot_probe-c494c028f6098069)
+
+running 5 tests
+test discrete_blackwell_requires_an_external_descriptor_for_r620 ... ok
+test gb206_flush_uses_a_byte_address_in_fbhub ... ok
+test signed_bootloader_descriptor ... ok
+test external_offsets_reach_boot_metadata ... ok
+test release_matched_external_ucodes_and_radix3_size ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/gb206_fsp.rs (toolchain/target-pr186/debug/build/nv-rs-core/c7050247ee32e991/out/gb206_fsp-c7050247ee32e991)
+
+running 8 tests
+test a_mailbox_error_after_lockdown_release_does_not_start_gsp_rm ... ok
+test cot_reply_consumes_the_entire_packet_and_acknowledges_its_head ... ok
+test boot_args_match_r620_wpr_and_libos_fields ... ok
+test post_fmc_uses_the_descriptor_app_version_and_requires_an_active_riscv ... ok
+test cot_write_and_completion_follow_the_fsp_queue_protocol ... ok
+test rm_boot_version_comes_from_the_descriptor_not_the_archive_version ... ok
+test shutdown_waits_for_the_suspend_mailbox_and_a_real_riscv_halt ... ok
+test signed_fmc_cot_uses_only_the_extracted_sections ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/gb206_libos.rs (toolchain/target-pr186/debug/build/nv-rs-core/bedbc9e37d126cd9/out/gb206_libos-bedbc9e37d126cd9)
+
+running 1 test
+test gb206_release_firmware_receives_the_libos3_logs_and_rmargs_in_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_memory.rs (toolchain/target-pr186/debug/build/nv-rs-core/96c4fc6828c0cea2/out/gb206_memory-96c4fc6828c0cea2)
+
+running 6 tests
+test ga102_page_directory_and_leaves_keep_the_original_wire_format ... ok
+test gb206_directory_walk_preserves_high_va_and_leaf_address_bits ... ok
+test partial_bar1_directory_covers_only_installed_memory ... ok
+test replacing_a_single_peer_page_keeps_neighbors_and_submission_attributes ... ok
+test peer_pte_uses_requester_dma_address_with_checked_bar_window ... ok
+test bar1_tables_translate_both_edges_of_256_mib_and_leave_the_next_page_invalid ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gsp_fifo_device_info.rs (toolchain/target-pr186/debug/build/nv-rs-core/eb824c7f0295f4ce/out/gsp_fifo_device_info-eb824c7f0295f4ce)
+
+running 2 tests
+test fifo_device_table_reads_second_engine_using_firmware_record_size ... ok
+test retained_channel_uses_its_own_registers_and_gpu_doorbell_layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 20.701s
+             CPU time consumed: 23.354s
+                   Memory peak: 1G (swap: 0B)

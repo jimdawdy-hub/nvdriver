@@ -1,0 +1,35 @@
+Running as unit: run-p81130-i185789.service
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-boot6-compute/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.42s
+     Running tests/gb206_channel_alloc.rs (toolchain/target-engines/debug/build/nv-rs-core/b468b03d6dfdcf15/out/gb206_channel_alloc-b468b03d6dfdcf15)
+
+running 2 tests
+test gsp_packets_match_both_vendor_headers_and_exclude_user_owned_descriptors ... ok
+test native_channel_with_zero_param_size_copies_the_installed_userspace_struct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_channel_group.rs (toolchain/target-engines/debug/build/nv-rs-core/a2772389f9885f08/out/gb206_channel_group-a2772389f9885f08)
+
+running 2 tests
+test group_and_context_share_rpc_keep_the_public_fields_at_each_firmware_size ... ok
+test native_group_and_share_copy_the_installed_userspace_size ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gb206_golden_classes.rs (toolchain/target-engines/debug/build/nv-rs-core/70770beff6dadc4e/out/gb206_golden_classes-70770beff6dadc4e)
+
+running 5 tests
+test gb206_golden_channel_uses_highest_fifo_and_last_matching_gr_class ... ok
+test golden_channel_requires_both_classes_and_a_valid_reported_count ... ok
+test r620_golden_ranges_skip_absent_buffers_and_reject_invalid_geometry ... ok
+test gb206_golden_context_maps_the_stock_buffer_sizes_without_aliases ... ok
+test golden_device_and_vas_match_r620_internal_client_allocations ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 7.469s
+             CPU time consumed: 8.204s
+                   Memory peak: 932.4M (swap: 0B)

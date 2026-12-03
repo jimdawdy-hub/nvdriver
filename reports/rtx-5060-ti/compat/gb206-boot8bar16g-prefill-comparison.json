@@ -1,0 +1,391 @@
+{
+  "hardware": "Two 16 GiB RTX 5060 Ti GPUs, 16 GiB BAR1 each",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "measurement": "Input tokens per second. Qwen averages compare the same successful case IDs in both modes. DeepSeek native reports engine processing rate. llama-bench reports the per-configuration median.",
+  "basalt": [
+    {
+      "workload": "Qwen DQ6, peer mode",
+      "input_tokens": 16384,
+      "repetitions": [
+        {
+          "case": "qwen-control-16384-1-peer",
+          "on": 1343.809976870458,
+          "off": 1299.8119778816174,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-control-16384-4-peer",
+          "on": 1440.5542757662618,
+          "off": 1428.4468778880191,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 1392.18212631836,
+        "off": 1364.1294278848181
+      },
+      "percent_change_on_vs_off": 2.0564543114533818
+    },
+    {
+      "workload": "Qwen DQ6, split mode",
+      "input_tokens": 16384,
+      "repetitions": [
+        {
+          "case": "qwen-control-16384-2-split",
+          "on": 1455.7085739671256,
+          "off": 1452.3406405403728,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-control-16384-3-split",
+          "on": 1446.28938146059,
+          "off": 1456.9771991605305,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 1450.9989777138578,
+        "off": 1454.6589198504516
+      },
+      "percent_change_on_vs_off": -0.25160139512085955
+    },
+    {
+      "workload": "Qwen DQ6, peer mode",
+      "input_tokens": 65536,
+      "repetitions": [
+        {
+          "case": "qwen-control-65536-1-peer",
+          "on": 2564.5681369940203,
+          "off": null,
+          "off_outcome": "failed"
+        },
+        {
+          "case": "qwen-control-65536-4-peer",
+          "on": 2563.003519749707,
+          "off": 2537.8041271845073,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-65536-1-peer",
+          "on": 2548.7496597052077,
+          "off": 2524.966095425965,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-65536-4-peer",
+          "on": 2552.6809849883534,
+          "off": 2522.4587198337244,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 3,
+      "matched_means": {
+        "on": 2554.811388147756,
+        "off": 2528.4096474813987
+      },
+      "percent_change_on_vs_off": 1.0442034459351435
+    },
+    {
+      "workload": "Qwen DQ6, split mode",
+      "input_tokens": 65536,
+      "repetitions": [
+        {
+          "case": "qwen-control-65536-2-split",
+          "on": 2818.473871401969,
+          "off": 2821.45886161781,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-control-65536-3-split",
+          "on": 2822.345868288229,
+          "off": 2812.100407637846,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-65536-2-split",
+          "on": 2829.0834056403814,
+          "off": 2797.7067137960034,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-65536-3-split",
+          "on": 2827.0941358157834,
+          "off": 2794.044918910623,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 4,
+      "matched_means": {
+        "on": 2824.249320286591,
+        "off": 2806.3277254905706
+      },
+      "percent_change_on_vs_off": 0.6386137525291158
+    },
+    {
+      "workload": "Qwen DQ6, peer-exclusive",
+      "input_tokens": 16384,
+      "repetitions": [
+        {
+          "case": "qwen-followup-followup-16384-1-peer-exclusive",
+          "on": 1436.1473663911363,
+          "off": 1408.1650193382036,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-16384-4-peer-exclusive",
+          "on": 1420.4836094710467,
+          "off": 1397.5944724046747,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 1428.3154879310914,
+        "off": 1402.8797458714391
+      },
+      "percent_change_on_vs_off": 1.8131092229756396
+    },
+    {
+      "workload": "Qwen DQ6, 8,192-token prefill cap",
+      "input_tokens": 16384,
+      "repetitions": [
+        {
+          "case": "qwen-followup-followup-16384-2-prefill8192",
+          "on": 1015.0925627617655,
+          "off": 995.2678609395026,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-16384-3-prefill8192",
+          "on": 1009.2896040213882,
+          "off": 998.6955514647615,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 1012.1910833915769,
+        "off": 996.981706202132
+      },
+      "percent_change_on_vs_off": 1.5255422536671004
+    },
+    {
+      "workload": "Qwen DQ6, peer-exclusive",
+      "input_tokens": 65536,
+      "repetitions": [
+        {
+          "case": "qwen-followup-followup-65536-5-peer-exclusive",
+          "on": 1834.216352222381,
+          "off": 1809.9317574863778,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-65536-8-peer-exclusive",
+          "on": 1830.7321420091237,
+          "off": 1809.3770879233136,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 1832.4742471157524,
+        "off": 1809.6544227048457
+      },
+      "percent_change_on_vs_off": 1.2610045390212266
+    },
+    {
+      "workload": "Qwen DQ6, 8,192-token prefill cap",
+      "input_tokens": 65536,
+      "repetitions": [
+        {
+          "case": "qwen-followup-followup-65536-6-prefill8192",
+          "on": 822.0277755478847,
+          "off": 818.6770700215237,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-followup-followup-65536-7-prefill8192",
+          "on": 827.6638979362708,
+          "off": 811.6757656524022,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 824.8458367420778,
+        "off": 815.176417836963
+      },
+      "percent_change_on_vs_off": 1.1861750037828855
+    },
+    {
+      "workload": "Qwen IQ3",
+      "input_tokens": 16384,
+      "repetitions": [
+        {
+          "case": "qwen-iq3-iq3-16384-1",
+          "on": 1672.775537291337,
+          "off": 1668.70365843722,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-iq3-iq3-16384-2",
+          "on": 1680.4619629321926,
+          "off": 1676.5241593844012,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 1676.6187501117647,
+        "off": 1672.6139089108106
+      },
+      "percent_change_on_vs_off": 0.23943608143028872
+    },
+    {
+      "workload": "Qwen IQ3",
+      "input_tokens": 65536,
+      "repetitions": [
+        {
+          "case": "qwen-iq3-iq3-65536-1",
+          "on": 2603.672538596617,
+          "off": 2598.057482656095,
+          "off_outcome": "ran"
+        },
+        {
+          "case": "qwen-iq3-iq3-65536-2",
+          "on": 2608.283816429928,
+          "off": 2584.410565418681,
+          "off_outcome": "ran"
+        }
+      ],
+      "matched_successes": 2,
+      "matched_means": {
+        "on": 2605.9781775132724,
+        "off": 2591.234024037388
+      },
+      "percent_change_on_vs_off": 0.569001230267574
+    },
+    {
+      "workload": "DeepSeek fixed-prompt generation",
+      "input_tokens": 16384,
+      "repetitions": [
+        {
+          "case": "deepseek-matched-16384-1-peer",
+          "on": 303.72012664892,
+          "off": null,
+          "off_outcome": "failed"
+        },
+        {
+          "case": "deepseek-matched-16384-2-peer",
+          "on": 243.66665972629144,
+          "off": null,
+          "off_outcome": "failed"
+        }
+      ],
+      "matched_successes": 0,
+      "matched_means": {
+        "on": null,
+        "off": null
+      },
+      "percent_change_on_vs_off": null
+    },
+    {
+      "workload": "DeepSeek fixed-prompt generation",
+      "input_tokens": 65536,
+      "repetitions": [
+        {
+          "case": "deepseek-matched-65536-1-peer",
+          "on": 388.7568039559042,
+          "off": null,
+          "off_outcome": "failed"
+        },
+        {
+          "case": "deepseek-matched-65536-2-peer",
+          "on": 379.30952655184046,
+          "off": null,
+          "off_outcome": "failed"
+        }
+      ],
+      "matched_successes": 0,
+      "matched_means": {
+        "on": null,
+        "off": null
+      },
+      "percent_change_on_vs_off": null
+    },
+    {
+      "workload": "DeepSeek native prefill",
+      "input_tokens": 15435,
+      "repetitions": [
+        {
+          "case": "deepseek-prefill-16k",
+          "on": 329.137,
+          "off": 312.443
+        }
+      ],
+      "matched_successes": 1,
+      "matched_means": {
+        "on": 329.137,
+        "off": 312.443
+      },
+      "percent_change_on_vs_off": 5.343054573154138
+    },
+    {
+      "workload": "DeepSeek native prefill",
+      "input_tokens": 61665,
+      "repetitions": [
+        {
+          "case": "deepseek-prefill-64k",
+          "on": 390.849,
+          "off": 392.516
+        }
+      ],
+      "matched_successes": 1,
+      "matched_means": {
+        "on": 390.849,
+        "off": 392.516
+      },
+      "percent_change_on_vs_off": -0.42469606334519794
+    }
+  ],
+  "llama_bench": [
+    {
+      "workload": "qwen",
+      "input_tokens": 512,
+      "application_peer_policy": "default",
+      "on": {
+        "median_input_tokens_per_second": 12936.250737,
+        "samples": 3
+      },
+      "off": {
+        "median_input_tokens_per_second": 13171.207432,
+        "samples": 3
+      }
+    },
+    {
+      "workload": "qwen-27b",
+      "input_tokens": 512,
+      "application_peer_policy": "default",
+      "on": {
+        "median_input_tokens_per_second": 941.375044,
+        "samples": 5
+      },
+      "off": {
+        "median_input_tokens_per_second": 938.091049,
+        "samples": 5
+      }
+    }
+  ],
+  "source_summary_sha256": {
+    "on_qwen": "98b2d651054f2e0ff12d088af78c98c3978884c20a2364736b9a5b0586e545f7",
+    "off_qwen": "25e4d7e4c712f4772dfc5b1789f37fe7b2d40849e2412e6420e8a1c0a984a7b5",
+    "on_deepseek": "5aee5f905d52696746c520ecd13973e2a6dee47e176887ddfdd40cdce68fbe3a",
+    "off_deepseek": "29976766309d620ba6b33e340edbac23ffebe011b09df34ba8c05c0572ff9653",
+    "on_llama-matrix": "f556563377a39342605952edd9595960e2b1c98f531c7b315650deadb268a45e",
+    "off_llama-matrix": "ce2c848fdab942dd54cdeb49b0a17d3a09630dbab2fe5a1187fbf64fef0e2dc5",
+    "on_llama-qwen-27b": "c3c1a1da8ba5f09eccda94b9c0e0342e68cadc578850c8ce92cf2c6b3b05087a",
+    "off_llama-qwen-27b": "00caf21d5373109523d05ba6c625a6281557f9d642cb0c3afb9c463aab622acc"
+  }
+}

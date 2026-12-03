@@ -1,0 +1,51 @@
+{
+  "module_sha256": "03bad19d24bc5be114a5b24e5fa159b48160c627a8be9b98916983659f87ea80",
+  "driver_commit": "5644d4d03e6f89c115b3b6a8f9fb4dcba5c24289",
+  "firmware": "NVIDIA 620.73.04",
+  "dynamic_bar1_p2p": false,
+  "forced_peer_bits": 0,
+  "stock_cuda": [
+    {
+      "bdf": "0000:03:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 305419896,
+      "verified_words": 64,
+      "context_destroyed": true
+    },
+    {
+      "bdf": "0000:02:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 305419896,
+      "verified_words": 64,
+      "context_destroyed": true
+    }
+  ],
+  "empty_pci_control": {
+    "passed": true,
+    "unloaded": true
+  },
+  "physical_first_open": {
+    "node": "/dev/nvidia-rs-0000:03:00.0",
+    "errno": 110,
+    "message": "Connection timed out",
+    "seconds": 10.965740288000006
+  },
+  "firmware_log_entries": {
+    "INIT": 23,
+    "ROOT": 6,
+    "KERNEL": 11
+  },
+  "firmware_log_words": {
+    "INIT": 80,
+    "ROOT": 19,
+    "KERNEL": 47
+  },
+  "crashcat": {
+    "GSP_FALCON_DEBUGINFO": "0x0011dead",
+    "reported_queue_bytes": 4096,
+    "queue_nonzero_bytes_before_host_ack": 0
+  },
+  "replacement_cuda_executed": false
+}

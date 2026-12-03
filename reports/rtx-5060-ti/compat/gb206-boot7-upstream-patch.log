@@ -1,0 +1,6 @@
+PR #186 head f5ccbce402af46b209b8b1e09c28f570b2878a74
+Patch base 772fcf0a3c73f2511ea0235f1c0fe01ea238fddb
+Build 7 source 03854ccd86d2aaec00e49af3dbcc8c0a00524d2a
+Upstream changed paths since patch base
+analysis/gsp-620-claim-audit.md
+The build 7 source patch applies cleanly to the current PR index.

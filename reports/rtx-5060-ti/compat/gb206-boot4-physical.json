@@ -1,0 +1,113 @@
+{
+  "driver_commit": "4c02dbd06e2a41d11212a96cb161cbf70e79ef84",
+  "module_sha256": "ff406d8f45af47b7a4d89cd318d362ab3fefd0db7a81135141092ea332518771",
+  "gpu_model": "GeForce RTX 5060 Ti",
+  "firmware": "NVIDIA 620.73.04",
+  "stock_driver": "615.71.09",
+  "p2p_setting": "off",
+  "empty_pci_control_passed": true,
+  "stock_cuda": {
+    "cards": 2,
+    "runs_per_card": 2,
+    "seeds": [
+      305419896,
+      2718281828
+    ],
+    "verified_output_words_per_run": 64,
+    "all_contexts_destroyed": true
+  },
+  "stock_p2p": {
+    "nvml_read": [
+      "NS",
+      "NS"
+    ],
+    "nvml_write": [
+      "NS",
+      "NS"
+    ],
+    "cuda_device_can_access_peer": [
+      0,
+      0
+    ],
+    "probe_exit": 2
+  },
+  "replacement": {
+    "first_open_seconds": 3.565422812999998,
+    "gmcapi_init_command": "0x1010001",
+    "firmware_init_status": 0,
+    "firmware_reply_bytes": 992,
+    "cuInit": 100,
+    "native_kernel_launched": false,
+    "second_gpu_driver": "nvidia",
+    "first_gpu_driver": "nvidia_rs",
+    "two_card_peer_probe": "unreached",
+    "model_benchmarks": "unreached"
+  },
+  "one_card_comparison": {
+    "sequence_origin": 0,
+    "stock_boot3_init_requests": 102,
+    "nvdriver_boot3_init_requests": 54,
+    "nvdriver_boot4_native_requests_before_exit": 72,
+    "same_operation_and_method_prefix_length": 67,
+    "ecc": {
+      "sequence": 49,
+      "command": "0x2080012f",
+      "user_parameter_bytes": 1664,
+      "stock_status": "0x56",
+      "nvdriver_boot3_status": "0x1f",
+      "nvdriver_boot4_status": "0x56",
+      "next_command_both": "0x20801303"
+    },
+    "earlier_nonterminating_difference": {
+      "sequence": 41,
+      "command": "0x20810108",
+      "stock_status": "0x0",
+      "nvdriver_status": "0x1f"
+    },
+    "copy_engines_reported": {
+      "sequence": 64,
+      "command": "0x20802a0a",
+      "parameter_bytes": 136,
+      "stock_present_mask": "0x91",
+      "stock_engine_indices": [0, 4, 7],
+      "nvdriver_present_mask": "0x81",
+      "nvdriver_engine_indices": [0, 7]
+    },
+    "query_after_which_cuda_unwinds": {
+      "sequence": 66,
+      "command": "0x20802a0c",
+      "name": "NV2080_CTRL_CMD_CE_GET_LCE_SHIM_INFO",
+      "parameter_bytes": 12,
+      "nvdriver_engine_type": "0x10",
+      "nvdriver_status": "0x1b",
+      "nvdriver_status_name": "NV_ERR_INSUFFICIENT_PERMISSIONS",
+      "nvdriver_decision": "host validation before forwarding to firmware",
+      "stock_first_engine_type": "0x0d",
+      "stock_matching_engine_type_sequence": 68,
+      "stock_matching_engine_type_status": "0x0",
+      "stock_matching_shim": 0,
+      "stock_matching_local_engine_index": 7,
+      "stock_matching_engine_type_supported_on_both_boot4_native_traces": true,
+      "stock_release_method_metadata": {
+        "615.71.09": {
+          "flags": "0x149",
+          "access_right": 0,
+          "parameter_bytes": 12
+        },
+        "620.73.04": {
+          "flags": "0x149",
+          "access_right": 0,
+          "parameter_bytes": 12
+        }
+      },
+      "nvdriver_inherited_580_method_flags": "0x145"
+    },
+    "nvdriver_subsequent_requests": [
+      "NV_ESC_FREE_OS_EVENT",
+      "NV_ESC_RM_FREE",
+      "NV_ESC_RM_FREE",
+      "NV_ESC_RM_FREE",
+      "UVM_DEINITIALIZE"
+    ]
+  }
+}

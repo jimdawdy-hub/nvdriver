@@ -1,0 +1,75 @@
+{
+  "scope": "VM104 kernel builds, firmware-backed and virtual tests, followed by loading each module with an empty PCI target. Both GPUs stayed bound to stock during these two short load tests.",
+  "candidates": [
+    {
+      "pr": 360,
+      "build": "boot10",
+      "revision": "61f2fbaff2dc17498c21d8fd4e75ccbbdd25eb88",
+      "module_sha256": "a083be5980567d565345ddfa2dfaa5e8be4036ce1999c420a9f88314dcfd7d8d",
+      "kernel": "7.3.0-11-generic",
+      "guest_workspace_tests": 1081,
+      "firmware_backed_tests": 54,
+      "virtual_guest_tests": [
+        "guest",
+        "guest_iommu"
+      ],
+      "empty_target": {
+        "passed": true,
+        "module_unloaded": true,
+        "both_gpu_owners_before_and_after": "nvidia",
+        "subprocess_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "i386_software_control_cases": 5,
+        "control_checks": 120,
+        "client_records": 8,
+        "software_records": 42
+      },
+      "raw_input_sha256": {
+        "regular_validation": "003166788f9a764b040421f7b0e92c9ee0a195b7858d778571aa8e3561d5820d",
+        "firmware_suite": "3bfa701192f3a4fcd10c8bc53dcfed6bb71fdb1725363a89b1bed31e1e175e05",
+        "empty_target": "cc677130df191064b9db8c73bd4c5fdf7d78b9c5c40c74f0dd3a6d340b84ed20"
+      }
+    },
+    {
+      "pr": 186,
+      "build": "boot11",
+      "revision": "c2b08698f347873b4bd0c911445120d0402afd5b",
+      "module_sha256": "8516cad8f25419a7581944745a2942699e40829e3df8470a295924f5e1dae75e",
+      "kernel": "7.3.0-11-generic",
+      "guest_workspace_tests": 1070,
+      "firmware_backed_tests": 54,
+      "virtual_guest_tests": [
+        "guest",
+        "guest_iommu"
+      ],
+      "empty_target": {
+        "passed": true,
+        "module_unloaded": true,
+        "both_gpu_owners_before_and_after": "nvidia",
+        "subprocess_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "i386_software_control_cases": 5,
+        "control_checks": 116,
+        "client_records": 8,
+        "software_records": 42
+      },
+      "raw_input_sha256": {
+        "regular_validation": "e61566c9d1f381ea580cfd0c2389d40909ffa2155267c23c502be3a7b2f253ee",
+        "firmware_suite": "820d262a2e7fc51f6e408f8adebeed10f21d0e0fbfce6c0a3d037bdbdea645a3",
+        "empty_target": "0129cd891fa4c6c1658a33092cecdf83d0ef107462047c94673540dc6c728451"
+      }
+    }
+  ]
+}

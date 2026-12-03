@@ -1,0 +1,13 @@
+{
+  "server_sha256": "2f031f614399c7f375addee00aa4f70d24ba9166cd30795bfd3e592b4325c141",
+  "library_selection": "One-directory dynamic loader search path containing the alternate CUDA backend only.",
+  "load_time_dependencies_checked": 25,
+  "unchanged_common_dependencies": 23,
+  "shared_library_changed": "libggml-cuda.so.1",
+  "normal_backend_sha256": "15c921f5f07421e678af929eeabefeadfc3f855cdea697fe5864fb6fd06460e2",
+  "nccl_disabled_backend_sha256": "13699b1375d55e4d00792bb6f28e51c9d9d178d7ae61c5674907e3022f875087",
+  "dependencies_removed": [
+    "libnccl.so.2"
+  ],
+  "dependencies_added": []
+}

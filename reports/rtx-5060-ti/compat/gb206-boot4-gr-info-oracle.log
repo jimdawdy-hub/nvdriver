@@ -1,0 +1,8 @@
+615.71.09 count=63 static=4032 engine_stride=504 inline=528 route=512
+620.73.04 count=63 static=4032 engine_stride=504 inline=528 route=512
+  21bd78:	41 83 fd 3e          	cmp    r13d,0x3e
+  21bdd0:	8b 54 d1 04          	mov    edx,DWORD PTR [rcx+rdx*8+0x4]
+  21bde6:	83 fa 3e             	cmp    edx,0x3e
+  220d89:	83 fb 3f             	cmp    ebx,0x3f
+  220d91:	ba 10 02 00 00       	mov    edx,0x210
+  220d96:	48 0f 47 d8          	cmova  rbx,rax

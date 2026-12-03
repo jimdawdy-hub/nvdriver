@@ -1,0 +1,24 @@
+[
+  {
+    "workload": "qwen-27b",
+    "application_peer_policy": "default",
+    "exit_code": 134,
+    "stdout_sha256": "818170a5561f58f13d352bfd9dcf95aeca72f750b993ccb70ac12167db4c08c1",
+    "model_buffer_MiB": {
+      "CUDA0": 9616.28,
+      "CUDA1": 11062.68
+    },
+    "offloaded_layers": 66,
+    "failed_operation": "cuMemSetAccess",
+    "cuda_error": "operation not supported"
+  },
+  {
+    "workload": "qwen-27b",
+    "application_peer_policy": "requested",
+    "exit_code": 1,
+    "stdout_sha256": "95d2b1934931691669cc35a87619518015336213dda0a60fe1b09f9b8e3e993d",
+    "failed_operation": "model buffer cudaMalloc",
+    "failed_allocation_bytes": 10083400704,
+    "cuda_error": "operation not supported"
+  }
+]

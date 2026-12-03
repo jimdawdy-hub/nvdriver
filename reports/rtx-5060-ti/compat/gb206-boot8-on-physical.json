@@ -1,0 +1,512 @@
+{
+  "setting": "on",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "kernel": "7.3.0-11-generic",
+  "bindings": {
+    "0000:02:00.0": "nvidia_rs",
+    "0000:03:00.0": "nvidia_rs"
+  },
+  "live_parameters": {
+    "force_p2p": "17",
+    "dyn_bar1_p2p": "Y",
+    "gsp_abi": "620",
+    "ga10x_gsp": "Y",
+    "driver_version": "615.71.09"
+  },
+  "guest_bar1": {
+    "0000:02:00.0": {
+      "driver": "nvidia_rs",
+      "bar1_bytes": 268435456,
+      "resize_mask_hex": "0x100",
+      "advertised_bar1_bytes": [
+        268435456
+      ]
+    },
+    "0000:03:00.0": {
+      "driver": "nvidia_rs",
+      "bar1_bytes": 268435456,
+      "resize_mask_hex": "0x100",
+      "advertised_bar1_bytes": [
+        268435456
+      ]
+    }
+  },
+  "empty_pci_control_passed": true,
+  "first_open_seconds": {
+    "0000:03:00.0": 3.522234499999996,
+    "0000:02:00.0": 3.4682374960000004
+  },
+  "same_boot": {
+    "stock": {
+      "cuda_ordinal_to_pci": [
+        "0000:02:00.0",
+        "0000:03:00.0"
+      ],
+      "nvml_read": {
+        "0->1": "NS",
+        "1->0": "NS"
+      },
+      "nvml_write": {
+        "0->1": "NS",
+        "1->0": "NS"
+      },
+      "cuda_peer": {
+        "0->1": {
+          "can_access": 0,
+          "verified_bytes_per_operation": null
+        },
+        "1->0": {
+          "can_access": 0,
+          "verified_bytes_per_operation": null
+        }
+      },
+      "native_calculations": [
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        }
+      ]
+    },
+    "nvdriver": {
+      "cuda_ordinal_to_pci": [
+        "0000:02:00.0",
+        "0000:03:00.0"
+      ],
+      "nvml_read": {
+        "0->1": "OK",
+        "1->0": "OK"
+      },
+      "nvml_write": {
+        "0->1": "OK",
+        "1->0": "OK"
+      },
+      "cuda_peer": {
+        "0->1": {
+          "can_access": 1,
+          "verified_bytes_per_operation": 262144
+        },
+        "1->0": {
+          "can_access": 1,
+          "verified_bytes_per_operation": 262144
+        }
+      },
+      "native_calculations": [
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:03:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 305419896,
+          "verified_words": 64,
+          "context_destroyed": true
+        },
+        {
+          "pci": "0000:02:00.0",
+          "passed": true,
+          "driver_api_version": 13040,
+          "seed": 2718281828,
+          "verified_words": 64,
+          "context_destroyed": true
+        }
+      ]
+    }
+  },
+  "handoffs": [
+    {
+      "writer": 0,
+      "reader": 1,
+      "route": "host",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 99.638325,
+      "min_us": 98.26472,
+      "max_us": 102.918015,
+      "correct": true
+    },
+    {
+      "writer": 0,
+      "reader": 1,
+      "route": "peer",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 67.12372,
+      "min_us": 64.62223,
+      "max_us": 69.869395,
+      "correct": true
+    },
+    {
+      "writer": 1,
+      "reader": 0,
+      "route": "host",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 100.679415,
+      "min_us": 98.91368,
+      "max_us": 103.1363,
+      "correct": true
+    },
+    {
+      "writer": 1,
+      "reader": 0,
+      "route": "peer",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 68.750602,
+      "min_us": 67.88653,
+      "max_us": 69.26732,
+      "correct": true
+    }
+  ],
+  "nvbandwidth_GB_per_s": {
+    "nvbandwidth-16MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.30767",
+              "6.84627"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.93883",
+              "6.82157"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.20577"
+            ],
+            [
+              "5.1968",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22289"
+            ],
+            [
+              "5.22736",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "nvbandwidth-1MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.76228",
+              "6.74054"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.91274",
+              "6.93847"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "4.90993"
+            ],
+            [
+              "4.92723",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.16063"
+            ],
+            [
+              "5.16858",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    "nvbandwidth-256MiB-write.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "nvbandwidth-256MiB.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.52815",
+              "6.80459"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.68632",
+              "6.72003"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "peer-window/nvbandwidth-128MiB-write.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "peer-window/nvbandwidth-128MiB.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.51803",
+              "6.81799"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.7875",
+              "6.92377"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "peer-window/nvbandwidth-192MiB-write.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "peer-window/nvbandwidth-192MiB.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.34028",
+              "6.84569"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "7.00687",
+              "6.89057"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "peer-window/nvbandwidth-256MiB-read.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "peer-window/nvbandwidth-256MiB-write.json": {
+      "exit": 1,
+      "cases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291\n"
+    },
+    "peer-window/nvbandwidth-64MiB.json": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.40845",
+              "6.81209"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.75713",
+              "6.76594"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.2111"
+            ],
+            [
+              "5.20632",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.22573"
+            ],
+            [
+              "5.23006",
+              "N/A"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  "supplemental_sweep_complete": true
+}

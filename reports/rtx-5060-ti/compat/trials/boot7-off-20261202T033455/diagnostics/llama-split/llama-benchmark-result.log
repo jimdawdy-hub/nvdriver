@@ -1,0 +1,16 @@
+build=7 hardware_setting=off actual_hardware_peer_access=both application=llama.cpp application_GGML_CUDA_P2P=1
+command_wrapper_sha256=4457dca5b8ffb8f53b740adf4a465a1794258f2f79124fc99f9722a847e2ba0f
+Result=exit-code
+ExecMainStartTimestamp=Wed 2026-12-02 04:36:34 CST
+ExecMainExitTimestamp=Wed 2026-12-02 04:36:39 CST
+ExecMainStatus=1
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 31048 MiB):
+  Device 0: NVIDIA GeForce RTX 5060 Ti, compute capability 12.0, VMM: yes, VRAM: 15524 MiB
+  Device 1: NVIDIA GeForce RTX 5060 Ti, compute capability 12.0, VMM: yes, VRAM: 15524 MiB
+llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5060 Ti) (0000:02:00.0) - 15396 MiB free
+llama_prepare_model_devices: using device CUDA1 (NVIDIA GeForce RTX 5060 Ti) (0000:03:00.0) - 15396 MiB free
+ggml_backend_cuda_buffer_type_alloc_buffer: allocating 408.14 MiB on device 0: cudaMalloc failed: operation not supported
+ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 427970304
+llama_bench: error: failed to load model '<local-path>'
+Timing samples completed: 0
+Incomplete benchmark stdout SHA-256: 95d2b1934931691669cc35a87619518015336213dda0a60fe1b09f9b8e3e993d

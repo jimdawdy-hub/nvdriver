@@ -1,0 +1,20 @@
+[
+  {
+    "variant": "original",
+    "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+    "status": "failed",
+    "server_log_sha256": "3d1c78645a3af9b9e4fb8e381b3ef41ba47710a9e593911c9a0653206511bea3",
+    "cuda_error": "operation not supported",
+    "failed_call": "cuMemSetAccess",
+    "response_observed": false
+  },
+  {
+    "variant": "draft-disabled",
+    "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+    "status": "failed",
+    "server_log_sha256": "b82d9e0bed6c0a7916de92f9f925a32568628290ed8e6156e3d3c9033d4b3bc6",
+    "cuda_error": "operation not supported",
+    "failed_call": "cuMemSetAccess",
+    "response_observed": false
+  }
+]

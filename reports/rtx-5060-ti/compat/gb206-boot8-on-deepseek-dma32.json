@@ -1,0 +1,15 @@
+{
+  "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "base_page_bytes": 4096,
+  "attempts": 7,
+  "case_status": {
+    "deepseek-matched-16384-1-peer": "failed",
+    "deepseek-matched-16384-2-peer": "failed",
+    "deepseek-matched-65536-1-peer": "failed",
+    "deepseek-matched-65536-2-peer": "failed",
+    "deepseek-decode": "failed",
+    "deepseek-prefill-16k": "failed",
+    "deepseek-prefill-64k": "failed"
+  },
+  "warnings": []
+}

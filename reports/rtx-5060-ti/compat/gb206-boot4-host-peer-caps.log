@@ -1,0 +1,3 @@
+Offline host control replies for two PCIe-only GPU entries
+force_p2p=0x0 pair=0x47 matrix[0,1]=0x47 matrix[1,0]=0x47
+force_p2p=0x11 pair=0x47 matrix[0,1]=0x47 matrix[1,0]=0x47

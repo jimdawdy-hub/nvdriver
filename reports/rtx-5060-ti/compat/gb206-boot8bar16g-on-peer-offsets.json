@@ -1,0 +1,61 @@
+{
+  "policy": "on",
+  "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "owners": [
+    {
+      "owner": "0000:02:00.0",
+      "accessor": "0000:03:00.0",
+      "advertised": 1,
+      "allocation_bytes": 12884905984,
+      "offsets_bytes": [
+        0,
+        4294967296,
+        8589934592,
+        12884901888
+      ],
+      "bytes_checked_per_offset": 4096,
+      "kernel_sha256": "b20a5812d7ca71f0e494d7a8ca9e2528a3d8f3ec23bd972df11416ac28d661f3",
+      "read": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "write": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "capture_sha256": "53a2ac14097219983421b061b0d5ecc3f907e513ba3a8438b48d3b4df4f63d3b"
+    },
+    {
+      "owner": "0000:03:00.0",
+      "accessor": "0000:02:00.0",
+      "advertised": 1,
+      "allocation_bytes": 12884905984,
+      "offsets_bytes": [
+        0,
+        4294967296,
+        8589934592,
+        12884901888
+      ],
+      "bytes_checked_per_offset": 4096,
+      "kernel_sha256": "b20a5812d7ca71f0e494d7a8ca9e2528a3d8f3ec23bd972df11416ac28d661f3",
+      "read": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "write": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "capture_sha256": "9d4de8829c12964c164ff2c21a09140e62dbc51f2b1588c8a2a982d0136bfab9"
+    }
+  ],
+  "scope": "Eight remote read and eight remote write page comparisons. Offsets are relative to the allocation. Each comparison checked 4 KiB."
+}

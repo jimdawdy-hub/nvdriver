@@ -1,0 +1,17 @@
+{
+  "scope": "One untimed rerun of the first 16K DeepSeek load with a debugger and the same verified model read from the archive.",
+  "weight": "blk.0.ffn_gate_inp.weight",
+  "call": "cudaMalloc",
+  "caller": "basalt::models::deepseek41::DsModel::load",
+  "request_bytes": 7864320,
+  "return_code": 801,
+  "cuda_error_name": "cudaErrorNotSupported",
+  "cuda_error_string": "operation not supported",
+  "cuda_out_of_memory_code": 2,
+  "application_error": "out of device memory loading blk.0.ffn_gate_inp.weight",
+  "cuda_device_order": "PCI_BUS_ID",
+  "cuda_visible_devices": "0,1",
+  "binary_sha256": "8e04772ccfa597c2aff7fb404063f8d13b8e0d87132dcfac92a3379a69e17d5f",
+  "model_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+  "debugger_transcript_sha256": "08fcc23b4bb5d4c50865c31e3d97131e0aea5a48e12feaea236921f14c27c95f"
+}

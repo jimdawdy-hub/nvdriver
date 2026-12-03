@@ -1,0 +1,128 @@
+{
+  "scope": "Identical original prompt, freshly recorded stock vs build 8 peer-off at 256 MiB per card. The count stops at the first unequal generated token.",
+  "compared_cases": 17,
+  "min_prefix": 0,
+  "median_prefix": 67,
+  "max_prefix": 152,
+  "cases": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 67,
+      "stock_output_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+      "nvdriver_output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332"
+    },
+    {
+      "case": "qwen-control-16384-2-split",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 9,
+      "stock_output_sha256": "73f22dcd1a7cc477667a4918fcdf162a54aa61a3a31c2934887f2a547c1976ad",
+      "nvdriver_output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c"
+    },
+    {
+      "case": "qwen-control-16384-3-split",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 9,
+      "stock_output_sha256": "73f22dcd1a7cc477667a4918fcdf162a54aa61a3a31c2934887f2a547c1976ad",
+      "nvdriver_output_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c"
+    },
+    {
+      "case": "qwen-control-16384-4-peer",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 67,
+      "stock_output_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+      "nvdriver_output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332"
+    },
+    {
+      "case": "qwen-control-65536-1-peer",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 0,
+      "stock_output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "nvdriver_output_sha256": "1082c1b378e00b8ebbff0f04bdedd4bd13b0aeaaf3772c496d202467459cba42"
+    },
+    {
+      "case": "qwen-followup-followup-16384-1-peer-exclusive",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 69,
+      "stock_output_sha256": "6aa11dacea7e90687114bae549ef1eafbe2dd3d7bd5ee7d9ef1865be5adbb8fb",
+      "nvdriver_output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5"
+    },
+    {
+      "case": "qwen-followup-followup-16384-2-prefill8192",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 67,
+      "stock_output_sha256": "f978e94111f868be49333595ba8ae1620fe343ed5083f5c04a0756032189cf7e",
+      "nvdriver_output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6"
+    },
+    {
+      "case": "qwen-followup-followup-16384-3-prefill8192",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 67,
+      "stock_output_sha256": "f978e94111f868be49333595ba8ae1620fe343ed5083f5c04a0756032189cf7e",
+      "nvdriver_output_sha256": "bf70990a2c8d806e13bed4ab0237dc591a389acd190f8813c80221f69817cce6"
+    },
+    {
+      "case": "qwen-followup-followup-16384-4-peer-exclusive",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 69,
+      "stock_output_sha256": "6aa11dacea7e90687114bae549ef1eafbe2dd3d7bd5ee7d9ef1865be5adbb8fb",
+      "nvdriver_output_sha256": "8cd926a4dc7071eea748f49b4bc0011e6e167d08dd61c6740d054b07eb9919e5"
+    },
+    {
+      "case": "qwen-followup-followup-65536-2-split",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 152,
+      "stock_output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+      "nvdriver_output_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88"
+    },
+    {
+      "case": "qwen-followup-followup-65536-4-peer",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 0,
+      "stock_output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "nvdriver_output_sha256": "b3c67054edc5a5a2b7c355eddc364fd523d5525c1e34aa508bcbd36ad1987e7d"
+    },
+    {
+      "case": "qwen-followup-followup-65536-5-peer-exclusive",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 19,
+      "stock_output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "nvdriver_output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40"
+    },
+    {
+      "case": "qwen-followup-followup-65536-8-peer-exclusive",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 19,
+      "stock_output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "nvdriver_output_sha256": "c6938aa96fd1e2cbf35746dff5755a823a5ffee1791b9c3f521e2c792cc49a40"
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-1",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 0,
+      "stock_output_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+      "nvdriver_output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8"
+    },
+    {
+      "case": "qwen-iq3-iq3-16384-2",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 0,
+      "stock_output_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+      "nvdriver_output_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8"
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-1",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 79,
+      "stock_output_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+      "nvdriver_output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108"
+    },
+    {
+      "case": "qwen-iq3-iq3-65536-2",
+      "generated_tokens": 256,
+      "consecutive_matching_tokens_from_start": 79,
+      "stock_output_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+      "nvdriver_output_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108"
+    }
+  ]
+}

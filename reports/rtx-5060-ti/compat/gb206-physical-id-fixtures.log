@@ -1,0 +1,39 @@
+Running as unit: run-p261502-i409816.service
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-pr186/src/nvidia)
+    Finished `test` profile [unoptimized] target(s) in 15.83s
+     Running tests/gb206_boot_probe.rs (toolchain/target-pr186/debug/build/nv-rs-core/d4abf953b9cc988a/out/gb206_boot_probe-d4abf953b9cc988a)
+
+running 4 tests
+test discrete_blackwell_requires_an_external_descriptor_for_r620 ... ok
+test gb206_flush_uses_a_byte_address_in_fbhub ... ok
+test signed_bootloader_descriptor ... ok
+test external_offsets_reach_boot_metadata ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gb206_fsp.rs (toolchain/target-pr186/debug/build/nv-rs-core/4ad115f4ddccae4e/out/gb206_fsp-4ad115f4ddccae4e)
+
+running 5 tests
+test boot_args_match_r620_wpr_and_libos_fields ... ok
+test cot_reply_consumes_the_entire_packet_and_acknowledges_its_head ... ok
+test cot_write_and_completion_follow_the_fsp_queue_protocol ... ok
+test shutdown_waits_for_the_suspend_mailbox_and_a_real_riscv_halt ... ok
+test signed_fmc_cot_uses_only_the_extracted_sections ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/gb206_memory.rs (toolchain/target-pr186/debug/build/nv-rs-core/22d72b7393715a63/out/gb206_memory-22d72b7393715a63)
+
+running 4 tests
+test ga102_page_directory_and_leaves_keep_the_original_wire_format ... ok
+test gb206_directory_walk_preserves_high_va_and_leaf_address_bits ... ok
+test partial_bar1_directory_covers_only_installed_memory ... ok
+test bar1_tables_translate_both_edges_of_256_mib_and_leave_the_next_page_invalid ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 15.948s
+             CPU time consumed: 17.066s
+                   Memory peak: 795.4M (swap: 0B)

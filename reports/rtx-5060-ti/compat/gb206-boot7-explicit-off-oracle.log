@@ -1,0 +1,14 @@
+[header] NVIDIA 615.71.09 61dcc93722ecb418bb5f2e00923f05b4b8051dd1 ForceP2P read[1:0], write[5:4], atomics[9:8]. Each field decodes 0/1/2 as disable/enable/chipset default. RMForceP2PType=2 selects NVLink.
+[binary] NVIDIA 615.71.09 _kp2pCapsCheckStatusOverridesForPcie masks 2 bits, shifts by 4 and 8, and stores status 4 in all three independently selected result fields.
+[header] NVIDIA 620.73.04 a4b95f6a2db0bba10ccaccef79190a3c18dcf14a ForceP2P read[1:0], write[5:4], atomics[9:8]. Each field decodes 0/1/2 as disable/enable/chipset default. RMForceP2PType=2 selects NVLink.
+[binary] NVIDIA 620.73.04 _kp2pCapsCheckStatusOverridesForPcie masks 2 bits, shifts by 4 and 8, and stores status 4 in all three independently selected result fields.
+[physical] stock NVML r two-card 0x12b requests=3 capabilities=0x00 optimal_read_CE=0 optimal_write_CE=0 status=5,5,5,5,5,5,5,5,5
+[physical] stock NVML w two-card 0x12b requests=3 capabilities=0x00 optimal_read_CE=0 optimal_write_CE=0 status=5,5,5,5,5,5,5,5,5
+[physical] stock native data test on PCI 02:00.0 two-card 0x13a values off_diagonal=[0x00,0x00] diagonal=[0x00,0x00]
+[physical] stock native data test on PCI 03:00.0 two-card 0x13a values off_diagonal=[0x00,0x00] diagonal=[0x00,0x00]
+[physical] nvdriver NVML r two-card 0x12b requests=3 capabilities=0x47 optimal_read_CE=0 optimal_write_CE=0 status=0,0,5,5,0,5,0,5,5
+[physical] nvdriver NVML w two-card 0x12b requests=3 capabilities=0x47 optimal_read_CE=0 optimal_write_CE=0 status=0,0,5,5,0,5,0,5,5
+[physical] nvdriver native data test on PCI 02:00.0 two-card 0x13a values off_diagonal=[0x47,0x47] diagonal=[0x67,0x67]
+[physical] nvdriver native data test on PCI 03:00.0 issued a single-card 0x13a query, diagonal=0x67. No peer comparison in that query.
+[source] NVIDIA client_resource.c initializes all nine statuses to 5 and copies the PCIe policy result into read/write. With both disabled and no other interconnect, expected flags=0, statuses=4,4,5,5,5,5,5,5,5, optimal copy-engine masks=0.
+[source] NVIDIA nvGpuOpsGetP2PCaps returns query success with link NONE, invalid peer IDs and invalid BAR DMA addresses of size 0 for a valid pair without access. Its external mapping and physical-address APIs share nvGpuOpsGetExternalAllocPtesOrPhysAddrs. p2papiConstruct_IMPL returns NV_ERR_NOT_SUPPORTED when no transport is available.

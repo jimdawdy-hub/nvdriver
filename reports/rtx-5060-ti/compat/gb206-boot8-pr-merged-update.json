@@ -1,0 +1,111 @@
+{
+  "reviewed_utc": "2026-12-03T06:09:06.698699+00:00",
+  "repository": "https://github.com/QuixiAI/nvdriver",
+  "master": "6c6eaf833bc239a51d2f1aabd6c601eba7652681",
+  "previous_master": "e15765dbe25877811863cde6fb6dc88f836f4842",
+  "public_pr_heads": 264,
+  "new_prs": [
+    375,
+    376
+  ],
+  "moved_prs": [
+    186,
+    198,
+    213,
+    361,
+    363,
+    364
+  ],
+  "PR186": {
+    "head": "5003aa4c7c5fde900e5e3a39fb0f4ae55a67fbb4",
+    "merge_commit": "08757d7b5f82b9d3eb9eae40306100a16bcb972b",
+    "compared_local": "c2b08698f347873b4bd0c911445120d0402afd5b",
+    "prior_queue_and_configuration_cases": {
+      "local": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      "upstream": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    "ordinary_driver_name_with_trailing_c_terminator": {
+      "local": {
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0
+      },
+      "upstream": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "fixture": "pr-tests/pr186_driver_name.rs",
+      "fixture_sha256": "9cdd2226767c79a32d16bf17f836e61dc0c47f4df3cb0f1de74be035763fbc01"
+    },
+    "integration": "The final two commit patches overlap local firmware source. The active startup supplies the Rust byte string nvdriver and a Rust release string. Both omit a trailing NUL. This CPU test does not establish a model-speed effect."
+  },
+  "PR376": {
+    "head": "aad3bff42d55da7073f0990340f771e3a05c5993",
+    "original_code_commit": "0282fe8f17fe511a905e1905816780ebc5ba9256",
+    "merge_commit": "9d327bf57c698d16312d3070e8e5cf58c618902b",
+    "base": "a7d6b73bef722254cfbb895e8247f586dece4552",
+    "portable_test_commit": "11750df8fe1b95fd38b6adf577b6bfa4c2facff5",
+    "source": "https://github.com/jimdawdy-hub/nvdriver/tree/vm104-eval-pr376",
+    "upstream_delta_sha256": "6284bf9d3917ae8d9b84482cc6802c5a92b7b62fb1f16f3dcd1d3b5d466fe44e",
+    "tested_delta_sha256": "25ce5aad63b75f11397bcdde680183684f2029d15e2837822a3d15c24731b540",
+    "tests": {
+      "before": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "after": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "workspace": {
+        "passed": 1069,
+        "failed": 0,
+        "ignored": 130
+      }
+    },
+    "scope": "The same six resource-server tests passed before and after the upstream single lookup. The adapted patch also applies cleanly to the PR #294 source. No hardware timing was taken for #376."
+  },
+  "PR375": {
+    "head": "b7e7ecf3d10a7594d2f4dc4c177a5710bca3c933",
+    "patched_helper_sha256": "692a0c002661250f3b91fdd6fbaa96cfe59f460167f561bd417e532a1394a977",
+    "offline_fixture_sha256": "77c4ced0cbbc54e81596402506bd72f61f781ec6912d0c2c1eeb9d3979c9b092",
+    "tests": 15,
+    "passed_on_updated_helper": 15,
+    "before": "All 15 added unit cases called helper APIs absent in the frozen host test harness. This is an API-availability comparison.",
+    "scope": "Mocked host-side VM launch configuration, PCI binding identification, and guest utility staging. The hardware experiment uses its existing Proxmox VM104."
+  },
+  "PR361": {
+    "head": "cab8b108c9386418842dcfea8d4740311d22613f",
+    "frozen_source": "a7d6b73bef722254cfbb895e8247f586dece4552",
+    "module_sha256": "aa98ff7816e3da2eb41d73a6627bf88e9c6cdee923a331e8018fba53c06b02ad",
+    "portable_tests": {
+      "passed": 46,
+      "failed": 0,
+      "ignored": 0
+    },
+    "scope": "Standalone scheduling-policy module compiled into the frozen Rust library on the desktop. The GPU scheduling policy on VM104 stayed at the measured build."
+  },
+  "full_logs_sha256": {
+    "186-b11-vm104_name.log": "75930d1e611236b957a05567bdde8836308fd062c9c829464d38e97b8e18bf58",
+    "186-b11-vm104_prior_messages.log": "7c5e2870dd3fbb426fefef6487accb77bfcb827d40c811570702e3e8c3ecdf28",
+    "186-final-vm104_name.log": "3f31c498b38972ca99fe2c7f91ae02a77dd9ff23a196430755193c0eca794f1c",
+    "186-final-vm104_prior_messages.log": "b4861282463da2852c958da9ebf9e3c3b85975c3bbf3c58ad5ab5a96abaef333",
+    "361-update.log": "62e4e38ddda25b080d4f6dfbf97dc45a6784a9628393a3119f6d8a4d8e2a56a5",
+    "375-after.log": "f6f54c09d9369ea936a9eac14863b930e0873d633428966b8a6537f5f6ba85c0",
+    "375-before.log": "6251501296f686b38db5915d41d4f5f6646fb086b517bb8dfb13024e6d780b43",
+    "376-after.log": "15d581c196d5a04f79edfa532f741d9b36fe2b8cdfc8a291603b30a5b5b117bd",
+    "376-before.log": "fe906ea17a3da0188eb794c6ab28b2435095edc93d727817897b6d4a6033dec5",
+    "376-workspace.log": "f78c9991377ac3377397d71d1cc0dc2b839a8d1cd79a04af58a43b4a43754be9"
+  }
+}

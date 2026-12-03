@@ -1,0 +1,94 @@
+{
+  "scope": "Canonical identical DQ6 16K first and fourth cases per physical peer policy, using the same build, inference inputs and 16 GiB windows. Each case ran in a separate process.",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "runs": {
+    "off-1": {
+      "case": "qwen-control-16384-1-peer",
+      "peer_setting": "off",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "generated_tokens": 256,
+      "gpu_experts": [
+        3516,
+        5513
+      ],
+      "decode_tps": 33.161480867379986,
+      "prefill_tps": 1299.8119778816174,
+      "elapsed_seconds": 105.45,
+      "cache": {
+        "registration_seconds": 32.1,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 65,
+        "pin": "none"
+      },
+      "engine_log_sha256": "894c589777273783981e54219e5026d6785ecea415143c082481950408e37ef8"
+    },
+    "off-4": {
+      "case": "qwen-control-16384-4-peer",
+      "peer_setting": "off",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "generated_tokens": 256,
+      "gpu_experts": [
+        3516,
+        5513
+      ],
+      "decode_tps": 64.50637504409616,
+      "prefill_tps": 1428.4468778880191,
+      "elapsed_seconds": 76.47,
+      "cache": {
+        "registration_seconds": 15.4,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 60.08,
+        "cache_ready_seconds": 41,
+        "pin": "all"
+      },
+      "engine_log_sha256": "7ab1e08359564e35ccb3c74be39dacc8bff7b1ae7159c4cee5225a2e29a0328e"
+    },
+    "on-1": {
+      "case": "qwen-control-16384-1-peer",
+      "peer_setting": "on",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "generated_tokens": 256,
+      "gpu_experts": [
+        3516,
+        5513
+      ],
+      "decode_tps": 35.631272008573774,
+      "prefill_tps": 1343.809976870458,
+      "elapsed_seconds": 237.67,
+      "cache": {
+        "registration_seconds": 161.6,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 199,
+        "pin": "none"
+      },
+      "engine_log_sha256": "af4239a9a8f9512b135c9d11d20c3aa4b13e231ba0cf7106c055129fc706bc53"
+    },
+    "on-4": {
+      "case": "qwen-control-16384-4-peer",
+      "peer_setting": "on",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "generated_tokens": 256,
+      "gpu_experts": [
+        3516,
+        5513
+      ],
+      "decode_tps": 64.57308613948796,
+      "prefill_tps": 1440.5542757662618,
+      "elapsed_seconds": 75.6,
+      "cache": {
+        "registration_seconds": 15.0,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 60.08,
+        "cache_ready_seconds": 41,
+        "pin": "all"
+      },
+      "engine_log_sha256": "254d0600e0dd1d92363e2f1274a710a8cbd88139d0a9ec0f875f087d39c4f052"
+    }
+  }
+}

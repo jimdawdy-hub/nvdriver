@@ -1,0 +1,99 @@
+{
+  "guest": "VM104",
+  "date": "2026-12-01",
+  "reference_build": "NVIDIA 615 reference source, 52 jobs",
+  "guest_sample": {
+    "local_time": "21:54:52 CST",
+    "free_RAM_MiB": 951
+  },
+  "host_one_minute_samples": [
+    {
+      "time_local": "2026-12-01T21:56:00-06:00",
+      "vcpu_percent": "72.83",
+      "disk_read_MiB_s": "400.62",
+      "disk_write_MiB_s": "0.0"
+    },
+    {
+      "time_local": "2026-12-01T21:57:00-06:00",
+      "vcpu_percent": "72.86",
+      "disk_read_MiB_s": "360.32",
+      "disk_write_MiB_s": "0.01"
+    },
+    {
+      "time_local": "2026-12-01T21:58:00-06:00",
+      "vcpu_percent": "73.72",
+      "disk_read_MiB_s": "422.26",
+      "disk_write_MiB_s": "0.01"
+    },
+    {
+      "time_local": "2026-12-01T21:59:00-06:00",
+      "vcpu_percent": "72.87",
+      "disk_read_MiB_s": "356.67",
+      "disk_write_MiB_s": "0.0"
+    },
+    {
+      "time_local": "2026-12-01T22:00:00-06:00",
+      "vcpu_percent": "72.42",
+      "disk_read_MiB_s": "284.44",
+      "disk_write_MiB_s": "0.0"
+    },
+    {
+      "time_local": "2026-12-01T22:01:00-06:00",
+      "vcpu_percent": "72.59",
+      "disk_read_MiB_s": "263.75",
+      "disk_write_MiB_s": "0.0"
+    },
+    {
+      "time_local": "2026-12-01T22:02:00-06:00",
+      "vcpu_percent": "72.65",
+      "disk_read_MiB_s": "322.58",
+      "disk_write_MiB_s": "0.01"
+    },
+    {
+      "time_local": "2026-12-01T22:03:00-06:00",
+      "vcpu_percent": "72.68",
+      "disk_read_MiB_s": "391.21",
+      "disk_write_MiB_s": "0.01"
+    },
+    {
+      "time_local": "2026-12-01T22:04:00-06:00",
+      "vcpu_percent": "72.1",
+      "disk_read_MiB_s": "358.43",
+      "disk_write_MiB_s": "0.01"
+    },
+    {
+      "time_local": "2026-12-01T22:05:00-06:00",
+      "vcpu_percent": "71.71",
+      "disk_read_MiB_s": "383.25",
+      "disk_write_MiB_s": "0.01"
+    },
+    {
+      "time_local": "2026-12-01T22:06:00-06:00",
+      "vcpu_percent": "40.06",
+      "disk_read_MiB_s": "198.43",
+      "disk_write_MiB_s": "0.0"
+    },
+    {
+      "time_local": "2026-12-01T22:07:00-06:00",
+      "vcpu_percent": "70.96",
+      "disk_read_MiB_s": "319.16",
+      "disk_write_MiB_s": "0.0"
+    },
+    {
+      "time_local": "2026-12-01T22:08:00-06:00",
+      "vcpu_percent": "70.69",
+      "disk_read_MiB_s": "349.09",
+      "disk_write_MiB_s": "0.0"
+    }
+  ],
+  "guest_reset": "Proxmox reported a failed graceful guest reboot and a VM104 reset at 22:12 CST.",
+  "retained_guest_kernel_fault_matches": 0,
+  "inference": "Memory pressure is consistent with the recorded telemetry. No final guest task trace established the cause of the lockup.",
+  "input_sha256": {
+    "guest-memory-health.log": "c768fd596a87bf35200dc942d8a3d25b2f455b4bd851c97144e1dc925c09b0a4",
+    "guest-kernel-faults.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vm104-host-metrics.csv": "72b4461e59d45f5727803590778bd9ced82e46d2658f348704940283cb86f6d0",
+    "vm104-host-tasks.tsv": "f363e47689db657f1752fedd7a95e433fbad0b020c2c850d9ac062f001e7ee98",
+    "guest-sar.txt": "bb0db1a74ac4a771adcbd52b84c9ecd364ef7cc69e3e5b880dd17396219e138b"
+  }
+}

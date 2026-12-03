@@ -1,0 +1,111 @@
+{
+  "source": "20a68b03c04c1e235f597cb8e17551df052940b1",
+  "module_sha256": "0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+  "scope": "First four completed 16K Qwen attempts on PR #294 with direct peer access enabled. Individual host-cache registration outcomes and timestamp-matched kernel allocator warnings.",
+  "rows": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "outcome": "ran",
+      "wall_seconds": 99.47,
+      "prefill_input_tokens": 16384,
+      "generated_tokens": 256,
+      "input_tokens_per_second": 1307.3939896902282,
+      "output_tokens_per_second": 35.02626970227671,
+      "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "host_cache": {
+        "registration_seconds": 24.5,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 59,
+        "pin": "none"
+      },
+      "peer_prefill_buffer_refused": false,
+      "engine_reported_error": null,
+      "log_sha256": "8360434d5bb1d665e930bf8e0f36b11de4656e5d4d175e77877b70906d2285ca",
+      "dma32_order_zero_failures": 1,
+      "failures_in_nvdriver_page_table_allocator": 1,
+      "failures_in_external_mapping": 1,
+      "frozen_build8_outcome": "ran",
+      "matches_frozen_output": true,
+      "frozen_build8_output_tokens_per_second": 35.631272008573774
+    },
+    {
+      "case": "qwen-control-16384-2-split",
+      "outcome": "ran",
+      "wall_seconds": 79.68,
+      "prefill_input_tokens": 16384,
+      "generated_tokens": 256,
+      "input_tokens_per_second": 1441.8473669388904,
+      "output_tokens_per_second": 52.386019481050994,
+      "output_tokens_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+      "host_cache": {
+        "registration_seconds": 14.0,
+        "resident_GiB": 53.23,
+        "pinned_GiB": 53.23,
+        "cache_ready_seconds": 46,
+        "pin": "all"
+      },
+      "peer_prefill_buffer_refused": false,
+      "engine_reported_error": null,
+      "log_sha256": "6bc5272b1910f9f4ffd434fd424f7c77428fe70cba4adac3b8255e9bfc54d194",
+      "dma32_order_zero_failures": 0,
+      "failures_in_nvdriver_page_table_allocator": 0,
+      "failures_in_external_mapping": 0,
+      "frozen_build8_outcome": "ran",
+      "matches_frozen_output": true,
+      "frozen_build8_output_tokens_per_second": 50.919940328194926
+    },
+    {
+      "case": "qwen-control-16384-3-split",
+      "outcome": "ran",
+      "wall_seconds": 80.01,
+      "prefill_input_tokens": 16384,
+      "generated_tokens": 256,
+      "input_tokens_per_second": 1462.9877667648898,
+      "output_tokens_per_second": 51.912235876221764,
+      "output_tokens_sha256": "cce96ec27fac1f35d7016eff977d92a8ab93c3146fb101a88c216fc31ea7732c",
+      "host_cache": {
+        "registration_seconds": 17.4,
+        "resident_GiB": 53.23,
+        "pinned_GiB": 53.23,
+        "cache_ready_seconds": 47,
+        "pin": "all"
+      },
+      "peer_prefill_buffer_refused": false,
+      "engine_reported_error": null,
+      "log_sha256": "c92c77b87148cef030c234cbd24f02f9913aca8f8f38ad637c214f167c4986b0",
+      "dma32_order_zero_failures": 0,
+      "failures_in_nvdriver_page_table_allocator": 0,
+      "failures_in_external_mapping": 0,
+      "frozen_build8_outcome": "ran",
+      "matches_frozen_output": true,
+      "frozen_build8_output_tokens_per_second": 53.557605807652884
+    },
+    {
+      "case": "qwen-control-16384-4-peer",
+      "outcome": "failed",
+      "wall_seconds": 70.5,
+      "prefill_input_tokens": null,
+      "generated_tokens": null,
+      "input_tokens_per_second": null,
+      "output_tokens_per_second": null,
+      "output_tokens_sha256": null,
+      "host_cache": {
+        "registration_seconds": 22.4,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 53,
+        "pin": "none"
+      },
+      "peer_prefill_buffer_refused": true,
+      "engine_reported_error": "verify: device-planned MoE buffers",
+      "log_sha256": "9fee289252036af4f92f70a7cefefcdee1fe5de5717e2dc54bc1b567b874a0f5",
+      "dma32_order_zero_failures": 2,
+      "failures_in_nvdriver_page_table_allocator": 2,
+      "failures_in_external_mapping": 2,
+      "frozen_build8_outcome": "ran",
+      "matches_frozen_output": null,
+      "frozen_build8_output_tokens_per_second": 64.57308613948796
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "scope": "Original Qwen IQ3 cases at 256 MiB BAR1 per GPU. Two independent 256-token generations at each prompt length. Rates in tokens/s.",
+  "all_qwen": {
+    "current_stock": {
+      "attempted": 24,
+      "generated": 24,
+      "matched_archived_tokens": 24
+    },
+    "nvdriver_off": {
+      "attempted": 24,
+      "generated": 17,
+      "matched_archived_tokens": 0
+    },
+    "nvdriver_on": {
+      "attempted": 24,
+      "generated": 0,
+      "matched_archived_tokens": 0
+    }
+  },
+  "iq3": {
+    "16384": {
+      "case_ids": [
+        "qwen-iq3-iq3-16384-1",
+        "qwen-iq3-iq3-16384-2"
+      ],
+      "november_stock": {
+        "attempted": 2,
+        "completed": 2,
+        "points": [
+          {
+            "decode_tps": 108.14,
+            "prefill_tps": 1694.1,
+            "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+            "draft_accepted": 162,
+            "draft_offered": 221,
+            "decode_steps": 94
+          },
+          {
+            "decode_tps": 105.15,
+            "prefill_tps": 1678.96,
+            "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+            "draft_accepted": 162,
+            "draft_offered": 221,
+            "decode_steps": 94
+          }
+        ],
+        "mean_decode_tps": 106.64500000000001,
+        "range_decode_tps": [
+          105.15,
+          108.14
+        ],
+        "mean_prefill_tps": 1686.53
+      },
+      "current_stock": {
+        "attempted": 2,
+        "completed": 2,
+        "points": [
+          {
+            "decode_tps": 97.22749715153817,
+            "prefill_tps": 1710.283203023059,
+            "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+            "draft_accepted": 162,
+            "draft_offered": 221,
+            "decode_steps": 94
+          },
+          {
+            "decode_tps": 102.69576379974325,
+            "prefill_tps": 1700.4670472236637,
+            "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+            "draft_accepted": 162,
+            "draft_offered": 221,
+            "decode_steps": 94
+          }
+        ],
+        "mean_decode_tps": 99.9616304756407,
+        "range_decode_tps": [
+          97.22749715153817,
+          102.69576379974325
+        ],
+        "mean_prefill_tps": 1705.3751251233614
+      },
+      "nvdriver_off": {
+        "attempted": 2,
+        "completed": 2,
+        "points": [
+          {
+            "decode_tps": 87.38394320043692,
+            "prefill_tps": 1669.5538753133471,
+            "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+            "draft_accepted": 147,
+            "draft_offered": 221,
+            "decode_steps": 112
+          },
+          {
+            "decode_tps": 86.79731470807621,
+            "prefill_tps": 1681.3587151726615,
+            "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+            "draft_accepted": 147,
+            "draft_offered": 221,
+            "decode_steps": 112
+          }
+        ],
+        "mean_decode_tps": 87.09062895425657,
+        "range_decode_tps": [
+          86.79731470807621,
+          87.38394320043692
+        ],
+        "mean_prefill_tps": 1675.4562952430042
+      },
+      "nvdriver_on": {
+        "attempted": 2,
+        "completed": 0,
+        "points": []
+      },
+      "nvdriver_off_mean_decode_percent_vs_current_stock": -12.875941959070602
+    },
+    "65536": {
+      "case_ids": [
+        "qwen-iq3-iq3-65536-1",
+        "qwen-iq3-iq3-65536-2"
+      ],
+      "november_stock": {
+        "attempted": 2,
+        "completed": 2,
+        "points": [
+          {
+            "decode_tps": 100.38,
+            "prefill_tps": 2620.5,
+            "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+            "draft_accepted": 154,
+            "draft_offered": 219,
+            "decode_steps": 102
+          },
+          {
+            "decode_tps": 100.37,
+            "prefill_tps": 2632.34,
+            "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+            "draft_accepted": 154,
+            "draft_offered": 219,
+            "decode_steps": 102
+          }
+        ],
+        "mean_decode_tps": 100.375,
+        "range_decode_tps": [
+          100.37,
+          100.38
+        ],
+        "mean_prefill_tps": 2626.42
+      },
+      "current_stock": {
+        "attempted": 2,
+        "completed": 2,
+        "points": [
+          {
+            "decode_tps": 94.02776757511202,
+            "prefill_tps": 2645.8986874669445,
+            "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+            "draft_accepted": 154,
+            "draft_offered": 219,
+            "decode_steps": 102
+          },
+          {
+            "decode_tps": 96.34563998344059,
+            "prefill_tps": 2650.5858419177275,
+            "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+            "draft_accepted": 154,
+            "draft_offered": 219,
+            "decode_steps": 102
+          }
+        ],
+        "mean_decode_tps": 95.18670377927631,
+        "range_decode_tps": [
+          94.02776757511202,
+          96.34563998344059
+        ],
+        "mean_prefill_tps": 2648.242264692336
+      },
+      "nvdriver_off": {
+        "attempted": 2,
+        "completed": 2,
+        "points": [
+          {
+            "decode_tps": 91.30791454149875,
+            "prefill_tps": 2603.6311628461326,
+            "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+            "draft_accepted": 158,
+            "draft_offered": 220,
+            "decode_steps": 100
+          },
+          {
+            "decode_tps": 90.6933078258405,
+            "prefill_tps": 2620.014711996674,
+            "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+            "draft_accepted": 158,
+            "draft_offered": 220,
+            "decode_steps": 100
+          }
+        ],
+        "mean_decode_tps": 91.00061118366963,
+        "range_decode_tps": [
+          90.6933078258405,
+          91.30791454149875
+        ],
+        "mean_prefill_tps": 2611.8229374214034
+      },
+      "nvdriver_on": {
+        "attempted": 2,
+        "completed": 0,
+        "points": []
+      },
+      "nvdriver_off_mean_decode_percent_vs_current_stock": -4.397770307619431
+    }
+  }
+}

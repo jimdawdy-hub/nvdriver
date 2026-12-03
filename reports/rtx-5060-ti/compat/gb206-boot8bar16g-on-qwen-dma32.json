@@ -1,0 +1,59 @@
+{
+  "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "base_page_bytes": 4096,
+  "attempts": 24,
+  "case_status": {
+    "qwen-control-16384-1-peer": "ran",
+    "qwen-control-16384-2-split": "ran",
+    "qwen-control-16384-3-split": "ran",
+    "qwen-control-16384-4-peer": "ran",
+    "qwen-control-65536-1-peer": "ran",
+    "qwen-control-65536-2-split": "ran",
+    "qwen-control-65536-3-split": "ran",
+    "qwen-control-65536-4-peer": "ran",
+    "qwen-followup-followup-16384-1-peer-exclusive": "ran",
+    "qwen-followup-followup-16384-2-prefill8192": "ran",
+    "qwen-followup-followup-16384-3-prefill8192": "ran",
+    "qwen-followup-followup-16384-4-peer-exclusive": "ran",
+    "qwen-followup-followup-65536-1-peer": "ran",
+    "qwen-followup-followup-65536-2-split": "ran",
+    "qwen-followup-followup-65536-3-split": "ran",
+    "qwen-followup-followup-65536-4-peer": "ran",
+    "qwen-followup-followup-65536-5-peer-exclusive": "ran",
+    "qwen-followup-followup-65536-6-prefill8192": "ran",
+    "qwen-followup-followup-65536-7-prefill8192": "ran",
+    "qwen-followup-followup-65536-8-peer-exclusive": "ran",
+    "qwen-iq3-iq3-16384-1": "ran",
+    "qwen-iq3-iq3-16384-2": "ran",
+    "qwen-iq3-iq3-65536-1": "ran",
+    "qwen-iq3-iq3-65536-2": "ran"
+  },
+  "warnings": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "unix_microseconds": 1796255872954779,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1476,
+        "min": 1656,
+        "low": 3576,
+        "high": 5496
+      },
+      "global_free_kib": 389764
+    },
+    {
+      "case": "qwen-control-16384-1-peer",
+      "unix_microseconds": 1796255900635334,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1476,
+        "min": 1656,
+        "low": 3576,
+        "high": 5496
+      },
+      "global_free_kib": 336184
+    }
+  ]
+}

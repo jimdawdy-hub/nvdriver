@@ -1,0 +1,31 @@
+Running as unit: run-p47015-i4782.service; invocation ID: a642f6d0f09044858338fb5085b85804
+   Compiling nv-rs-abi v0.1.0 (compat/nvdriver-boot6-compute/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-boot6-compute/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.44s
+     Running tests/gb206_golden_classes.rs (toolchain/target-engines/debug/build/nv-rs-core/70770beff6dadc4e/out/gb206_golden_classes-70770beff6dadc4e)
+
+running 1 test
+test golden_device_and_vas_match_r620_internal_client_allocations ... FAILED
+
+failures:
+
+---- golden_device_and_vas_match_r620_internal_client_allocations stdout ----
+
+thread 'golden_device_and_vas_match_r620_internal_client_allocations' (48539) panicked at src/nvidia/tests/gb206_golden_classes.rs:15:13:
+assertion `left == right` failed: R620 class 0x80
+  left: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+ right: [0, 0, 0, 0, 1, 240, 224, 193, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    golden_device_and_vas_match_r620_internal_client_allocations
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nv-rs-core --test gb206_golden_classes`
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=101/n/a
+               Service runtime: 23.495s
+             CPU time consumed: 24.357s
+                   Memory peak: 1G (swap: 0B)

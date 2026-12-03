@@ -1,0 +1,91 @@
+{
+  "module_sha256": "955f952879548ee5ac9bf8cf8aece2261559ef389648c187ab1c26db9eda16a7",
+  "source_tag": "615.71.09",
+  "source_commit": "61dcc93722ecb418bb5f2e00923f05b4b8051dd1",
+  "source_files": {
+    "kernel-open/nvidia-uvm/uvm_ioctl.h": [
+      874,
+      892
+    ],
+    "kernel-open/nvidia-uvm/uvm.c": [
+      59,
+      84,
+      989,
+      995
+    ],
+    "kernel-open/nvidia-uvm/uvm_va_space.c": [
+      189,
+      203
+    ],
+    "kernel-open/nvidia-uvm/uvm_va_space_mm.c": [
+      159,
+      180
+    ],
+    "kernel-open/common/inc/nvstatuscodes.h": [
+      194
+    ]
+  },
+  "stock": [
+    {
+      "seq": 12,
+      "command": "0x30000001",
+      "ioctl_return": 0,
+      "rm_status": "0x0",
+      "flags": "0x0"
+    },
+    {
+      "seq": 13,
+      "command": "0x4b",
+      "ioctl_return": 0,
+      "rm_status": "0x0"
+    },
+    {
+      "seq": 14,
+      "command": "0x27",
+      "ioctl_return": 0,
+      "rm_status": "0x0",
+      "pageable_memory_access": true
+    },
+    {
+      "seq": 99,
+      "command": "0x25",
+      "ioctl_return": 0,
+      "rm_status": "0x0"
+    },
+    {
+      "seq": 100,
+      "command": "0x46",
+      "ioctl_return": 0,
+      "rm_status": "0x0",
+      "pageable_memory_access": true
+    }
+  ],
+  "nvdriver": [
+    {
+      "seq": 12,
+      "command": "0x30000001",
+      "ioctl_return": 0,
+      "rm_status": "0x0",
+      "flags": "0x0"
+    },
+    {
+      "seq": 13,
+      "command": "0x4b",
+      "ioctl_return": 0,
+      "rm_status": "0x10006"
+    },
+    {
+      "seq": 14,
+      "command": "0x27",
+      "ioctl_return": 0,
+      "rm_status": "0x0",
+      "pageable_memory_access": false
+    }
+  ],
+  "observations": [
+    "R615 permits the secondary MM descriptor to be released when MM association is unavailable and returns NV_WARN_NOTHING_TO_DO.",
+    "The driver reports pageable access false. Both clients continued into RM discovery after the three initial UVM calls.",
+    "Only the stock client reached UVM_REGISTER_GPU within these cuInit recordings.",
+    "Two existing UVM state machine tests passed in the compiled boot3 artifact."
+  ]
+}

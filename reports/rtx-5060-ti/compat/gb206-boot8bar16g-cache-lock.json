@@ -1,0 +1,197 @@
+{
+  "cases": {
+    "qwen-control-16384-1-peer": {
+      "resident_GiB": 60.08,
+      "pinned_GiB": 0.0,
+      "registration_seconds": 161.6,
+      "cache_ready_seconds": 199,
+      "decode_tps": 35.631272008573774,
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "stderr_sha256": "af4239a9a8f9512b135c9d11d20c3aa4b13e231ba0cf7106c055129fc706bc53",
+      "dma32_warnings": 2
+    },
+    "qwen-control-16384-4-peer": {
+      "resident_GiB": 60.08,
+      "pinned_GiB": 60.08,
+      "registration_seconds": 15.0,
+      "cache_ready_seconds": 41,
+      "decode_tps": 64.57308613948796,
+      "output_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "stderr_sha256": "254d0600e0dd1d92363e2f1274a710a8cbd88139d0a9ec0f875f087d39c4f052",
+      "dma32_warnings": 0
+    }
+  },
+  "observed_cuda_error": "out of memory",
+  "guest_dma_masks": {
+    "0000:02:00.0": {
+      "streaming_bits": 47,
+      "coherent_bits": 32
+    },
+    "0000:03:00.0": {
+      "streaming_bits": 47,
+      "coherent_bits": 32
+    }
+  },
+  "low_address_allocator": "nv_rs_uvm_alloc_pt_page_for_dev -> dma_alloc_coherent with a 4096-byte request",
+  "low_address_zone": {
+    "free": 1476,
+    "min": 1656,
+    "low": 3576,
+    "high": 5496
+  },
+  "linux_fallback": "The original engine log reports mlock failure without an errno. An unprivileged control launched through the same systemd and device namespace measured the hard limit and tested mlock one page above it.",
+  "matched_process_limit": {
+    "uid": 1000,
+    "memlock_soft_hard_bytes": [
+      8388608,
+      8388608
+    ],
+    "has_cap_ipc_lock": false,
+    "private_control_log_sha256": "54e486f90606ceae114038c6a7440e6aa43039cfe389777784fd44b9cc0f6421"
+  },
+  "matched_fallback_syscall": {
+    "soft_hard_bytes": [
+      8388608,
+      8388608
+    ],
+    "requested_bytes": 8392704,
+    "return_code": -1,
+    "errno": 12,
+    "errno_name": "ENOMEM",
+    "private_control_log_sha256": "01cffeb5bc8efba58ca7b8c0888d2754aa959b6966c8ede8bc21b178c7c5bc97"
+  },
+  "interpretation": "Two page-table allocation failures occurred in the slow run and none in the repeat. No timestamped userspace call trace joined a particular failing allocation to cudaHostRegister. The event that depleted the low-address pool remains undetermined.",
+  "case_allocation_stalls_and_failures": {
+    "qwen-control-16384-1-peer": [
+      {
+        "unix_us": 1796255809066522,
+        "event": "stall",
+        "allocator_in_trace": true,
+        "reported_stall_seconds": 12,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1648,
+          "min": 1656,
+          "active_anon": 8040,
+          "inactive_anon": 1712148,
+          "active_file": 108,
+          "inactive_file": 0,
+          "mlocked": 0
+        }
+      },
+      {
+        "unix_us": 1796255819787931,
+        "event": "stall",
+        "allocator_in_trace": true,
+        "reported_stall_seconds": 23,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1648,
+          "min": 1656,
+          "active_anon": 0,
+          "inactive_anon": 1720308,
+          "active_file": 108,
+          "inactive_file": 0,
+          "mlocked": 0
+        }
+      },
+      {
+        "unix_us": 1796255840280051,
+        "event": "stall",
+        "allocator_in_trace": true,
+        "reported_stall_seconds": 11,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1144,
+          "min": 1656,
+          "active_anon": 0,
+          "inactive_anon": 1720340,
+          "active_file": 100,
+          "inactive_file": 4,
+          "mlocked": 0
+        }
+      },
+      {
+        "unix_us": 1796255864576592,
+        "event": "stall",
+        "allocator_in_trace": true,
+        "reported_stall_seconds": 11,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1196,
+          "min": 1656,
+          "active_anon": 0,
+          "inactive_anon": 1720308,
+          "active_file": 44,
+          "inactive_file": 0,
+          "mlocked": 0
+        }
+      },
+      {
+        "unix_us": 1796255872954779,
+        "event": "failure",
+        "allocator_in_trace": true,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1476,
+          "min": 1656,
+          "active_anon": 1171116,
+          "inactive_anon": 549192,
+          "active_file": 8,
+          "inactive_file": 36,
+          "mlocked": 0
+        }
+      },
+      {
+        "unix_us": 1796255888223344,
+        "event": "stall",
+        "allocator_in_trace": true,
+        "reported_stall_seconds": 10,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1476,
+          "min": 1656,
+          "active_anon": 0,
+          "inactive_anon": 1720308,
+          "active_file": 0,
+          "inactive_file": 0,
+          "mlocked": 0
+        }
+      },
+      {
+        "unix_us": 1796255899345931,
+        "event": "stall",
+        "allocator_in_trace": true,
+        "reported_stall_seconds": 21,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1476,
+          "min": 1656,
+          "active_anon": 0,
+          "inactive_anon": 1720308,
+          "active_file": 0,
+          "inactive_file": 0,
+          "mlocked": 0
+        }
+      },
+      {
+        "unix_us": 1796255900635334,
+        "event": "failure",
+        "allocator_in_trace": true,
+        "zone_KiB": {
+          "managed": 2015052,
+          "free": 1476,
+          "min": 1656,
+          "active_anon": 0,
+          "inactive_anon": 1720308,
+          "active_file": 0,
+          "inactive_file": 0,
+          "mlocked": 0
+        }
+      }
+    ],
+    "qwen-control-16384-4-peer": []
+  },
+  "kernel_excerpt_sha256": "1322d656b40f8c338fe8a484f836932a94e448c8c09ab8bcfdec8c7b44a9c61b",
+  "zone_accounting_note": "Zone classes reflect all processes. Successive stall messages can describe the same outstanding allocation; their durations must not be added."
+}

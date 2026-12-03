@@ -1,0 +1,102 @@
+{
+  "driver_commit": "953fedecf184490fd7f3c75479314a73ab37ecc6",
+  "module_sha256": "bc9deabb59180bd92d2ca1407aa7f8c4ab3e853575684b2b036ba9862747b49e",
+  "firmware": "620.73.04",
+  "stock_driver": "615.71.09",
+  "kernel": "7.3.0-11-generic",
+  "p2p_setting": "off",
+  "empty_pci_control_passed": true,
+  "stock": {
+    "correct_calculations": 4,
+    "device_count": 2,
+    "seeds": [
+      305419896,
+      2718281828
+    ],
+    "verified_words_per_calculation": 64,
+    "cuda_device_order": [
+      "0000:02:00.0",
+      "0000:03:00.0"
+    ],
+    "nvml_peer_read": [
+      "NS",
+      "NS"
+    ],
+    "nvml_peer_write": [
+      "NS",
+      "NS"
+    ],
+    "cuda_peer_capability": [
+      0,
+      0
+    ],
+    "attribute_size_bytes_by_pci_device": {
+      "0000:02:00.0": 52789248,
+      "0000:03:00.0": 52789248
+    },
+    "graphics_buffer_entries_matching_across_cards": 11
+  },
+  "replacement": {
+    "target": "0000:03:00.0",
+    "first_open_seconds": 2.838653493999999,
+    "firmware_init_status": 0,
+    "firmware_init_reply_bytes": 992,
+    "bindings": {
+      "0000:02:00.0": "nvidia",
+      "0000:03:00.0": "nvidia_rs"
+    },
+    "golden_channel_status": 0,
+    "promoted_buffers": 9,
+    "promote_status": 0,
+    "golden_gr_class": "0xce97",
+    "golden_gr_status": 0,
+    "golden_context_sizes_bytes": {
+      "main": 3510272,
+      "patch": 36864,
+      "attribute": 52789248,
+      "RTV": 524288
+    },
+    "compute_class": "0xcec0",
+    "successful_compute_allocations": 8,
+    "uvm_channels": 16,
+    "scheduled_channel_groups": 3,
+    "verified_calculations": 0,
+    "deadline_seconds": 90,
+    "exit": 124,
+    "stage": "cuda-0000:03:00.0",
+    "workload_file_open_calls": 0,
+    "public_cuda_call_at_timeout": "Not captured on build 6",
+    "peer_and_model_measurements": "unreached"
+  },
+  "driver_requests": {
+    "old_one_card_stock_calls": 571,
+    "same_boot_stock_calls": {
+      "0000:02:00.0": 656,
+      "0000:03:00.0": 656
+    },
+    "replacement_calls": 402,
+    "repeated_control": "0x20801702",
+    "successful_firmware_replies": 88,
+    "first_sequence": 314,
+    "last_sequence": 401,
+    "initial_wait_preceded_by_uvm_request_numbers": [
+      "0x49",
+      "0x21"
+    ],
+    "successful_stock_workload_file_opens": {
+      "0000:02:00.0": 1,
+      "0000:03:00.0": 1
+    },
+    "successful_submit_token_requests_per_run": 16,
+    "stock_tokens_with_runlist_doorbell_enabled": {
+      "0000:02:00.0": 16,
+      "0000:03:00.0": 16
+    },
+    "replacement_tokens_with_runlist_doorbell_enabled": 0
+  },
+  "service_state": {
+    "basalt-flash-next": "inactive",
+    "basalt-lan-proxy": "inactive",
+    "basalt-tailnet-proxy": "inactive"
+  }
+}

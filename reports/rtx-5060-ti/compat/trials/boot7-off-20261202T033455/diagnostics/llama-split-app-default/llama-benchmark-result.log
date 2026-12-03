@@ -1,0 +1,19 @@
+build=7 hardware_setting=off actual_hardware_peer_access=both application=llama.cpp application_GGML_CUDA_P2P=unset
+b6789bd435fb9de5275453771844750e64b8b576b93640a40e8f9ae3f46f192a  compat/reference/llama-gb206-bench.sh
+Result=core-dump
+ExecMainStartTimestamp=Wed 2026-12-02 04:38:21 CST
+ExecMainExitTimestamp=Wed 2026-12-02 04:38:27 CST
+ExecMainCode=3
+ExecMainStatus=6
+llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5060 Ti) (0000:02:00.0) - 15396 MiB free
+llama_prepare_model_devices: using device CUDA1 (NVIDIA GeForce RTX 5060 Ti) (0000:03:00.0) - 15396 MiB free
+load_tensors: offloaded 29/29 layers to GPU
+load_tensors:        CUDA0 model buffer size =   408.14 MiB
+load_tensors:        CUDA1 model buffer size =   526.56 MiB
+sched_reserve:      CUDA0 compute buffer size =   102.55 MiB
+sched_reserve:      CUDA1 compute buffer size =   313.80 MiB
+CUDA error: operation not supported
+  current device: 0, in function alloc at <local-path>:776
+  cuMemSetAccess(start_ptr, reserve_size, access_descs.data(), access_descs.size())
+Timing samples completed: 0
+Incomplete benchmark stdout SHA-256: 15222fcf4f3e79d15df6374d01a184b9e7184d13da60a9f123612167fc5abf5e

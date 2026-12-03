@@ -1,0 +1,55 @@
+{
+  "case": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+  "variant": "draft-disabled",
+  "driver": "stock-615.71.09-restored",
+  "gpu_order": [
+    "0000:02:00.0",
+    "0000:03:00.0"
+  ],
+  "app_peer_policy": "unset",
+  "context_tokens": 150000,
+  "maximum_generated_tokens": 150,
+  "historical_harness_sha256": "abaddc6e41b56c93f7ac86ac9656cce77d3be6a100faaf57a6c45294466d3926",
+  "server_sha256": "2f031f614399c7f375addee00aa4f70d24ba9166cd30795bfd3e592b4325c141",
+  "model_sha256": "493301830a596b8ad56dc1329f80bbcb578c8e910da395feafdc9cd8263430bb",
+  "prompt_sha256": "506aeb35a96b6daa14c052edbee944564c1a2f3424745b07d9b14f34dae53eb7",
+  "fixture_flags": [
+    "--device",
+    "CUDA0,CUDA1",
+    "--tensor-split",
+    "1,1",
+    "--cache-type-k",
+    "q4_0",
+    "--cache-type-v",
+    "q4_0",
+    "--ubatch-size",
+    "1024"
+  ],
+  "flash_attention": "on",
+  "jinja": true,
+  "temperature": 0.0,
+  "archived_score": null,
+  "historical_scores_sha256": "1e689b1d6d2911ac53068563f7c5472eb3d85bcf322984ffbaa88bce0bafc20d",
+  "status": "ran",
+  "measured": {
+    "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+    "prompt_tokens": 228,
+    "prefill_tps": 310.31,
+    "gen_tokens": 150,
+    "decode_tps": 17.89,
+    "draft_accept_rate": null,
+    "draft_mean_len": null,
+    "total_elapsed_s": 9.08
+  },
+  "server_log_sha256": "2e0606eb9e9d043d30b55af03f164891aab1964e39c72bfdd7293d916c936d56",
+  "response_text_hash_recorded": true,
+  "response_usage": {
+    "completion_tokens": 150,
+    "prompt_tokens": 228,
+    "total_tokens": 378,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f"
+}

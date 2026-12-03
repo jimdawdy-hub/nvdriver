@@ -1,0 +1,17 @@
+# GB206 firmware startup and the RM state-monitor page
+
+The second physical test reached NVIDIA’s signed 620.73.04 firmware. Its initialization task tried to map an empty state-monitor descriptor and returned error 1. The task exited before it published the response queue. This identifies the first failed mapping on that run of the RTX 5060 Ti. [Physical kernel log](gb206-boot2-physical-kernel.log) · [Signed INIT control-flow check](fsp-boot2-init-monitor-oracle.log)
+
+## What the host normally supplies
+
+NVIDIA’s Linux driver allocates a contiguous, page-aligned 4 KiB buffer in system memory, maps it for the CPU and clears it. Its startup caller logs an allocation error and continues. The code writing the 200-byte `GSP_ARGUMENTS_CACHED` structure sets the monitor’s 64-bit device address at offset 136 and its 64-bit byte count at offset 144. Both fields stay zero when the host lacks either the CPU mapping or the memory descriptor. The external microcode pointer occupies the next eight bytes, starting at offset 152. [Allocation](https://github.com/NVIDIA/open-gpu-kernel-modules/blob/620.73.04/src/nvidia/src/kernel/gpu/gsp/kernel_gsp.c#L5236-L5286) · [Host startup policy](https://github.com/NVIDIA/open-gpu-kernel-modules/blob/620.73.04/src/nvidia/src/kernel/gpu/gsp/kernel_gsp.c#L6724-L6756) · [Argument writer](https://github.com/NVIDIA/open-gpu-kernel-modules/blob/620.73.04/src/nvidia/src/kernel/gpu/gsp/kernel_gsp.c#L7390-L7403) · [Argument structure](https://github.com/NVIDIA/open-gpu-kernel-modules/blob/620.73.04/src/nvidia/inc/kernel/gpu/gsp/gsp_init_args.h#L60-L119)
+
+## What the firmware did in the second test
+
+The host build used in the trial always wrote zero to both monitor fields. The preceding firmware record, site `0x5708`, followed a successful mapping of the separate 16 KiB out-of-memory report. The next mapping call, at INIT instruction address `0x010027b6`, used the address and size from offsets 136 and 144 of the cached arguments. The recorded error site `0x56f0` carried return value 1. Its caller logged the same value at site `0x4e98` and returned. NVIDIA defines LibOS status 1 as `LibosErrorArgument`. The last two logged errors therefore describe one failed mapping. [Control-flow evidence](fsp-boot2-init-monitor-oracle.log) · [NVIDIA LibOS status definitions](https://github.com/NVIDIA/open-gpu-kernel-modules/blob/620.73.04/src/common/uproc/os/common/include/libos_status.h#L34-L43)
+
+## Replacement and verification
+
+The replacement now supplies a zeroed 4 KiB coherent page on GB206 and keeps its DMA mapping until firmware shutdown can be confirmed. An allocation failure retains the stock host’s all-zero encoding, which reproduces the input to the failed mapping in the second test. Publication of the response queue on a subsequent run would show that firmware advanced beyond this startup failure.
+
+The offline comparison ran the stock writer’s statements from `kgspPopulateGspRmInitArgs_IMPL` against the replacement. All six synthetic cases produced identical 200-byte outputs, including a missing page, a valid device address above 4 GiB, and a valid mapping at device address zero with size 4096. The vectors record the initial fill, all 16 field bytes and whole-buffer hashes for each implementation. Those values reconstruct both complete outputs for every case. [C/Rust comparison](r620-gb206-monitor-oracle.py) · [Captured comparison](startup-monitor-oracle.log) · [Reproducible synthetic vectors](startup-monitor-vectors.json)

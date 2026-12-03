@@ -1,0 +1,853 @@
+[
+  {
+    "id": "qwen-control-16384-1-peer",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-control-16384-2-split",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "split",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-control-16384-3-split",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "split",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-control-16384-4-peer",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-control-65536-1-peer",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-control-65536-2-split",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "split",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-control-65536-3-split",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "split",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-control-65536-4-peer",
+    "suite": "qwen-control",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-16384-1-peer-exclusive",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--peer-exclusive"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-16384-2-prefill8192",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--prefill",
+      "auto:8192"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-16384-3-prefill8192",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--prefill",
+      "auto:8192"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-16384-4-peer-exclusive",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--peer-exclusive"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-1-peer",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-2-split",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "split",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-3-split",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "split",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-4-peer",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-5-peer-exclusive",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--peer-exclusive"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-6-prefill8192",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--prefill",
+      "auto:8192"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-7-prefill8192",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--prefill",
+      "auto:8192"
+    ]
+  },
+  {
+    "id": "qwen-followup-followup-65536-8-peer-exclusive",
+    "suite": "qwen-followup",
+    "assets": [
+      "dq6",
+      "ple"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct",
+      "--ple-file",
+      "models/basalt-ple/Qwen3.8-FN-NVFP4-ple.gguf",
+      "--peer-exclusive"
+    ]
+  },
+  {
+    "id": "qwen-iq3-iq3-16384-1",
+    "suite": "qwen-iq3",
+    "assets": [
+      "iq3"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-UD-IQ3_XXS.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct"
+    ]
+  },
+  {
+    "id": "qwen-iq3-iq3-16384-2",
+    "suite": "qwen-iq3",
+    "assets": [
+      "iq3"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-UD-IQ3_XXS.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct"
+    ]
+  },
+  {
+    "id": "qwen-iq3-iq3-65536-1",
+    "suite": "qwen-iq3",
+    "assets": [
+      "iq3"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-UD-IQ3_XXS.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct"
+    ]
+  },
+  {
+    "id": "qwen-iq3-iq3-65536-2",
+    "suite": "qwen-iq3",
+    "assets": [
+      "iq3"
+    ],
+    "command": [
+      "qwen/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/Qwen3.8-FN-UD-IQ3_XXS.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "int8",
+      "--pool-workers",
+      "48",
+      "--ple-io",
+      "direct"
+    ]
+  },
+  {
+    "id": "deepseek-matched-16384-1-peer",
+    "suite": "deepseek-matched",
+    "assets": [
+      "deepseek"
+    ],
+    "command": [
+      "deepseek/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "fp8",
+      "--pool-workers",
+      "48"
+    ]
+  },
+  {
+    "id": "deepseek-matched-16384-2-peer",
+    "suite": "deepseek-matched",
+    "assets": [
+      "deepseek"
+    ],
+    "command": [
+      "deepseek/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "17408",
+      "--kv",
+      "fp8",
+      "--pool-workers",
+      "48"
+    ]
+  },
+  {
+    "id": "deepseek-matched-65536-1-peer",
+    "suite": "deepseek-matched",
+    "assets": [
+      "deepseek"
+    ],
+    "command": [
+      "deepseek/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "fp8",
+      "--pool-workers",
+      "48"
+    ]
+  },
+  {
+    "id": "deepseek-matched-65536-2-peer",
+    "suite": "deepseek-matched",
+    "assets": [
+      "deepseek"
+    ],
+    "command": [
+      "deepseek/bin/basalt",
+      "--serve",
+      "--model",
+      "models/basalt-models/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "66560",
+      "--kv",
+      "fp8",
+      "--pool-workers",
+      "48"
+    ]
+  },
+  {
+    "id": "deepseek-decode",
+    "suite": "deepseek-native",
+    "assets": [
+      "deepseek"
+    ],
+    "command": [
+      "deepseek/bin/basalt-bench",
+      "--model",
+      "models/basalt-models/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "61709",
+      "--kv",
+      "fp8",
+      "--pool-workers",
+      "48",
+      "--fixtures",
+      "deepseek/data/bench/deepseek41",
+      "--no-windows",
+      "-o",
+      "json",
+      "-t",
+      "conv,struct,prose"
+    ]
+  },
+  {
+    "id": "deepseek-prefill-16k",
+    "suite": "deepseek-native",
+    "assets": [
+      "deepseek"
+    ],
+    "command": [
+      "deepseek/bin/basalt-bench",
+      "--model",
+      "models/basalt-models/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "61709",
+      "--kv",
+      "fp8",
+      "--pool-workers",
+      "48",
+      "--fixtures",
+      "deepseek/data/bench/deepseek41",
+      "--no-windows",
+      "-o",
+      "json",
+      "-p",
+      "16384"
+    ]
+  },
+  {
+    "id": "deepseek-prefill-64k",
+    "suite": "deepseek-native",
+    "assets": [
+      "deepseek"
+    ],
+    "command": [
+      "deepseek/bin/basalt-bench",
+      "--model",
+      "models/basalt-models/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "--gpu",
+      "0,1",
+      "--gpu-mode",
+      "peer",
+      "--max-context",
+      "61709",
+      "--kv",
+      "fp8",
+      "--pool-workers",
+      "48",
+      "--fixtures",
+      "deepseek/data/bench/deepseek41",
+      "--no-windows",
+      "-o",
+      "json",
+      "-p",
+      "65536"
+    ]
+  }
+]

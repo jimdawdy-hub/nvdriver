@@ -1,0 +1,71 @@
+2026-12-01T23:44:45-06:00
+12800
+read-only first open /dev/nvidia-rs-0000:03:00.0
+errno 95 (Operation not supported)
+Dec 01 23:44:36 guest kernel: nvidia_rs: /dev/nvidia-rsctl protocol 2; GPU/CUDA unsupported
+Dec 01 23:44:36 guest kernel: nvidia_rs 0000:03:00.0: Rust PCI/DMA preparation complete; engine initialization and CUDA unavailable
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000000 1b6000a1
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000004 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000a00 1b6a1000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000100 0080cb88
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000104 00040b88
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000140 badf5108
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000144 badf5108
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 000200 40000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 001100 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 001140 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 009080 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 009400 8be07aa0
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 009410 18ed598c
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 088000 2d0410de
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 088004 00100103
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 088008 030000a1
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 08800c 00800000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 002004 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 002390 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 002394 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 002398 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 00239c badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023a0 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023a4 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023a8 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023ac badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023b0 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023b4 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023b8 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023bc badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023c0 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023c4 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023c8 badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 0023cc badf1100
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022700 ffffff8f
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022704 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022708 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 02270c 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022710 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022714 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022718 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 02271c 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022720 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022724 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022728 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 02272c 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022730 00000000
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022734 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022738 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 02273c badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022740 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022744 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022748 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 02274c badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022750 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022754 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022758 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 02275c badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022760 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022764 badf5040
+Dec 01 23:44:45 guest kernel: nvidia_rs 0000:03:00.0: inventory 022768 badf5040
+12800
+active
+active
+active

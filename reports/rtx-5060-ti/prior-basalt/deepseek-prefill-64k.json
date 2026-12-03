@@ -1,0 +1,87 @@
+{
+  "engine_version": "0.5.7",
+  "commit": "400b411c58",
+  "build_type": "Release",
+  "cuda_toolkit": "13.4.92",
+  "power_limit": "180 W",
+  "repetitions": 1,
+  "driver": "615.71.09",
+  "cuda_driver": "13.4",
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "power_limit_w": 180,
+      "power_max_w": 198,
+      "sm_mhz": 2595,
+      "mem_mhz": 13801
+    },
+    {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "power_limit_w": 180,
+      "power_max_w": 198,
+      "sm_mhz": 2595,
+      "mem_mhz": 13801
+    },
+    {
+      "name": "Quadro RTX 5000",
+      "power_limit_w": 230,
+      "power_max_w": 230,
+      "sm_mhz": 300,
+      "mem_mhz": 405
+    },
+    {
+      "name": "Quadro RTX 4000",
+      "power_limit_w": 125,
+      "power_max_w": 125,
+      "sm_mhz": 300,
+      "mem_mhz": 405
+    }
+  ],
+  "model": "<workload>/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+  "engine_info": {
+    "commit": "400b411c58",
+    "context": "61709",
+    "cpu_l3": "0-35;36-71",
+    "engine": "0.5.7",
+    "eos_ids": "1",
+    "expert_slots": "2440",
+    "expert_slots_primary": "640",
+    "gpus": "0000:02:00.0,0000:03:00.0",
+    "kv": "fp8+fp4",
+    "logit_bias": "129280",
+    "lookup": "0",
+    "mtp_max": "0",
+    "quant": "IQ1_M",
+    "ram_experts_mib": "111642",
+    "spec": "6",
+    "spill_bytes": "0",
+    "spill_experts": "0",
+    "spill_total": "15360"
+  },
+  "peer_tier": "basalt deepseek41: peer GPU 1: 1800 experts",
+  "engine_args": "--model <workload>/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt --max-context 61709 --kv fp8 --pool-workers 48 --gpu 0,1 --gpu-mode peer",
+  "lossy": [],
+  "summary": [
+    {
+      "test": "pp65536",
+      "tok_s_mean": 581.254,
+      "tok_s_stddev": 0
+    }
+  ],
+  "results": [
+    {
+      "repetition": 1,
+      "test": "pp65536",
+      "depth_tokens": 65536,
+      "prompt_tokens": 61665,
+      "reused_tokens": 0,
+      "prompt_ms": 106090,
+      "wall_s": 106.314,
+      "first_token_s": 106.314,
+      "wall_tok_s": 580.026,
+      "engine_tok_s": 581.254,
+      "sm_mhz_after": 2827,
+      "mem_mhz_after": 13801
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "driver_commit": "548856e4960e83c1a77edb54328f970a95f4dae1",
+  "module_sha256": "6d0a928b47372efc5e9455be0c92979ab890472d06fdf7a722d1b458bcaf42f4",
+  "firmware": "620.73.04",
+  "stock_driver": "615.71.09",
+  "kernel": "7.3.0-11-generic",
+  "p2p_setting": "off",
+  "empty_pci_control_passed": true,
+  "stock": {
+    "correct_calculations": 4,
+    "device_count": 2,
+    "seeds": [
+      305419896,
+      2718281828
+    ],
+    "verified_words_per_calculation": 64,
+    "cuda_device_order": [
+      "02:00.0",
+      "03:00.0"
+    ],
+    "nvml_peer_read": [
+      "NS",
+      "NS"
+    ],
+    "nvml_peer_write": [
+      "NS",
+      "NS"
+    ],
+    "cuda_peer_capability": [
+      0,
+      0
+    ],
+    "peer_probe_exit": 2
+  },
+  "replacement": {
+    "target": "03:00.0",
+    "first_open_seconds": 2.8532225080000444,
+    "firmware_init_status": 0,
+    "firmware_init_reply_bytes": 992,
+    "cuInit": 0,
+    "cuDeviceGetByPCIBusId": 0,
+    "cuCtxCreate": 401,
+    "verified_calculations": 0,
+    "bindings": {
+      "0000:02:00.0": "nvidia",
+      "0000:03:00.0": "nvidia_rs"
+    },
+    "two_card_peer_probe": "unreached",
+    "model_benchmarks": "unreached"
+  },
+  "driver_requests": {
+    "reference_one_card_steps": 571,
+    "replacement_steps": 158,
+    "same_operation_and_method_prefix": 100,
+    "copy_engine_mask": "0x91",
+    "copy_engine_shims": [
+      {
+        "sequence": 66,
+        "engine_type": 13,
+        "group": 0,
+        "local_index": 4,
+        "status": 0
+      },
+      {
+        "sequence": 68,
+        "engine_type": 16,
+        "group": 0,
+        "local_index": 7,
+        "status": 0
+      }
+    ],
+    "client_compute": {
+      "class_id": "0xcec0",
+      "sequence": 135,
+      "host_status": "0x40",
+      "stock_one_card_sequence": 136,
+      "stock_status": 0,
+      "submitted_to_firmware": false
+    }
+  },
+  "internal_golden_context": {
+    "channel_status": 0,
+    "promoted_buffers": 9,
+    "promote_status": 0,
+    "graphics_class": "0xce97",
+    "firmware_graphics_status": "0x51",
+    "status_name": "NV_ERR_NO_MEMORY",
+    "heap_exhaustion_established": false
+  }
+}

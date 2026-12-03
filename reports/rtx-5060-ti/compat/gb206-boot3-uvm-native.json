@@ -1,0 +1,259 @@
+{
+  "stock_module_release": "615.71.09",
+  "stock_open_source_commit": "61dcc93722ecb418bb5f2e00923f05b4b8051dd1",
+  "stock_gpu": "0000:02:00.0",
+  "workload": "native CUDA kernel verified 64 outputs",
+  "all_ioctls": 571,
+  "uvm_ioctls": 125,
+  "uvm_commands": [
+    {
+      "command": "UVM_INITIALIZE",
+      "request": "0x30000001",
+      "count": 1,
+      "first": 12,
+      "last": 12,
+      "struct_bytes": 16,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      }
+    },
+    {
+      "command": "UVM_MM_INITIALIZE",
+      "request": "0x4b",
+      "count": 1,
+      "first": 13,
+      "last": 13,
+      "struct_bytes": 8,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      }
+    },
+    {
+      "command": "UVM_PAGEABLE_MEM_ACCESS",
+      "request": "0x27",
+      "count": 1,
+      "first": 14,
+      "last": 14,
+      "struct_bytes": 8,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      }
+    },
+    {
+      "command": "UVM_REGISTER_GPU",
+      "request": "0x25",
+      "count": 1,
+      "first": 99,
+      "last": 99,
+      "struct_bytes": 40,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      }
+    },
+    {
+      "command": "UVM_PAGEABLE_MEM_ACCESS_ON_GPU",
+      "request": "0x46",
+      "count": 1,
+      "first": 100,
+      "last": 100,
+      "struct_bytes": 24,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      }
+    },
+    {
+      "command": "UVM_REGISTER_GPU_VASPACE",
+      "request": "0x19",
+      "count": 1,
+      "first": 105,
+      "last": 105,
+      "struct_bytes": 32,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      }
+    },
+    {
+      "command": "UVM_CREATE_EXTERNAL_RANGE",
+      "request": "0x49",
+      "count": 27,
+      "first": 107,
+      "last": 396,
+      "struct_bytes": 24,
+      "embedded_status": {
+        "0x0": 27
+      },
+      "syscall_returns": {
+        "0": 27
+      },
+      "requested_lengths_in_bytes": {
+        "2097152": 23,
+        "6209536": 1,
+        "14680064": 1,
+        "41943040": 1,
+        "90177536": 1
+      }
+    },
+    {
+      "command": "UVM_MAP_EXTERNAL_ALLOCATION",
+      "request": "0x21",
+      "count": 27,
+      "first": 108,
+      "last": 397,
+      "struct_bytes": 9264,
+      "embedded_status": {
+        "not_recorded": 27
+      },
+      "syscall_returns": {
+        "0": 27
+      },
+      "requested_lengths_in_bytes": {
+        "2097152": 23,
+        "6209536": 1,
+        "14680064": 1,
+        "41943040": 1,
+        "90177536": 1
+      }
+    },
+    {
+      "command": "UVM_REGISTER_CHANNEL",
+      "request": "0x1b",
+      "count": 16,
+      "first": 216,
+      "last": 305,
+      "struct_bytes": 56,
+      "embedded_status": {
+        "0x0": 16
+      },
+      "syscall_returns": {
+        "0": 16
+      },
+      "requested_lengths_in_bytes": {
+        "0": 8,
+        "62083072": 8
+      }
+    },
+    {
+      "command": "UVM_ALLOC_SEMAPHORE_POOL",
+      "request": "0x44",
+      "count": 1,
+      "first": 318,
+      "last": 318,
+      "struct_bytes": 9248,
+      "embedded_status": {
+        "not_recorded": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      },
+      "requested_lengths_in_bytes": {
+        "2097152": 1
+      }
+    },
+    {
+      "command": "UVM_VALIDATE_VA_RANGE",
+      "request": "0x48",
+      "count": 1,
+      "first": 319,
+      "last": 319,
+      "struct_bytes": 24,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      },
+      "requested_lengths_in_bytes": {
+        "2097152": 1
+      }
+    },
+    {
+      "command": "UVM_MAP_DYNAMIC_PARALLELISM_REGION",
+      "request": "0x41",
+      "count": 1,
+      "first": 343,
+      "last": 343,
+      "struct_bytes": 40,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      },
+      "requested_lengths_in_bytes": {
+        "4096": 1
+      }
+    },
+    {
+      "command": "UVM_FREE",
+      "request": "0x22",
+      "count": 29,
+      "first": 398,
+      "last": 568,
+      "struct_bytes": 16,
+      "embedded_status": {
+        "0x0": 29
+      },
+      "syscall_returns": {
+        "0": 29
+      }
+    },
+    {
+      "command": "UVM_UNREGISTER_CHANNEL",
+      "request": "0x1c",
+      "count": 16,
+      "first": 452,
+      "last": 526,
+      "struct_bytes": 12,
+      "embedded_status": {
+        "0x0": 16
+      },
+      "syscall_returns": {
+        "0": 16
+      }
+    },
+    {
+      "command": "UVM_UNREGISTER_GPU_VASPACE",
+      "request": "0x1a",
+      "count": 1,
+      "first": 569,
+      "last": 569,
+      "struct_bytes": 20,
+      "embedded_status": {
+        "0x0": 1
+      },
+      "syscall_returns": {
+        "0": 1
+      }
+    }
+  ],
+  "interpretation": [
+    "The original recorder kept 512 bytes per UVM request. All requests returned 0 at syscall level. Embedded NV_STATUS was present for 97 UVM calls and unavailable for 28.",
+    "The stock run allocated a 2 MiB semaphore pool, mapped a 4 KiB scheduler region, and registered sixteen channels. Eight registrations required a 0x3b35000-byte VA window. The other eight had no context window.",
+    "The UVM-owned coherent host-page PTE fix was verified against NVIDIA C vectors and a loadable-module build. Its impact on the experimental GPU needs a hardware run.",
+    "The experimental UVM backend still has no private GPU kernel mapping for semaphore pools and uses a host release store. This stock workload did not issue a UVM migration or semaphore-release request."
+  ],
+  "local_commits": {
+    "sysmem_pte": "622db9ed9738e5e4f1d6c2b2310e1f1d7d43c9ec",
+    "capture_uvm": "7fb2d05",
+    "capture_alloc": "47d1708"
+  },
+  "tested_full_capture_sha256": "6497f70a4f48bf92d1b7166374f09088f0e64df4e8c3c52f4f17a8d56491bd85"
+}

@@ -1,0 +1,44 @@
+{
+  "original_case": "qwen-iq3-iq3-16384-1",
+  "drivers": {
+    "stock": {
+      "primary_free_GiB_rounded": 10.36,
+      "engine_reserve_MiB": 700,
+      "draft_head_MiB": 39,
+      "later_loads_MiB": 283,
+      "requested_primary_slots": 3773,
+      "second_gpu_experts": 7743,
+      "second_gpu_expert_GiB_rounded": 14.63,
+      "engine_stderr_sha256": "fc13b1105d18136611b1dcbc68bb973731cde33650ab6ba4681046ca8ed6ce18"
+    },
+    "nvdriver_off": {
+      "primary_free_GiB_rounded": 9.96,
+      "engine_reserve_MiB": 700,
+      "draft_head_MiB": 39,
+      "later_loads_MiB": 208,
+      "requested_primary_slots": 3642,
+      "second_gpu_experts": 7532,
+      "second_gpu_expert_GiB_rounded": 14.23,
+      "engine_stderr_sha256": "e71e93b62188e241ab6e47b77228a6a0066388d7fb7f06a7fd251fadc8629e08"
+    }
+  },
+  "nvdriver_physical_heap_sizes": {
+    "0000:02:00.0": {
+      "firmware_framebuffer_bytes": 17103323136,
+      "firmware_client_heap_bytes": 16816340992,
+      "driver_kernel_heap_bytes": 536870912,
+      "driver_client_heap_bytes": 16278093824
+    },
+    "0000:03:00.0": {
+      "firmware_framebuffer_bytes": 17103323136,
+      "firmware_client_heap_bytes": 16816340992,
+      "driver_kernel_heap_bytes": 536870912,
+      "driver_client_heap_bytes": 16278093824
+    }
+  },
+  "source_revision": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "pr_186_base": "772fcf0a3c73f2511ea0235f1c0fe01ea238fddb",
+  "source": "INTERNAL_BYTES and Ga10xMem::init reserve the kernel heap. patch_fb_info_v2_heap uses client_last for user-visible heap statistics. Both behaviors exist in the PR base.",
+  "scope": "The engine logs free memory to two decimal places and sizes its caches after model setup. These measurements alone do not attribute the full inter-driver difference to the kernel carveout.",
+  "nvdriver_kernel_log_sha256": "c7f7b75696b3310cb99bac4a64ef64b67f04936705877bf9e713cc4b067e9890"
+}

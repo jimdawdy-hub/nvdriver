@@ -1,0 +1,3 @@
+bbd68cb1b51f074e2d91107ed3dd10e813bbeadc6947859690f92331625cf58c  ../firmware/nvidia/620.73.04/ucodes_ga10x.bin
+56128512 ../firmware/nvidia/620.73.04/ucodes_ga10x.bin
+../firmware/nvidia/620.73.04/ucodes_ga10x.bin: data

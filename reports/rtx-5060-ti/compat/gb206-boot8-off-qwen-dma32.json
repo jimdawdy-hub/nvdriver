@@ -1,0 +1,319 @@
+{
+  "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "base_page_bytes": 4096,
+  "attempts": 24,
+  "case_status": {
+    "qwen-control-16384-1-peer": "ran",
+    "qwen-control-16384-2-split": "ran",
+    "qwen-control-16384-3-split": "ran",
+    "qwen-control-16384-4-peer": "ran",
+    "qwen-control-65536-1-peer": "ran",
+    "qwen-control-65536-2-split": "failed",
+    "qwen-control-65536-3-split": "failed",
+    "qwen-control-65536-4-peer": "failed",
+    "qwen-followup-followup-16384-1-peer-exclusive": "ran",
+    "qwen-followup-followup-16384-2-prefill8192": "ran",
+    "qwen-followup-followup-16384-3-prefill8192": "ran",
+    "qwen-followup-followup-16384-4-peer-exclusive": "ran",
+    "qwen-followup-followup-65536-1-peer": "failed",
+    "qwen-followup-followup-65536-2-split": "ran",
+    "qwen-followup-followup-65536-3-split": "failed",
+    "qwen-followup-followup-65536-4-peer": "ran",
+    "qwen-followup-followup-65536-5-peer-exclusive": "ran",
+    "qwen-followup-followup-65536-6-prefill8192": "failed",
+    "qwen-followup-followup-65536-7-prefill8192": "failed",
+    "qwen-followup-followup-65536-8-peer-exclusive": "ran",
+    "qwen-iq3-iq3-16384-1": "ran",
+    "qwen-iq3-iq3-16384-2": "ran",
+    "qwen-iq3-iq3-65536-1": "ran",
+    "qwen-iq3-iq3-65536-2": "ran"
+  },
+  "warnings": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "unix_microseconds": 1796214879073717,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 2308,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 794896
+    },
+    {
+      "case": "qwen-control-16384-4-peer",
+      "unix_microseconds": 1796215139426991,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 9732,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 356516
+    },
+    {
+      "case": "qwen-control-65536-1-peer",
+      "unix_microseconds": 1796215234156117,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 9196,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 676248
+    },
+    {
+      "case": "qwen-control-65536-1-peer",
+      "unix_microseconds": 1796215245126001,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1432,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 1069316
+    },
+    {
+      "case": "qwen-control-65536-2-split",
+      "unix_microseconds": 1796215352811355,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 2688,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 5873820
+    },
+    {
+      "case": "qwen-control-65536-2-split",
+      "unix_microseconds": 1796215363554813,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 9408,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 6719264
+    },
+    {
+      "case": "qwen-control-65536-3-split",
+      "unix_microseconds": 1796215430245034,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 5308,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 6148380
+    },
+    {
+      "case": "qwen-control-65536-3-split",
+      "unix_microseconds": 1796215440288799,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 5928,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 6632564
+    },
+    {
+      "case": "qwen-control-65536-4-peer",
+      "unix_microseconds": 1796215508086009,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4472,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 648476
+    },
+    {
+      "case": "qwen-control-65536-4-peer",
+      "unix_microseconds": 1796215521145548,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 5044,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 1283684
+    },
+    {
+      "case": "qwen-followup-followup-16384-2-prefill8192",
+      "unix_microseconds": 1796215653774934,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 2868,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 8630204
+    },
+    {
+      "case": "qwen-followup-followup-16384-3-prefill8192",
+      "unix_microseconds": 1796215753217368,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1808,
+        "min": 5752,
+        "low": 7672,
+        "high": 9592
+      },
+      "global_free_kib": 8559608
+    },
+    {
+      "case": "qwen-followup-followup-65536-1-peer",
+      "unix_microseconds": 1796215921901120,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 3380,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 284928
+    },
+    {
+      "case": "qwen-followup-followup-65536-1-peer",
+      "unix_microseconds": 1796215932414554,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1892,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 992420
+    },
+    {
+      "case": "qwen-followup-followup-65536-2-split",
+      "unix_microseconds": 1796215994346372,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 2472,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 5784444
+    },
+    {
+      "case": "qwen-followup-followup-65536-3-split",
+      "unix_microseconds": 1796216100233196,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4648,
+        "min": 7800,
+        "low": 9720,
+        "high": 11640
+      },
+      "global_free_kib": 5918624
+    },
+    {
+      "case": "qwen-followup-followup-65536-3-split",
+      "unix_microseconds": 1796216110286925,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 5364,
+        "min": 7800,
+        "low": 9720,
+        "high": 11640
+      },
+      "global_free_kib": 6574180
+    },
+    {
+      "case": "qwen-followup-followup-65536-4-peer",
+      "unix_microseconds": 1796216180236633,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 2492,
+        "min": 3704,
+        "low": 5624,
+        "high": 7544
+      },
+      "global_free_kib": 354520
+    },
+    {
+      "case": "qwen-followup-followup-65536-6-prefill8192",
+      "unix_microseconds": 1796216383949885,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 9892,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 6537972
+    },
+    {
+      "case": "qwen-followup-followup-65536-6-prefill8192",
+      "unix_microseconds": 1796216395325563,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 6812,
+        "min": 7800,
+        "low": 9720,
+        "high": 11640
+      },
+      "global_free_kib": 7155860
+    },
+    {
+      "case": "qwen-followup-followup-65536-7-prefill8192",
+      "unix_microseconds": 1796216453780573,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 3360,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 6525424
+    },
+    {
+      "case": "qwen-followup-followup-65536-7-prefill8192",
+      "unix_microseconds": 1796216463864255,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 4912,
+        "min": 9900,
+        "low": 11820,
+        "high": 13740
+      },
+      "global_free_kib": 7078288
+    }
+  ]
+}

@@ -1,0 +1,2561 @@
+diff --git a/src/nvidia/kernel/gsp_route.rs b/src/nvidia/kernel/gsp_route.rs
+index 905fee84f13fe7c9c11b4cbb980dafae24394ccd..9a34d763a7555154c6ba1108a157bf312ecfaf92 100644
+--- a/src/nvidia/kernel/gsp_route.rs
++++ b/src/nvidia/kernel/gsp_route.rs
+@@ -978,11 +978,12 @@ fn channel(
+         .find(client, rd(p, layout.userd_handles()))
+         .map(|m| m.backing);
+     let userd_pa = match userd {
+-        Some(nv_rs_core::rmapi::memory::Backing::Video { offset, bytes, .. })
+-            if userd_off.checked_add(0x200).is_some_and(|end| end <= bytes) =>
+-        {
+-            offset + userd_off
+-        }
++        Some(nv_rs_core::rmapi::memory::Backing::Video {
++            offset,
++            bytes,
++            scatter_id: 0,
++            ..
++        }) if userd_off.checked_add(0x200).is_some_and(|end| end <= bytes) => offset + userd_off,
+         _ => return Ok(ST_INVALID_ARGUMENT),
+     };
+     let (mut err_pa, mut err_token) = (0u64, 0u64);
+diff --git a/src/nvidia/kernel/rmapi_engine.rs b/src/nvidia/kernel/rmapi_engine.rs
+index c80da9604f11c5b2efc63b75f937878a96e23fb2..07d2f3fd95244c164e63120fc02d4a0ebed43721 100644
+--- a/src/nvidia/kernel/rmapi_engine.rs
++++ b/src/nvidia/kernel/rmapi_engine.rs
+@@ -1215,8 +1215,57 @@ impl LiveEngine {
+         Some(())
+     }
+ 
++    /// Read-only walk of the 5-level GV100 MMU v2 page table from `pde3` to the 4 KiB PTE table
++    /// covering `va`, returning `None` if any intermediate table is absent.
++    #[inline(never)]
++    fn walk_v2_pte4k(&mut self, pde3: u64, va: u64) -> Option<u64> {
++        let mut read_next = |entry_addr: u64| -> Option<u64> {
++            let existing = u64::from(self.pramin_read32(entry_addr))
++                | (u64::from(self.pramin_read32(entry_addr + 4)) << 32);
++            if (existing & 0x3) == 2 {
++                Some((existing >> 8) << 12)
++            } else {
++                None
++            }
++        };
++        let i3 = (va >> 47) & 0x3;
++        let pde2 = read_next(pde3 + i3 * 8)?;
++        let i2 = (va >> 38) & 0x1ff;
++        let pde1 = read_next(pde2 + i2 * 8)?;
++        let i1 = (va >> 29) & 0x1ff;
++        let pde0 = read_next(pde1 + i1 * 8)?;
++        let i0 = (va >> 21) & 0xff;
++        read_next(pde0 + i0 * 16 + 8)
++    }
++
++    /// Clears 4 KiB PTEs covering `[va_base, va_base + size)` in the RM-managed default VA space
++    /// and invalidates the MMU TLB (used to roll back partial scatter DMA mappings on error).
++    #[inline(never)]
++    pub fn unmap_rm_default_vram(&mut self, va_base: u64, size: u64) {
++        if !self.active || self.pci.is_null() || self.rm_default_pdb == 0 || size == 0 {
++            return;
++        }
++        let pde3 = self.rm_default_pdb;
++        let page_count = size.div_ceil(0x1000);
++        let mut idx = 0u64;
++        while idx < page_count {
++            let va = va_base + idx * 0x1000;
++            let pte_start = (va >> 12) & 0x1ff;
++            let chunk = (512 - pte_start).min(page_count - idx);
++            if let Some(pte4k) = self.walk_v2_pte4k(pde3, va) {
++                for i in 0..chunk {
++                    self.pramin_write64(pte4k + (pte_start + i) * 8, 0);
++                }
++            }
++            idx += chunk;
++        }
++        self.flush_bus();
++        self.flush_tlb(pde3);
++    }
++
+     /// Maps a contiguous VRAM range `[vram_phys, vram_phys + size)` at `va_base` in the
+-    /// RM-managed default VA space and invalidates the MMU TLB.
++    /// RM-managed default VA space and invalidates the MMU TLB. Rolls back any partially written
++    /// PTEs if intermediate page-table allocation fails midway.
+     #[inline(never)]
+     pub fn map_rm_default_vram(
+         &mut self,
+@@ -1234,7 +1283,12 @@ impl LiveEngine {
+         let mut idx = 0u64;
+         while idx < page_count {
+             let va = va_base + idx * 0x1000;
+-            let pte4k = self.walk_or_alloc_v2_pte4k(pde3, va)?;
++            let Some(pte4k) = self.walk_or_alloc_v2_pte4k(pde3, va) else {
++                if idx > 0 {
++                    self.unmap_rm_default_vram(va_base, idx * 0x1000);
++                }
++                return None;
++            };
+             let pte_start = (va >> 12) & 0x1ff;
+             let chunk = (512 - pte_start).min(page_count - idx);
+             for i in 0..chunk {
+@@ -3264,6 +3318,10 @@ impl Engine for LiveEngine {
+         }
+     }
+ 
++    fn unmap_default_vram(&mut self, _gpu: u32, va: u64, size: u64) {
++        self.unmap_rm_default_vram(va, size);
++    }
++
+     fn method_buffers_alloc(
+         &mut self,
+         _gpu: u32,
+@@ -5090,4 +5148,10 @@ impl Engine for LiveEnginePool {
+             None => status::OK,
+         }
+     }
++
++    fn unmap_default_vram(&mut self, gpu: u32, va: u64, size: u64) {
++        if let Some(e) = self.by_gpu_mut(gpu) {
++            e.unmap_default_vram(gpu, va, size);
++        }
++    }
+ }
+diff --git a/src/nvidia/kernel/rmapi_node.rs b/src/nvidia/kernel/rmapi_node.rs
+index 2cec9a704b9360a5bccfb0ae7c8717ceb82e357a..b5b19ba79e3840593916e1144cbd79d828d829ae 100644
+--- a/src/nvidia/kernel/rmapi_node.rs
++++ b/src/nvidia/kernel/rmapi_node.rs
+@@ -440,6 +440,22 @@ pub(crate) unsafe fn gpu_id_of_minor(minor: u8) -> Option<u32> {
+     }
+ }
+ 
++/// Returns the allocation page size (in bytes) of a `0x40` video memory object.
++#[cfg(not(nv_rs_edu_guest))]
++pub(crate) unsafe fn lookup_video_page_size(client: u32, handle: u32) -> Option<u64> {
++    unsafe {
++        let ptr = RMAPI_NODE_PTR;
++        if ptr.is_null() {
++            return None;
++        }
++        let obj = (&*ptr).classes.memory.find(client, handle)?;
++        match obj.backing {
++            nv_rs_core::rmapi::memory::Backing::Video { page, .. } => Some(page),
++            _ => None,
++        }
++    }
++}
++
+ /// Cross-node lookup of a `0x3e` sysmem or `0x40` video memory object for `/dev/nvidia-rs-uvm`.
+ /// Returns `(is_video, mem_gpu_id, token_or_vram_offset, size, pte_kind)`.
+ #[cfg(not(nv_rs_edu_guest))]
+@@ -463,6 +479,30 @@ pub(crate) unsafe fn lookup_memory(client: u32, handle: u32) -> Option<(bool, u3
+     }
+ }
+ 
++/// Visits every physical sub-range of a `0x40` video memory object overlapping
++/// `[start_off, start_off + length)` in a single O(S) pass over the scatter chain,
++/// passing `(delta_from_start, phys_addr, chunk_len)` to `visit`.
++#[cfg(not(nv_rs_edu_guest))]
++pub(crate) unsafe fn visit_video_range(
++    client: u32,
++    handle: u32,
++    start_off: u64,
++    length: u64,
++    visit: impl FnMut(u64, u64, u64) -> Result<(), nv_rs_abi::NvStatus>,
++) -> Result<(), nv_rs_abi::NvStatus> {
++    unsafe {
++        let ptr = RMAPI_NODE_PTR;
++        if ptr.is_null() {
++            return Err(nv_rs_core::rmapi::status::INVALID_STATE);
++        }
++        let table = &(&*ptr).classes.memory;
++        let Some(obj) = table.find(client, handle) else {
++            return Err(nv_rs_core::rmapi::status::INVALID_ARGUMENT);
++        };
++        table.visit_video_range(&obj, start_off, length, visit)
++    }
++}
++
+ /// Commits or revokes the UVM page directory on an externally owned `0x90f1` VA space.
+ #[cfg(not(nv_rs_edu_guest))]
+ pub(crate) unsafe fn set_vaspace_page_directory(
+diff --git a/src/nvidia/kernel/uvm_interface_ffi.rs b/src/nvidia/kernel/uvm_interface_ffi.rs
+index 8b34f2e363c8d47bf2f63687449b67a46a311afc..d6437d52cc52fbf63bdd3f58d2506017b1461b25 100644
+--- a/src/nvidia/kernel/uvm_interface_ffi.rs
++++ b/src/nvidia/kernel/uvm_interface_ffi.rs
+@@ -1525,11 +1525,61 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_ptes(
+                     } else {
+                         u64::from(obj_kind)
+                     };
+-                    for i in 0..to_write {
+-                        let byte_off = offset + i * page_size;
+-                        let phys = if is_video {
+-                            token_or_vram + byte_off
+-                        } else {
++                    if is_video {
++                        if let Some(alloc_page_size) =
++                            crate::rmapi_node::lookup_video_page_size(user_client, user_obj)
++                        {
++                            if alloc_page_size != 0 && page_size > alloc_page_size {
++                                return NvStatus::INVALID_ARGUMENT.0;
++                            }
++                        }
++                        let map_bytes = to_write * page_size;
++                        // Preflight every segment before writing any PTE so a rejected
++                        // segment never leaves partially written entries in `pte_buf`.
++                        if let Err(st) = crate::rmapi_node::visit_video_range(
++                            user_client,
++                            user_obj,
++                            offset,
++                            map_bytes,
++                            |seg_delta, seg_phys, seg_len| {
++                                if !seg_delta.is_multiple_of(page_size)
++                                    || !seg_len.is_multiple_of(page_size)
++                                    || !seg_phys.is_multiple_of(page_size)
++                                {
++                                    return Err(NvStatus::INVALID_ARGUMENT);
++                                }
++                                Ok(())
++                            },
++                        ) {
++                            return st.0;
++                        }
++                        if let Err(st) = crate::rmapi_node::visit_video_range(
++                            user_client,
++                            user_obj,
++                            offset,
++                            map_bytes,
++                            |seg_delta, seg_phys, seg_len| {
++                                let start_idx = seg_delta / page_size;
++                                let count = seg_len / page_size;
++                                for j in 0..count {
++                                    let phys = seg_phys + j * page_size;
++                                    let pte = if is_peer_vram {
++                                        mmu_v2::make_pte_peer_4k_kind(
++                                            phys, peer_id, prot, cached, kind,
++                                        )
++                                    } else {
++                                        mmu_v2::make_pte_4k_kind(phys, true, prot, cached, kind)
++                                    };
++                                    *pte_buf.add((start_idx + j) as usize) = pte;
++                                }
++                                Ok(())
++                            },
++                        ) {
++                            return st.0;
++                        }
++                    } else {
++                        for i in 0..to_write {
++                            let byte_off = offset + i * page_size;
+                             let mut p = 0u64;
+                             if nv_rs_rmapi_os_page_dma(
+                                 vas_gpu_id,
+@@ -1540,14 +1590,9 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_ptes(
+                             {
+                                 return NvStatus::INVALID_ARGUMENT.0;
+                             }
+-                            p
+-                        };
+-                        let pte = if is_peer_vram {
+-                            mmu_v2::make_pte_peer_4k_kind(phys, peer_id, prot, cached, kind)
+-                        } else {
+-                            mmu_v2::make_pte_4k_kind(phys, is_video, prot, cached, kind)
+-                        };
+-                        *pte_buf.add(i as usize) = pte;
++                            let pte = mmu_v2::make_pte_4k_kind(p, false, prot, cached, kind);
++                            *pte_buf.add(i as usize) = pte;
++                        }
+                     }
+                 }
+             }
+@@ -1602,11 +1647,54 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_phys_addrs(
+                     if is_video && crate::rmapi_node::pcie_peer_denied(vas_gpu_id, mem_gpu_id) {
+                         return NV_ERR_NOT_SUPPORTED.0;
+                     }
+-                    for i in 0..to_write {
+-                        let byte_off = offset + i * page_size;
+-                        let phys = if is_video {
+-                            token_or_vram + byte_off
+-                        } else {
++                    if is_video {
++                        if let Some(alloc_page_size) =
++                            crate::rmapi_node::lookup_video_page_size(user_client, user_obj)
++                        {
++                            if alloc_page_size != 0 && page_size > alloc_page_size {
++                                return NvStatus::INVALID_ARGUMENT.0;
++                            }
++                        }
++                        let map_bytes = to_write * page_size;
++                        // Preflight every segment before writing any physical address so a
++                        // rejected segment never leaves partial output in `phys_buf`.
++                        if let Err(st) = crate::rmapi_node::visit_video_range(
++                            user_client,
++                            user_obj,
++                            offset,
++                            map_bytes,
++                            |seg_delta, seg_phys, seg_len| {
++                                if !seg_delta.is_multiple_of(page_size)
++                                    || !seg_len.is_multiple_of(page_size)
++                                    || !seg_phys.is_multiple_of(page_size)
++                                {
++                                    return Err(NvStatus::INVALID_ARGUMENT);
++                                }
++                                Ok(())
++                            },
++                        ) {
++                            return st.0;
++                        }
++                        if let Err(st) = crate::rmapi_node::visit_video_range(
++                            user_client,
++                            user_obj,
++                            offset,
++                            map_bytes,
++                            |seg_delta, seg_phys, seg_len| {
++                                let start_idx = seg_delta / page_size;
++                                let count = seg_len / page_size;
++                                for j in 0..count {
++                                    *phys_buf.add((start_idx + j) as usize) =
++                                        seg_phys + j * page_size;
++                                }
++                                Ok(())
++                            },
++                        ) {
++                            return st.0;
++                        }
++                    } else {
++                        for i in 0..to_write {
++                            let byte_off = offset + i * page_size;
+                             let mut p = 0u64;
+                             if nv_rs_rmapi_os_page_dma(
+                                 vas_gpu_id,
+@@ -1617,9 +1705,8 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_phys_addrs(
+                             {
+                                 return NvStatus::INVALID_ARGUMENT.0;
+                             }
+-                            p
+-                        };
+-                        *phys_buf.add(i as usize) = phys;
++                            *phys_buf.add(i as usize) = p;
++                        }
+                     }
+                 }
+             }
+diff --git a/src/nvidia/kernel/uvm_node.rs b/src/nvidia/kernel/uvm_node.rs
+index 0a6fcabfe554f7628245e749fbc82a0ce85b8874..27da38aeb3ab0c9259a2f9260ecbb9f8c9cf376e 100644
+--- a/src/nvidia/kernel/uvm_node.rs
++++ b/src/nvidia/kernel/uvm_node.rs
+@@ -926,48 +926,6 @@ impl Backend for KernelUvmBackend {
+         if is_peer_vram && rmapi_node::pcie_peer_denied(tree.gpu_id, mem_gpu_id) {
+             return Ok(status::NOT_SUPPORTED);
+         }
+-        // a peer pair with a GA10x GPU: the owner's video memory through its BAR1 window, system-memory PTEs
+-        // (uncached, no atomics, pitch): a PCIe write to the peer's BAR; no mailbox
+-        #[cfg(not(nv_rs_edu_guest))]
+-        if is_peer_vram {
+-            let Some(vram_off) = token_or_vram.checked_add(offset) else {
+-                return Ok(status::INVALID_ADDRESS);
+-            };
+-            if let Some(resource) =
+-                crate::gsp_route::ga10x_peer_bar1(tree.gpu_id, mem_gpu_id, vram_off, length)
+-            {
+-                let Some(dma) = tree.peer_dma(mem_gpu_id, base, resource, length) else {
+-                    return Ok(status::NOT_SUPPORTED);
+-                };
+-                let st = map_peer_bar1(tree, base, dma, length, attributes);
+-                if st != status::OK && !tree.unmap_range(base, length) {
+-                    return Ok(status::NO_MEMORY);
+-                }
+-                if !tree.flush() {
+-                    return Ok(status::INVALID_STATE);
+-                }
+-                if st != status::OK {
+-                    tree.release_peer_mappings(base, length);
+-                }
+-                return Ok(st);
+-            }
+-            // GB20x has no GV100 peer mailbox fallback outside its mapped BAR1.
+-            if tree.format == PageTableFormat::V3
+-                || crate::ga10x::get(mem_gpu_id)
+-                    .is_some_and(|g| g.mem.format == PageTableFormat::V3)
+-            {
+-                return Ok(status::NOT_SUPPORTED);
+-            }
+-        }
+-        let peer_id = if is_peer_vram {
+-            let Some(pid) = (unsafe { rmapi_node::ensure_p2p_peer_id(tree.gpu_id, mem_gpu_id) })
+-            else {
+-                return Ok(status::INVALID_STATE);
+-            };
+-            pid
+-        } else {
+-            0
+-        };
+         let pte_is_video = is_video && !is_peer_vram;
+         let (mut prot, mut cached) = mmu_v2::decode_external_attrs(
+             attributes.mapping_type,
+@@ -992,57 +950,163 @@ impl Backend for KernelUvmBackend {
+         } else {
+             u64::from(obj_pte_kind)
+         };
+-        let start_page = offset / PAGE_4K;
+-        let mut cur = 0u64;
+-        while cur < length {
+-            let va = base + cur;
+-            if is_video && (va & (PAGE_2M - 1)) == 0 && (length - cur) >= PAGE_2M {
+-                let phys = token_or_vram + offset + cur;
+-                if (phys & (PAGE_2M - 1)) == 0 {
+-                    let aperture = if is_peer_vram {
+-                        Aperture::Peer(peer_id)
+-                    } else {
+-                        Aperture::Video
+-                    };
+-                    let Some(pte) = tree.pte(phys, aperture, prot, cached, kind) else {
+-                        return Ok(status::INVALID_ARGUMENT);
+-                    };
+-                    match tree.write_pte_2m(va, pte) {
+-                        HugeMapResult::Mapped => {
+-                            cur += PAGE_2M;
+-                            continue;
++        if is_video {
++            if base.checked_add(length).is_none()
++                || (base & (PAGE_4K - 1)) != 0
++                || (offset & (PAGE_4K - 1)) != 0
++                || (length & (PAGE_4K - 1)) != 0
++            {
++                return Ok(status::INVALID_ARGUMENT);
++            }
++            let mut peer_id: Option<u8> = None;
++            // Preflight all segments before writing any PTE: reject unaligned segments and
++            // resolve non-BAR1 peer-ID eligibility up front so a failing later segment cannot
++            // leave an earlier BAR1/P2P prefix mapped on this GPU.
++            let preflight = unsafe {
++                rmapi_node::visit_video_range(
++                    memory.client,
++                    memory.object,
++                    offset,
++                    length,
++                    |cur, seg_phys, seg_len| {
++                        if (cur & (PAGE_4K - 1)) != 0
++                            || (seg_phys & (PAGE_4K - 1)) != 0
++                            || (seg_len & (PAGE_4K - 1)) != 0
++                        {
++                            return Err(status::INVALID_ARGUMENT);
++                        }
++                        if is_peer_vram {
++                            #[cfg(not(nv_rs_edu_guest))]
++                            if crate::gsp_route::ga10x_peer_bar1(
++                                tree.gpu_id,
++                                mem_gpu_id,
++                                seg_phys,
++                                seg_len,
++                            )
++                            .is_some()
++                            {
++                                return Ok(());
++                            }
++                            #[cfg(not(nv_rs_edu_guest))]
++                            if tree.format == PageTableFormat::V3
++                                || crate::ga10x::get(mem_gpu_id)
++                                    .is_some_and(|gpu| gpu.mem.format == PageTableFormat::V3)
++                            {
++                                return Err(status::NOT_SUPPORTED);
++                            }
++                            if peer_id.is_none() {
++                                let Some(pid) =
++                                    rmapi_node::ensure_p2p_peer_id(tree.gpu_id, mem_gpu_id)
++                                else {
++                                    return Err(status::INVALID_STATE);
++                                };
++                                peer_id = Some(pid);
++                            }
++                        }
++                        Ok(())
++                    },
++                )
++            };
++            if let Err(st) = preflight {
++                return Ok(st);
++            }
++            let mut mapped_bytes = 0u64;
++            let map_res = unsafe {
++                rmapi_node::visit_video_range(
++                    memory.client,
++                    memory.object,
++                    offset,
++                    length,
++                    |cur, seg_phys, seg_len| {
++                        // a peer pair with a GA10x GPU: the owner's video memory through its BAR1 window,
++                        // system-memory PTEs (uncached, no atomics, pitch): a PCIe write to the peer's BAR; no mailbox
++                        #[cfg(not(nv_rs_edu_guest))]
++                        if is_peer_vram {
++                            if let Some(resource) = crate::gsp_route::ga10x_peer_bar1(
++                                tree.gpu_id,
++                                mem_gpu_id,
++                                seg_phys,
++                                seg_len,
++                            ) {
++                                let va = base + cur;
++                                let dma = tree.peer_dma(mem_gpu_id, va, resource, seg_len)
++                                    .ok_or(status::NOT_SUPPORTED)?;
++                                // A failed BAR mapping can already have installed part of this segment.
++                                mapped_bytes = cur + seg_len;
++                                let st = map_peer_bar1(tree, va, dma, seg_len, attributes);
++                                return if st == status::OK { Ok(()) } else { Err(st) };
++                            }
+                         }
+-                        HugeMapResult::NoMemory => return Ok(status::NO_MEMORY),
+-                        HugeMapResult::HasSubtable => {}
++                        let aperture = if is_peer_vram {
++                            Aperture::Peer(peer_id.ok_or(status::INVALID_STATE)?)
++                        } else {
++                            Aperture::Video
++                        };
++                        let mut seg_off = 0u64;
++                        while seg_off < seg_len {
++                            let va = base + cur + seg_off;
++                            let phys = seg_phys + seg_off;
++                            if (va & (PAGE_2M - 1)) == 0
++                                && (phys & (PAGE_2M - 1)) == 0
++                                && (seg_len - seg_off) >= PAGE_2M
++                            {
++                                let pte = tree.pte(phys, aperture, prot, cached, kind)
++                                    .ok_or(status::INVALID_ARGUMENT)?;
++                                match tree.write_pte_2m(va, pte) {
++                                    HugeMapResult::Mapped => {
++                                        seg_off += PAGE_2M;
++                                        mapped_bytes = mapped_bytes.saturating_add(PAGE_2M);
++                                        continue;
++                                    }
++                                    HugeMapResult::NoMemory => return Err(status::NO_MEMORY),
++                                    HugeMapResult::HasSubtable => {}
++                                }
++                            }
++                            let pte = tree.pte(phys, aperture, prot, cached, kind)
++                                .ok_or(status::INVALID_ARGUMENT)?;
++                            if !tree.write_pte_4k(va, pte) {
++                                return Err(status::NO_MEMORY);
++                            }
++                            seg_off += PAGE_4K;
++                            mapped_bytes = mapped_bytes.saturating_add(PAGE_4K);
++                        }
++                        Ok(())
++                    },
++                )
++            };
++            if let Err(st) = map_res {
++                if mapped_bytes > 0 {
++                    if !tree.unmap_range(base, mapped_bytes) {
++                        return Ok(status::NO_MEMORY);
+                     }
++                    if !tree.flush() {
++                        return Ok(status::INVALID_STATE);
++                    }
++                    #[cfg(not(nv_rs_edu_guest))]
++                    tree.release_peer_mappings(base, mapped_bytes);
+                 }
++                return Ok(st);
+             }
++            return Ok(if tree.flush() { status::OK } else { status::INVALID_STATE });
++        }
++        let start_page = offset / PAGE_4K;
++        let mut cur = 0u64;
++        while cur < length {
++            let va = base + cur;
+             let page_idx = cur / PAGE_4K;
+-            let mapped = if is_peer_vram {
+-                let phys = token_or_vram + offset + cur;
+-                let Some(pte) = tree.pte(phys, Aperture::Peer(peer_id), prot, cached, kind) else {
+-                    return Ok(status::INVALID_ARGUMENT);
+-                };
+-                tree.write_pte_4k(va, pte)
+-            } else if is_video {
+-                let phys = token_or_vram + offset + cur;
+-                tree.map_page_4k_kind(va, phys, true, prot, cached, kind)
+-            } else {
+-                let mut p = 0u64;
+-                if unsafe {
+-                    nv_rs_rmapi_os_page_dma(
+-                        tree.gpu_id,
+-                        token_or_vram,
+-                        start_page + page_idx,
+-                        &mut p,
+-                    )
+-                } != 0
+-                {
+-                    return Ok(status::INVALID_ARGUMENT);
+-                }
+-                tree.map_page_4k_kind(va, p, false, prot, cached, kind)
+-            };
+-            if !mapped {
++            let mut p = 0u64;
++            if unsafe {
++                nv_rs_rmapi_os_page_dma(
++                    tree.gpu_id,
++                    token_or_vram,
++                    start_page + page_idx,
++                    &mut p,
++                )
++            } != 0
++            {
++                return Ok(status::INVALID_ARGUMENT);
++            }
++            if !tree.map_page_4k_kind(va, p, false, prot, cached, kind) {
+                 return Ok(status::NO_MEMORY);
+             }
+             cur += PAGE_4K;
+diff --git a/src/nvidia/src/rmapi/channel.rs b/src/nvidia/src/rmapi/channel.rs
+index b9c1b25c68799d000bde6a8595d15b36c36fa9e5..c97eb33225e9adf54afce2d4781fc1b47fbca582 100644
+--- a/src/nvidia/src/rmapi/channel.rs
++++ b/src/nvidia/src/rmapi/channel.rs
+@@ -621,6 +621,10 @@ pub trait Engine {
+     ) -> NvStatus {
+         status::OK
+     }
++
++    /// Unmaps `[va, va + size)` from the GPU's RM-managed default VA space and flushes the MMU TLB
++    /// (used to roll back partial scatter DMA mappings when a later segment fails).
++    fn unmap_default_vram(&mut self, _gpu: u32, _va: u64, _size: u64) {}
+ }
+ 
+ /// Complete owner of RM-scheduled runlist entries (`channel::Table`), passed into
+@@ -1367,33 +1371,45 @@ impl<A: RmAlloc> Table<A> {
+ 
+     /// The error notifier of a new channel: `hObjectError` or the group's, looked up as
+     /// a Memory object. A handle that names no usable memory leaves the channel without
+-    /// a notifier (the original only asserts).
+-    fn notifier(resolver: &dyn Resolver, client: u32, handle: u32) -> Option<Notifier> {
++    /// a notifier (the original only asserts), except non-contiguous scattered video memory
++    /// which is explicitly rejected so notifications are never silently dropped.
++    fn notifier(
++        resolver: &dyn Resolver,
++        client: u32,
++        handle: u32,
++    ) -> Result<Option<Notifier>, NvStatus> {
+         if handle == 0 {
+-            return None;
++            return Ok(None);
+         }
+-        let memory = resolver.memory(client, handle)?;
++        let Some(memory) = resolver.memory(client, handle) else {
++            return Ok(None);
++        };
+         match memory.backing {
+             Backing::System {
+                 pages,
+                 kernel_mapped,
+                 ..
+-            } => Some(Notifier {
++            } => Ok(Some(Notifier {
+                 memory: handle,
+                 pages,
+                 video: None,
+                 size: memory.size,
+                 kernel_mapped,
+-            }),
+-            Backing::Video { offset, .. } => Some(Notifier {
++            })),
++            Backing::Video {
++                offset,
++                scatter_id: 0,
++                ..
++            } => Ok(Some(Notifier {
+                 memory: handle,
+                 pages: 0,
+                 video: Some(offset),
+                 size: memory.size,
+                 kernel_mapped: false,
+-            }),
++            })),
++            Backing::Video { .. } => Err(status::NOT_SUPPORTED),
+             // Virtual memory with a kernel-mapped DMA mapping is not established here.
+-            _ => None,
++            _ => Ok(None),
+         }
+     }
+ 
+@@ -1489,7 +1505,7 @@ impl<A: RmAlloc> Table<A> {
+             cleanup_rm_group(self, engine);
+             return status::INVALID_STATE;
+         };
+-        let notifier = Self::notifier(
++        let notifier = match Self::notifier(
+             resolver,
+             request.client,
+             if error != 0 {
+@@ -1497,7 +1513,13 @@ impl<A: RmAlloc> Table<A> {
+             } else {
+                 group.error_notifier
+             },
+-        );
++        ) {
++            Ok(notifier) => notifier,
++            Err(st) => {
++                cleanup_rm_group(self, engine);
++                return st;
++            }
++        };
+         // A group that has channels keeps its subcontext mode.
+         let members = self.member_count(request.client, group_handle);
+         if members != 0 && group.legacy != (share_handle == 0) {
+@@ -1638,9 +1660,14 @@ impl<A: RmAlloc> Table<A> {
+                 cleanup_rm_group(self, engine);
+                 return status::OBJECT_NOT_FOUND;
+             };
+-            let Backing::Video { offset: base, .. } = memory.backing else {
++            let Backing::Video {
++                offset: base,
++                scatter_id: 0,
++                ..
++            } = memory.backing
++            else {
+                 cleanup_rm_group(self, engine);
+-                // USERD in system memory is not established.
++                // USERD in system memory or non-contiguous video memory is not supported.
+                 return status::NOT_SUPPORTED;
+             };
+             let Some(addr) = base.checked_add(userd_offset).filter(|_| {
+diff --git a/src/nvidia/src/rmapi/channel_tests.rs b/src/nvidia/src/rmapi/channel_tests.rs
+index f2ae4457e603dd4c7898a8aceaf0f70f2b5703cb..801834a5384ca36dfa31f7a3ca5d2cbb74e9eefe 100644
+--- a/src/nvidia/src/rmapi/channel_tests.rs
++++ b/src/nvidia/src/rmapi/channel_tests.rs
+@@ -1210,6 +1210,7 @@ fn image_has_the_words_of_the_traced_kernel_channel() {
+                 bytes: 0x20_0000,
+                 page: 0x20_0000,
+                 pte_kind: 0,
++                scatter_id: 0,
+             },
+         },
+     };
+diff --git a/src/nvidia/src/rmapi/gpu.rs b/src/nvidia/src/rmapi/gpu.rs
+index 02f53df4f1dddd312addd2a49c7601276afc0e83..c7ab1d2b3bbd2bb50b2ebc90fca9accd56f8a402 100644
+--- a/src/nvidia/src/rmapi/gpu.rs
++++ b/src/nvidia/src/rmapi/gpu.rs
+@@ -4275,13 +4275,24 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
+             Ok(granted) => granted,
+             Err(status) => return status,
+         };
+-        let scrub_status = self.engine.scrub_video_memory(
+-            device.gpu_id,
++        let engine = &mut *self.engine;
++        let channels = &self.classes.channels;
++        let scrub_res = self.classes.memory.visit_video_extents(
+             granted.offset,
+             granted.size,
+-            &self.classes.channels,
++            granted.scatter_id,
++            |ext| {
++                let len = ext.last.saturating_sub(ext.base).saturating_add(1);
++                let st = engine.scrub_video_memory(device.gpu_id, ext.base, len, channels);
++                if st == status::OK {
++                    Ok(())
++                } else {
++                    Err(st)
++                }
++            },
+         );
+-        if scrub_status != status::OK {
++        if let Err(scrub_status) = scrub_res {
++            self.classes.memory.free_scatter_id(granted.scatter_id);
+             return scrub_status;
+         }
+         let rc = self.memory_entry(
+@@ -4296,6 +4307,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
+                     bytes: granted.size,
+                     page: granted.page,
+                     pte_kind: granted.pte_kind,
++                    scatter_id: granted.scatter_id,
+                 },
+                 p2p: 0,
+                 duped: false,
+@@ -4303,6 +4315,8 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
+         );
+         if rc == status::OK {
+             copy_block(&mut params[..memory::PARAMS], &reply);
++        } else {
++            self.classes.memory.free_scatter_id(granted.scatter_id);
+         }
+         rc
+     }
+@@ -5199,6 +5213,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
+                 .memory
+                 .has_backing_ref(memory.gpu, memory.backing)
+             {
++                self.classes.memory.release_video_scatter(memory.backing);
+                 memory::release(&memory, self.os);
+             }
+         }
+diff --git a/src/nvidia/src/rmapi/memory.rs b/src/nvidia/src/rmapi/memory.rs
+index ea338f2a79fa2871c3530caad85307f450c2d4a6..b6b3b8a0d394295042551552c8fd11a15e1a813e 100644
+--- a/src/nvidia/src/rmapi/memory.rs
++++ b/src/nvidia/src/rmapi/memory.rs
+@@ -412,6 +412,159 @@ fn sort_extents_by_base(extents: &mut [Extent]) {
+     }
+ }
+ 
++/// In-place O(N) merge of adjacent/overlapping sorted `Extent`s. Returns the merged prefix length.
++fn merge_sorted_extents(extents: &mut [Extent]) -> usize {
++    if extents.is_empty() {
++        return 0;
++    }
++    let mut write = 0usize;
++    for read in 1..extents.len() {
++        let next = extents[read];
++        if next.base <= extents[write].last.saturating_add(1) {
++            if next.last > extents[write].last {
++                extents[write].last = next.last;
++            }
++        } else {
++            write += 1;
++            extents[write] = next;
++        }
++    }
++    write + 1
++}
++
++/// One physical segment of a non-contiguous video allocation (`scatter_id != 0`), linked
++/// in logical allocation order inside [`Table::scatter_segments`].
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct ScatterSegment {
++    pub logical_offset: u64,
++    pub extent: Extent,
++    /// 1-based slot index of the next segment in logical order, or `0` for the last segment.
++    pub next: u32,
++}
++
++fn free_scatter_chain<A: RmAlloc>(scatters: &mut Slab<ScatterSegment, 0, A>, mut scatter_id: u32) {
++    let mut guard = scatters.len();
++    while scatter_id != 0 && guard > 0 {
++        guard -= 1;
++        let idx = (scatter_id - 1) as usize;
++        scatter_id = scatters
++            .as_mut_slice()
++            .get_mut(idx)
++            .and_then(Option::take)
++            .map_or(0, |seg| seg.next);
++    }
++}
++
++/// In-place O(N log N) heapsort of `u32` IDs (zero recursion, zero extra stack,
++/// zero `memcpy`/`memmove`).
++fn sort_u32(ids: &mut [u32]) {
++    let n = ids.len();
++    if n < 2 {
++        return;
++    }
++    let sift_down = |a: &mut [u32], mut root: usize, end: usize| loop {
++        let left = root * 2 + 1;
++        if left >= end {
++            break;
++        }
++        let mut largest = root;
++        if a[left] > a[largest] {
++            largest = left;
++        }
++        let right = left + 1;
++        if right < end && a[right] > a[largest] {
++            largest = right;
++        }
++        if largest == root {
++            break;
++        }
++        a.swap(root, largest);
++        root = largest;
++    };
++    let mut start = n / 2;
++    while start > 0 {
++        start -= 1;
++        sift_down(ids, start, n);
++    }
++    let mut end = n;
++    while end > 1 {
++        end -= 1;
++        ids.swap(0, end);
++        sift_down(ids, 0, end);
++    }
++}
++
++fn collect_backing_extent_or_scatter<A: RmAlloc>(
++    backing: Backing,
++    extents: &mut DynVec<Extent, A>,
++    scatter_ids: &mut DynVec<u32, A>,
++) -> Result<(), NvStatus> {
++    if let Backing::Video {
++        offset,
++        bytes,
++        scatter_id,
++        ..
++    } = backing
++    {
++        if bytes == 0 {
++            return Ok(());
++        }
++        if scatter_id == 0 {
++            let ext = Extent {
++                base: offset,
++                last: offset.saturating_add(bytes - 1),
++            };
++            if !extents.try_push(ext) {
++                return Err(status::INSUFFICIENT_RESOURCES);
++            }
++        } else if !scatter_ids.try_push(scatter_id) {
++            return Err(status::INSUFFICIENT_RESOURCES);
++        }
++    }
++    Ok(())
++}
++
++fn push_scatter_chain_extents<A: RmAlloc>(
++    scatters: &Slab<ScatterSegment, 0, A>,
++    scatter_id: u32,
++    out: &mut DynVec<Extent, A>,
++) -> Result<(), NvStatus> {
++    let mut id = scatter_id;
++    let mut guard = scatters.len();
++    while id != 0 && guard > 0 {
++        guard -= 1;
++        let Some(seg) = scatters
++            .as_slice()
++            .get((id - 1) as usize)
++            .and_then(|s| s.as_ref())
++        else {
++            break;
++        };
++        if !out.try_push(seg.extent) {
++            return Err(status::INSUFFICIENT_RESOURCES);
++        }
++        id = seg.next;
++    }
++    Ok(())
++}
++
++/// Computes whole `frame_page`-aligned bytes available in `[low, high]`, plus the lowest
++/// `frame_page`-aligned start address, without overflowing near `u64::MAX`.
++fn aligned_free_span(low: u64, high: u64, frame_page: u64) -> Option<(u64, u64)> {
++    let start = low.div_ceil(frame_page).checked_mul(frame_page)?;
++    if high < start {
++        return None;
++    }
++    let span_minus_one = high - start;
++    let whole_pages =
++        (span_minus_one / frame_page) + u64::from(span_minus_one % frame_page == frame_page - 1);
++    if whole_pages == 0 {
++        return None;
++    }
++    let avail = whole_pages.checked_mul(frame_page)?;
++    Some((start, avail))
++}
++
+ /// O(N) free-block walk over a pre-sorted (by `base`, non-overlapping) slice of `Extent`s.
+ fn free_blocks_sorted<R>(
+     first: u64,
+@@ -635,6 +788,9 @@ pub struct Video {
+     pub size: u64,
+     pub page: u64,
+     pub pte_kind: u8,
++    /// `0` when physically contiguous at `offset..offset + size`; otherwise 1-based head
++    /// slot index into [`Table::scatter_segments`].
++    pub scatter_id: u32,
+ }
+ 
+ /// `vidmemConstruct` for a client on a GV100 with the allocator initialized. `used` lists
+@@ -645,7 +801,7 @@ pub fn video(
+     used: &dyn Fn(usize) -> Option<Extent>,
+ ) -> Result<Video, NvStatus> {
+     let mut params = Params::read(block);
+-    let result = video_request(&mut params, region, None, Some(used));
++    let result = video_request::<DefaultAlloc>(&mut params, region, None, Some(used), None);
+     if result.is_ok() {
+         params.write(block);
+     }
+@@ -659,18 +815,19 @@ pub fn video_sorted(
+     sorted_used: &[Extent],
+ ) -> Result<Video, NvStatus> {
+     let mut params = Params::read(block);
+-    let result = video_request(&mut params, region, Some(sorted_used), None);
++    let result = video_request::<DefaultAlloc>(&mut params, region, Some(sorted_used), None, None);
+     if result.is_ok() {
+         params.write(block);
+     }
+     result
+ }
+ 
+-fn video_request(
++fn video_request<A: RmAlloc>(
+     params: &mut Params,
+     region: &VideoRegion,
+     sorted_used: Option<&[Extent]>,
+     used: Option<&dyn Fn(usize) -> Option<Extent>>,
++    mut scatters: Option<&mut Slab<ScatterSegment, 0, A>>,
+ ) -> Result<Video, NvStatus> {
+     validate(params)?;
+     if params.location() != 0 || params.flags & FLAG_VIRTUAL != 0 {
+@@ -693,11 +850,9 @@ fn video_request(
+     if params.attr2 & 0x400 != 0 || params.flags & (FLAG_WPR1 | FLAG_WPR2) != 0 || !managed {
+         return Err(status::INVALID_STATE);
+     }
+-    // _vidmemPmaAllocate.
+-    if params.physicality() == 1 {
+-        // A page list no reply shows: not established.
+-        return Err(status::NOT_SUPPORTED);
+-    }
++    // _vidmemPmaAllocate: DEFAULT(0), CONTIGUOUS(2), ALLOW_NONCONTIGUOUS(3) try contiguous
++    // first; NONCONTIGUOUS(1) goes directly to discontiguous allocation.
++    let req_physicality = params.physicality();
+     let (mut attr, mut attr2) = (params.attr, params.attr2);
+     let page = page_size(
+         Space::Framebuffer,
+@@ -758,7 +913,8 @@ fn video_request(
+     let bytes = pages * frame_page;
+     let (first, last) = (first.max(region.base), last.min(region.last));
+     let reverse = params.flags & FLAG_REVERSE != 0;
+-    let placed = if first > last {
++    let want_contig = req_physicality != 1;
++    let placed = if !want_contig || first > last {
+         None
+     } else if let Some(sorted) = sorted_used {
+         free_blocks_sorted(first, last, sorted, reverse, |low, high| {
+@@ -780,13 +936,15 @@ fn video_request(
+     } else {
+         None
+     };
+-    let Some(offset) = placed else {
+-        if params.physicality() != 3 {
++
++    let (offset, scatter_id, granted_physicality) = if let Some(offset) = placed {
++        (offset, 0u32, 2u32)
++    } else {
++        // Contiguous failed or caller explicitly requested NONCONTIGUOUS(1).
++        if want_contig && req_physicality != 3 {
+             return Err(status::NO_MEMORY);
+         }
+-        // The non-contiguous retry of ALLOW_NONCONTIGUOUS: refused by the allocator when
+-        // the alignment exceeds the page, short of memory when the free pages do not add
+-        // up, and otherwise a page list this model does not build.
++        // pmaAllocatePages (5.1 step 5): discontiguous allocation rejects alignment > pageSize.
+         if align > frame_page {
+             return Err(status::INVALID_ARGUMENT);
+         }
+@@ -795,9 +953,8 @@ fn video_request(
+         } else if let Some(sorted) = sorted_used {
+             let mut total = 0u64;
+             free_blocks_sorted(first, last, sorted, false, |low, high| -> Option<()> {
+-                let start = low.div_ceil(frame_page) * frame_page;
+-                if high >= start {
+-                    total += (high - start + 1) / frame_page * frame_page;
++                if let Some((_, span)) = aligned_free_span(low, high, frame_page) {
++                    total = total.saturating_add(span);
+                 }
+                 None
+             });
+@@ -810,26 +967,107 @@ fn video_request(
+         if avail < bytes {
+             return Err(status::NO_MEMORY);
+         }
+-        return Err(status::NOT_SUPPORTED);
++        let (Some(sorted), Some(scatters_ref)) = (sorted_used, scatters.as_deref_mut()) else {
++            return Err(status::NOT_SUPPORTED);
++        };
++        let mut remaining = bytes;
++        let mut logical_off = 0u64;
++        let mut first_base = 0u64;
++        let mut head_id = 0u32;
++        let mut tail_idx: Option<usize> = None;
++        let mut next_slot_hint = 0usize;
++        let mut alloc_err: Option<NvStatus> = None;
++        free_blocks_sorted(first, last, sorted, reverse, |low, high| -> Option<()> {
++            let (start_min, span) = aligned_free_span(low, high, frame_page)?;
++            let take = span.min(remaining);
++            let seg_base = if reverse {
++                start_min + (span - take)
++            } else {
++                start_min
++            };
++            let seg_ext = Extent {
++                base: seg_base,
++                last: seg_base + (take - 1),
++            };
++            if logical_off == 0 {
++                first_base = seg_base;
++                if take == remaining {
++                    // Single contiguous segment satisfies NONCONTIGUOUS(1): no scatter chain needed.
++                    remaining = 0;
++                    return Some(());
++                }
++            }
++            let Some(slot_idx) = scatters_ref.alloc_slot_from(next_slot_hint) else {
++                alloc_err = Some(status::INSUFFICIENT_RESOURCES);
++                return Some(());
++            };
++            next_slot_hint = slot_idx + 1;
++            let Some(slot_id) = u32::try_from(slot_idx + 1).ok() else {
++                alloc_err = Some(status::INSUFFICIENT_RESOURCES);
++                return Some(());
++            };
++            scatters_ref[slot_idx] = Some(ScatterSegment {
++                logical_offset: logical_off,
++                extent: seg_ext,
++                next: 0,
++            });
++            if let Some(prev) = tail_idx {
++                if let Some(prev_seg) = scatters_ref[prev].as_mut() {
++                    prev_seg.next = slot_id;
++                }
++            } else {
++                head_id = slot_id;
++            }
++            tail_idx = Some(slot_idx);
++            logical_off += take;
++            remaining -= take;
++            (remaining == 0).then_some(())
++        });
++        if let Some(err) = alloc_err {
++            free_scatter_chain(scatters_ref, head_id);
++            return Err(err);
++        }
++        if remaining != 0 {
++            free_scatter_chain(scatters_ref, head_id);
++            return Err(status::NO_MEMORY);
++        }
++        (first_base, head_id, 1u32)
++    };
++
++    params.set_physicality(granted_physicality);
++    // memmgrAllocResources and vidmemAllocResources; release scatter segments on any failure.
++    let finalize = (|| -> Result<u64, NvStatus> {
++        let (page, _) = resources(params, Space::Framebuffer)?;
++        if params.flags & VIRTUAL_ONLY != 0 || params.attr2 & 0x40 != 0 || params.space != 0 {
++            return Err(status::INVALID_ARGUMENT);
++        }
++        // Localized memory (attr2 30:29) does not exist on a GV100.
++        if params.attr2 >> 29 & 3 != 0 {
++            return Err(status::INVALID_ARGUMENT);
++        }
++        if fixed {
++            // The part of a fixed offset below the alignment comes off the size. This is
++            // NvU64 arithmetic in the original: when that part exceeds the page-rounded size
++            // (an alignment hint larger than the page) it wraps rather than trapping.
++            params.size = params.size.wrapping_sub(params.offset % params.alignment);
++        }
++        // SMMU_ON_GPU ENABLE (attr2 9:8) is refused at the very end.
++        if params.attr2 >> 8 & 3 == 2 {
++            return Err(status::NOT_SUPPORTED);
++        }
++        Ok(page)
++    })();
++    let page = match finalize {
++        Ok(page) => page,
++        Err(err) => {
++            if scatter_id != 0 {
++                if let Some(scatters_ref) = scatters {
++                    free_scatter_chain(scatters_ref, scatter_id);
++                }
++            }
++            return Err(err);
++        }
+     };
+-    params.set_physicality(2);
+-    // memmgrAllocResources and vidmemAllocResources; the frames go back on a failure.
+-    let (page, _) = resources(params, Space::Framebuffer)?;
+-    if params.flags & VIRTUAL_ONLY != 0 || params.attr2 & 0x40 != 0 || params.space != 0 {
+-        return Err(status::INVALID_ARGUMENT);
+-    }
+-    // Localized memory (attr2 30:29) does not exist on a GV100.
+-    if params.attr2 >> 29 & 3 != 0 {
+-        return Err(status::INVALID_ARGUMENT);
+-    }
+-    if fixed {
+-        // The part of a fixed offset below the alignment comes off the size.
+-        params.size -= params.offset % params.alignment;
+-    }
+-    // SMMU_ON_GPU ENABLE (attr2 9:8) is refused at the very end.
+-    if params.attr2 >> 8 & 3 == 2 {
+-        return Err(status::NOT_SUPPORTED);
+-    }
+     params.offset = offset;
+     params.limit = params.size - 1;
+     Ok(Video {
+@@ -837,6 +1075,7 @@ fn video_request(
+         size: bytes,
+         page,
+         pte_kind: params.format as u8,
++        scatter_id,
+     })
+ }
+ 
+@@ -1375,6 +1614,9 @@ pub enum Backing {
+         bytes: u64,
+         page: u64,
+         pte_kind: u8,
++        /// `0` when physically contiguous at `offset..offset + bytes`; otherwise 1-based
++        /// head slot index into [`Table::scatter_segments`].
++        scatter_id: u32,
+     },
+     /// A BAR0 register window (`0xc361` VOLTA_USERMODE_A or `0x90e6` GF100_SUBDEVICE_MASTER).
+     Register {
+@@ -1438,7 +1680,10 @@ pub struct Table<A: RmAlloc = DefaultAlloc> {
+     /// Backings currently pinned by in-flight FD export slots (prevents premature release
+     /// when the exporting handle is freed before the peer imports the FD).
+     export_pins: Slab<(u32, Backing), 0, A>,
++    /// Physical segment chains for non-contiguous video allocations (`scatter_id != 0`).
++    scatter_segments: Slab<ScatterSegment, 0, A>,
+     scratch: DynVec<Extent, A>,
++    scatter_id_scratch: DynVec<u32, A>,
+ }
+ 
+ impl<A: RmAlloc> Default for Table<A> {
+@@ -1461,14 +1706,16 @@ pub fn backing_shares_resource(gpu_a: u32, a: Backing, gpu_b: u32, b: Backing) -
+             Backing::Video {
+                 offset: oa,
+                 bytes: ba,
++                scatter_id: sa,
+                 ..
+             },
+             Backing::Video {
+                 offset: ob,
+                 bytes: bb,
++                scatter_id: sb,
+                 ..
+             },
+-        ) => gpu_a == gpu_b && ba != 0 && oa == ob && ba == bb,
++        ) => gpu_a == gpu_b && ba != 0 && oa == ob && ba == bb && sa == sb,
+         _ => false,
+     }
+ }
+@@ -1479,10 +1726,184 @@ impl<A: RmAlloc> Table<A> {
+             objects: Slab::new(),
+             mappings: Slab::new(),
+             export_pins: Slab::new(),
++            scatter_segments: Slab::new(),
+             scratch: DynVec::new(),
++            scatter_id_scratch: DynVec::new(),
++        }
++    }
++
++    /// Releases the scatter segment chain owned by `scatter_id` (no-op if `0`).
++    pub fn free_scatter_id(&mut self, scatter_id: u32) {
++        if scatter_id != 0 {
++            free_scatter_chain(&mut self.scatter_segments, scatter_id);
+         }
+     }
+ 
++    /// Releases the scatter segment chain of a video backing when its last reference drops.
++    pub fn release_video_scatter(&mut self, backing: Backing) {
++        if let Backing::Video { scatter_id, .. } = backing {
++            self.free_scatter_id(scatter_id);
++        }
++    }
++
++    /// Number of currently live scatter segment slots (for leak checks in tests).
++    #[cfg(test)]
++    pub fn scatter_segment_count(&self) -> usize {
++        self.scatter_segments.iter().flatten().count()
++    }
++
++    /// Resolves `byte_off` within a `Backing::Video` object to `(phys_addr, seg_avail)`,
++    /// where `seg_avail` is the remaining contiguous bytes from `phys_addr` in that segment.
++    pub fn video_phys_at(&self, object: &Object, byte_off: u64) -> Option<(u64, u64)> {
++        let Backing::Video {
++            offset,
++            bytes,
++            scatter_id,
++            ..
++        } = object.backing
++        else {
++            return None;
++        };
++        let rem = bytes.checked_sub(byte_off)?;
++        if rem == 0 {
++            return None;
++        }
++        if scatter_id == 0 {
++            return Some((offset.checked_add(byte_off)?, rem));
++        }
++        let mut id = scatter_id;
++        let mut guard = self.scatter_segments.len();
++        while id != 0 && guard > 0 {
++            guard -= 1;
++            let seg = self
++                .scatter_segments
++                .as_slice()
++                .get((id - 1) as usize)
++                .and_then(|s| s.as_ref())?;
++            let seg_len = seg
++                .extent
++                .last
++                .checked_sub(seg.extent.base)?
++                .checked_add(1)?;
++            if byte_off >= seg.logical_offset {
++                let within = byte_off - seg.logical_offset;
++                if within < seg_len {
++                    let phys = seg.extent.base.checked_add(within)?;
++                    let avail = (seg_len - within).min(rem);
++                    return Some((phys, avail));
++                }
++            }
++            id = seg.next;
++        }
++        None
++    }
++
++    /// Visits every physical sub-range of `object` overlapping `[start_off, start_off + length)`
++    /// in a single O(S) pass over the scatter chain, passing `(delta_from_start, phys_addr, chunk_len)`.
++    pub fn visit_video_range(
++        &self,
++        object: &Object,
++        start_off: u64,
++        length: u64,
++        mut visit: impl FnMut(u64, u64, u64) -> Result<(), NvStatus>,
++    ) -> Result<(), NvStatus> {
++        if length == 0 {
++            return Ok(());
++        }
++        let Backing::Video {
++            offset,
++            bytes,
++            scatter_id,
++            ..
++        } = object.backing
++        else {
++            return Err(status::INVALID_ARGUMENT);
++        };
++        let req_end = start_off.checked_add(length).ok_or(status::INVALID_BASE)?;
++        if req_end > bytes {
++            return Err(status::INVALID_BASE);
++        }
++        if scatter_id == 0 {
++            let phys = offset.checked_add(start_off).ok_or(status::INVALID_BASE)?;
++            return visit(0, phys, length);
++        }
++        let mut cur_off = start_off;
++        let mut id = scatter_id;
++        let mut guard = self.scatter_segments.len();
++        while id != 0 && cur_off < req_end && guard > 0 {
++            guard -= 1;
++            let Some(seg) = self
++                .scatter_segments
++                .as_slice()
++                .get((id - 1) as usize)
++                .and_then(|s| s.as_ref())
++            else {
++                return Err(status::INVALID_STATE);
++            };
++            let seg_len = seg
++                .extent
++                .last
++                .checked_sub(seg.extent.base)
++                .and_then(|d| d.checked_add(1))
++                .ok_or(status::INVALID_STATE)?;
++            let seg_end = seg
++                .logical_offset
++                .checked_add(seg_len)
++                .ok_or(status::INVALID_STATE)?;
++            if cur_off >= seg.logical_offset && cur_off < seg_end {
++                let within = cur_off - seg.logical_offset;
++                let phys = seg
++                    .extent
++                    .base
++                    .checked_add(within)
++                    .ok_or(status::INVALID_STATE)?;
++                let chunk = (seg_end - cur_off).min(req_end - cur_off);
++                visit(cur_off - start_off, phys, chunk)?;
++                cur_off += chunk;
++            }
++            id = seg.next;
++        }
++        if cur_off != req_end {
++            return Err(status::INVALID_BASE);
++        }
++        Ok(())
++    }
++
++    /// Visits every physical extent of a video allocation in logical order.
++    pub fn visit_video_extents(
++        &self,
++        offset: u64,
++        bytes: u64,
++        scatter_id: u32,
++        mut visit: impl FnMut(Extent) -> Result<(), NvStatus>,
++    ) -> Result<(), NvStatus> {
++        if bytes == 0 {
++            return Ok(());
++        }
++        if scatter_id == 0 {
++            return visit(Extent {
++                base: offset,
++                last: offset.saturating_add(bytes - 1),
++            });
++        }
++        let mut id = scatter_id;
++        let mut guard = self.scatter_segments.len();
++        while id != 0 && guard > 0 {
++            guard -= 1;
++            let Some(seg) = self
++                .scatter_segments
++                .as_slice()
++                .get((id - 1) as usize)
++                .and_then(|s| s.as_ref())
++            else {
++                return Err(status::INVALID_STATE);
++            };
++            visit(seg.extent)?;
++            id = seg.next;
++        }
++        Ok(())
++    }
++
+     /// Pins a backing referenced by an FD export slot so freeing the source handle does not
+     /// release OS pages / VRAM / user-page locks before a peer imports it.
+     pub fn pin_export(&mut self, gpu: u32, backing: Backing) -> bool {
+@@ -1503,29 +1924,62 @@ impl<A: RmAlloc> Table<A> {
+             *slot = None;
+         }
+     }
+-    /// Allocates a video-memory extent in O(N log N) using `self.scratch`.
++    /// Collects all occupied video extents on `gpu` into `self.scratch`, walking each distinct
++    /// `scatter_id` chain at most once across both `self.objects` and `self.export_pins`.
++    fn collect_video_extents(&mut self, gpu: u32) -> Result<(), NvStatus> {
++        self.scratch.clear();
++        self.scatter_id_scratch.clear();
++        for object in self.objects.iter().flatten() {
++            if object.gpu == gpu {
++                collect_backing_extent_or_scatter(
++                    object.backing,
++                    &mut self.scratch,
++                    &mut self.scatter_id_scratch,
++                )?;
++            }
++        }
++        for &(pin_gpu, pin_backing) in self.export_pins.iter().flatten() {
++            if pin_gpu == gpu {
++                collect_backing_extent_or_scatter(
++                    pin_backing,
++                    &mut self.scratch,
++                    &mut self.scatter_id_scratch,
++                )?;
++            }
++        }
++        sort_u32(self.scatter_id_scratch.as_mut_slice());
++        let mut prev_id = 0u32;
++        for &id in self.scatter_id_scratch.as_slice() {
++            if id != prev_id {
++                prev_id = id;
++                push_scatter_chain_extents(&self.scatter_segments, id, &mut self.scratch)?;
++            }
++        }
++        Ok(())
++    }
++    /// Allocates a video-memory extent (or scatter chain for non-contiguous requests) in
++    /// O(N log N) using `self.scratch`.
+     pub fn video_alloc(
+         &mut self,
+         gpu: u32,
+         block: &mut [u8],
+         region: &VideoRegion,
+     ) -> Result<Video, NvStatus> {
+-        self.scratch.clear();
+-        for object in self.objects.iter().flatten() {
+-            if let Backing::Video { offset, bytes, .. } = object.backing {
+-                if object.gpu == gpu {
+-                    let ext = Extent {
+-                        base: offset,
+-                        last: offset + (bytes - 1),
+-                    };
+-                    if !self.scratch.try_push(ext) {
+-                        return Err(status::INSUFFICIENT_RESOURCES);
+-                    }
+-                }
+-            }
+-        }
++        self.collect_video_extents(gpu)?;
+         sort_extents_by_base(self.scratch.as_mut_slice());
+-        video_sorted(block, region, self.scratch.as_slice())
++        let used_len = merge_sorted_extents(self.scratch.as_mut_slice());
++        let mut params = Params::read(block);
++        let result = video_request(
++            &mut params,
++            region,
++            Some(&self.scratch.as_slice()[..used_len]),
++            None,
++            Some(&mut self.scatter_segments),
++        );
++        if result.is_ok() {
++            params.write(block);
++        }
++        result
+     }
+     /// Allocates a virtual-memory extent in O(N log N) using `self.scratch`.
+     pub fn virtual_alloc(
+@@ -1610,34 +2064,35 @@ impl<A: RmAlloc> Table<A> {
+     /// Forgets the video memory range at `offset` that no object holds any more (the
+     /// frames a channel kept for its USERD after their object was freed).
+     pub fn drop_video_orphan(&mut self, gpu: u32, offset: u64) {
++        let mut released_scatter = 0u32;
+         for slot in self.objects.iter_mut() {
+-            if slot.is_some_and(|object| {
+-                object.gpu == gpu
+-                    && object.handle == 0
+-                    && matches!(object.backing, Backing::Video { offset: base, .. } if base == offset)
+-            }) {
+-                *slot = None;
++            if let Some(object) = *slot {
++                if object.gpu == gpu && object.handle == 0 {
++                    if let Backing::Video {
++                        offset: base,
++                        scatter_id,
++                        ..
++                    } = object.backing
++                    {
++                        if base == offset {
++                            *slot = None;
++                            if scatter_id != 0 {
++                                released_scatter = scatter_id;
++                            }
++                        }
++                    }
++                }
+             }
+         }
++        if released_scatter != 0 {
++            self.free_scatter_id(released_scatter);
++        }
+     }
+     /// Total distinct bytes of video memory currently allocated on `gpu` in O(N log N)
+     /// using `self.scratch` (merging duplicate/overlapping physical ranges so duped or
+     /// IPC-aliased handles are counted once).
+     pub fn video_allocated_bytes(&mut self, gpu: u32) -> Result<u64, NvStatus> {
+-        self.scratch.clear();
+-        for object in self.objects.iter().flatten() {
+-            if let Backing::Video { offset, bytes, .. } = object.backing {
+-                if object.gpu == gpu && bytes != 0 {
+-                    let ext = Extent {
+-                        base: offset,
+-                        last: offset.saturating_add(bytes - 1),
+-                    };
+-                    if !self.scratch.try_push(ext) {
+-                        return Err(status::INSUFFICIENT_RESOURCES);
+-                    }
+-                }
+-            }
+-        }
++        self.collect_video_extents(gpu)?;
+         sort_extents_by_base(self.scratch.as_mut_slice());
+         let mut total = 0u64;
+         let mut current: Option<Extent> = None;
+@@ -1668,20 +2123,7 @@ impl<A: RmAlloc> Table<A> {
+         if region.base > region.last {
+             return Ok((0, 0));
+         }
+-        self.scratch.clear();
+-        for object in self.objects.iter().flatten() {
+-            if let Backing::Video { offset, bytes, .. } = object.backing {
+-                if object.gpu == gpu && bytes != 0 {
+-                    let ext = Extent {
+-                        base: offset,
+-                        last: offset.saturating_add(bytes - 1),
+-                    };
+-                    if !self.scratch.try_push(ext) {
+-                        return Err(status::INSUFFICIENT_RESOURCES);
+-                    }
+-                }
+-            }
+-        }
++        self.collect_video_extents(gpu)?;
+         sort_extents_by_base(self.scratch.as_mut_slice());
+         let mut cursor = region.base;
+         let mut used = 0u64;
+@@ -1717,19 +2159,52 @@ impl<A: RmAlloc> Table<A> {
+         }
+         Ok((used, largest_free))
+     }
+-    /// The `index`-th range the allocator of `gpu` has handed out.
+-    pub fn video_extent(&self, gpu: u32, index: usize) -> Option<Extent> {
+-        self.objects
+-            .iter()
+-            .flatten()
+-            .filter_map(|object| match object.backing {
+-                Backing::Video { offset, bytes, .. } if object.gpu == gpu => Some(Extent {
+-                    base: offset,
+-                    last: offset + (bytes - 1),
+-                }),
+-                _ => None,
+-            })
+-            .nth(index)
++    /// The `index`-th physical range the allocator of `gpu` has handed out (expanding
++    /// non-contiguous scatter allocations into their constituent physical extents).
++    pub fn video_extent(&self, gpu: u32, mut index: usize) -> Option<Extent> {
++        for object in self.objects.iter().flatten() {
++            if object.gpu != gpu {
++                continue;
++            }
++            let Backing::Video {
++                offset,
++                bytes,
++                scatter_id,
++                ..
++            } = object.backing
++            else {
++                continue;
++            };
++            if bytes == 0 {
++                continue;
++            }
++            if scatter_id == 0 {
++                if index == 0 {
++                    return Some(Extent {
++                        base: offset,
++                        last: offset + (bytes - 1),
++                    });
++                }
++                index -= 1;
++            } else {
++                let mut id = scatter_id;
++                let mut guard = self.scatter_segments.len();
++                while id != 0 && guard > 0 {
++                    guard -= 1;
++                    let seg = self
++                        .scatter_segments
++                        .as_slice()
++                        .get((id - 1) as usize)
++                        .and_then(|s| s.as_ref())?;
++                    if index == 0 {
++                        return Some(seg.extent);
++                    }
++                    index -= 1;
++                    id = seg.next;
++                }
++            }
++        }
++        None
+     }
+     /// The `index`-th reservation in the address space `space` of `client`.
+     pub fn virtual_extent(&self, client: u32, space: u32, index: usize) -> Option<Extent> {
+@@ -2047,6 +2522,7 @@ mod tests {
+             bytes: 0x1000_0000,
+             page: PAGE_4K,
+             pte_kind: 0,
++            scatter_id: 0,
+         };
+         table
+             .insert(Object {
+@@ -2086,6 +2562,7 @@ mod tests {
+                     bytes: 0x0400_0000,
+                     page: PAGE_4K,
+                     pte_kind: 0,
++                    scatter_id: 0,
+                 },
+                 p2p: 0,
+                 duped: false,
+@@ -2097,4 +2574,364 @@ mod tests {
+             Ok((0x1400_0000, 0x1000_0000))
+         );
+     }
++
++    fn make_video_block(size: u64, physicality: u32, flags: u32, align: u64) -> [u8; PARAMS] {
++        let mut block = [0u8; PARAMS];
++        put(&mut block, 0, 0xc1d0_0001);
++        put(&mut block, 8, flags);
++        put(&mut block, 24, physicality << 27);
++        put_quad(&mut block, 64, size);
++        put_quad(&mut block, 72, align);
++        block
++    }
++
++    #[test]
++    fn allow_noncontiguous_fallback_spans_holes_and_cleans_up() {
++        // 16 MiB VRAM region split by a 4 MiB blocker at [4 MiB, 8 MiB):
++        // Hole 0: [0, 4 MiB) (4 MiB), Hole 1: [8 MiB, 16 MiB) (8 MiB).
++        let region = VideoRegion {
++            base: 0,
++            last: 0x00ff_ffff,
++        };
++        let mut table: Table = Table::new();
++        table
++            .insert(Object {
++                client: 1,
++                handle: 1,
++                gpu: 7,
++                size: 0x0040_0000,
++                backing: Backing::Video {
++                    offset: 0x0040_0000,
++                    bytes: 0x0040_0000,
++                    page: PAGE_2M,
++                    pte_kind: 0,
++                    scatter_id: 0,
++                },
++                p2p: 0,
++                duped: false,
++            })
++            .unwrap();
++
++        // Contiguous-only 10 MiB fails with NO_MEMORY.
++        let mut contig_blk = make_video_block(0x00a0_0000, 2, 0, 0);
++        assert_eq!(
++            table.video_alloc(7, &mut contig_blk, &region),
++            Err(status::NO_MEMORY)
++        );
++        assert_eq!(table.scatter_segment_count(), 0);
++
++        // ALLOW_NONCONTIGUOUS with alignment > frame_page (4 MiB > 2 MiB) fails with INVALID_ARGUMENT.
++        let mut bad_align = make_video_block(0x00a0_0000, 3, FLAG_ALIGNMENT_FORCE, 0x0040_0000);
++        assert_eq!(
++            table.video_alloc(7, &mut bad_align, &region),
++            Err(status::INVALID_ARGUMENT)
++        );
++        assert_eq!(table.scatter_segment_count(), 0);
++
++        // ALLOW_NONCONTIGUOUS 10 MiB succeeds across Hole 0 (4 MiB) + Hole 1 (6 MiB).
++        let mut scatter_blk = make_video_block(0x00a0_0000, 3, 0, 0);
++        let granted = table.video_alloc(7, &mut scatter_blk, &region).unwrap();
++        assert_eq!(granted.offset, 0);
++        assert_eq!(granted.size, 0x00a0_0000);
++        assert_eq!(granted.page, PAGE_2M);
++        assert_ne!(granted.scatter_id, 0);
++        assert_eq!(table.scatter_segment_count(), 2);
++
++        let reply = Params::read(&scatter_blk);
++        assert_eq!(reply.physicality(), 1); // NONCONTIGUOUS
++        assert_eq!(reply.offset, 0);
++        assert_eq!(reply.limit, 0x00a0_0000 - 1);
++
++        let scatter_obj = Object {
++            client: 1,
++            handle: 2,
++            gpu: 7,
++            size: granted.size,
++            backing: Backing::Video {
++                offset: granted.offset,
++                bytes: granted.size,
++                page: granted.page,
++                pte_kind: granted.pte_kind,
++                scatter_id: granted.scatter_id,
++            },
++            p2p: 0,
++            duped: false,
++        };
++        table.insert(scatter_obj).unwrap();
++
++        // Physical lookup across both segments:
++        assert_eq!(table.video_phys_at(&scatter_obj, 0), Some((0, 0x0040_0000)));
++        assert_eq!(
++            table.video_phys_at(&scatter_obj, 0x0020_0000),
++            Some((0x0020_0000, 0x0020_0000))
++        );
++        assert_eq!(
++            table.video_phys_at(&scatter_obj, 0x0040_0000),
++            Some((0x0080_0000, 0x0060_0000))
++        );
++        assert_eq!(
++            table.video_phys_at(&scatter_obj, 0x0080_0000),
++            Some((0x00c0_0000, 0x0020_0000))
++        );
++        assert_eq!(table.video_phys_at(&scatter_obj, 0x00a0_0000), None);
++
++        // Single-pass visit_video_range across both segments (partial sub-range straddling boundary):
++        let mut visited = [(0u64, 0u64, 0u64); 4];
++        let mut count = 0usize;
++        table
++            .visit_video_range(&scatter_obj, 0x0020_0000, 0x0060_0000, |d, p, l| {
++                visited[count] = (d, p, l);
++                count += 1;
++                Ok(())
++            })
++            .unwrap();
++        assert_eq!(count, 2);
++        assert_eq!(
++            &visited[..count],
++            &[
++                (0, 0x0020_0000, 0x0020_0000),
++                (0x0020_0000, 0x0080_0000, 0x0040_0000),
++            ]
++        );
++
++        // Heap stats & allocated bytes reflect all 14 MiB used, 2 MiB remaining at [14 MiB, 16 MiB).
++        assert_eq!(table.video_allocated_bytes(7), Ok(0x00e0_0000));
++        assert_eq!(
++            table.video_heap_stats(
++                7,
++                Extent {
++                    base: region.base,
++                    last: region.last
++                }
++            ),
++            Ok((0x00e0_0000, 0x0020_0000))
++        );
++
++        // Next 2 MiB allocation lands at 0x00e0_0000 without overlapping any scatter segment.
++        let mut tail_blk = make_video_block(0x0020_0000, 3, 0, 0);
++        let tail = table.video_alloc(7, &mut tail_blk, &region).unwrap();
++        assert_eq!(tail.offset, 0x00e0_0000);
++        assert_eq!(tail.scatter_id, 0);
++        assert_eq!(Params::read(&tail_blk).physicality(), 2); // CONTIGUOUS
++
++        // Duped alias keeps scatter alive until both original and alias are removed.
++        let mut dup_obj = scatter_obj;
++        dup_obj.client = 2;
++        dup_obj.handle = 99;
++        dup_obj.duped = true;
++        table.insert(dup_obj).unwrap();
++        assert_eq!(table.video_allocated_bytes(7), Ok(0x00e0_0000));
++
++        let removed_orig = table.remove(1, 2).unwrap();
++        assert!(table.has_backing_ref(removed_orig.gpu, removed_orig.backing));
++        assert_eq!(table.scatter_segment_count(), 2);
++
++        let removed_dup = table.remove(2, 99).unwrap();
++        assert!(!table.has_backing_ref(removed_dup.gpu, removed_dup.backing));
++        table.release_video_scatter(removed_dup.backing);
++        assert_eq!(table.scatter_segment_count(), 0);
++        assert_eq!(table.video_allocated_bytes(7), Ok(0x0040_0000));
++    }
++
++    #[test]
++    fn explicit_noncontiguous_and_reverse_and_post_alloc_failure_cleanup() {
++        let region = VideoRegion {
++            base: 0,
++            last: 0x00bf_ffff, // 12 MiB
++        };
++        let mut table: Table = Table::new();
++        // Blocker in the middle [4 MiB, 8 MiB).
++        table
++            .insert(Object {
++                client: 1,
++                handle: 1,
++                gpu: 3,
++                size: 0x0040_0000,
++                backing: Backing::Video {
++                    offset: 0x0040_0000,
++                    bytes: 0x0040_0000,
++                    page: PAGE_2M,
++                    pte_kind: 0,
++                    scatter_id: 0,
++                },
++                p2p: 0,
++                duped: false,
++            })
++            .unwrap();
++
++        // Explicit NONCONTIGUOUS(1) that fits in a single hole: succeeds with scatter_id=0 and physicality=1.
++        let mut single_nc = make_video_block(0x0020_0000, 1, 0, 0);
++        let g1 = table.video_alloc(3, &mut single_nc, &region).unwrap();
++        assert_eq!(g1.offset, 0);
++        assert_eq!(g1.scatter_id, 0);
++        assert_eq!(Params::read(&single_nc).physicality(), 1);
++        assert_eq!(table.scatter_segment_count(), 0);
++
++        // Reverse non-contiguous 6 MiB takes [8 MiB, 12 MiB) first, then [2 MiB, 4 MiB).
++        let mut rev_blk = make_video_block(0x0060_0000, 3, FLAG_REVERSE, 0);
++        let g2 = table.video_alloc(3, &mut rev_blk, &region).unwrap();
++        assert_eq!(g2.offset, 0x0080_0000);
++        assert_ne!(g2.scatter_id, 0);
++        assert_eq!(table.scatter_segment_count(), 2);
++        let rev_obj = Object {
++            client: 1,
++            handle: 2,
++            gpu: 3,
++            size: g2.size,
++            backing: Backing::Video {
++                offset: g2.offset,
++                bytes: g2.size,
++                page: g2.page,
++                pte_kind: g2.pte_kind,
++                scatter_id: g2.scatter_id,
++            },
++            p2p: 0,
++            duped: false,
++        };
++        assert_eq!(
++            table.video_phys_at(&rev_obj, 0),
++            Some((0x0080_0000, 0x0040_0000))
++        );
++        assert_eq!(
++            table.video_phys_at(&rev_obj, 0x0040_0000),
++            Some((0x0020_0000, 0x0020_0000))
++        );
++        table.free_scatter_id(g2.scatter_id);
++        assert_eq!(table.scatter_segment_count(), 0);
++
++        // Post-placement failure (e.g. VIRTUAL_ONLY flag LAZY) must release scatter slots.
++        let mut fail_blk = make_video_block(0x0060_0000, 3, FLAG_LAZY, 0);
++        assert_eq!(
++            table.video_alloc(3, &mut fail_blk, &region),
++            Err(status::INVALID_ARGUMENT)
++        );
++        assert_eq!(table.scatter_segment_count(), 0);
++
++        // Fixed NONCONTIGUOUS request with DEFAULT (64 KiB) pages: 64 KiB - 8 KiB does not underflow.
++        let mut fixed_default = make_video_block(0x1000, 1, FLAG_FIXED | FLAG_ALIGNMENT_HINT, 0);
++        put_quad(&mut fixed_default, 72, 0x1_0000);
++        put_quad(&mut fixed_default, 80, 0x2000);
++        let g_default = table
++            .video_alloc(3, &mut fixed_default, &region)
++            .expect("fixed default-page alignment adjustment must succeed");
++        assert_eq!(g_default.scatter_id, 0);
++        assert_eq!(table.scatter_segment_count(), 0);
++        let reply_default = Params::read(&fixed_default);
++        assert_eq!(reply_default.size, 0x1_0000u64 - 0x2000);
++        assert_eq!(reply_default.limit, reply_default.size - 1);
++
++        // Explicit 4 KiB page fixed NONCONTIGUOUS request where (offset % alignment) > size
++        // (0x2000 > 0x1000): must wrap in NvU64 arithmetic (matching the original driver)
++        // without trapping or leaking scatter slots.
++        let mut fixed_underflow = make_video_block(0x1000, 1, FLAG_FIXED | FLAG_ALIGNMENT_HINT, 0);
++        put(&mut fixed_underflow, 24, (1 << 27) | (1 << 23)); // NONCONTIGUOUS | PAGE_SIZE=4K
++        put_quad(&mut fixed_underflow, 72, 0x1_0000);
++        put_quad(&mut fixed_underflow, 80, 0x2000);
++        let g_fixed = table
++            .video_alloc(3, &mut fixed_underflow, &region)
++            .expect("fixed 4K wrapping alignment adjustment must not trap");
++        assert_eq!(g_fixed.page, PAGE_4K);
++        assert_eq!(g_fixed.scatter_id, 0);
++        assert_eq!(table.scatter_segment_count(), 0);
++        let reply = Params::read(&fixed_underflow);
++        assert_eq!(reply.size, 0x1000u64.wrapping_sub(0x2000));
++        assert_eq!(reply.limit, reply.size.wrapping_sub(1));
++    }
++
++    #[test]
++    fn scatter_chains_are_deduplicated_across_aliases_and_export_pins() {
++        let region = VideoRegion {
++            base: 0,
++            last: 0x00ff_ffff, // 16 MiB
++        };
++        let mut table: Table = Table::new();
++        // Blocker at [4 MiB, 8 MiB) splits VRAM into [0, 4 MiB) and [8 MiB, 16 MiB).
++        table
++            .insert(Object {
++                client: 1,
++                handle: 1,
++                gpu: 5,
++                size: 0x0040_0000,
++                backing: Backing::Video {
++                    offset: 0x0040_0000,
++                    bytes: 0x0040_0000,
++                    page: PAGE_2M,
++                    pte_kind: 0,
++                    scatter_id: 0,
++                },
++                p2p: 0,
++                duped: false,
++            })
++            .unwrap();
++
++        // Allocate a 10 MiB scattered object across both holes (2 segments).
++        let mut blk = make_video_block(0x00a0_0000, 3, 0, 0);
++        let granted = table.video_alloc(5, &mut blk, &region).unwrap();
++        assert_ne!(granted.scatter_id, 0);
++        let backing = Backing::Video {
++            offset: granted.offset,
++            bytes: granted.size,
++            page: granted.page,
++            pte_kind: granted.pte_kind,
++            scatter_id: granted.scatter_id,
++        };
++        let obj = Object {
++            client: 1,
++            handle: 2,
++            gpu: 5,
++            size: granted.size,
++            backing,
++            p2p: 0,
++            duped: false,
++        };
++        table.insert(obj).unwrap();
++        // Add a duped handle and two export pins referencing the exact same scatter_id.
++        table
++            .insert(Object {
++                client: 2,
++                handle: 3,
++                duped: true,
++                ..obj
++            })
++            .unwrap();
++        assert!(table.pin_export(5, backing));
++        assert!(table.pin_export(5, backing));
++
++        // Each distinct scatter chain must only be walked once (1 contiguous blocker + 2 scatter segments = 3).
++        table.collect_video_extents(5).unwrap();
++        assert_eq!(table.scratch.as_slice().len(), 3);
++        assert_eq!(table.video_allocated_bytes(5), Ok(0x00e0_0000));
++        assert_eq!(
++            table.video_heap_stats(
++                5,
++                Extent {
++                    base: region.base,
++                    last: region.last
++                }
++            ),
++            Ok((0x00e0_0000, 0x0020_0000))
++        );
++
++        // Drop both live objects so the scatter chain is held ONLY by export pins.
++        assert!(table.remove(1, 2).is_some());
++        assert!(table.remove(2, 3).is_some());
++        assert!(table.has_backing_ref(5, backing));
++        table.collect_video_extents(5).unwrap();
++        assert_eq!(table.scratch.as_slice().len(), 3);
++        assert_eq!(table.video_allocated_bytes(5), Ok(0x00e0_0000));
++
++        // Next 2 MiB allocation must still avoid the export-pinned scatter extents and land at 14 MiB.
++        let mut tail_blk = make_video_block(0x0020_0000, 3, 0, 0);
++        let tail = table.video_alloc(5, &mut tail_blk, &region).unwrap();
++        assert_eq!(tail.offset, 0x00e0_0000);
++
++        // Unpin both export pins and release the scatter chain.
++        table.unpin_export(5, backing);
++        assert!(table.has_backing_ref(5, backing));
++        table.unpin_export(5, backing);
++        assert!(!table.has_backing_ref(5, backing));
++        table.release_video_scatter(backing);
++        assert_eq!(table.scatter_segment_count(), 0);
++        assert_eq!(table.video_allocated_bytes(5), Ok(0x0040_0000));
++    }
+ }
+diff --git a/src/nvidia/src/rmapi/node.rs b/src/nvidia/src/rmapi/node.rs
+index 32865eea1adb1e0a7652d97b37b99a660a8a8410..d8ddfd6a162466f85d009b5f53f8ae81f32772e1 100644
+--- a/src/nvidia/src/rmapi/node.rs
++++ b/src/nvidia/src/rmapi/node.rs
+@@ -678,6 +678,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+                         bytes: 0x1000,
+                         page: 0x1000,
+                         pte_kind: 0,
++                        scatter_id: 0,
+                     },
+                     p2p: 0,
+                     duped: false,
+@@ -755,10 +756,15 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+             }
+             Backing::Video { .. } | Backing::UsermodeBar1 => {
+                 let (address, caching) = match object.backing {
+-                    Backing::Video { offset: base, .. } => {
+-                        let Some(start) = base.checked_add(offset) else {
++                    Backing::Video { .. } => {
++                        let Some((start, available)) =
++                            self.classes.memory.video_phys_at(&object, offset)
++                        else {
+                             return status::INVALID_BASE;
+                         };
++                        if length > available {
++                            return status::NOT_SUPPORTED;
++                        }
+                         (os.map_video(object.gpu, start, length, descriptor), 2)
+                     }
+                     _ => (
+@@ -936,16 +942,51 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+                         map_len.div_ceil(0x1000),
+                     );
+                 }
+-                Backing::Video {
+-                    offset, pte_kind, ..
+-                } => {
+-                    return engine.map_default_vram(
+-                        gpu,
+-                        va,
+-                        offset.saturating_add(mem_offset),
++                Backing::Video { pte_kind, .. } => {
++                    if (va & 0xfff) != 0 || (mem_offset & 0xfff) != 0 || (map_len & 0xfff) != 0 {
++                        return status::INVALID_ARGUMENT;
++                    }
++                    if map_len != 0 && va.checked_add(map_len - 1).is_none() {
++                        return status::NO_MEMORY;
++                    }
++                    if let Err(st) = self.classes.memory.visit_video_range(
++                        &mem,
++                        mem_offset,
+                         map_len,
+-                        pte_kind,
+-                    );
++                        |cur, phys, chunk| {
++                            if (cur & 0xfff) != 0 || (phys & 0xfff) != 0 || (chunk & 0xfff) != 0 {
++                                Err(status::INVALID_ARGUMENT)
++                            } else {
++                                Ok(())
++                            }
++                        },
++                    ) {
++                        return st;
++                    }
++                    let mut mapped_bytes = 0u64;
++                    return match self.classes.memory.visit_video_range(
++                        &mem,
++                        mem_offset,
++                        map_len,
++                        |cur, phys, chunk| {
++                            let dst_va = va.checked_add(cur).ok_or(status::NO_MEMORY)?;
++                            let st = engine.map_default_vram(gpu, dst_va, phys, chunk, pte_kind);
++                            if st == status::OK {
++                                mapped_bytes = mapped_bytes.saturating_add(chunk);
++                                Ok(())
++                            } else {
++                                Err(st)
++                            }
++                        },
++                    ) {
++                        Ok(()) => status::OK,
++                        Err(st) => {
++                            if mapped_bytes > 0 {
++                                engine.unmap_default_vram(gpu, va, mapped_bytes);
++                            }
++                            st
++                        }
++                    };
+                 }
+                 _ => {}
+             }
+@@ -1679,6 +1720,13 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+                 self.classes
+                     .memory
+                     .unpin_export(old_mem.gpu, old_mem.backing);
++                if !self
++                    .classes
++                    .memory
++                    .has_backing_ref(old_mem.gpu, old_mem.backing)
++                {
++                    self.classes.memory.release_video_scatter(old_mem.backing);
++                }
+             }
+         }
+         self.exports.slots[slot_idx] = Some(ExportedObject {
+@@ -1996,6 +2044,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
+                     if let Some(mem) = exp.mem {
+                         self.classes.memory.unpin_export(mem.gpu, mem.backing);
+                         if !self.classes.memory.has_backing_ref(mem.gpu, mem.backing) {
++                            self.classes.memory.release_video_scatter(mem.backing);
+                             memory::release(&mem, os);
+                         }
+                     }
+diff --git a/src/nvidia/src/rmapi/replay_tests.rs b/src/nvidia/src/rmapi/replay_tests.rs
+index 787c2140bcf97905cd9faea5bba7d1baf5c08cf8..04ba8549794c013dca7b5ca66da627a2e9f542e9 100644
+--- a/src/nvidia/src/rmapi/replay_tests.rs
++++ b/src/nvidia/src/rmapi/replay_tests.rs
+@@ -338,6 +338,7 @@ fn replay(path: &str, tally: &mut Tally) {
+                     bytes: 0x40_0000,
+                     page: 0x20_0000,
+                     pte_kind: 0,
++                    scatter_id: 0,
+                 },
+                 p2p: 0,
+                 duped: false,
+diff --git a/src/nvidia/src/rmapi/slab.rs b/src/nvidia/src/rmapi/slab.rs
+index 69c98a6156293a535b8a68c8e04769b8281665d0..56a574d54b7827db79b944cca7429048909a4bb1 100644
+--- a/src/nvidia/src/rmapi/slab.rs
++++ b/src/nvidia/src/rmapi/slab.rs
+@@ -223,10 +223,18 @@ impl<T, const CAP: usize, A: RmAlloc> Slab<T, CAP, A> {
+     /// Returns the index of a free (`None`) slot, growing the backing slab if needed.
+     /// Returns `None` if `CAP != 0` is reached or memory allocation fails.
+     pub fn alloc_slot(&mut self) -> Option<usize> {
+-        if let Some(pos) = self.slots.as_slice().iter().position(Option::is_none) {
+-            return Some(pos);
++        self.alloc_slot_from(0)
++    }
++
++    /// Like `alloc_slot`, but begins searching for a free (`None`) slot at `start_hint`
++    /// so multi-segment allocations avoid quadratic rescans over already-filled slots.
++    pub fn alloc_slot_from(&mut self, start_hint: usize) -> Option<usize> {
++        let slice = self.slots.as_slice();
++        let start = start_hint.min(slice.len());
++        if let Some(rel) = slice[start..].iter().position(Option::is_none) {
++            return Some(start + rel);
+         }
+-        if CAP != 0 && self.slots.as_slice().len() >= CAP {
++        if CAP != 0 && slice.len() >= CAP {
+             return None;
+         }
+         self.slots.push_none()
+diff --git a/tools/vm/vram_scatter_probe.py b/tools/vm/vram_scatter_probe.py
+new file mode 100755
+index 0000000000000000000000000000000000000000..d34640644dadeaab473b5a9e3dc6ee70bfac2a34
+--- /dev/null
++++ b/tools/vm/vram_scatter_probe.py
+@@ -0,0 +1,394 @@
++#!/usr/bin/env python3
++"""Live CUDA + cuBLAS verification of non-contiguous VRAM allocation fallback (#243).
++
++Forces genuine physical VRAM fragmentation by pinning alternating blocks (B, D) while
++freeing alternating holes (A, C), then requests a single allocation larger than any
++individual contiguous hole so RM must fall back to ALLOW_NONCONTIGUOUS scatter-gather
++allocation and UVM must map multiple physical segments into one contiguous GPU VA range.
++
++Checks:
++  1. Single allocation larger than the largest contiguous hole succeeds.
++  2. H2D / D2H / D2D transfers across every segment boundary are bit-exact.
++  3. Pinned neighbor buffers B and D retain their pre-written sentinel patterns
++     (proving zero physical overlap with any scatter segment).
++  4. Real cuBLAS SGEMM executing directly across the segment boundary matches CPU
++     reference within floating-point tolerance.
++  5. Freeing all buffers reclaims full VRAM so a subsequent large allocation succeeds.
++"""
++
++import ctypes
++import math
++import struct
++
++
++def load_lib(names):
++    last_err = None
++    for name in names:
++        try:
++            return ctypes.CDLL(name)
++        except OSError as exc:
++            last_err = exc
++    raise RuntimeError(f"failed to load any of {names}: {last_err}")
++
++
++def check_cu(rc, label):
++    if rc != 0:
++        raise RuntimeError(f"{label} failed with CUresult={rc}")
++
++
++def check_cublas(rc, label):
++    if rc != 0:
++        raise RuntimeError(f"{label} failed with cublasStatus={rc}")
++
++
++def fill_pattern(buf, seed, count_u32):
++    vals = [(seed ^ (i * 0x9E3779B1)) & 0xFFFFFFFF for i in range(count_u32)]
++    struct.pack_into(f"<{count_u32}I", buf, 0, *vals)
++    return vals
++
++
++def main():
++    cuda = load_lib(["libcuda.so.1", "libcuda.so"])
++    cublas = load_lib(["libcublas.so.12", "libcublas.so.11", "libcublas.so"])
++
++    cuda.cuInit.argtypes = [ctypes.c_uint]
++    cuda.cuDeviceGet.argtypes = [ctypes.POINTER(ctypes.c_int), ctypes.c_int]
++    cuda.cuCtxCreate_v2.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.c_uint, ctypes.c_int]
++    cuda.cuCtxDestroy_v2.argtypes = [ctypes.c_void_p]
++    cuda.cuMemGetInfo_v2.argtypes = [ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_size_t)]
++    cuda.cuMemAlloc_v2.argtypes = [ctypes.POINTER(ctypes.c_uint64), ctypes.c_size_t]
++    cuda.cuMemFree_v2.argtypes = [ctypes.c_uint64]
++    cuda.cuMemcpyHtoD_v2.argtypes = [ctypes.c_uint64, ctypes.c_void_p, ctypes.c_size_t]
++    cuda.cuMemcpyDtoH_v2.argtypes = [ctypes.c_void_p, ctypes.c_uint64, ctypes.c_size_t]
++    cuda.cuMemcpyDtoD_v2.argtypes = [ctypes.c_uint64, ctypes.c_uint64, ctypes.c_size_t]
++    cuda.cuCtxSynchronize.argtypes = []
++
++    cublas.cublasCreate_v2.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
++    cublas.cublasDestroy_v2.argtypes = [ctypes.c_void_p]
++    cublas.cublasSgemm_v2.argtypes = [
++        ctypes.c_void_p,
++        ctypes.c_int,
++        ctypes.c_int,
++        ctypes.c_int,
++        ctypes.c_int,
++        ctypes.c_int,
++        ctypes.POINTER(ctypes.c_float),
++        ctypes.c_uint64,
++        ctypes.c_int,
++        ctypes.c_uint64,
++        ctypes.c_int,
++        ctypes.POINTER(ctypes.c_float),
++        ctypes.c_uint64,
++        ctypes.c_int,
++    ]
++
++    check_cu(cuda.cuInit(0), "cuInit")
++    dev = ctypes.c_int(0)
++    check_cu(cuda.cuDeviceGet(ctypes.byref(dev), 0), "cuDeviceGet")
++    ctx = ctypes.c_void_p()
++    check_cu(cuda.cuCtxCreate_v2(ctypes.byref(ctx), 0, dev.value), "cuCtxCreate_v2")
++
++    handle = ctypes.c_void_p()
++    check_cublas(cublas.cublasCreate_v2(ctypes.byref(handle)), "cublasCreate_v2")
++
++    # Warm up cuBLAS once before recording the baseline free VRAM so persistent
++    # library workspaces/modules are excluded from the post-cleanup reclaim check.
++    warm_n = 256
++    warm_bytes = warm_n * warm_n * 4
++    warm_buf = ctypes.c_uint64(0)
++    check_cu(cuda.cuMemAlloc_v2(ctypes.byref(warm_buf), 3 * warm_bytes), "cuMemAlloc warmup")
++    warm_alpha = ctypes.c_float(1.0)
++    warm_beta = ctypes.c_float(0.0)
++    check_cublas(
++        cublas.cublasSgemm_v2(
++            handle, 0, 0, warm_n, warm_n, warm_n,
++            ctypes.byref(warm_alpha), warm_buf.value, warm_n,
++            warm_buf.value + warm_bytes, warm_n,
++            ctypes.byref(warm_beta), warm_buf.value + 2 * warm_bytes, warm_n,
++        ),
++        "cublasSgemm_v2 warmup",
++    )
++    check_cu(cuda.cuCtxSynchronize(), "cuCtxSynchronize warmup")
++    check_cu(cuda.cuMemFree_v2(warm_buf.value), "cuMemFree warmup")
++
++    free_b = ctypes.c_size_t(0)
++    total_b = ctypes.c_size_t(0)
++    check_cu(cuda.cuMemGetInfo_v2(ctypes.byref(free_b), ctypes.byref(total_b)), "cuMemGetInfo_v2")
++    free_bytes = free_b.value
++    total_bytes = total_b.value
++    print(f"VRAM_INFO free={free_bytes // (1024 * 1024)}MiB total={total_bytes // (1024 * 1024)}MiB")
++
++    # Allocate 4 equal 2 MiB-aligned blocks (~21% of free VRAM each -> ~84% total),
++    # then free A and C so B and D sit between the holes.
++    # Each hole is `chunk`, tail is ~16% < chunk, and target = floor_2m(chunk * 1.75) > chunk.
++    chunk = (int(free_bytes * 0.21) // (2 * 1024 * 1024)) * (2 * 1024 * 1024)
++    if chunk < 16 * 1024 * 1024:
++        raise RuntimeError(f"insufficient free VRAM for fragmentation test: {free_bytes}")
++    scatter_size = (int(chunk * 1.75) // (2 * 1024 * 1024)) * (2 * 1024 * 1024)
++
++    ptrs = [ctypes.c_uint64(0) for _ in range(4)]
++    for idx in range(4):
++        check_cu(cuda.cuMemAlloc_v2(ctypes.byref(ptrs[idx]), chunk), f"cuMemAlloc block[{idx}]")
++
++    # Write sentinel patterns to the start & end of pinned blockers B (idx=1) and D (idx=3).
++    sentinel_bytes = 64 * 1024
++    sentinel_u32 = sentinel_bytes // 4
++    sent_b_lo = ctypes.create_string_buffer(sentinel_bytes)
++    sent_b_hi = ctypes.create_string_buffer(sentinel_bytes)
++    sent_d_lo = ctypes.create_string_buffer(sentinel_bytes)
++    sent_d_hi = ctypes.create_string_buffer(sentinel_bytes)
++    fill_pattern(sent_b_lo, 0xB0000001, sentinel_u32)
++    fill_pattern(sent_b_hi, 0xB0000002, sentinel_u32)
++    fill_pattern(sent_d_lo, 0xD0000001, sentinel_u32)
++    fill_pattern(sent_d_hi, 0xD0000002, sentinel_u32)
++
++    check_cu(cuda.cuMemcpyHtoD_v2(ptrs[1].value, sent_b_lo, sentinel_bytes), "H2D B lo")
++    check_cu(cuda.cuMemcpyHtoD_v2(ptrs[1].value + chunk - sentinel_bytes, sent_b_hi, sentinel_bytes), "H2D B hi")
++    check_cu(cuda.cuMemcpyHtoD_v2(ptrs[3].value, sent_d_lo, sentinel_bytes), "H2D D lo")
++    check_cu(cuda.cuMemcpyHtoD_v2(ptrs[3].value + chunk - sentinel_bytes, sent_d_hi, sentinel_bytes), "H2D D hi")
++
++    # Free alternating blocks A (0) and C (2) -> largest contiguous hole is `chunk`.
++    check_cu(cuda.cuMemFree_v2(ptrs[0].value), "cuMemFree A")
++    check_cu(cuda.cuMemFree_v2(ptrs[2].value), "cuMemFree C")
++    print(
++        f"FRAGMENTED chunk={chunk // (1024 * 1024)}MiB "
++        f"requesting_single={scatter_size // (1024 * 1024)}MiB"
++    )
++
++    # Single allocation strictly larger than every contiguous hole -> forces non-contiguous fallback.
++    big = ctypes.c_uint64(0)
++    check_cu(cuda.cuMemAlloc_v2(ctypes.byref(big), scatter_size), "cuMemAlloc scatter")
++    print(f"SCATTER_ALLOC_OK va=0x{big.value:x} size={scatter_size // (1024 * 1024)}MiB")
++
++    # Verify H2D + D2H across start, around nominal `chunk` split (chunk - 32 KiB .. +32 KiB),
++    # and end of the scattered allocation. (Without querying RM physical segment diagnostics,
++    # the exact physical join offset depends on initial free-space layout, so we report
++    # end-to-end transfer & compute integrity across the fragmented allocation.)
++    probe_bytes = 64 * 1024
++    probe_u32 = probe_bytes // 4
++    offsets = [
++        0,
++        chunk - probe_bytes,
++        chunk - probe_bytes // 2,
++        chunk,
++        scatter_size - probe_bytes,
++    ]
++    rx = ctypes.create_string_buffer(probe_bytes)
++    for idx, off in enumerate(offsets):
++        tx = ctypes.create_string_buffer(probe_bytes)
++        fill_pattern(tx, 0x5CA70000 + idx, probe_u32)
++        check_cu(cuda.cuMemcpyHtoD_v2(big.value + off, tx, probe_bytes), f"H2D scatter[{idx}]")
++        check_cu(cuda.cuMemcpyDtoH_v2(rx, big.value + off, probe_bytes), f"D2H scatter[{idx}]")
++        if rx.raw != tx.raw:
++            raise RuntimeError(f"scatter H2D/D2H mismatch at offset 0x{off:x}")
++
++    # Verify D2D copy spanning the nominal `chunk` offset inside the scattered allocation.
++    src_off = chunk - 2 * 1024 * 1024
++    dst_off = chunk + 2 * 1024 * 1024
++    d2d_bytes = 4 * 1024 * 1024
++    d2d_tx = ctypes.create_string_buffer(d2d_bytes)
++    fill_pattern(d2d_tx, 0xD2D0BEEF, d2d_bytes // 4)
++    check_cu(cuda.cuMemcpyHtoD_v2(big.value + src_off, d2d_tx, d2d_bytes), "H2D D2D src")
++    check_cu(cuda.cuMemcpyDtoD_v2(big.value + dst_off, big.value + src_off, d2d_bytes), "D2D scatter")
++    d2d_rx = ctypes.create_string_buffer(d2d_bytes)
++    check_cu(cuda.cuMemcpyDtoH_v2(d2d_rx, big.value + dst_off, d2d_bytes), "D2H D2D dst")
++    if d2d_rx.raw != d2d_tx.raw:
++        raise RuntimeError("scatter D2D mismatch")
++    print("SCATTER_MEMCPY_OK")
++
++    # Run real cuBLAS SGEMM whose matrices straddle the physical segment boundary at `chunk`!
++    n = 256
++    mat_bytes = n * n * 4  # 256 KiB
++    # Place A straddling `chunk - 128 KiB .. chunk + 128 KiB`, B in segment 0, C in segment 1.
++    va_a = big.value + chunk - mat_bytes // 2
++    va_b = big.value + chunk - 2 * mat_bytes
++    va_c = big.value + chunk + mat_bytes
++    a_host = (ctypes.c_float * (n * n))(*[((i % 17) - 8) * 0.125 for i in range(n * n)])
++    b_host = (ctypes.c_float * (n * n))(*[((i % 13) - 6) * 0.25 for i in range(n * n)])
++    c_host = (ctypes.c_float * (n * n))()
++    check_cu(cuda.cuMemcpyHtoD_v2(va_a, a_host, mat_bytes), "H2D SGEMM A")
++    check_cu(cuda.cuMemcpyHtoD_v2(va_b, b_host, mat_bytes), "H2D SGEMM B")
++    alpha = ctypes.c_float(1.0)
++    beta = ctypes.c_float(0.0)
++    check_cublas(
++        cublas.cublasSgemm_v2(
++            handle, 0, 0, n, n, n,
++            ctypes.byref(alpha), va_a, n, va_b, n,
++            ctypes.byref(beta), va_c, n,
++        ),
++        "cublasSgemm_v2 cross-boundary",
++    )
++    check_cu(cuda.cuCtxSynchronize(), "cuCtxSynchronize")
++    check_cu(cuda.cuMemcpyDtoH_v2(c_host, va_c, mat_bytes), "D2H SGEMM C")
++    # Spot-check 16 elements against CPU column-major SGEMM reference.
++    max_err = 0.0
++    for row in (0, 17, 127, 255):
++        for col in (0, 31, 128, 255):
++            ref = 0.0
++            for k in range(n):
++                ref += a_host[row + k * n] * b_host[k + col * n]
++            got = c_host[row + col * n]
++            err = abs(got - ref)
++            if err > max_err:
++                max_err = err
++            if not math.isfinite(got) or err > 1e-3:
++                raise RuntimeError(f"SGEMM mismatch at ({row},{col}): got={got} ref={ref} err={err}")
++    print(f"SCATTER_CUBLAS_SGEMM_OK max_err={max_err:.2e}")
++
++    # Confirm pinned blockers B and D were untouched!
++    for label, addr, expected in [
++        ("B lo", ptrs[1].value, sent_b_lo),
++        ("B hi", ptrs[1].value + chunk - sentinel_bytes, sent_b_hi),
++        ("D lo", ptrs[3].value, sent_d_lo),
++        ("D hi", ptrs[3].value + chunk - sentinel_bytes, sent_d_hi),
++    ]:
++        check_cu(cuda.cuMemcpyDtoH_v2(rx, addr, sentinel_bytes), f"D2H {label}")
++        if rx.raw != expected.raw:
++            raise RuntimeError(f"blocker {label} corrupted by scatter allocation!")
++    print("BLOCKERS_INTACT_OK")
++
++    # Free scattered buffer, then also verify VMM single-handle cuMemCreate(scatter_size)
++    # (which issues one indivisible RM 0x40 allocation) while blockers B and D remain pinned!
++    check_cu(cuda.cuMemFree_v2(big.value), "cuMemFree scatter")
++
++    class CUmemLocation(ctypes.Structure):
++        _fields_ = [("type", ctypes.c_int), ("id", ctypes.c_int)]
++
++    class CUmemAllocationProp(ctypes.Structure):
++        _fields_ = [
++            ("type", ctypes.c_int),
++            ("requestedHandleTypes", ctypes.c_int),
++            ("location", CUmemLocation),
++            ("win32HandleMetaData", ctypes.c_void_p),
++            ("allocFlags", ctypes.c_uint8 * 8),
++        ]
++
++    class CUmemAccessDesc(ctypes.Structure):
++        _fields_ = [("location", CUmemLocation), ("flags", ctypes.c_int)]
++
++    cuda.cuMemCreate.argtypes = [
++        ctypes.POINTER(ctypes.c_uint64),
++        ctypes.c_size_t,
++        ctypes.POINTER(CUmemAllocationProp),
++        ctypes.c_uint64,
++    ]
++    cuda.cuMemRelease.argtypes = [ctypes.c_uint64]
++    cuda.cuMemAddressReserve.argtypes = [
++        ctypes.POINTER(ctypes.c_uint64),
++        ctypes.c_size_t,
++        ctypes.c_size_t,
++        ctypes.c_uint64,
++        ctypes.c_uint64,
++    ]
++    cuda.cuMemAddressFree.argtypes = [ctypes.c_uint64, ctypes.c_size_t]
++    cuda.cuMemMap.argtypes = [
++        ctypes.c_uint64,
++        ctypes.c_size_t,
++        ctypes.c_size_t,
++        ctypes.c_uint64,
++        ctypes.c_uint64,
++    ]
++    cuda.cuMemUnmap.argtypes = [ctypes.c_uint64, ctypes.c_size_t]
++    cuda.cuMemSetAccess.argtypes = [
++        ctypes.c_uint64,
++        ctypes.c_size_t,
++        ctypes.POINTER(CUmemAccessDesc),
++        ctypes.c_size_t,
++    ]
++
++    prop = CUmemAllocationProp()
++    prop.type = 1  # CU_MEM_ALLOCATION_TYPE_PINNED
++    prop.requestedHandleTypes = 0
++    prop.location = CUmemLocation(1, dev.value)  # CU_MEM_LOCATION_TYPE_DEVICE
++    vmm_handle = ctypes.c_uint64(0)
++    check_cu(cuda.cuMemCreate(ctypes.byref(vmm_handle), scatter_size, ctypes.byref(prop), 0), "cuMemCreate scatter")
++    vmm_va = ctypes.c_uint64(0)
++    check_cu(cuda.cuMemAddressReserve(ctypes.byref(vmm_va), scatter_size, 2 * 1024 * 1024, 0, 0), "cuMemAddressReserve")
++    check_cu(cuda.cuMemMap(vmm_va.value, scatter_size, 0, vmm_handle.value, 0), "cuMemMap scatter")
++    access = CUmemAccessDesc(CUmemLocation(1, dev.value), 3)  # PROT_READWRITE
++    check_cu(cuda.cuMemSetAccess(vmm_va.value, scatter_size, ctypes.byref(access), 1), "cuMemSetAccess")
++    print(f"VMM_SCATTER_ALLOC_OK va=0x{vmm_va.value:x} size={scatter_size // (1024 * 1024)}MiB")
++
++    # Verify H2D/D2H straddling segment boundary + cuBLAS SGEMM on single-handle VMM scatter!
++    vmm_tx = ctypes.create_string_buffer(probe_bytes)
++    fill_pattern(vmm_tx, 0x77115CA7, probe_u32)
++    straddle = chunk - probe_bytes // 2
++    check_cu(cuda.cuMemcpyHtoD_v2(vmm_va.value + straddle, vmm_tx, probe_bytes), "H2D VMM straddle")
++    check_cu(cuda.cuMemcpyDtoH_v2(rx, vmm_va.value + straddle, probe_bytes), "D2H VMM straddle")
++    if rx.raw != vmm_tx.raw:
++        raise RuntimeError("VMM scatter straddle mismatch")
++
++    va_a = vmm_va.value + chunk - mat_bytes // 2
++    va_b = vmm_va.value + chunk - 2 * mat_bytes
++    va_c = vmm_va.value + chunk + mat_bytes
++    check_cu(cuda.cuMemcpyHtoD_v2(va_a, a_host, mat_bytes), "H2D VMM SGEMM A")
++    check_cu(cuda.cuMemcpyHtoD_v2(va_b, b_host, mat_bytes), "H2D VMM SGEMM B")
++    check_cublas(
++        cublas.cublasSgemm_v2(
++            handle, 0, 0, n, n, n,
++            ctypes.byref(alpha), va_a, n, va_b, n,
++            ctypes.byref(beta), va_c, n,
++        ),
++        "cublasSgemm_v2 VMM cross-boundary",
++    )
++    check_cu(cuda.cuCtxSynchronize(), "cuCtxSynchronize VMM")
++    check_cu(cuda.cuMemcpyDtoH_v2(c_host, va_c, mat_bytes), "D2H VMM SGEMM C")
++    for row in (0, 17, 127, 255):
++        for col in (0, 31, 128, 255):
++            ref = sum(a_host[row + k * n] * b_host[k + col * n] for k in range(n))
++            got = c_host[row + col * n]
++            if not math.isfinite(got) or abs(got - ref) > 1e-3:
++                raise RuntimeError(f"VMM SGEMM mismatch at ({row},{col}): got={got} ref={ref}")
++    print("VMM_SCATTER_CUBLAS_SGEMM_OK")
++
++    # Confirm pinned blockers B and D are STILL untouched after VMM scatter writes!
++    for label, addr, expected in [
++        ("B lo", ptrs[1].value, sent_b_lo),
++        ("B hi", ptrs[1].value + chunk - sentinel_bytes, sent_b_hi),
++        ("D lo", ptrs[3].value, sent_d_lo),
++        ("D hi", ptrs[3].value + chunk - sentinel_bytes, sent_d_hi),
++    ]:
++        check_cu(cuda.cuMemcpyDtoH_v2(rx, addr, sentinel_bytes), f"D2H post-VMM {label}")
++        if rx.raw != expected.raw:
++            raise RuntimeError(f"blocker {label} corrupted by VMM scatter allocation!")
++    print("VMM_BLOCKERS_INTACT_OK")
++
++    check_cu(cuda.cuMemUnmap(vmm_va.value, scatter_size), "cuMemUnmap")
++    check_cu(cuda.cuMemAddressFree(vmm_va.value, scatter_size), "cuMemAddressFree")
++    check_cu(cuda.cuMemRelease(vmm_handle.value), "cuMemRelease")
++
++    # Free blockers, verify free VRAM stays within the 8 MiB post-warmup reclamation
++    # tolerance (detects net VRAM deficits > 8 MiB; does not assert zero leaked 2 MiB
++    # sub-fragments without RM allocation accounting), then run a ~72% VRAM stress alloc.
++    check_cu(cuda.cuMemFree_v2(ptrs[1].value), "cuMemFree B")
++    check_cu(cuda.cuMemFree_v2(ptrs[3].value), "cuMemFree D")
++
++    post_free_b = ctypes.c_size_t(0)
++    post_total_b = ctypes.c_size_t(0)
++    check_cu(cuda.cuMemGetInfo_v2(ctypes.byref(post_free_b), ctypes.byref(post_total_b)), "cuMemGetInfo_v2 post")
++    post_free_bytes = post_free_b.value
++    # Allow 8 MiB tolerance for internal page-table/metadata caching (detects net deficits > 8 MiB).
++    reclaim_tol_bytes = 8 * 1024 * 1024
++    if post_free_bytes + reclaim_tol_bytes < free_bytes:
++        raise RuntimeError(
++            f"VRAM reclamation deficit > 8MiB after scatter free: baseline_free={free_bytes // (1024 * 1024)}MiB "
++            f"post_free={post_free_bytes // (1024 * 1024)}MiB"
++        )
++    print(
++        f"RECLAIM_WITHIN_TOLERANCE_OK tol=8MiB baseline={free_bytes // (1024 * 1024)}MiB "
++        f"post={post_free_bytes // (1024 * 1024)}MiB"
++    )
++
++    reclaim_size = (int(free_bytes * 0.72) // (2 * 1024 * 1024)) * (2 * 1024 * 1024)
++    reclaimed = ctypes.c_uint64(0)
++    check_cu(cuda.cuMemAlloc_v2(ctypes.byref(reclaimed), reclaim_size), "cuMemAlloc reclaim")
++    check_cu(cuda.cuMemFree_v2(reclaimed.value), "cuMemFree reclaim")
++    print(f"RECLAIM_OK size={reclaim_size // (1024 * 1024)}MiB")
++
++    check_cublas(cublas.cublasDestroy_v2(handle), "cublasDestroy_v2")
++    check_cu(cuda.cuCtxDestroy_v2(ctx), "cuCtxDestroy_v2")
++    print("VRAM_SCATTER_PROBE_PASS")
++
++
++if __name__ == "__main__":
++    main()

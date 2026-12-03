@@ -1,0 +1,43 @@
+Running as unit: run-p86567-i66965.service
+PASS fmt
+PASS clippy
+PASS test
+PASS test_device_software
+PASS test_software_manager
+PASS test_timeout_runtime
+PASS test_pf_software
+PASS test_dma_bridge
+PASS test_clock_store
+PASS test_file_cleanup
+PASS test_gpu_arch_codegen
+PASS test_gpu_registry
+PASS test_pci_bridge
+PASS test_registry_bridge
+PASS test_rom_capture_bridge
+PASS test_system_memory_bridge
+PASS test_thread_state_bridge
+PASS test_wpr_shadow_owner
+PASS test_native_compute
+PASS test_kernel_module_gate
+PASS test_kernel_archive
+PASS test_gpu_firmware_owner
+PASS test_lsf_image_owner
+PASS modules
+PASS audit
+PASS native_codegen
+PASS gsp_620_headers
+PASS guest_build
+PASS initramfs
+PASS guest
+PASS guest_iommu
+PASS result_gate
+FAIL live (see target/validate-logs/live.log)
+tests passed 1066 failed 0
+7.3.0-11-generic SMP preempt mod_unload modversions 
+bc9deabb59180bd92d2ca1407aa7f8c4ab3e853575684b2b036ba9862747b49e  kernel-open/nvidia_rs.ko
+65f313ea15136b77e52d4996a2a1bc45a38ced57b5a2b31619d0c646f77c8b5a  target/vm-module/nv_rs_edu_test.ko
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=1/FAILURE
+               Service runtime: 9min 40.940s
+             CPU time consumed: 12min 20.122s
+                   Memory peak: 2.1G (swap: 0B)

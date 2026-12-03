@@ -1,0 +1,110 @@
+{
+  "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "full_weight_hashes_requested": true,
+  "weight_verification": {
+    "deepseek": "ready"
+  },
+  "source_summary_sha256": "5aee5f905d52696746c520ecd13973e2a6dee47e176887ddfdd40cdce68fbe3a",
+  "count": 7,
+  "outcomes": {
+    "ran": 7
+  },
+  "cases": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "edefef06c5ba5a764135adc28f521bf31cc95662a90e7824a69ef296b61d9d9c",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+        "basalt deepseek41: TIER final: 57066 lookups: 0.0% VRAM, 41.6% second card, 0.0% bus copy, 58.4% CPU (file 2.0%); promoted 563, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "8972b21256338b9ea72326670b6a0a0fe68fa41f101b72cc4d0ae5a6ce890a36",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 9 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+        "basalt deepseek41: TIER final: 56836 lookups: 0.0% VRAM, 45.7% second card, 0.0% bus copy, 54.3% CPU (file 1.9%); promoted 561, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "af57be11ecd54578cbcd1ee92f7735a0f408f21e24f8b7b2600abdb305be35d9",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 10 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+        "basalt deepseek41: TIER final: 56020 lookups: 0.0% VRAM, 42.3% second card, 0.0% bus copy, 57.7% CPU (file 2.1%); promoted 511, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "aa6fdaa4701b2de5b99ccc51528d05b34ff1b9545933022f5edec1b4b9527756",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer"
+      ],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: RAM expert tier: 11 of 40 layers not pinned, locked: mlock failed (raise ulimit -l)",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+        "basalt deepseek41: TIER final: 56438 lookups: 0.0% VRAM, 42.7% second card, 0.0% bus copy, 57.3% CPU (file 2.1%); promoted 529, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-decode",
+      "status": "ran",
+      "original_engine_log_sha256": "74f4fb7f87dad980e8753ba31894d28434a9d408197be82f69150113252b77fc",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+        "basalt deepseek41: TIER final: 1535614 lookups: 0.0% VRAM, 67.3% second card, 0.0% bus copy, 32.7% CPU (file 0.5%); promoted 5196, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-prefill-16k",
+      "status": "ran",
+      "original_engine_log_sha256": "3e9f330f83e1a887cab53317513cceba16ce8d446a5f4b43ca17814229612638",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+        "basalt deepseek41: TIER final: 7012 lookups: 0.0% VRAM, 18.1% second card, 0.0% bus copy, 81.9% CPU (file 5.2%); promoted 50, dropped 4"
+      ]
+    },
+    {
+      "case": "deepseek-prefill-64k",
+      "status": "ran",
+      "original_engine_log_sha256": "84fd1fc37b3ce44a792f3f2b29c71e8351fe38fe63cd8f5cdea5afd6d32b6138",
+      "ordered_peer_links_enabled": 2,
+      "ordered_peer_links_tested": 2,
+      "engine_diagnostics": [],
+      "expert_cache_observations": [
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported",
+        "basalt deepseek41: TIER final: 240 lookups: 0.0% VRAM, 17.5% second card, 0.0% bus copy, 82.5% CPU (file 11.7%); promoted 0, dropped 4"
+      ]
+    }
+  ]
+}

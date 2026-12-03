@@ -1,0 +1,251 @@
+{
+  "setting": "off",
+  "repetitions": 3,
+  "benchmarks": {
+    "nvbandwidth-128MiB-write": {
+      "exit": 1,
+      "testcases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291"
+    },
+    "nvbandwidth-128MiB": {
+      "exit": 1,
+      "testcases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.36654",
+              "6.82363"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.90425",
+              "6.71632"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291"
+    },
+    "nvbandwidth-192MiB-write": {
+      "exit": 1,
+      "testcases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291"
+    },
+    "nvbandwidth-192MiB": {
+      "exit": 1,
+      "testcases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.55227",
+              "6.79308"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.88227",
+              "6.86574"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291"
+    },
+    "nvbandwidth-256MiB-read": {
+      "exit": 1,
+      "testcases": [
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291"
+    },
+    "nvbandwidth-256MiB-write": {
+      "exit": 1,
+      "testcases": [
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Running"
+        }
+      ],
+      "error": "[CUDA_ERROR_NOT_SUPPORTED] operation not supported in expression res in bool DeviceBuffer::enablePeerAcess(const DeviceBuffer&)() : ./memcpy.cpp:291"
+    },
+    "nvbandwidth-64MiB": {
+      "exit": 0,
+      "testcases": [
+        {
+          "name": "host_to_device_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.50209",
+              "6.89091"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_host_memcpy_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "6.91608",
+              "6.74105"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_read_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.21125"
+            ],
+            [
+              "5.20865",
+              "N/A"
+            ]
+          ]
+        },
+        {
+          "name": "device_to_device_memcpy_write_ce",
+          "status": "Passed",
+          "bandwidth_matrix": [
+            [
+              "N/A",
+              "5.2255"
+            ],
+            [
+              "5.22991",
+              "N/A"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "mapping_histograms": {
+    "peer-mapping-256MiB-read": {
+      "mappings": [
+        {
+          "length_bytes": 2097152,
+          "rm_status": "0x0",
+          "count": 60
+        },
+        {
+          "length_bytes": 6209536,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 14680064,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 41943040,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 90177536,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 102760448,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 268435456,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 268435456,
+          "rm_status": "0x56",
+          "count": 1
+        }
+      ],
+      "syscall_errors": []
+    },
+    "peer-mapping-256MiB-write": {
+      "mappings": [
+        {
+          "length_bytes": 2097152,
+          "rm_status": "0x0",
+          "count": 60
+        },
+        {
+          "length_bytes": 6209536,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 14680064,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 41943040,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 90177536,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 102760448,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 268435456,
+          "rm_status": "0x0",
+          "count": 2
+        },
+        {
+          "length_bytes": 268435456,
+          "rm_status": "0x56",
+          "count": 1
+        }
+      ],
+      "syscall_errors": []
+    }
+  }
+}

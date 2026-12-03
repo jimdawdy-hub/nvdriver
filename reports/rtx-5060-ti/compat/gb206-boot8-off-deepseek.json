@@ -1,0 +1,127 @@
+{
+  "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "source_summary_sha256": "ddaf8adb90d65aebd8398389c2415a8d12c0c47f5f5dc5dfb9f65bd259ee8dff",
+  "cases_attempted": 7,
+  "completed_inference_cases": 6,
+  "weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+  "weight_bytes": 259973824987,
+  "canonical_cases": [
+    {
+      "id": "deepseek-matched-16384-1-peer",
+      "status": "failed",
+      "engine_observations": [
+        "basalt serve: 1044 MiB of VRAM free with everything loaded",
+        "basalt serve: warning: deferred checkpoint copy off: cannot allocate the deferred checkpoint buffer",
+        "basalt: error: prefill mmq: iota: out of memory"
+      ],
+      "engine_log_sha256": "ec022e354f63359ee8e7a0c00d34a7f6550681eebac8420a29f5544001a1fcde",
+      "wrapper_error": "engine exited 1"
+    },
+    {
+      "id": "deepseek-matched-16384-2-peer",
+      "status": "ran",
+      "engine_observations": [
+        "basalt serve: 1044 MiB of VRAM free with everything loaded",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ],
+      "engine_log_sha256": "86a17f3e2da289d45c45addfabe7ac5e743bf8261989aa93727f96a33ca72c33",
+      "prompt_tokens": 16384,
+      "generated_tokens": 256,
+      "prefill_tps": 317.90567220246305,
+      "decode_tps": 12.017820173976725,
+      "output_tokens_sha256": "144ef07f0ee534d77479c768c476d480e30157cd45ce9a533b7bf69994ea6bd2",
+      "matches_november_stock_output": false
+    },
+    {
+      "id": "deepseek-matched-65536-1-peer",
+      "status": "ran",
+      "engine_observations": [
+        "basalt serve: 1040 MiB of VRAM free with everything loaded",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ],
+      "engine_log_sha256": "f741907bb94406c93d251eb7a3602588434ecfd359381e37870fa47d91752d3b",
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 383.06732085512107,
+      "decode_tps": 10.926769304314792,
+      "output_tokens_sha256": "21bf642ab4dd479aab6fe7173e60b2e95b8f83432f6e1983ee9c4e0d386a6572",
+      "matches_november_stock_output": false
+    },
+    {
+      "id": "deepseek-matched-65536-2-peer",
+      "status": "ran",
+      "engine_observations": [
+        "basalt serve: 1040 MiB of VRAM free with everything loaded",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ],
+      "engine_log_sha256": "998057bfd5aff43bd354fd53d0ad27c2f4f0f61ddadba6d5e45b90d77c945fa8",
+      "prompt_tokens": 65536,
+      "generated_tokens": 256,
+      "prefill_tps": 383.25437561806024,
+      "decode_tps": 11.107929152239377,
+      "output_tokens_sha256": "c11c4544656a6b8bdaa71f4a912ea4eddd7c4c951d9d46935771ef4fcc264827",
+      "matches_november_stock_output": false
+    },
+    {
+      "id": "deepseek-decode",
+      "status": "ran",
+      "engine_observations": [
+        "basalt serve: 1040 MiB of VRAM free with everything loaded",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ],
+      "engine_log_sha256": "4c9dd0e2f479481767f1925a62d899315355ff7e884901667d88ef15b49576da",
+      "native": [
+        {
+          "test": "tg conv",
+          "tok_s": 15.8623,
+          "tokens": 777,
+          "finish": "stop"
+        },
+        {
+          "test": "tg struct",
+          "tok_s": 41.5994,
+          "tokens": 6461,
+          "finish": "stop"
+        },
+        {
+          "test": "tg prose",
+          "tok_s": 17.5451,
+          "tokens": 1136,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "deepseek-prefill-16k",
+      "status": "ran",
+      "engine_observations": [
+        "basalt serve: 1040 MiB of VRAM free with everything loaded",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ],
+      "engine_log_sha256": "7ccb8858f293eb235147bd2c9f85146fa576282c18b2a3ec3fcb91f28d737c7d",
+      "native": [
+        {
+          "test": "pp16384",
+          "prompt_tokens": 15435,
+          "engine_tok_s": 324.331
+        }
+      ]
+    },
+    {
+      "id": "deepseek-prefill-64k",
+      "status": "ran",
+      "engine_observations": [
+        "basalt serve: 1040 MiB of VRAM free with everything loaded",
+        "basalt deepseek41: warning: VRAM expert tier stays closed: deepseek41: the VRAM expert tier cannot take back its 15 slots per layer: ExpertCache: cudaMalloc(4.81 GiB) failed: operation not supported"
+      ],
+      "engine_log_sha256": "e5b4be3304155bb6d77517246653da901bc621404ed890718bf0a20fea5b6608",
+      "native": [
+        {
+          "test": "pp65536",
+          "prompt_tokens": 61665,
+          "engine_tok_s": 386.918
+        }
+      ]
+    }
+  ]
+}

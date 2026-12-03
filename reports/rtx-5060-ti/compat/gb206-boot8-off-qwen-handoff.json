@@ -1,0 +1,193 @@
+{
+  "source": "First eight canonical Qwen cases in their original order",
+  "kernel": "7.3.0-11-generic",
+  "online_cpu_indices": "0-51",
+  "guest_mem_total_kib": 104691068,
+  "process_locked_memory_soft_bytes": 8388608,
+  "process_locked_memory_hard_bytes": 8388608,
+  "service_cgroup_memory_max": "max",
+  "cgroup_events_after_first_eight": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "first_eight": {
+    "qwen-control-16384-1-peer": {
+      "archived_stock": {
+        "resident_experts_gib": 59.78,
+        "cuda_pinned_experts_gib": 59.78,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 60.08,
+        "cuda_pinned_experts_gib": 0.0,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "status": "ran"
+    },
+    "qwen-control-16384-2-split": {
+      "archived_stock": {
+        "resident_experts_gib": 52.54,
+        "cuda_pinned_experts_gib": 52.54,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 53.23,
+        "cuda_pinned_experts_gib": 53.23,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "status": "ran"
+    },
+    "qwen-control-16384-3-split": {
+      "archived_stock": {
+        "resident_experts_gib": 52.54,
+        "cuda_pinned_experts_gib": 52.54,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 53.23,
+        "cuda_pinned_experts_gib": 53.23,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "status": "ran"
+    },
+    "qwen-control-16384-4-peer": {
+      "archived_stock": {
+        "resident_experts_gib": 59.78,
+        "cuda_pinned_experts_gib": 59.78,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 60.08,
+        "cuda_pinned_experts_gib": 0.0,
+        "auto_chunk_tokens": 17408,
+        "engine_errors": []
+      },
+      "status": "ran"
+    },
+    "qwen-control-65536-1-peer": {
+      "archived_stock": {
+        "resident_experts_gib": 63.39,
+        "cuda_pinned_experts_gib": 63.39,
+        "auto_chunk_tokens": 32768,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 63.47,
+        "cuda_pinned_experts_gib": 0.0,
+        "auto_chunk_tokens": 29696,
+        "engine_errors": []
+      },
+      "status": "ran"
+    },
+    "qwen-control-65536-2-split": {
+      "archived_stock": {
+        "resident_experts_gib": 59.72,
+        "cuda_pinned_experts_gib": 59.72,
+        "auto_chunk_tokens": 32768,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 60.41,
+        "cuda_pinned_experts_gib": 0.0,
+        "auto_chunk_tokens": 32768,
+        "engine_errors": [
+          "prefill: the layer split's hand-off buffers"
+        ]
+      },
+      "status": "failed"
+    },
+    "qwen-control-65536-3-split": {
+      "archived_stock": {
+        "resident_experts_gib": 59.72,
+        "cuda_pinned_experts_gib": 59.72,
+        "auto_chunk_tokens": 32768,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 60.41,
+        "cuda_pinned_experts_gib": 0.0,
+        "auto_chunk_tokens": 32768,
+        "engine_errors": [
+          "prefill: the layer split's hand-off buffers"
+        ]
+      },
+      "status": "failed"
+    },
+    "qwen-control-65536-4-peer": {
+      "archived_stock": {
+        "resident_experts_gib": 63.39,
+        "cuda_pinned_experts_gib": 63.39,
+        "auto_chunk_tokens": 32768,
+        "engine_errors": []
+      },
+      "build8_off": {
+        "resident_experts_gib": 63.47,
+        "cuda_pinned_experts_gib": 0.0,
+        "auto_chunk_tokens": 29696,
+        "engine_errors": [
+          "verify: the device arena (88 MiB) does not fit"
+        ]
+      },
+      "status": "failed"
+    }
+  },
+  "handoff_allocation": {
+    "source_commit": "400b411c58031d064812ea21a259b2381acdaa3e",
+    "allocator": "core::host_alloc calls cudaHostAlloc with cudaHostAllocPortable",
+    "formula": "chunk rows \u00d7 2,560 hidden channels \u00d7 4 hyper-connections \u00d7 4 bytes per float, for each of two buffers",
+    "bytes_per_buffer_at_logged_32768_rows": 1342177280,
+    "numeric_cuda_status": "not recorded by the application"
+  },
+  "same_command_later_success": {
+    "cases": [
+      "qwen-control-65536-2-split",
+      "qwen-followup-followup-65536-2-split"
+    ],
+    "argument_vectors_match": true,
+    "prompt_tokens_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+    "resident_experts_gib_both": 60.41,
+    "cuda_pinned_experts_gib_both": 0.0,
+    "auto_chunk_tokens_both": 32768,
+    "generated_tokens": 256,
+    "prefill_tokens_per_second": 2570.7449103675517,
+    "decode_tokens_per_second": 46.1735476074527,
+    "output_tokens_sha256": "840d1daa9159d77e183b7dcc7e4c7b28edff3c02016d594e243475d8a1075a88"
+  },
+  "application_reported_free_system_ram_gib": {
+    "16384-1-peer": {
+      "archived_stock": 56.34,
+      "build8_off": 25.4
+    },
+    "16384-2-split": {
+      "archived_stock": 62.67,
+      "build8_off": 30.5
+    },
+    "65536-1-peer": {
+      "archived_stock": 48.01,
+      "build8_off": 19.86
+    }
+  },
+  "proxmox_config_read_during_run": {
+    "sockets": 2,
+    "cores_per_socket": 26,
+    "cpu_model": "host",
+    "configured_memory_mib": 104000,
+    "balloon_mib": 0,
+    "machine": "q35",
+    "numa": 1
+  },
+  "guest_visible_sockets": 2,
+  "guest_visible_cpus": 52
+}

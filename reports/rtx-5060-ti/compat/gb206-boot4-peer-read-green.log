@@ -1,0 +1,11 @@
+Passed all 8 route and 8 copy/write/read result combinations.
+Cuda compilation tools, release 13.4, V13.4.92
+Build cuda_13.4.r13.4/compiler.38855100_0
+  Machine:                           NVIDIA CUDA architecture
+  Flags:                             0x6007802
+     6: 0000000000000000   640 FUNC    GLOBAL DEFAULT [<other>: 10]    12 _Z10write_peerPjPKjm
+  [16] .nv_fatbin        PROGBITS        00000000000a4058 0a4058 002160 00   A  0   0  8
+81d11844583d6d22492085f3c176fc02723d96f2c079640cea3846eacc99cfaf  evidence/peer_probe.cu
+847b67b9dcf199c8d538c6bc316e7e2fdd0a4474b63ccaa4830e178c2efecb4f  evidence/peer_probe_routes.hpp
+f607702ac77f8d54e3f6c96c95c76ca6ed060fb7b4f45f7e211bbce0a309ba0d  evidence/test_peer_probe_routes.cpp
+2941592eac79c4ef844038fb9f694c49846e062c3009d8cbb39f690de9d42745 vm104-peer-probe

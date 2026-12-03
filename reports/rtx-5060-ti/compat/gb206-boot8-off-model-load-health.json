@@ -1,0 +1,8 @@
+{
+  "observed_local": "2026-12-02T06:34:33.944422-06:00",
+  "workload": "first 16K Qwen DQ6 two-card trial, direct access disabled",
+  "observation_point": "Proxmox host",
+  "guest_agent_ping": "answered",
+  "ssh_identification_line_received": true,
+  "rdp_tcp_connection_opened": true
+}

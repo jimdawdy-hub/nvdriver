@@ -1,0 +1,87 @@
+{
+  "case": "qwen-control-16384-1-peer",
+  "source_driver_module": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "settings_and_weights": "Same original command after normalizing the temporary staging directory, pinned DQ6 pack and common 16K prompt.",
+  "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+  "cases": {
+    "stock_256MiB": {
+      "status": "ran",
+      "elapsed_seconds": 75.6,
+      "protocol_sha256": "cd738e6bf230b8c25acdf24f2b0ae48debfcc0ea521cc1f030cf5df4bab9a98e",
+      "prefill_tps": 1443.3970575279711,
+      "decode_tps": 70.13122209133496,
+      "prefill_ms": 11351.0,
+      "decode_ms": 3650.3,
+      "gpu_experts": [
+        3630,
+        5667
+      ],
+      "output_tokens_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3"
+    },
+    "nvdriver_off_256MiB": {
+      "status": "ran",
+      "elapsed_seconds": 101.55,
+      "protocol_sha256": "f69c9dce149f5823bbbf41f241f3cf3efd686161ce608d0cbe0de2e5f172b310",
+      "prefill_tps": 1284.4856647824827,
+      "decode_tps": 34.385031765859424,
+      "prefill_ms": 12755.3,
+      "decode_ms": 7445.1,
+      "gpu_experts": [
+        3516,
+        5513
+      ],
+      "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332"
+    },
+    "nvdriver_on_256MiB": {
+      "status": "failed",
+      "elapsed_seconds": 4.71,
+      "protocol_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "nvdriver_on_16GiB": {
+      "status": "ran",
+      "elapsed_seconds": 237.67,
+      "protocol_sha256": "ecc341fdd666c454d8d7d0b4092646da8e59148d1bf560e26d2bd1e5e4cf5c47",
+      "prefill_tps": 1343.809976870458,
+      "decode_tps": 35.631272008573774,
+      "prefill_ms": 12192.2,
+      "decode_ms": 7184.7,
+      "gpu_experts": [
+        3516,
+        5513
+      ],
+      "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+      "ordered_device_links_enabled": 2
+    }
+  },
+  "large_on_tokens_matching_small_off": 256,
+  "large_on_tokens_matching_stock": 67,
+  "large_on_dma32_warnings": [
+    {
+      "case": "qwen-control-16384-1-peer",
+      "unix_microseconds": 1796255872954779,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1476,
+        "min": 1656,
+        "low": 3576,
+        "high": 5496
+      },
+      "global_free_kib": 389764
+    },
+    {
+      "case": "qwen-control-16384-1-peer",
+      "unix_microseconds": 1796255900635334,
+      "replacement_page_table_allocator": true,
+      "external_mapping": true,
+      "node0_dma32_kib": {
+        "free": 1476,
+        "min": 1656,
+        "low": 3576,
+        "high": 5496
+      },
+      "global_free_kib": 336184
+    }
+  ],
+  "scope": "One original case per condition. End-to-end elapsed time includes model startup and shutdown; the prefill and decode timings come from the engine."
+}

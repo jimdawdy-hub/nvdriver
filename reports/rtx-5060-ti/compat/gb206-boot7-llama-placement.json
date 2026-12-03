@@ -1,0 +1,51 @@
+{
+  "build": "7",
+  "source_revision": "03854ccd86d2aaec00e49af3dbcc8c0a00524d2a",
+  "workload": "llama.cpp layer split with GGML_CUDA_P2P unset",
+  "layers_on_gpus": 29,
+  "timing_samples_completed": 0,
+  "failing_cuda_call": "cuMemSetAccess",
+  "allocation": {
+    "rm_class": "0x40 (local video memory)",
+    "owner_pci": "0000:02:00.0",
+    "bytes": 2097152,
+    "owner_framebuffer_offset_bytes": 685768704,
+    "owner_framebuffer_end_exclusive_bytes": 687865856,
+    "peer_visible_owner_framebuffer_end_exclusive_bytes": 268369920
+  },
+  "maps_for_that_allocation": [
+    {
+      "target_pci": "0000:02:00.0",
+      "role": "owner",
+      "object_relative_offset_bytes": 0,
+      "length_bytes": 2097152,
+      "rm_status": "0x0"
+    },
+    {
+      "target_pci": "0000:03:00.0",
+      "role": "peer",
+      "object_relative_offset_bytes": 0,
+      "length_bytes": 2097152,
+      "rm_status": "0x56"
+    }
+  ],
+  "correlation": {
+    "same_client_and_memory_object": true,
+    "same_process_virtual_range": true,
+    "owner_from_rm_parent_device": true,
+    "targets_matched_to_subdevice_gpu_id_and_pci_bus_queries": true,
+    "uvm_registered_gpu_va_spaces_agree": true
+  },
+  "all_uvm_external_mapping_requests": {
+    "total": 75,
+    "succeeded": 74,
+    "failed": 1,
+    "succeeded_at_2_MiB": 58,
+    "failed_at_2_MiB": 1
+  },
+  "directly_matched_local_video_class_only": {
+    "successful_target_owner_within_window": 32,
+    "successful_target_owner_extends_past_window": 10,
+    "failed_target_peer_extends_past_window": 1
+  }
+}

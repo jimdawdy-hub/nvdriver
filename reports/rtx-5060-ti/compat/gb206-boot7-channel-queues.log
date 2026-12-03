@@ -1,0 +1,9 @@
+[O] R615 successful class allocations (group, context share, channel, compute, copy) {'0xa06c': 3, '0x9067': 1, '0xc96f': 16, '0xcec0': 8, '0xcab5': 12}
+[O] R615 queues=16, GPFIFO depths={1024: 16}, group-enable params and RM status=[('010000', 0), ('010000', 0), ('010000', 0)], successful UVM register-channel system calls=16, first MC_SERVICE_INTERRUPTS sequence=None
+[replacement] Boot6 successful class allocations (group, context share, channel, compute, copy) {'0xa06c': 3, '0x9067': 1, '0xc96f': 16, '0xcec0': 8, '0xcab5': 12}
+[replacement] Boot6 queues=16, GPFIFO depths={1024: 16}, group-enable params and RM status=[('010000', 0), ('010000', 0), ('010000', 0)], successful UVM register-channel system calls=16, first MC_SERVICE_INTERRUPTS sequence=314
+Same-card comparison of GPFIFO input GPU virtual addresses matches on 16/16 channels (raw addresses omitted).
+Same-card comparison of GPFIFO entry counts matches on 16/16 channels (raw addresses omitted).
+Same-card comparison of caller flags and runqueue selection matches on 16/16 channels (raw addresses omitted).
+Same-card comparison of USERD byte offsets matches on 16/16 channels (raw addresses omitted).
+In each run the 16 returned public channel identifiers are distinct. The R620 API defines cid as session-unique and distinct from physical ChID. Boot6 fills it from ChID. This observation does not establish a cause for a first-context wait.

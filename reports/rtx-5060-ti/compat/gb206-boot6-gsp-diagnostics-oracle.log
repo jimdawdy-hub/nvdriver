@@ -1,0 +1,4 @@
+R620 GSP_OOM_REPORT_SHARED: state/count offsets 16/12; requested/heap/free/largest offsets 24/32/40/48; VALID 2 version 1.
+Physical build 2 LOGINIT: published words=80, packed terminal task=2, record words=3, relative site=0x4e98.
+Physical build 2 LOGKRNL: published words=47, packed terminal task=1, record words=6, relative site=0x2120.
+Physical build 2 LOGROOT: published words=19, packed terminal task=8, record words=5, relative site=0x1838.

@@ -1,0 +1,56 @@
+{
+  "driver": "stock-615.71.09-restored",
+  "full_weight_hashes_requested": true,
+  "weight_verification": {
+    "deepseek": "ready"
+  },
+  "source_summary_sha256": "135fa5645455c780234955fd8eb3de48fdfbc1a7a72ea143313684b230b57140",
+  "count": 7,
+  "outcomes": {
+    "ran": 7
+  },
+  "cases": [
+    {
+      "case": "deepseek-matched-16384-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "b5bebdead6b712d6792835ba7e9d5585fcb232a003267703ca7d484463412f3c",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "deepseek-matched-16384-2-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "18d980f82b225fe7fc0870364191632807329b8b418d13564ded359a18513ba2",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "deepseek-matched-65536-1-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "0d6b2dee601e87b2951c211c3d780a7f375bd80840ee54492063ddce5f54a7ad",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "deepseek-matched-65536-2-peer",
+      "status": "ran",
+      "original_engine_log_sha256": "2ea83f69c66348e9cb9a34047e62152caddb51a588d4a7bcb22881658b546fd4",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "deepseek-decode",
+      "status": "ran",
+      "original_engine_log_sha256": "98a4d93ee640cb822255b47be5eafa6c37d4572dbc394ee7434e3b0e84bb286c",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "deepseek-prefill-16k",
+      "status": "ran",
+      "original_engine_log_sha256": "93224f9f87eb92e12ccd32afe8e1548528f8ca805e4d98a02fb0f45a7321364e",
+      "engine_diagnostics": []
+    },
+    {
+      "case": "deepseek-prefill-64k",
+      "status": "ran",
+      "original_engine_log_sha256": "87cfe578d602b839d1bc11029b372483a7602490d2761cf1594d73b930a01b53",
+      "engine_diagnostics": []
+    }
+  ]
+}

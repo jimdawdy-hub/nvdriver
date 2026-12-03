@@ -1,0 +1,24 @@
+{
+  "source_revision": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "module_sha256": "0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "host_guest_sizes_matched": true,
+  "cards": {
+    "0000:02:00.0": {
+      "guest_pci_window_bytes": 17179869184,
+      "driver": "nvidia_rs",
+      "firmware_framebuffer_bytes": 17103323136,
+      "mapped_video_bytes": 17102209024,
+      "equals_predicted": true
+    },
+    "0000:03:00.0": {
+      "guest_pci_window_bytes": 17179869184,
+      "driver": "nvidia_rs",
+      "firmware_framebuffer_bytes": 17103323136,
+      "mapped_video_bytes": 17102209024,
+      "equals_predicted": true
+    }
+  },
+  "predicted_full_window_mapped_video_bytes": 17102209024,
+  "kernel_log_sha256": "6c1a69449b511be9c9982450457422e3e6f1b5f80214517a08e469416168e8a7",
+  "comparison_uses_same_firmware_framebuffer": true
+}

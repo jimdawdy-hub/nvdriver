@@ -1,0 +1,19 @@
+{
+  "file": "stories15M-q4_0.gguf",
+  "size_bytes": 19077344,
+  "sha256": "66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739",
+  "weights_revision": "7ab42450e893fb3e3e2831676418ebf062aa5be6",
+  "source": "https://huggingface.co/ggml-org-dev/stories15M/blob/7ab42450e893fb3e3e2831676418ebf062aa5be6/stories15M-q4_0.gguf",
+  "upstream_hash_check": "https://github.com/ggml-org/llama.cpp/blob/0ce7f213b0749fa4dee4e87d8ae7bf63e621c1ad/tests/CMakeLists.txt#L327-L341",
+  "gguf_context_tokens": 128,
+  "gguf_transformer_blocks": 6,
+  "gguf_embedding_width": 288,
+  "benchmark_prompt_tokens": 128,
+  "benchmark_generation_tokens": 64,
+  "exploratory_repetitions": 3,
+  "paired_repetitions": 15,
+  "completion_max_tokens": 32,
+  "completion_context": 128,
+  "completion_seed": 42,
+  "completion_temperature": 0
+}

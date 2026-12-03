@@ -1,0 +1,12 @@
+----------------------------------------------------------------------
+Ran 5 tests in 1.900s
+
+OK
+
+2026-12-02 model replay checks after the benchmark core-limit change
+----------------------------------------------------------------------
+Ran 6 tests in 1.904s
+
+OK
+
+Independent child check: parent inherited unlimited soft and hard limits. The production replay executed a fixture process that observed soft=0, hard=0.

@@ -1,0 +1,19 @@
+Running as unit: run-p35596-i1017.service
+   Compiling nv-rs-core v0.1.0 (compat/nvdriver-ce-discovery/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.30s
+     Running tests/gsp_fifo_device_info.rs (toolchain/target-ce-discovery/debug/build/nv-rs-core/eb824c7f0295f4ce/out/gsp_fifo_device_info-eb824c7f0295f4ce)
+
+running 5 tests
+test fifo_can_advance_over_an_empty_device_window ... ok
+test fifo_device_table_reads_second_engine_using_firmware_record_size ... ok
+test gb206_lists_its_firmware_reported_copy_engines ... ok
+test nonstall_interrupt_control_uses_firmware_parameter_size ... ok
+test retained_channel_uses_its_own_registers_and_gpu_doorbell_layout ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 6.345s
+             CPU time consumed: 6.601s
+                   Memory peak: 922.5M (swap: 0B)

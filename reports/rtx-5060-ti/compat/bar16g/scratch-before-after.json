@@ -1,0 +1,43 @@
+{
+  "workload": "Standard NCCL-enabled Qwen2.5 1.5B llama-bench with the application peer switch unset",
+  "old_trace_build": 7,
+  "comparison_driver_build": 8,
+  "original_allocation_bytes": 2097152,
+  "original_framebuffer_offset_bytes": 685768704,
+  "original_owner_pci": "0000:02:00.0",
+  "small_window_build7_raw_map_statuses": {
+    "owner": "0x0",
+    "peer": "0x56"
+  },
+  "small_window_build8_benchmark": {
+    "exit_code": 134,
+    "failed_operation": "cuMemSetAccess",
+    "cuda_error": "operation not supported",
+    "offloaded_layers": 29
+  },
+  "large_window_build8_raw_map_statuses": {
+    "0000:02:00.0": "0x0",
+    "0000:03:00.0": "0x0"
+  },
+  "large_window_build8_benchmark": {
+    "exit_code": 0,
+    "offloaded_layers": 29,
+    "completed": [
+      {
+        "prompt_tokens": 512,
+        "generated_tokens": 0,
+        "repetitions": 3
+      },
+      {
+        "prompt_tokens": 0,
+        "generated_tokens": 128,
+        "repetitions": 3
+      }
+    ],
+    "peer_allocation_groups": 10
+  },
+  "large_window_traced_run_output_sha256": "bbd8a1f50ebc44a52fc5b3bce15b0cae69eca2be8d80f76df38a818affcd7efc",
+  "large_window_traced_run_stderr_sha256": "39681d919bc6927e086c3f32a7b328e309a5b82159b37768c97e4fc8901db655",
+  "large_window_trace_sha256": "4ee9943f239f4985f68c29064ab73de33e785a3a764eead6fb4a17a9bd60eadc",
+  "scope": "Raw mapping across builds 7 and 8, plus the standard benchmark outcome across window sizes on unchanged build 8. Profiled timing is excluded."
+}

@@ -1,0 +1,133 @@
+{
+  "source_commit": "03854ccd86d2aaec00e49af3dbcc8c0a00524d2a",
+  "module_force_p2p": 0,
+  "module_dyn_bar1_p2p": false,
+  "measured_cuda_peer_capability": [
+    1,
+    1
+  ],
+  "model_file": "stories15M-q4_0.gguf",
+  "application_build": "0ce7f213b",
+  "cuda_ordinal_to_pci": [
+    "0000:02:00.0",
+    "0000:03:00.0"
+  ],
+  "layers_offloaded": 7,
+  "total_offloadable_layers": 7,
+  "model_buffer_MiB": {
+    "CUDA0": 2.15,
+    "CUDA1": 10.41
+  },
+  "app_peer_request_present": {
+    "timing_samples": 0,
+    "library": "cuBLAS",
+    "failed_operation": "cudaMalloc of the per-stream workspace",
+    "cuda_error": "operation not supported"
+  },
+  "app_peer_variable_unset": {
+    "benchmarks": [
+      {
+        "repetitions": 3,
+        "source_stdout_sha256": "1bd37a4539dde8dd04d5c2d020cc12d5c19354f14b2f39b4dda4af7fd01eeaaf",
+        "tests": [
+          {
+            "prompt_tokens": 128,
+            "decode_tokens": 0,
+            "sample_nanoseconds": [
+              8807585,
+              1408563,
+              1286460
+            ],
+            "median_tokens_per_second": 90872.7547,
+            "mean_tokens_per_second": 68301.176557,
+            "min_tokens_per_second": 14532.9282,
+            "max_tokens_per_second": 99497.8468
+          },
+          {
+            "prompt_tokens": 0,
+            "decode_tokens": 64,
+            "sample_nanoseconds": [
+              21159797,
+              25581460,
+              19154342
+            ],
+            "median_tokens_per_second": 3024.6037,
+            "mean_tokens_per_second": 2955.89817,
+            "min_tokens_per_second": 2501.8119,
+            "max_tokens_per_second": 3341.279
+          }
+        ]
+      },
+      {
+        "repetitions": 15,
+        "source_stdout_sha256": "d9c8da652fd4f1a0ad5837a044c918a7f89ce8f1a24fc7682bb06537092b59ba",
+        "tests": [
+          {
+            "prompt_tokens": 128,
+            "decode_tokens": 0,
+            "sample_nanoseconds": [
+              5474957,
+              1309877,
+              1228922,
+              1219054,
+              1170536,
+              1138143,
+              1116654,
+              1131142,
+              1183102,
+              1247850,
+              1204433,
+              1183964,
+              1239949,
+              1220436,
+              1209407
+            ],
+            "median_tokens_per_second": 105836.9928,
+            "mean_tokens_per_second": 101263.824462,
+            "min_tokens_per_second": 23379.1791,
+            "max_tokens_per_second": 114628.1659
+          },
+          {
+            "prompt_tokens": 0,
+            "decode_tokens": 64,
+            "sample_nanoseconds": [
+              20276488,
+              18298589,
+              19001034,
+              19486938,
+              18758556,
+              18162767,
+              18753848,
+              18611175,
+              18598598,
+              18205772,
+              18164178,
+              18228965,
+              18239763,
+              18758338,
+              18126386
+            ],
+            "median_tokens_per_second": 3441.1196,
+            "mean_tokens_per_second": 3435.69921,
+            "min_tokens_per_second": 3156.3651,
+            "max_tokens_per_second": 3530.7645
+          }
+        ]
+      }
+    ],
+    "completion_max_tokens": 32,
+    "completion_prompt_tokens": 8,
+    "completion_seed": 42,
+    "temperature": 0,
+    "completion_stdout_bytes": 118,
+    "completion_stdout_sha256": "e297fd0bfe46826f392391ed707a401ab87d55e570e04a1eed6a4e8d09076ec1",
+    "completion_stdout_includes_two_final_newlines": true
+  },
+  "measured_rate_scope": "llama-bench evaluates model kernels and omits sampling and tokenization; the greedy completion is a separate output check.",
+  "engine_observations": {
+    "trained_context": 128,
+    "allocated_context": 256,
+    "measured_prompt_max": 128,
+    "flash_attention": "automatically disabled by this executable after its placement check"
+  }
+}

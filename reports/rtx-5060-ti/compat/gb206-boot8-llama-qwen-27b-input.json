@@ -1,0 +1,9 @@
+{
+  "model": "Qwen3.8-27B-UD-Q6_K_M.gguf",
+  "repository": "unsloth/Qwen3.8-27B-GGUF",
+  "revision": "4ca720788d1e01f1bff70c033e0d0028fd02e502",
+  "size_bytes": 23088409504,
+  "published_lfs_pointer": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/raw/4ca720788d1e01f1bff70c033e0d0028fd02e502/Qwen3.8-27B-UD-Q6_K_M.gguf",
+  "published_and_measured_sha256": "493301830a596b8ad56dc1329f80bbcb578c8e910da395feafdc9cd8263430bb",
+  "initial_input_check": "The first launch compared against a local cache object name. It exited during input verification. Both output streams were empty. The workload results come from the retry using the file's published SHA-256."
+}

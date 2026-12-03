@@ -1,0 +1,370 @@
+{
+  "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "family": "qwen",
+  "sample_period_seconds": 5,
+  "input_sha256": "b97e6fcd45e298962333ec9113dc1b51c4c5d54f959f4068ba472dfbe2577043",
+  "total_samples": 781,
+  "cases": {
+    "qwen-control-16384-1-peer": {
+      "outcome": "ran",
+      "samples": 22,
+      "lowest_free_sample": {
+        "unix_us": 1796268940530511,
+        "zone_free_KiB": 3932,
+        "zone_min_KiB": 9848,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1701704,
+        "zone_file_KiB": 4,
+        "guest_available_KiB": 21330808,
+        "service_anon_bytes": 73280458752,
+        "service_file_bytes": 19613851648
+      }
+    },
+    "qwen-control-16384-2-split": {
+      "outcome": "ran",
+      "samples": 14,
+      "lowest_free_sample": {
+        "unix_us": 1796269025578540,
+        "zone_free_KiB": 1721956,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 12,
+        "zone_file_KiB": 4,
+        "guest_available_KiB": 33557384,
+        "service_anon_bytes": 60448432128,
+        "service_file_bytes": 20028170240
+      }
+    },
+    "qwen-control-16384-3-split": {
+      "outcome": "ran",
+      "samples": 14,
+      "lowest_free_sample": {
+        "unix_us": 1796269100621450,
+        "zone_free_KiB": 1716624,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 12,
+        "zone_file_KiB": 4,
+        "guest_available_KiB": 32684176,
+        "service_anon_bytes": 59899932672,
+        "service_file_bytes": 21506347008
+      }
+    },
+    "qwen-control-16384-4-peer": {
+      "outcome": "ran",
+      "samples": 15,
+      "lowest_free_sample": {
+        "unix_us": 1796269175661129,
+        "zone_free_KiB": 9048,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1692008,
+        "zone_file_KiB": 20,
+        "guest_available_KiB": 27174632,
+        "service_anon_bytes": 67312484352,
+        "service_file_bytes": 18336980992
+      }
+    },
+    "qwen-control-65536-1-peer": {
+      "outcome": "failed",
+      "samples": 17,
+      "lowest_free_sample": {
+        "unix_us": 1796269250705769,
+        "zone_free_KiB": 3828,
+        "zone_min_KiB": 9900,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1694524,
+        "zone_file_KiB": 8,
+        "guest_available_KiB": 19055988,
+        "service_anon_bytes": 74082201600,
+        "service_file_bytes": 18593050624
+      }
+    },
+    "qwen-control-65536-2-split": {
+      "outcome": "ran",
+      "samples": 18,
+      "lowest_free_sample": {
+        "unix_us": 1796269335755103,
+        "zone_free_KiB": 1686104,
+        "zone_min_KiB": 9900,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 24,
+        "zone_file_KiB": 0,
+        "guest_available_KiB": 23877408,
+        "service_anon_bytes": 67604246528,
+        "service_file_bytes": 19921408000
+      }
+    },
+    "qwen-control-65536-3-split": {
+      "outcome": "ran",
+      "samples": 20,
+      "lowest_free_sample": {
+        "unix_us": 1796269425809876,
+        "zone_free_KiB": 1684808,
+        "zone_min_KiB": 9900,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 20,
+        "zone_file_KiB": 0,
+        "guest_available_KiB": 23568024,
+        "service_anon_bytes": 67437142016,
+        "service_file_bytes": 12513050624
+      }
+    },
+    "qwen-control-65536-4-peer": {
+      "outcome": "ran",
+      "samples": 19,
+      "lowest_free_sample": {
+        "unix_us": 1796269531230095,
+        "zone_free_KiB": 207192,
+        "zone_min_KiB": 9900,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 1430920,
+        "zone_file_KiB": 48,
+        "guest_available_KiB": 17639732,
+        "service_anon_bytes": 71052955648,
+        "service_file_bytes": 14481723392
+      }
+    },
+    "qwen-followup-followup-16384-1-peer-exclusive": {
+      "outcome": "ran",
+      "samples": 13,
+      "lowest_free_sample": {
+        "unix_us": 1796269611275345,
+        "zone_free_KiB": 1749948,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 56,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 41233516,
+        "service_anon_bytes": 52209856512,
+        "service_file_bytes": 9456799744
+      }
+    },
+    "qwen-followup-followup-16384-2-prefill8192": {
+      "outcome": "ran",
+      "samples": 16,
+      "lowest_free_sample": {
+        "unix_us": 1796269681319282,
+        "zone_free_KiB": 1690772,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 52,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 26467916,
+        "service_anon_bytes": 64590516224,
+        "service_file_bytes": 12042706944
+      }
+    },
+    "qwen-followup-followup-16384-3-prefill8192": {
+      "outcome": "ran",
+      "samples": 17,
+      "lowest_free_sample": {
+        "unix_us": 1796269766371384,
+        "zone_free_KiB": 1690768,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 52,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 26342284,
+        "service_anon_bytes": 64638513152,
+        "service_file_bytes": 11932434432
+      }
+    },
+    "qwen-followup-followup-16384-4-peer-exclusive": {
+      "outcome": "ran",
+      "samples": 13,
+      "lowest_free_sample": {
+        "unix_us": 1796269836413787,
+        "zone_free_KiB": 1749456,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 52,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 41620208,
+        "service_anon_bytes": 51854827520,
+        "service_file_bytes": 9095176192
+      }
+    },
+    "qwen-followup-followup-65536-1-peer": {
+      "outcome": "ran",
+      "samples": 20,
+      "lowest_free_sample": {
+        "unix_us": 1796269921460407,
+        "zone_free_KiB": 1652132,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 52,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 17925128,
+        "service_anon_bytes": 70745141248,
+        "service_file_bytes": 14159192064
+      }
+    },
+    "qwen-followup-followup-65536-2-split": {
+      "outcome": "ran",
+      "samples": 19,
+      "lowest_free_sample": {
+        "unix_us": 1796270016514658,
+        "zone_free_KiB": 1677460,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 44,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 23586200,
+        "service_anon_bytes": 67143393280,
+        "service_file_bytes": 12127911936
+      }
+    },
+    "qwen-followup-followup-65536-3-split": {
+      "outcome": "ran",
+      "samples": 18,
+      "lowest_free_sample": {
+        "unix_us": 1796270111571767,
+        "zone_free_KiB": 1675852,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 44,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 23134612,
+        "service_anon_bytes": 67604025344,
+        "service_file_bytes": 11499380736
+      }
+    },
+    "qwen-followup-followup-65536-4-peer": {
+      "outcome": "ran",
+      "samples": 20,
+      "lowest_free_sample": {
+        "unix_us": 1796270216627003,
+        "zone_free_KiB": 1651676,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 44,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 17582144,
+        "service_anon_bytes": 71061803008,
+        "service_file_bytes": 13555105792
+      }
+    },
+    "qwen-followup-followup-65536-5-peer-exclusive": {
+      "outcome": "ran",
+      "samples": 19,
+      "lowest_free_sample": {
+        "unix_us": 1796270291671084,
+        "zone_free_KiB": 1733488,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 40,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 37792988,
+        "service_anon_bytes": 55498338304,
+        "service_file_bytes": 8635727872
+      }
+    },
+    "qwen-followup-followup-65536-6-prefill8192": {
+      "outcome": "ran",
+      "samples": 28,
+      "lowest_free_sample": {
+        "unix_us": 1796270391728819,
+        "zone_free_KiB": 1694804,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 28,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 28052064,
+        "service_anon_bytes": 65822412800,
+        "service_file_bytes": 7841685504
+      }
+    },
+    "qwen-followup-followup-65536-7-prefill8192": {
+      "outcome": "ran",
+      "samples": 29,
+      "lowest_free_sample": {
+        "unix_us": 1796270531803801,
+        "zone_free_KiB": 1695280,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 28,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 24059060,
+        "service_anon_bytes": 70017069056,
+        "service_file_bytes": 7682969600
+      }
+    },
+    "qwen-followup-followup-65536-8-peer-exclusive": {
+      "outcome": "ran",
+      "samples": 19,
+      "lowest_free_sample": {
+        "unix_us": 1796270671878108,
+        "zone_free_KiB": 1728972,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 28,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 37692340,
+        "service_anon_bytes": 55576285184,
+        "service_file_bytes": 8181710848
+      }
+    },
+    "qwen-iq3-iq3-16384-1": {
+      "outcome": "ran",
+      "samples": 13,
+      "lowest_free_sample": {
+        "unix_us": 1796270761931021,
+        "zone_free_KiB": 1757328,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 28,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 38000392,
+        "service_anon_bytes": 55763509248,
+        "service_file_bytes": 7199137792
+      }
+    },
+    "qwen-iq3-iq3-16384-2": {
+      "outcome": "ran",
+      "samples": 12,
+      "lowest_free_sample": {
+        "unix_us": 1796270826969826,
+        "zone_free_KiB": 1758276,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 28,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 38153380,
+        "service_anon_bytes": 55763832832,
+        "service_file_bytes": 7199178752
+      }
+    },
+    "qwen-iq3-iq3-65536-1": {
+      "outcome": "ran",
+      "samples": 18,
+      "lowest_free_sample": {
+        "unix_us": 1796270902008971,
+        "zone_free_KiB": 1724420,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 28,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 35696880,
+        "service_anon_bytes": 52655542272,
+        "service_file_bytes": 8587091968
+      }
+    },
+    "qwen-iq3-iq3-65536-2": {
+      "outcome": "ran",
+      "samples": 18,
+      "lowest_free_sample": {
+        "unix_us": 1796270992056002,
+        "zone_free_KiB": 1726868,
+        "zone_min_KiB": 1656,
+        "zone_managed_KiB": 2015052,
+        "zone_anon_KiB": 28,
+        "zone_file_KiB": 44,
+        "guest_available_KiB": 35532224,
+        "service_anon_bytes": 52938797056,
+        "service_file_bytes": 7949971456
+      }
+    }
+  },
+  "scope": "Each case reports the observed sample with least DMA32 memory free. Sampling can miss brief drops. Zone totals cover the guest. Per-service resident charges cover all zones and do not identify the owner of any DMA32 page."
+}

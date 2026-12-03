@@ -1,0 +1,1 @@
+Vendor msgq.c: zero status header rxLink -12; after firmware txCreate 127 slots, offset 0x41000, data +0x1000; command 63 slots; bindata radix/bytes at 152/160

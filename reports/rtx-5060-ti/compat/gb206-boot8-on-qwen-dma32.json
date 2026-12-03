@@ -1,0 +1,32 @@
+{
+  "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+  "base_page_bytes": 4096,
+  "attempts": 24,
+  "case_status": {
+    "qwen-control-16384-1-peer": "failed",
+    "qwen-control-16384-2-split": "failed",
+    "qwen-control-16384-3-split": "failed",
+    "qwen-control-16384-4-peer": "failed",
+    "qwen-control-65536-1-peer": "failed",
+    "qwen-control-65536-2-split": "failed",
+    "qwen-control-65536-3-split": "failed",
+    "qwen-control-65536-4-peer": "failed",
+    "qwen-followup-followup-16384-1-peer-exclusive": "failed",
+    "qwen-followup-followup-16384-2-prefill8192": "failed",
+    "qwen-followup-followup-16384-3-prefill8192": "failed",
+    "qwen-followup-followup-16384-4-peer-exclusive": "failed",
+    "qwen-followup-followup-65536-1-peer": "failed",
+    "qwen-followup-followup-65536-2-split": "failed",
+    "qwen-followup-followup-65536-3-split": "failed",
+    "qwen-followup-followup-65536-4-peer": "failed",
+    "qwen-followup-followup-65536-5-peer-exclusive": "failed",
+    "qwen-followup-followup-65536-6-prefill8192": "failed",
+    "qwen-followup-followup-65536-7-prefill8192": "failed",
+    "qwen-followup-followup-65536-8-peer-exclusive": "failed",
+    "qwen-iq3-iq3-16384-1": "failed",
+    "qwen-iq3-iq3-16384-2": "failed",
+    "qwen-iq3-iq3-65536-1": "failed",
+    "qwen-iq3-iq3-65536-2": "failed"
+  },
+  "warnings": []
+}

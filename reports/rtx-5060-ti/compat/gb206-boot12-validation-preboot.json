@@ -1,0 +1,189 @@
+{
+  "source_revision": "97dba0d324900e2b6bd052fec62db83a50695124",
+  "module_sha256": "6f9d73ad20341b5cab26d109333dc6d188cbb8fab7687468ea08ab6111c7863e",
+  "kernel": "7.3.0-11-generic",
+  "guest_cpu_checks_passed": 32,
+  "guest_cpu_checks": {
+    "fmt": {
+      "result": "passed",
+      "evidence_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "clippy": {
+      "result": "passed",
+      "evidence_sha256": "7e9e46e93eac9123a625061c2034400c9b4eed146df70c2f6d439320c0008143"
+    },
+    "test": {
+      "result": "passed",
+      "evidence_sha256": "4b5a120feb0b35f546fc05715e7394dc3d1f6243d2bd639c82d43de42fafd8a3"
+    },
+    "test_device_software": {
+      "result": "passed",
+      "evidence_sha256": "418edb7bbfd1c5e0871cd6783515ba76357ed129cde7129c98cca359f925226d"
+    },
+    "test_software_manager": {
+      "result": "passed",
+      "evidence_sha256": "7b7c39471e83044f75c0c14e4ce610bdd03fd5cb0588d9a0eb476171b60a382d"
+    },
+    "test_timeout_runtime": {
+      "result": "passed",
+      "evidence_sha256": "ecac6076a62fea6863f0630be557f44b153182ff3a7e8a3fbadf46a77e0ae7ce"
+    },
+    "test_pf_software": {
+      "result": "passed",
+      "evidence_sha256": "94f7417bfcea1530b92d2a0d0014718c0ece8a2cc1812e6656c2455408fd126b"
+    },
+    "test_dma_bridge": {
+      "result": "passed",
+      "evidence_sha256": "2b9eed59dcd77538688f2ce9fb5b214696f583cd2cf4e9931820073711c935f6"
+    },
+    "test_clock_store": {
+      "result": "passed",
+      "evidence_sha256": "469a4cc6a8299525c680ce683f79f985ac0f032460a116da9ea6b24824c5287a"
+    },
+    "test_file_cleanup": {
+      "result": "passed",
+      "evidence_sha256": "44b3308947e4f589c71238445f58b13217e1c6c5027691285f36bd09f9f0abd8"
+    },
+    "test_gpu_arch_codegen": {
+      "result": "passed",
+      "evidence_sha256": "b3f81dd3e60352447e37a44058ae3a44df9bf77d454c27f2d76d4d17a17ea0ad"
+    },
+    "test_gpu_registry": {
+      "result": "passed",
+      "evidence_sha256": "4416146564e3b795b5478f18867d71f3e4f21427514cb988b62169644a608da0"
+    },
+    "test_pci_bridge": {
+      "result": "passed",
+      "evidence_sha256": "35274abb2e80353a898a367b37f5d343947eadda79ec1d90cc9d59a0457627f4"
+    },
+    "test_registry_bridge": {
+      "result": "passed",
+      "evidence_sha256": "413c36d2b72d0abf535314dd92d64ac1f7b9c024e47950513fa8f1a5aaea61c1"
+    },
+    "test_rom_capture_bridge": {
+      "result": "passed",
+      "evidence_sha256": "8cc72f950e229e8c77eb0e1cd960ca791367adbc063717d14fe733920a02c3b9"
+    },
+    "test_system_memory_bridge": {
+      "result": "passed",
+      "evidence_sha256": "1e68061441eed097d8b0e0e2bf4de751d037b2b44400ac5f42e8ab3e2437edaa"
+    },
+    "test_thread_state_bridge": {
+      "result": "passed",
+      "evidence_sha256": "07d759484f0f7d36a230db8e39787b3c85ffc49419db6d2dd79f3d2ae837711f"
+    },
+    "test_wpr_shadow_owner": {
+      "result": "passed",
+      "evidence_sha256": "5b40000ec0092fe02d7939bbbda9dc80f5a5831c91f528e3d798890a419ccf9c"
+    },
+    "test_native_compute": {
+      "result": "passed",
+      "evidence_sha256": "06407c302c7b4e893da65074f3013af4c469fae88d9c50e3dc8548f4c60daa44"
+    },
+    "test_kernel_module_gate": {
+      "result": "passed",
+      "evidence_sha256": "e38bc694efd01d7e42671e4608b3c88d7a0d04411147c1d59404e56945bed049"
+    },
+    "test_kernel_archive": {
+      "result": "passed",
+      "evidence_sha256": "8bf37b46ff7ed52361c554a7d4a332c4061a965c14eab213d0beb4f92af07787"
+    },
+    "test_gpu_firmware_owner": {
+      "result": "passed",
+      "evidence_sha256": "a7ecc44bc677877f3e88860b2c0fae26fe272bf9de307a719240edba08dc83ed"
+    },
+    "test_lsf_image_owner": {
+      "result": "passed",
+      "evidence_sha256": "3cbc896ead6cc0ac00e2a44c7130d765a9f3c0fc12e56495ab8187baae6c2b55"
+    },
+    "modules": {
+      "result": "passed",
+      "evidence_sha256": "52ec043f79a8027fe43b430cfbaa6f13b27b53a96556a0305138e16864f76a9c"
+    },
+    "audit": {
+      "result": "passed",
+      "evidence_sha256": "c589dfd92c31d49298cce9cc4e2b0c561bb100b53fb324873edae695f4fe174c"
+    },
+    "native_codegen": {
+      "result": "passed",
+      "evidence_sha256": "6a16226be1b6a2d2f00eb75f5547934628a358e50a88495d840ed883a578c310"
+    },
+    "gsp_620_headers": {
+      "result": "passed",
+      "evidence_sha256": "38bf3ca4cb1f6a8fff82902a76ef75196cf124426e976c279ce7edd33af3829f"
+    },
+    "guest_build": {
+      "result": "passed",
+      "evidence_sha256": "7e69f9af7cea9972a2e07ba61f2cfde18c942ad000a476e4d62a8824ac2a11bf"
+    },
+    "initramfs": {
+      "result": "passed",
+      "evidence_sha256": "84254ed047ce3ca9504d251de3b3029a0383c4c1597fc3903b107cf7c93d6191"
+    },
+    "guest": {
+      "result": "passed",
+      "evidence_sha256": "d2c4c9de99c4767aa521027168e2c363b22182255d0e165a8f22dc5674b1ef7d"
+    },
+    "guest_iommu": {
+      "result": "passed",
+      "evidence_sha256": "3cecacc20fe4bd62a13a829a48cc936a6cb156988849244dbd959a183b46daa2"
+    },
+    "result_gate": {
+      "result": "passed",
+      "evidence_sha256": "d3cb31c0dd90ec3a1d21bb5dfe377f481960b528a9a09cc1385c3e7ab6bcb53c"
+    }
+  },
+  "portable_workspace": {
+    "passed": 1072,
+    "failed": 0,
+    "ignored": 130
+  },
+  "module_audit": {
+    "passed": true,
+    "largest_stack_bytes": 1000,
+    "ibt_gate_enforced": false,
+    "guest_config": "CONFIG_X86_KERNEL_IBT is unset in the tested Ubuntu kernel."
+  },
+  "vendor_headers": {
+    "release": "620.73.04",
+    "checked_fields": 107,
+    "mismatches": 0,
+    "compute_packing_tests": 3
+  },
+  "emulated_pci": {
+    "guest": [
+      {
+        "irq_mode": 2,
+        "checks": 144,
+        "dma_roundtrip_bytes": 64,
+        "gpu_operation_checks": 22
+      },
+      {
+        "irq_mode": 4,
+        "checks": 144,
+        "dma_roundtrip_bytes": 64,
+        "gpu_operation_checks": 22
+      }
+    ],
+    "guest_iommu": [
+      {
+        "irq_mode": 2,
+        "checks": 144,
+        "dma_roundtrip_bytes": 64,
+        "gpu_operation_checks": 22
+      },
+      {
+        "irq_mode": 4,
+        "checks": 144,
+        "dma_roundtrip_bytes": 64,
+        "gpu_operation_checks": 22
+      }
+    ]
+  },
+  "fixture_recovery": "The initial run used the login session without /dev/kvm access and an initramfs with dynamically linked BusyBox. The two final EDU guests used the kvm group for the unit and the same static BusyBox binary as build 9. The vendor fixtures used the recorded public compute headers and 620.73.04 source tree. The ordinary and IOMMU guests both completed MSI and INTx, and both result-reader tests passed.",
+  "physical_preflight": {
+    "firmware_and_launcher": "passed",
+    "source_sha256": "c30d9316aa00a7889ab0838ef44074bc2e98c7d47ec202f5f2560caba013b93c",
+    "physical_empty_target": "scheduled on the fresh pr383-off boot with stock initially bound"
+  }
+}

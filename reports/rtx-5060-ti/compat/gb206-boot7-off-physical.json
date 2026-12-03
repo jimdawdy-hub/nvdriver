@@ -1,0 +1,450 @@
+{
+  "trial": "build 7, off",
+  "driver_commit": "03854ccd86d2aaec00e49af3dbcc8c0a00524d2a",
+  "module_sha256": "79307c70542a03840de98a0a0483c9a05d81c0befa7a922cbda5dab6223ce5f3",
+  "kernel": "7.3.0-11-generic",
+  "firmware": "620.73.04",
+  "stock_driver": "615.71.09",
+  "module_parameters": {
+    "force_p2p": 0,
+    "dyn_bar1_p2p": 0
+  },
+  "setting_interpretation": "Off selects the two module parameters above. Both CUDA directions had functional peer access under nvdriver at this setting.",
+  "empty_pci_control_passed": true,
+  "native_test": {
+    "driver_api_version": 13040,
+    "verified_32bit_words_per_case": 64,
+    "context_destroyed_in_each_case": true
+  },
+  "nvml_off_diagonal_order": [
+    "GPU0 to GPU1",
+    "GPU1 to GPU0"
+  ],
+  "peer_test": {
+    "allocation_size_bytes": 262144,
+    "words_per_data_check": 65536,
+    "patterns": "The kernel read uses the complement of the write pattern. The host verifies the entire destination after each operation.",
+    "directions": "Initiating CUDA device and remote CUDA device identify the kernel execution device and peer allocation, respectively. A null result denotes a capability-declined operation."
+  },
+  "same_boot": {
+    "stock": {
+      "cuda_ordinal_to_pci_bus": [
+        "0000:02:00.0",
+        "0000:03:00.0"
+      ],
+      "correct_native_seeds_by_pci_bus": {
+        "0000:02:00.0": [
+          305419896,
+          2718281828
+        ],
+        "0000:03:00.0": [
+          305419896,
+          2718281828
+        ]
+      },
+      "traced_successful_seed_by_pci_bus": {
+        "0000:02:00.0": 2718281828,
+        "0000:03:00.0": 2718281828
+      },
+      "submit_tokens_with_runlist_enable_set_out_of_16_by_pci_bus": {
+        "0000:02:00.0": 16,
+        "0000:03:00.0": 16
+      },
+      "nvml_peer_access": {
+        "read": [
+          "NS",
+          "NS"
+        ],
+        "write": [
+          "NS",
+          "NS"
+        ]
+      },
+      "cuda_peer_probe": {
+        "exit": 2,
+        "directions": [
+          {
+            "initiating_cuda_device": 0,
+            "remote_cuda_device": 1,
+            "reported_peer_access": 0,
+            "cudaMemcpyPeer_exact": null,
+            "kernel_remote_read_exact": null,
+            "kernel_remote_write_exact": null
+          },
+          {
+            "initiating_cuda_device": 1,
+            "remote_cuda_device": 0,
+            "reported_peer_access": 0,
+            "cudaMemcpyPeer_exact": null,
+            "kernel_remote_read_exact": null,
+            "kernel_remote_write_exact": null
+          }
+        ]
+      }
+    },
+    "nvdriver": {
+      "cuda_ordinal_to_pci_bus": [
+        "0000:02:00.0",
+        "0000:03:00.0"
+      ],
+      "correct_native_seeds_by_pci_bus": {
+        "0000:02:00.0": [
+          305419896,
+          2718281828
+        ],
+        "0000:03:00.0": [
+          305419896,
+          2718281828
+        ]
+      },
+      "traced_successful_seed_by_pci_bus": {
+        "0000:02:00.0": 305419896,
+        "0000:03:00.0": 305419896
+      },
+      "submit_tokens_with_runlist_enable_set_out_of_16_by_pci_bus": {
+        "0000:02:00.0": 16,
+        "0000:03:00.0": 16
+      },
+      "nvml_peer_access": {
+        "read": [
+          "OK",
+          "OK"
+        ],
+        "write": [
+          "OK",
+          "OK"
+        ]
+      },
+      "cuda_peer_probe": {
+        "exit": 0,
+        "directions": [
+          {
+            "initiating_cuda_device": 0,
+            "remote_cuda_device": 1,
+            "reported_peer_access": 1,
+            "cudaMemcpyPeer_exact": true,
+            "kernel_remote_read_exact": true,
+            "kernel_remote_write_exact": true
+          },
+          {
+            "initiating_cuda_device": 1,
+            "remote_cuda_device": 0,
+            "reported_peer_access": 1,
+            "cudaMemcpyPeer_exact": true,
+            "kernel_remote_read_exact": true,
+            "kernel_remote_write_exact": true
+          }
+        ]
+      },
+      "firmware_by_pci_bus": {
+        "0000:02:00.0": {
+          "first_open_seconds": 2.8165803849999804,
+          "firmware_initialization_status": 0,
+          "firmware_reply_bytes": 992,
+          "private_graphics_template_status": 0
+        },
+        "0000:03:00.0": {
+          "first_open_seconds": 3.5305716250000216,
+          "firmware_initialization_status": 0,
+          "firmware_reply_bytes": 992,
+          "private_graphics_template_status": 0
+        }
+      },
+      "final_bindings": {
+        "0000:02:00.0": "nvidia_rs",
+        "0000:03:00.0": "nvidia_rs"
+      }
+    }
+  },
+  "handoff": {
+    "payload_bytes": 262144,
+    "measured_batches_after_warmup": 6,
+    "handoffs_per_batch": 200,
+    "independent_validation_rounds": 16,
+    "verified_words_per_round": 65536,
+    "nvdriver_this_boot": [
+      {
+        "writer": 0,
+        "reader": 1,
+        "route": "host",
+        "median_us": 99.29823,
+        "min_us": 98.080655,
+        "max_us": 102.618985
+      },
+      {
+        "writer": 0,
+        "reader": 1,
+        "route": "peer",
+        "median_us": 64.895308,
+        "min_us": 63.48966,
+        "max_us": 69.018565
+      },
+      {
+        "writer": 1,
+        "reader": 0,
+        "route": "host",
+        "median_us": 100.398882,
+        "min_us": 98.63075,
+        "max_us": 103.25191
+      },
+      {
+        "writer": 1,
+        "reader": 0,
+        "route": "peer",
+        "median_us": 66.630365,
+        "min_us": 64.236475,
+        "max_us": 69.33708
+      }
+    ],
+    "stock_earlier_reference": [
+      {
+        "writer": 0,
+        "reader": 1,
+        "route": "host",
+        "median_us": 101.243488,
+        "min_us": 99.79732,
+        "max_us": 106.52935
+      },
+      {
+        "writer": 1,
+        "reader": 0,
+        "route": "host",
+        "median_us": 98.736063,
+        "min_us": 96.943125,
+        "max_us": 102.695335
+      }
+    ]
+  },
+  "nvbandwidth": {
+    "version": "v0.9",
+    "samples_per_case": 3,
+    "units": "decimal GB/s",
+    "matrix_layout": {
+      "host_to_device_memcpy_ce": "memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)",
+      "device_to_host_memcpy_ce": "memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)",
+      "device_to_device_memcpy_read_ce": "memcpy CE GPU(row) -> GPU(column) bandwidth (GB/s)",
+      "device_to_device_memcpy_write_ce": "memcpy CE GPU(row) <- GPU(column) bandwidth (GB/s)"
+    },
+    "nvdriver_by_buffer_MiB": {
+      "1": {
+        "host_to_device_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.6026,
+              6.47519
+            ]
+          ]
+        },
+        "device_to_host_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.94997,
+              6.64707
+            ]
+          ]
+        },
+        "device_to_device_memcpy_read_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              null,
+              4.92289
+            ],
+            [
+              4.92723,
+              null
+            ]
+          ]
+        },
+        "device_to_device_memcpy_write_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              null,
+              5.17975
+            ],
+            [
+              5.15746,
+              null
+            ]
+          ]
+        }
+      },
+      "16": {
+        "host_to_device_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.82157,
+              6.52397
+            ]
+          ]
+        },
+        "device_to_host_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.92737,
+              6.58382
+            ]
+          ]
+        },
+        "device_to_device_memcpy_read_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              null,
+              5.20365
+            ],
+            [
+              5.20083,
+              null
+            ]
+          ]
+        },
+        "device_to_device_memcpy_write_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              null,
+              5.22299
+            ],
+            [
+              5.22716,
+              null
+            ]
+          ]
+        }
+      },
+      "256": {
+        "host_to_device_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.2858,
+              6.59797
+            ]
+          ]
+        },
+        "device_to_host_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.70662,
+              7.09321
+            ]
+          ]
+        },
+        "device_to_device_memcpy_read_ce": {
+          "status": "Running",
+          "outcome": "Peer enable returned CUDA_ERROR_NOT_SUPPORTED before a rate was measured."
+        },
+        "device_to_device_memcpy_write_ce": {
+          "status": "not_reached"
+        }
+      }
+    },
+    "stock_earlier_reference_by_buffer_MiB": {
+      "1": {
+        "host_to_device_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.7869,
+              6.84505
+            ]
+          ]
+        },
+        "device_to_host_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              7.16975,
+              7.16669
+            ]
+          ]
+        },
+        "device_to_device_memcpy_read_ce": {
+          "status": "Waived"
+        },
+        "device_to_device_memcpy_write_ce": {
+          "status": "Waived"
+        }
+      },
+      "16": {
+        "host_to_device_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.23529,
+              6.77902
+            ]
+          ]
+        },
+        "device_to_host_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.6215,
+              6.62705
+            ]
+          ]
+        },
+        "device_to_device_memcpy_read_ce": {
+          "status": "Waived"
+        },
+        "device_to_device_memcpy_write_ce": {
+          "status": "Waived"
+        }
+      },
+      "256": {
+        "host_to_device_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.38397,
+              6.73504
+            ]
+          ]
+        },
+        "device_to_host_memcpy_ce": {
+          "status": "Passed",
+          "matrix_gbps": [
+            [
+              6.67991,
+              6.78738
+            ]
+          ]
+        },
+        "device_to_device_memcpy_read_ce": {
+          "status": "Waived"
+        },
+        "device_to_device_memcpy_write_ce": {
+          "status": "Waived"
+        }
+      }
+    }
+  },
+  "hardware_runner_exit": {
+    "stage": "bandwidth",
+    "exit_code": 1,
+    "detail": "The 256 MiB peer-read case stopped at peer enable. The benchmark did not start its 256 MiB peer-write case."
+  },
+  "ancillary_measurements": "Stock NVML reported clocks, power limits and PCI link metrics. nvdriver NVML returned N/A for those fields. CUDA independently reported the PCI bus IDs above.",
+  "service_state": {
+    "basalt-flash-next": "inactive",
+    "basalt-lan-proxy": "inactive",
+    "basalt-tailnet-proxy": "inactive"
+  },
+  "evidence": {
+    "contemporaneous": "Build 7 off trial logs, both native controls, each first-open result, kernel responses, CUDA ordinal inventory, both NVML tables, peer and handoff logs, and three nvbandwidth outputs.",
+    "earlier_stock_handoff": "evidence/stock-latency.log",
+    "earlier_stock_bandwidth_files": [
+      "compat/stock-nvbandwidth-1MiB.json",
+      "compat/stock-nvbandwidth-16MiB.json",
+      "compat/stock-nvbandwidth-256MiB.json"
+    ]
+  }
+}

@@ -1,0 +1,2880 @@
+{
+  "as_of_utc": "2026-12-03T01:51:51.334571+00:00",
+  "tested_commit": "a7d6b73bef722254cfbb895e8247f586dece4552",
+  "public_pr_count": 259,
+  "method": "Three-way Git application of the individual PR delta to the tested VM104 build. For a merged PR, use the first parent of the recorded upstream merge. For PR 186, use only the revision after the base already tested. An applicable source tree alone does not establish compilation or hardware behavior.",
+  "counts": {
+    "conflicts": 123,
+    "applies": 109,
+    "identical tree": 27
+  },
+  "prs": {
+    "7": {
+      "title": "Guard the dead no_llseek for kernels >= 6.12",
+      "delta_base": "ca94124c0ffd89b8a67ae90a6e7c1e80c4532305",
+      "delta_head": "ffd18ae8f65541d8a953f232808692a3f4009a6f",
+      "comparison": "conflicts",
+      "tree": "7d495025ffa3ad349718aeb5b6c3521aed5eab5a",
+      "conflicting_files": [
+        "docs/KERNEL_COMPAT.md",
+        "kernel-open/nvidia/diagnostic.c",
+        "kernel-open/nvidia/gpu_owner.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/uvm_node.c"
+      ]
+    },
+    "9": {
+      "title": "kernel: build and boot on RHEL 9.8+ (5.14 687.x) hosts",
+      "delta_base": "71baab8e528ed630fa46049f1df246aac608145c",
+      "delta_head": "d4c1d31dcf216d4ff041c00a8b790072caffd79d",
+      "comparison": "conflicts",
+      "tree": "f85a5b0294e91b3b77ab5fc8e8b9f5b82783320b",
+      "conflicting_files": [
+        "contrib/rhel-5.14-boot/README.md",
+        "contrib/rhel-5.14-boot/nodes.sh",
+        "install.sh",
+        "kernel-open/nvidia/dmabuf_p2p.c",
+        "kernel-open/nvidia/irq_adapter.c",
+        "kernel-open/nvidia/nano_timer_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/rom_fw_adapter.c",
+        "kernel-open/nvidia/uvm_node.c",
+        "reports/kernel-module-codegen-validation.json"
+      ]
+    },
+    "10": {
+      "title": "Add kernel 6.3-6.16 API compat guards and ENDBR/IBT build gate",
+      "delta_base": "c54b529053b4c39f9617d3c2db52df9ab2c41c01^1",
+      "delta_head": "c54b529053b4c39f9617d3c2db52df9ab2c41c01",
+      "comparison": "conflicts",
+      "tree": "bc166fce5e4d111191e1339ccf98e903b4a41307",
+      "conflicting_files": [
+        ".gitignore",
+        "docs/KERNEL_COMPAT.md",
+        "kernel-open/nvidia/diagnostic.c",
+        "kernel-open/nvidia/dmabuf_p2p.c",
+        "kernel-open/nvidia/gpu_owner.c",
+        "kernel-open/nvidia/irq_adapter.c",
+        "kernel-open/nvidia/nano_timer_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/rom_fw_adapter.c",
+        "kernel-open/nvidia/uvm_node.c",
+        "reports/kernel-module-codegen-validation.json",
+        "rust-toolchain.toml",
+        "tools/check_kernel_module.py",
+        "utils.mk"
+      ]
+    },
+    "11": {
+      "title": "Fix large cudaHostRegister: combined 7/8 RAM pin ceiling and O(1) sysmem page-table lookup",
+      "delta_base": "40d46bf42b95f90708fc77c59e24fb4bb4b6b67e^1",
+      "delta_head": "40d46bf42b95f90708fc77c59e24fb4bb4b6b67e",
+      "comparison": "conflicts",
+      "tree": "eb3bd1d34dd733d0bd535a96b117a69268051e27",
+      "conflicting_files": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/uvm_node.rs"
+      ]
+    },
+    "13": {
+      "title": "Stock NVIDIA 620.73.04 support on Linux 7.3",
+      "delta_base": "f0a49826eb9662d46537ab82c8899df47eb06d0a",
+      "delta_head": "6df4c4a3fd81ddb1e778440d4231147459a59038",
+      "comparison": "conflicts",
+      "tree": "efc43f7b9ba7b1510abaa3bfc4f04379d2a76d56",
+      "conflicting_files": [
+        "Makefile",
+        "docs/KERNEL_COMPAT.md",
+        "kernel-open/Kbuild",
+        "kernel-open/nvidia/uvm_iface_exports.c",
+        "kernel-open/uvm_bridge/nv_uvm_abi.h",
+        "kernel-open/uvm_bridge/uvm_bridge.c",
+        "src/nvidia/Cargo.toml",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/modeset_ffi.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "tests/dma-mock/dma_mock.h",
+        "tests/vm/rmapi_user_test.c",
+        "tools/check_uvm_symbol_conformance.py",
+        "tools/test_native_compute.sh",
+        "tools/test_timeout_runtime.sh",
+        "tools/vm/build_initramfs.sh",
+        "tools/vm/run_guest.py",
+        "tools/vm/verify_rust_guest.py"
+      ]
+    },
+    "14": {
+      "title": "Publish prebuilt Arch Linux modules with GitHub releases",
+      "delta_base": "4472b75ccd698fb96b6a3077d283e5a18cd63610",
+      "delta_head": "7c7ee181afa584eb4329cd6f2fe635de8d218844",
+      "comparison": "conflicts",
+      "tree": "ef6b63e18af72458c0350621ce4fd911c175152b",
+      "conflicting_files": [
+        "kernel-open/nvidia-drm/nvidia_rs_drm.c"
+      ]
+    },
+    "15": {
+      "title": "Tighten kernel module ENDBR relocation checks. (Kernel compat followup pr #10)",
+      "delta_base": "373e801f8cdcb028c8361276e8ab86c85bdc1c7c",
+      "delta_head": "7757aa22e5a1b6e4bd622358fe6efa3f72e7dfa2",
+      "comparison": "conflicts",
+      "tree": "d7e9d3c3227e6174f003fb8bbbbf9f5a77e85cf7",
+      "conflicting_files": [
+        "tests/kernel-module-gate/test_gate_cases.py",
+        "tools/check_kernel_module.py",
+        "tools/validate_all.sh"
+      ]
+    },
+    "16": {
+      "title": "Fix 16GB V100 VRAM sizing, strict IOMMU DMA, IRQ deadlock, and Linux 7.0 build",
+      "delta_base": "5a02e03a796d7619aab65a57d3b7d6e664512b0d^1",
+      "delta_head": "5a02e03a796d7619aab65a57d3b7d6e664512b0d",
+      "comparison": "conflicts",
+      "tree": "fb104c1f4d0ffadcab5087a451d849d611274f77",
+      "conflicting_files": [
+        "install.sh",
+        "kernel-open/nvidia-drm/nvidia_rs_drm.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/rmapi_node.h",
+        "kernel-open/nvidia/uvm_node.c",
+        "src/nvidia/kernel/acr_bringup.rs",
+        "src/nvidia/kernel/pmu_bringup.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/nvml_ctrl.rs",
+        "src/nvidia/src/uvm/interface_dispatch.rs",
+        "tools/bind_dev_nodes.sh",
+        "tools/check_uvm_symbol_conformance.py"
+      ]
+    },
+    "21": {
+      "title": "Fix GSP boot queue DMA ordering and receive synchronization",
+      "delta_base": "126ef48dd52f2f1b308a74caaa0805f95a73ec86^1",
+      "delta_head": "126ef48dd52f2f1b308a74caaa0805f95a73ec86",
+      "comparison": "conflicts",
+      "tree": "8f870e5795c8d19dfe016046ecc68996ea007d71",
+      "conflicting_files": [
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs"
+      ]
+    },
+    "22": {
+      "title": "gsp: give boot payloads real DMA regions and build radix3 page tables (issue #3, item 3)",
+      "delta_base": "4472b75ccd698fb96b6a3077d283e5a18cd63610",
+      "delta_head": "04cd47e85bca6b5bc3ce8b7d1c91586034c0c8dc",
+      "comparison": "applies",
+      "tree": "dec80ed3c21624a28841ab59663680fcba0d447c",
+      "conflicting_files": []
+    },
+    "23": {
+      "title": "gsp: extract and load the real bootloader FMC instead of a ring alias (issue #3, item 3)",
+      "delta_base": "4472b75ccd698fb96b6a3077d283e5a18cd63610",
+      "delta_head": "78b8027ada66cd960db4d9f49090c752c18bf207",
+      "comparison": "applies",
+      "tree": "df5ca87146a74bb424d0e4cebc68feff544dcb5d",
+      "conflicting_files": []
+    },
+    "25": {
+      "title": "GA102 (RTX 3090) on GSP-RM 580.178.04 in MIT Rust; CUDA P2P V100 <-> RTX 3090; RM events",
+      "delta_base": "56b7460569a406b5f6bcdeb751eb64bd94d190c7^1",
+      "delta_head": "56b7460569a406b5f6bcdeb751eb64bd94d190c7",
+      "comparison": "conflicts",
+      "tree": "e371a6056ec0c337f8742693e515262feae4724b",
+      "conflicting_files": [
+        "README.md",
+        "kernel-open/nvidia/ga10x_adapter.c",
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/uvm_node.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_events.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/lib.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/gpu/gsp_ucode.rs",
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "26": {
+      "title": "gsp: build radix3 page tables and give boot payloads their own DMA (issue #3)",
+      "delta_base": "31a915e05f280674b2d272f05fb6d808dd8777cb^1",
+      "delta_head": "31a915e05f280674b2d272f05fb6d808dd8777cb",
+      "comparison": "conflicts",
+      "tree": "e8bab1f955a80fc469d1800b80f277e835acde53",
+      "conflicting_files": [
+        "kernel-open/nvidia/dma_adapter.c",
+        "reports/kernel-module-codegen-validation.json",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/src/gpu/gsp_boot.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs"
+      ]
+    },
+    "27": {
+      "title": "gsp: load the real bootloader ucode instead of the command queue (issue #3, stacked on #26)",
+      "delta_base": "a4c053c3e2d55925c77771286dab000facf5b7b5",
+      "delta_head": "0a1408d215232cc49ce759df3856ffbaee73acc7",
+      "comparison": "conflicts",
+      "tree": "1f92a387790643eb4c2b2ddfcdb8daacc2b768d0",
+      "conflicting_files": [
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "src/nvidia/src/gpu/gsp_ucode.rs"
+      ]
+    },
+    "28": {
+      "title": "gsp: FWSEC FRTS command, DMEM interface patch and result check",
+      "delta_base": "faf69d527585e6e98b866774df315481265a6566",
+      "delta_head": "d37ebfa63e86b57cca60bb63a5676ad8849e1a70",
+      "comparison": "applies",
+      "tree": "a8e6bacbc9d685f91d9558f961eec051f340df2c",
+      "conflicting_files": []
+    },
+    "29": {
+      "title": "GV100: CE 0xC3B5 VRAM scrub, NVLink 2.0 peer atomics, full BAR1 map & multi-GPU IRQ fixes",
+      "delta_base": "516f9f945c3f5fce8efd7def63572fdb5eea0c24^1",
+      "delta_head": "516f9f945c3f5fce8efd7def63572fdb5eea0c24",
+      "comparison": "conflicts",
+      "tree": "50d91808490c3c5097b3d1e49c46da5891cf57e3",
+      "conflicting_files": [
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gv100_irq_service.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "30": {
+      "title": "gsp: back the radix3 data pages with a non-contiguous run list",
+      "delta_base": "0986771c7847a241f545433865097b658a861a74^1",
+      "delta_head": "0986771c7847a241f545433865097b658a861a74",
+      "comparison": "conflicts",
+      "tree": "85a567961ecfe26a96260fa8ea55b32ca0064b5f",
+      "conflicting_files": [
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/src/gpu/gsp_boot.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "src/nvidia/src/gpu/gsp_ucode.rs"
+      ]
+    },
+    "32": {
+      "title": "kernel: detect pci_resize_resource exclude_bars from pci.h",
+      "delta_base": "53352b85fd31037a0f182b5d83c6894b94ba9214^1",
+      "delta_head": "53352b85fd31037a0f182b5d83c6894b94ba9214",
+      "comparison": "conflicts",
+      "tree": "52ca518daf5dc367b02faf824dd7d3c6a51a119c",
+      "conflicting_files": [
+        "docs/KERNEL_COMPAT.md",
+        "kernel-open/Kbuild",
+        "kernel-open/nvidia/pci_adapter.c"
+      ]
+    },
+    "33": {
+      "title": "GV100: harden CE scrub timeout/fail-closed status, ABA-safe IRQ gen & PGRAPH drain",
+      "delta_base": "7865611f73b9724163f65f368b7debfc15061cf7^1",
+      "delta_head": "7865611f73b9724163f65f368b7debfc15061cf7",
+      "comparison": "conflicts",
+      "tree": "67e715df156eef12f0541b9023fe98dc5564dadb",
+      "conflicting_files": [
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "36": {
+      "title": "gsp: load 620.73.04 firmware as well as 620.70.06, and check .fwversion per ABI",
+      "delta_base": "3420f43e6fdc8a60e8b06102bbe8ec3c0efb5aa2^1",
+      "delta_head": "3420f43e6fdc8a60e8b06102bbe8ec3c0efb5aa2",
+      "comparison": "conflicts",
+      "tree": "b3e14ba79ebcd61059bc01487b321a98bc7877e9",
+      "conflicting_files": [
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs"
+      ]
+    },
+    "38": {
+      "title": "tests: fix host-fixture build on Ubuntu 26.04 / glibc 2.43 (UAPI types shadowed)",
+      "delta_base": "94112a52af4cbc16eaff6a2b7695d8cd56634072^1",
+      "delta_head": "94112a52af4cbc16eaff6a2b7695d8cd56634072",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "40": {
+      "title": "rea: publish the Ghidra decompile path and the 580 citation audit",
+      "delta_base": "c9c47069db489a16f7903a844d61a66a896ffa78",
+      "delta_head": "3b5e64a18fa44a1134a55c71725cd7380e181854",
+      "comparison": "applies",
+      "tree": "e75db9d78c04f73c31ceb2bb63b3abeeaeeec0d6",
+      "conflicting_files": []
+    },
+    "41": {
+      "title": "gsp: encode the WPR2 end-margin rule instead of a bare zero",
+      "delta_base": "faf69d527585e6e98b866774df315481265a6566",
+      "delta_head": "d6efa63cd9d3237d2fa297e176d8514676514927",
+      "comparison": "conflicts",
+      "tree": "5a9f02ed97339763b2ca7b78d6bc3296c81227cc",
+      "conflicting_files": [
+        "src/nvidia/src/gpu/gsp_boot.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs"
+      ]
+    },
+    "42": {
+      "title": "kernel-open: build on 6.17+ kernels (BTF Rust object, of_gpio removal)",
+      "delta_base": "46d15daf43022ef72e3d8571277510e006fab9f1^1",
+      "delta_head": "46d15daf43022ef72e3d8571277510e006fab9f1",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "43": {
+      "title": "tools: compare uvm/modeset conformance gates against the installed stock ABI",
+      "delta_base": "46d15daf43022ef72e3d8571277510e006fab9f1",
+      "delta_head": "05f40219c04a4441b08421c8d717edddd14b7433",
+      "comparison": "conflicts",
+      "tree": "daab904d8b402a51705f0acb3bec10209de99e55",
+      "conflicting_files": [
+        "tools/check_uvm_symbol_conformance.py"
+      ]
+    },
+    "44": {
+      "title": "kernel-open: fix Kbuild ifeq parse failure (unbalanced '(' breaks every build)",
+      "delta_base": "662733429e6e91231ae92305b4fc3673d2a053cc^1",
+      "delta_head": "662733429e6e91231ae92305b4fc3673d2a053cc",
+      "comparison": "conflicts",
+      "tree": "55b81d37734252b8bd8d37d7c716079b75897eb6",
+      "conflicting_files": [
+        "kernel-open/Kbuild"
+      ]
+    },
+    "51": {
+      "title": "gsp: reject gsp_abi values other than 580 or 620",
+      "delta_base": "9fc7c1b7aa6bbadeaf3dc91db154632149ef978d^1",
+      "delta_head": "9fc7c1b7aa6bbadeaf3dc91db154632149ef978d",
+      "comparison": "conflicts",
+      "tree": "b6b7722418c34f13a77fb6f18ba30de4cd0998f3",
+      "conflicting_files": [
+        "src/nvidia/kernel/rmapi_node.rs"
+      ]
+    },
+    "53": {
+      "title": "docs: make local code review a required step and list the installed CLIs",
+      "delta_base": "a79909ad67495cca5ee8dc349842d097c9f7054f",
+      "delta_head": "d9c695af8fba6a821cd56ba3bb1c260c5fb23376",
+      "comparison": "applies",
+      "tree": "2c247d9ff2554f109b2d70c2807bd9e6077be2fd",
+      "conflicting_files": []
+    },
+    "55": {
+      "title": "gsp: frame the boot handshake with the session's ABI",
+      "delta_base": "c5d51ec8f7a9e5dc0055aa38f4da0b64a9707c1d",
+      "delta_head": "af3b439d34077ad090abc92af853f57d515443ed",
+      "comparison": "conflicts",
+      "tree": "254b395d3b5d9a6be23436c599d1fea5973766a7",
+      "conflicting_files": [
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs"
+      ]
+    },
+    "59": {
+      "title": "GA102 GSP-RM 580.178.04 boot, RM forwarding, and teardown",
+      "delta_base": "faf69d527585e6e98b866774df315481265a6566",
+      "delta_head": "c48b33fb547e97470ab30f10370b15fcde351ce6",
+      "comparison": "conflicts",
+      "tree": "a04c4da0e516d678c98d049b7a49892b6ebdba13",
+      "conflicting_files": [
+        "kernel-open/Kbuild",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "tools/vm/run_guest.py",
+        "tools/vm/verify_rust_guest.py"
+      ]
+    },
+    "69": {
+      "title": "gsp: log the read-only inventory before the GSP level gate",
+      "delta_base": "d6a0c4a2a7219be332c73f7ec52306625c9d65ec^1",
+      "delta_head": "d6a0c4a2a7219be332c73f7ec52306625c9d65ec",
+      "comparison": "conflicts",
+      "tree": "301589a2ae7944dc62f52ae056c5c380a172ac4b",
+      "conflicting_files": [
+        "src/nvidia/kernel/adapter_start.rs"
+      ]
+    },
+    "70": {
+      "title": "tools: make the validation gate host-portable (fixes #64)",
+      "delta_base": "faf69d527585e6e98b866774df315481265a6566",
+      "delta_head": "5e687d6275bfefb6b8cbca0625699343c9db961e",
+      "comparison": "conflicts",
+      "tree": "61a4cde4986b007ff19571939ab1eff1fa44cccf",
+      "conflicting_files": [
+        "tests/dma-mock/dma_mock.h",
+        "tools/live_control_test.py",
+        "tools/test_native_compute.sh",
+        "tools/test_timeout_runtime.sh",
+        "tools/vm/run_guest.py",
+        "tools/vm/verify_rust_guest.py"
+      ]
+    },
+    "71": {
+      "title": "tools: allow extra module parameters in run_hardware_first_open.py (fixes #65)",
+      "delta_base": "018fc94fcb01af45e7f1c4155f04d6366736d404^1",
+      "delta_head": "018fc94fcb01af45e7f1c4155f04d6366736d404",
+      "comparison": "conflicts",
+      "tree": "4974c0647e3d172b6a8eaf4d743150acd216a2c0",
+      "conflicting_files": [
+        "tools/run_hardware_first_open.py"
+      ]
+    },
+    "72": {
+      "title": "tools: explain a locked-down BAR0 refusal in read_gpu_registers.py (fixes #66)",
+      "delta_base": "b898b4ed650ae3085cca6eaac4bc86e95f9fb5ab^1",
+      "delta_head": "b898b4ed650ae3085cca6eaac4bc86e95f9fb5ab",
+      "comparison": "conflicts",
+      "tree": "8fa8d607e6bfadbbc404cdbb0f0411b9ed78ab19",
+      "conflicting_files": [
+        "tools/read_gpu_registers.py"
+      ]
+    },
+    "73": {
+      "title": "tools: gate first-open runs on their own PMC_BOOT_42 (000a00)",
+      "delta_base": "59e2fcc0bb6853aed98768a6c83973af1f027a71^1",
+      "delta_head": "59e2fcc0bb6853aed98768a6c83973af1f027a71",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "75": {
+      "title": "Reboot-free test loop (dev mode) + AD107 R620 progress",
+      "delta_base": "0621c35be1dba65c6cfa9b490b449d8420386d13",
+      "delta_head": "f7c29ba3eb4dc3dc75d839a42d4fbb85ec76b594",
+      "comparison": "conflicts",
+      "tree": "9f7d16a2343af1a20643a0d155406dbc88c0ba05",
+      "conflicting_files": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "captures/golden/known-gaps.tsv",
+        "docs/REPLAY_TESTING.md",
+        "kernel-open/Kbuild",
+        "kernel-open/nvidia/diagnostic.c",
+        "kernel-open/nvidia/pci_adapter.h",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/uvm_node.c",
+        "reports/gpu-arch-production-codegen.json",
+        "reports/kernel-module-codegen-validation.json",
+        "reports/vm-adapter-iommu-serial.log",
+        "reports/vm-adapter-iommu-validation.json",
+        "reports/vm-adapter-serial.log",
+        "reports/vm-adapter-validation.json",
+        "reports/vm-rust-object-validation.json",
+        "src/nvidia/kernel/acr_bringup.rs",
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/bar2_tables.rs",
+        "src/nvidia/kernel/clock_store.rs",
+        "src/nvidia/kernel/codegen_audit.rs",
+        "src/nvidia/kernel/device_software.rs",
+        "src/nvidia/kernel/fault_bar2.rs",
+        "src/nvidia/kernel/fault_owner.rs",
+        "src/nvidia/kernel/fifo.rs",
+        "src/nvidia/kernel/fifo_init.rs",
+        "src/nvidia/kernel/fifo_memory.rs",
+        "src/nvidia/kernel/fifo_methods.rs",
+        "src/nvidia/kernel/firmware_pack.rs",
+        "src/nvidia/kernel/gpu.rs",
+        "src/nvidia/kernel/gpu_registry.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/modeset_ffi.rs",
+        "src/nvidia/kernel/nano_timer.rs",
+        "src/nvidia/kernel/pci.rs",
+        "src/nvidia/kernel/pmu_bringup.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/rom_acquire.rs",
+        "src/nvidia/kernel/rom_fw.rs",
+        "src/nvidia/kernel/shared_bar2.rs",
+        "src/nvidia/kernel/small_vm.rs",
+        "src/nvidia/kernel/timer.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/kernel/vram.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gsp_boot.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "src/nvidia/tests/stock_capture_controls.rs",
+        "tests/device-software/owned.rs",
+        "tests/dma-mock/fault_owner_ffi.rs",
+        "tests/dma-mock/ffi.rs",
+        "tests/dma-mock/shared_bar2_ffi.rs",
+        "tests/rom-fw-mock/fixture.rs",
+        "tests/vm/edu_adapter_test.c",
+        "tests/vm/nano_timer.rs",
+        "tests/vm/rust_backing.rs",
+        "tests/vm/timer_event.rs",
+        "tools/check_kernel_module.py",
+        "tools/dev_health.sh",
+        "tools/dev_reload.sh",
+        "tools/ioctl_capture/capture_stock.sh",
+        "tools/ioctl_capture/nv_ioctl_capture.c",
+        "tools/ioctl_capture/replay_live.sh",
+        "tools/test_device_software.sh",
+        "tools/test_native_compute.sh",
+        "tools/test_thread_state_bridge.sh",
+        "tools/timer-state-load-test.sh",
+        "tools/vm/build_guest_test.sh",
+        "tools/vm/run_guest.py",
+        "tools/vm/verify_rust_guest.py"
+      ]
+    },
+    "82": {
+      "title": "Gate and build portability on clang-built kernels (CachyOS): LLVM=1 default, guest BTF, loglevel, vmlinuz path, direct KVM",
+      "delta_base": "0257792605599af0de4c37d3552150e872243556^1",
+      "delta_head": "0257792605599af0de4c37d3552150e872243556",
+      "comparison": "conflicts",
+      "tree": "8cfc394c06a132daa6fe36243d21c9945b87a12a",
+      "conflicting_files": [
+        "tools/vm/build_guest_test.sh",
+        "tools/vm/run_guest.py",
+        "utils.mk"
+      ]
+    },
+    "85": {
+      "title": "docs: expand CLAUDE.md and fix ABI crate path in README layout",
+      "delta_base": "56b7460569a406b5f6bcdeb751eb64bd94d190c7",
+      "delta_head": "d419e3f694b21f7fe4774345066381b3d38ba1ec",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "86": {
+      "title": "tools: reboot-free dev mode (dev_mode/dev_reload/dev_health)",
+      "delta_base": "373e801f8cdcb028c8361276e8ab86c85bdc1c7c",
+      "delta_head": "fc3c4a519d0ec4a81eed55a56bb25e3b9feee505",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "87": {
+      "title": "uvm_bridge: export 620 AccessBits*/Register/DeRegisterUvmEvents",
+      "delta_base": "caa7340c8322a21c87bdfe55286dfb22b69f4eaa",
+      "delta_head": "0fc13bd78bdcb852492b0218fe76326a8c7ae179",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "88": {
+      "title": "R620/NVML compatibility and opt-in marker modules",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "ff49b1b32e23fa61511aaffb6a91f83d3cefe70c",
+      "comparison": "applies",
+      "tree": "ea92de3dc906896da5f16d9a4e394a629b0c5e93",
+      "conflicting_files": []
+    },
+    "89": {
+      "title": "GSP-RM: encode R620 channel-group and context-share allocations",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "708abc36c0717b808538760453b0bb4c1072a8c9",
+      "comparison": "applies",
+      "tree": "82c2a8f2fce1abc4ccf1c598ef1d5f7981010550",
+      "conflicting_files": []
+    },
+    "90": {
+      "title": "Replay workflow: recorded stock 620.73.04 ioctl transcripts and live replay gate",
+      "delta_base": "caa7340c8322a21c87bdfe55286dfb22b69f4eaa",
+      "delta_head": "e9c6695dae4a8dbf449586c3e74886b192342926",
+      "comparison": "conflicts",
+      "tree": "e8bc773f1e82b9052114d5507bf34a5c28616719",
+      "conflicting_files": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "captures/golden/known-gaps.tsv",
+        "docs/REPLAY_TESTING.md",
+        "kernel-open/nvidia/diagnostic.c",
+        "kernel-open/nvidia/pci_adapter.h",
+        "kernel-open/nvidia/rmapi_node.c",
+        "reports/gpu-arch-production-codegen.json",
+        "reports/kernel-module-codegen-validation.json",
+        "reports/vm-adapter-iommu-serial.log",
+        "reports/vm-adapter-iommu-validation.json",
+        "reports/vm-adapter-serial.log",
+        "reports/vm-adapter-validation.json",
+        "reports/vm-rust-object-validation.json",
+        "src/nvidia/kernel/acr_bringup.rs",
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/bar2_tables.rs",
+        "src/nvidia/kernel/clock_store.rs",
+        "src/nvidia/kernel/codegen_audit.rs",
+        "src/nvidia/kernel/device_software.rs",
+        "src/nvidia/kernel/fault_bar2.rs",
+        "src/nvidia/kernel/fault_owner.rs",
+        "src/nvidia/kernel/fifo.rs",
+        "src/nvidia/kernel/fifo_init.rs",
+        "src/nvidia/kernel/fifo_memory.rs",
+        "src/nvidia/kernel/fifo_methods.rs",
+        "src/nvidia/kernel/firmware_pack.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gpu.rs",
+        "src/nvidia/kernel/gpu_registry.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/modeset_ffi.rs",
+        "src/nvidia/kernel/nano_timer.rs",
+        "src/nvidia/kernel/pci.rs",
+        "src/nvidia/kernel/pmu_bringup.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/rom_acquire.rs",
+        "src/nvidia/kernel/rom_fw.rs",
+        "src/nvidia/kernel/shared_bar2.rs",
+        "src/nvidia/kernel/small_vm.rs",
+        "src/nvidia/kernel/timer.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/kernel/vram.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "src/nvidia/tests/stock_capture_controls.rs",
+        "tests/device-software/owned.rs",
+        "tests/dma-mock/fault_owner_ffi.rs",
+        "tests/dma-mock/ffi.rs",
+        "tests/dma-mock/shared_bar2_ffi.rs",
+        "tests/rom-fw-mock/fixture.rs",
+        "tests/vm/edu_adapter_test.c",
+        "tests/vm/nano_timer.rs",
+        "tests/vm/rust_backing.rs",
+        "tests/vm/timer_event.rs",
+        "tools/check_kernel_module.py",
+        "tools/ioctl_capture/capture_stock.sh",
+        "tools/ioctl_capture/nv_ioctl_capture.c",
+        "tools/ioctl_capture/replay_live.sh",
+        "tools/test_device_software.sh",
+        "tools/test_native_compute.sh",
+        "tools/test_thread_state_bridge.sh",
+        "tools/timer-state-load-test.sh",
+        "tools/vm/build_guest_test.sh",
+        "tools/vm/run_guest.py",
+        "tools/vm/verify_rust_guest.py"
+      ]
+    },
+    "91": {
+      "title": "Experimental Pascal bring-up for Tesla P100 and P104-100",
+      "delta_base": "ea8b4af4273484a1aa3e5071f3dc8a098c62e393",
+      "delta_head": "ea8b4af4273484a1aa3e5071f3dc8a098c62e393",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "92": {
+      "title": "Pascal bar1 probe",
+      "delta_base": "56b7460569a406b5f6bcdeb751eb64bd94d190c7",
+      "delta_head": "1d4a0833b55e847fe13cdf0d64722e4c9fc05179",
+      "comparison": "conflicts",
+      "tree": "83a2b5eb8bbaecbb1735cea60bd9f16851b52b4f",
+      "conflicting_files": [
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "93": {
+      "title": "build: reject staging paths that resolve to the system root",
+      "delta_base": "5213567fc2d03bb5a4332bf4033675de63660269",
+      "delta_head": "76840e409d1e63e4e423cc21df71eaf7da5a7bc4",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "94": {
+      "title": "install: reject a release mismatch before a live install",
+      "delta_base": "5213567fc2d03bb5a4332bf4033675de63660269",
+      "delta_head": "d09060ccf3c3a672690f2422ecaaf2a474740486",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "95": {
+      "title": "tools: reject empty software-control parity comparisons",
+      "delta_base": "5213567fc2d03bb5a4332bf4033675de63660269",
+      "delta_head": "c205626359755adffa44712729269e43c4e60604",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "96": {
+      "title": "tools: validate saved CUDA captures under optimized Python",
+      "delta_base": "5213567fc2d03bb5a4332bf4033675de63660269",
+      "delta_head": "945a8e1681f0935475b89eb295765b97856a6f91",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "97": {
+      "title": "tools: read the recorded PCI resource map for saved traces",
+      "delta_base": "5213567fc2d03bb5a4332bf4033675de63660269",
+      "delta_head": "7ee9642c63b5f5147d9c739360626a3ef7baf4ab",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "98": {
+      "title": "tools: preserve partial initialization dispatch summaries",
+      "delta_base": "5213567fc2d03bb5a4332bf4033675de63660269",
+      "delta_head": "74987ced97e4c77882a540518e92080be75beaf9",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "99": {
+      "title": "tools: validate exact integer types in EDU guest evidence",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "a47033bf6c1fd70c89c0233fb6046fbca99a8eef",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "100": {
+      "title": "tools: record and gate reproducible 620 header checks",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "bc86d8eba652df3f0523dc8af5df55d01c66b516",
+      "comparison": "conflicts",
+      "tree": "7e6fa0d328b962cae4943862e8c5830b50287f55",
+      "conflicting_files": [
+        "tools/oracle_gsp_620.py",
+        "tools/validate_all.sh"
+      ]
+    },
+    "101": {
+      "title": "docs: scope V100 HBM clock results to the tested card systems",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "358bb15fd840aab1d826d0d52c9d50db70f535ef",
+      "comparison": "conflicts",
+      "tree": "94820017bc4bb05fc7472ba94d714256f03ad109",
+      "conflicting_files": [
+        "README.md"
+      ]
+    },
+    "102": {
+      "title": "tools: stop EDU validation when VM build prerequisites fail",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "c7e9a34ab5e22cf19cf80fe6e576e28c0f5d30a7",
+      "comparison": "conflicts",
+      "tree": "8e611a259c09f564cc8b9731c572fb765ac218cd",
+      "conflicting_files": [
+        "tools/validate_all.sh"
+      ]
+    },
+    "103": {
+      "title": "tools: replace stale EDU success reports when a run fails",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "2d0bc84a5763dfb13c0c3f9441d8e830dad90698",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "104": {
+      "title": "boot: bind sysfs files to file targets in the legacy cover",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "803b90d67da0001b3a4869a6a59a82ce1008e28a",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "105": {
+      "title": "install: avoid false module absence under pipefail",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "5592a4642e59bd4eced6c478dee7932a1f1fd8f8",
+      "comparison": "conflicts",
+      "tree": "070b343b7aa0912ff7c6faf66de195fcafd7c756",
+      "conflicting_files": [
+        "install.sh"
+      ]
+    },
+    "106": {
+      "title": "build: honor Cargo selected on PATH",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "4754b9e93a64d1bd2fae1eca3c603117f8b1da2a",
+      "comparison": "conflicts",
+      "tree": "790683923d0344f91b1f6b57af0eb6716972a19c",
+      "conflicting_files": [
+        "Makefile"
+      ]
+    },
+    "107": {
+      "title": "tools: bind native codegen evidence to the inspected object",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "ad58b25bd1e7aa8507e1ad540eb21a8ca54a0983",
+      "comparison": "conflicts",
+      "tree": "fa210d600c6319cce2235dacded91314480152ec",
+      "conflicting_files": [
+        "tools/check_native_codegen.py"
+      ]
+    },
+    "108": {
+      "title": "build: list the current module and test targets in make help",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "477c6097897f15bdcd9dffb1c276b1f508a5bb17",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "109": {
+      "title": "tools: keep the existing segment report when inputs fail",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "569a9c01960b0a4e0d49efb17487ea0afa2edb4c",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "110": {
+      "title": "tools: distinguish incomplete CUDA timeline evidence",
+      "delta_base": "e07f1bfeb0d02054f87b4affd201ea8764f9763f",
+      "delta_head": "d89a620823e7eb84c4045a0cc2a499de12bb8ce0",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "111": {
+      "title": "tools: validate native shader receipts across checkout paths",
+      "delta_base": "b21678a6fad5fc1456b35f47dd02a6d35eac70f9",
+      "delta_head": "61bb4ce44c57e418655c41de15f458e7bafe55da",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "112": {
+      "title": "tools: verify dispatch label hashes after bundle relocation",
+      "delta_base": "b21678a6fad5fc1456b35f47dd02a6d35eac70f9",
+      "delta_head": "3e3a0e4134e00003ca4abf91bff1d7b88c7b3840",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "113": {
+      "title": "nix: flake that swaps nvdriver in under NixOS's hardware.nvidia",
+      "delta_base": "ec7c96acd80af1fa387ec6d543fda4049636d31e",
+      "delta_head": "5330c6b569278b9d53b05f2044dfb2751e54ea28",
+      "comparison": "conflicts",
+      "tree": "2bb8b48ba7b7a504892683dd230a894bb24afdb3",
+      "conflicting_files": [
+        "README.md"
+      ]
+    },
+    "118": {
+      "title": "rmapi_node: avoid LIST_POISON oops in nv_rs_rmapi_alloc_put",
+      "delta_base": "caa7340c8322a21c87bdfe55286dfb22b69f4eaa",
+      "delta_head": "a481b8a3872d94510be08d2a3546276d6843195d",
+      "comparison": "conflicts",
+      "tree": "b76cf6a38a612f7231341261c92ebef73f39b802",
+      "conflicting_files": [
+        "kernel-open/nvidia/rmapi_node.c"
+      ]
+    },
+    "120": {
+      "title": "tools: ioctl capture/replay workflow + normalized 620.73.04 golden transcripts",
+      "delta_base": "ea8b4af4273484a1aa3e5071f3dc8a098c62e393",
+      "delta_head": "0303327dc749b92bec48b860dad4ff6f66eca187",
+      "comparison": "conflicts",
+      "tree": "9a1d66d9720790e8c7cc7866d2e4a61e505309c3",
+      "conflicting_files": [
+        "captures/golden/known-gaps.tsv",
+        "src/nvidia/tests/stock_capture_controls.rs",
+        "tools/ioctl_capture/nv_ioctl_capture.c"
+      ]
+    },
+    "121": {
+      "title": "gv100/rmapi: fix user-page unlock oops, GPU release channel teardown, HBM restore, and synthetic telemetry",
+      "delta_base": "ea8b4af4273484a1aa3e5071f3dc8a098c62e393",
+      "delta_head": "a6386e84d0d222265da918eba44f81eaae11352c",
+      "comparison": "conflicts",
+      "tree": "7961d499fe0f8cacdae7937aa6aabcd4fe700ce2",
+      "conflicting_files": [
+        "kernel-open/nvidia/gpu_owner.c",
+        "kernel-open/nvidia/hwmon_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/pmu_bringup.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/nvml_ctrl.rs"
+      ]
+    },
+    "122": {
+      "title": "Pascal bringup experiments",
+      "delta_base": "caa7340c8322a21c87bdfe55286dfb22b69f4eaa",
+      "delta_head": "a535443fe3a6fbba0dd8dfc3d81ffc20c3525bf3",
+      "comparison": "conflicts",
+      "tree": "e3499960668c60ccc299d0bc1c9fe579291aee2e",
+      "conflicting_files": [
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "123": {
+      "title": "rmapi: implement NV_ESC_STATUS_CODE (0xd1) with recorded adapter-state semantics",
+      "delta_base": "c037ded9d7b0daf0f5c3e3d2f547dd2413ccad54",
+      "delta_head": "66fc05923077e48569a69f54898cb46da5d2cb9c",
+      "comparison": "conflicts",
+      "tree": "c8bc3edc5dfb2fcc1a2d5b7548fa28bbe00eadf0",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/node.rs"
+      ]
+    },
+    "124": {
+      "title": "Rust Edition 2024 migration (mechanical only)",
+      "delta_base": "c26fba0135705fd918edcaa8f2679468eb747fef^1",
+      "delta_head": "c26fba0135705fd918edcaa8f2679468eb747fef",
+      "comparison": "conflicts",
+      "tree": "bdfb7ec6bf108868e69c18e0ae423037873100bd",
+      "conflicting_files": [
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/firmware_pack.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/pmu_bringup.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "tools/test_device_software.sh",
+        "tools/test_native_compute.sh",
+        "tools/test_thread_state_bridge.sh",
+        "tools/timer-state-load-test.sh",
+        "tools/vm/build_guest_test.sh"
+      ]
+    },
+    "128": {
+      "title": "Fix Pascal VRAM sizing and pre-GSP RMAPI teardown",
+      "delta_base": "2cf952cde9017473e818b838fd5e58081e96ce19",
+      "delta_head": "0f88ba3963d6a8979f20e9f146b8887e5abfe371",
+      "comparison": "conflicts",
+      "tree": "9616101e1730e4cef1ad71942caa8520db588c7f",
+      "conflicting_files": [
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "135": {
+      "title": "hardware: add P102-100 (10de:1b07) to the product matrix",
+      "delta_base": "cdd2a3dde737fecc4458a444b4d195a8b62c03d7^1",
+      "delta_head": "cdd2a3dde737fecc4458a444b4d195a8b62c03d7",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "139": {
+      "title": "tools: use rustc from PATH instead of $HOME/.cargo/bin/rustc",
+      "delta_base": "c26fba0135705fd918edcaa8f2679468eb747fef",
+      "delta_head": "b05f537e66703de6dfead4f661cbb1bfe27164dd",
+      "comparison": "conflicts",
+      "tree": "b399fbd9d31345ab6f6348c8e4b11cd84cd7a78d",
+      "conflicting_files": [
+        "tools/test_clock_store.sh",
+        "tools/test_device_software.sh",
+        "tools/test_dma_bridge.sh",
+        "tools/test_gpu_registry.sh",
+        "tools/test_native_compute.sh",
+        "tools/test_pci_bridge.sh",
+        "tools/test_pf_software.sh",
+        "tools/test_registry_bridge.sh",
+        "tools/test_rom_capture_bridge.sh",
+        "tools/test_rom_fw_bridge.sh",
+        "tools/test_software_manager.sh",
+        "tools/test_system_memory_bridge.sh",
+        "tools/test_thread_state_bridge.sh",
+        "tools/test_timeout_runtime.sh",
+        "tools/test_timer_init_bridge.sh",
+        "tools/test_wpr_shadow_owner.sh",
+        "tools/timer-state-load-test.sh",
+        "tools/vm/build_guest_test.sh"
+      ]
+    },
+    "140": {
+      "title": "legacy: hold the RM API lock across the Maxwell/Pascal runtime park (fixes unload deadlock)",
+      "delta_base": "50b81542e2e845d4d496893d21b7836402d1f1d2^1",
+      "delta_head": "50b81542e2e845d4d496893d21b7836402d1f1d2",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "143": {
+      "title": "audit: workspace bad-patterns gate, and clear every strict section",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "c14f7421e74bf7b6c2c7cb8ab79ebb949cb6a9e7",
+      "comparison": "conflicts",
+      "tree": "8d96ef3cc92e1480f6cd8b6cdadaa51098c739d2",
+      "conflicting_files": [
+        "src/nvidia/src/gpu/gsp_transport.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "tools/ioctl_capture/nv_ioctl_capture.c"
+      ]
+    },
+    "144": {
+      "title": "rmapi/memory: count a shared UserPages backing in has_backing_ref",
+      "delta_base": "24927b03d8aea5822514871098b2f3a77c30a121^1",
+      "delta_head": "24927b03d8aea5822514871098b2f3a77c30a121",
+      "comparison": "conflicts",
+      "tree": "3bcf5957e0c2fb371a51c70132a5d534e5fb9985",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/memory.rs"
+      ]
+    },
+    "145": {
+      "title": "AD10x (Ada Lovelace) GSP-RM 580.178.04 bring-up, IOMMU flush buffer, and clean reload teardown",
+      "delta_base": "faf69d527585e6e98b866774df315481265a6566",
+      "delta_head": "4fefc790134785d43046c1a330645d851e84f76d",
+      "comparison": "conflicts",
+      "tree": "7c6e6187f0f85147434878d56e1926d19027e887",
+      "conflicting_files": [
+        "kernel-open/Kbuild",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "tools/vm/run_guest.py",
+        "tools/vm/verify_rust_guest.py"
+      ]
+    },
+    "146": {
+      "title": "uvm_node: take the RM API lock before the UVM lock",
+      "delta_base": "a41da452b8a7296173cbda7b3aeb37fef6bcbfde^1",
+      "delta_head": "a41da452b8a7296173cbda7b3aeb37fef6bcbfde",
+      "comparison": "conflicts",
+      "tree": "5e6d8eeea5d6af75008bf1cfb26669be9ac1fc7b",
+      "conflicting_files": [
+        "kernel-open/nvidia/uvm_node.c"
+      ]
+    },
+    "147": {
+      "title": "ga10x: fail the boot on a GSP_INIT_DONE error; GspSystemInfo ACPI data (GA107 / RTX 3050 Laptop)",
+      "delta_base": "1939319a6af7720677a662c2553afd0b073fdb57^1",
+      "delta_head": "1939319a6af7720677a662c2553afd0b073fdb57",
+      "comparison": "conflicts",
+      "tree": "28321ff06b5879546c68e7d80df6d0b645a6fa76",
+      "conflicting_files": [
+        "kernel-open/Kbuild",
+        "kernel-open/nvidia/ga10x_adapter.c",
+        "src/nvidia/kernel/ga10x_gsp.rs"
+      ]
+    },
+    "148": {
+      "title": "dma-buf export of VRAM: by RM handle (stock ABI), with revocation, and by CUDA address",
+      "delta_base": "b117b7f3532999704eff167db2c903e826efba48",
+      "delta_head": "b6be90178f5ec78fb5e9285bba1b0eb122b8fb8a",
+      "comparison": "conflicts",
+      "tree": "b9bfc0d849ca43a89cd248d03be38249bdf3cf5c",
+      "conflicting_files": [
+        "kernel-open/nvidia/uvm_node.c",
+        "src/nvidia/Makefile"
+      ]
+    },
+    "149": {
+      "title": "build: use kernel strlen instead of precompiled Rust builtin",
+      "delta_base": "f6790d59c9c7ab36358555db1e4df831435e85e8^1",
+      "delta_head": "f6790d59c9c7ab36358555db1e4df831435e85e8",
+      "comparison": "conflicts",
+      "tree": "7613ea5e3f54d0d716208dca26b054ed66039d0d",
+      "conflicting_files": [
+        "tools/check_kernel_module.py",
+        "tools/prepare_kernel_archive.py"
+      ]
+    },
+    "150": {
+      "title": "tests/tools: fix guest_build (#142), Linux 7.0 VM RAM, Python 3.14 ioctl, and local paths",
+      "delta_base": "10b4b44ee812c32d9c27fb9897c86b8132d7612b",
+      "delta_head": "6871c2d75cd2be39fe57b2f8d3998285808a9b48",
+      "comparison": "conflicts",
+      "tree": "39c2b988d38e4667ed8b0a24a507dbf23d91efb7",
+      "conflicting_files": [
+        "tools/live_control_test.py",
+        "tools/test_native_compute.sh",
+        "tools/vm/run_guest.py"
+      ]
+    },
+    "151": {
+      "title": "tools: make kernel module checks independent of locale",
+      "delta_base": "3910d774b80f58499ffcc4a122a476253a307ebe^1",
+      "delta_head": "3910d774b80f58499ffcc4a122a476253a307ebe",
+      "comparison": "conflicts",
+      "tree": "f5a1d023a5447957f139f42b5be676d25c38f6c7",
+      "conflicting_files": [
+        "tools/check_kernel_module.py"
+      ]
+    },
+    "153": {
+      "title": "tools: distinguish runtime and diagnostic first-open outcomes",
+      "delta_base": "ec7c96acd80af1fa387ec6d543fda4049636d31e",
+      "delta_head": "9078749b4cb4989c026e42fe5f889de908b1c526",
+      "comparison": "applies",
+      "tree": "f926b1052e815a485d3f63d9fc555a63479e38d7",
+      "conflicting_files": []
+    },
+    "154": {
+      "title": "tests: use the atomic value type for compare-exchange expected",
+      "delta_base": "a0643f975fcca811965ee85914cf22953076b758^1",
+      "delta_head": "a0643f975fcca811965ee85914cf22953076b758",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "155": {
+      "title": "tools: refuse VFIO unbind while NVIDIA clients remain",
+      "delta_base": "37d716a55977dad451adc68912376f4806870ced",
+      "delta_head": "4cebb2c3ba87df362e12fdb4f52eb9f71532e757",
+      "comparison": "conflicts",
+      "tree": "d21818f59acc8c10e5b1cfb424fcb56fd0fa3da2",
+      "conflicting_files": [
+        "tools/validate_all.sh"
+      ]
+    },
+    "156": {
+      "title": "docs: describe complete legacy compatibility mount teardown",
+      "delta_base": "e88c217328e50aeaffde7df02df7c7c5b757c0c9^1",
+      "delta_head": "e88c217328e50aeaffde7df02df7c7c5b757c0c9",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "162": {
+      "title": "ga10x/vm: fix FB_GET_INFO_V2 heap accounting, CUDA 12 parity dlopen, and EDU guest build/RAM",
+      "delta_base": "f6790d59c9c7ab36358555db1e4df831435e85e8",
+      "delta_head": "eb8e1f1b973e493addaf3e5382e79ca477914c3c",
+      "comparison": "conflicts",
+      "tree": "e5d589624d95cdab7f0630cc9a0734b15857d756",
+      "conflicting_files": [
+        "src/nvidia/kernel/gsp_route.rs",
+        "tests/vm/edu_adapter_test.c",
+        "tools/vm/run_guest.py"
+      ]
+    },
+    "163": {
+      "title": "rmapi: serve the recorded GM206 class list, CE caps, GR controls, and FIFO engine topology",
+      "delta_base": "9c5d74c469c867c877268751a3ff8531e75e5bd7",
+      "delta_head": "88cf55208d3274ccd80fabc3418d96b2e8af0f41",
+      "comparison": "conflicts",
+      "tree": "ebbfdc72f1b3904c4e504a4972a4f4e99b0f049b",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/uvm/interface_dispatch.rs"
+      ]
+    },
+    "166": {
+      "title": "build: support CONFIG_CALL_PADDING and validate padded IBT entries",
+      "delta_base": "10a7abded50a04c30322c36d476c8da286b96e49^1",
+      "delta_head": "10a7abded50a04c30322c36d476c8da286b96e49",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "167": {
+      "title": "Ada Lovelace (AD10x) GSP-RM boot, scrubber path, and CUDA compute fixes",
+      "delta_base": "22ef5c418799dbe15d72f184d39abb307860c823",
+      "delta_head": "a3dfd066d59e3d50bc5e8190e9d641b0dd0ee9e9",
+      "comparison": "conflicts",
+      "tree": "a8f4a81e31f81f2488b1be05307f2c605da89754",
+      "conflicting_files": [
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "176": {
+      "title": "gsp: include per-subctx headers in main GR context buffer size",
+      "delta_base": "5d554255e95b7493b449c1598ca894e31b76dd17^1",
+      "delta_head": "5d554255e95b7493b449c1598ca894e31b76dd17",
+      "comparison": "conflicts",
+      "tree": "88760d4d863ef75123ba04afab63f1bb0a567b2d",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "178": {
+      "title": "install: publish /dev/char/195:* udev links, tolerate pinned stock modules; V100-SXM2 field report",
+      "delta_base": "cbaa0fe20ff44cc1d22770da491309e71022532f",
+      "delta_head": "f810116006c1c9a8b8018c80981f05819863604b",
+      "comparison": "conflicts",
+      "tree": "bae65cc4cf6d038508436e85d41553ee32f7b245",
+      "conflicting_files": [
+        "README.txt",
+        "install.sh"
+      ]
+    },
+    "181": {
+      "title": "fifo: keep polling the GV100 preempt wait until the bit clears, as _nv028344rm",
+      "delta_base": "648e7a12dfffa283b285b0871707c2c3aea9be7c^1",
+      "delta_head": "648e7a12dfffa283b285b0871707c2c3aea9be7c",
+      "comparison": "applies",
+      "tree": "9a731b720f385b9984351e55c5f36694f6ee744d",
+      "conflicting_files": []
+    },
+    "182": {
+      "title": "build: track call-padding settings in a Rust build receipt",
+      "delta_base": "ad744d82ca5060fc3297662418198fb21e2ce4c6^1",
+      "delta_head": "ad744d82ca5060fc3297662418198fb21e2ce4c6",
+      "comparison": "applies",
+      "tree": "eb7fb12cbde75eb8410aeadcdbb2b098a8e27ea7",
+      "conflicting_files": []
+    },
+    "183": {
+      "title": "gp106: add 580.178.04 REA core memory, BAR2, WPR, and SEC2 modules",
+      "delta_base": "0647eec9ab44d86f0805de37c63e04f5caeacdd4^1",
+      "delta_head": "0647eec9ab44d86f0805de37c63e04f5caeacdd4",
+      "comparison": "applies",
+      "tree": "1da7a532ecc86c984892b459f6371fbe08031d38",
+      "conflicting_files": []
+    },
+    "184": {
+      "title": "gsp: boot Turing (TU116) on physical silicon and run CUDA: FWSEC v2, boot-with-loader, boot-direct booters",
+      "delta_base": "f817744f57a5fdf05883d47c5ab4581c37d3b45e",
+      "delta_head": "c9ed100122eff0f489cdaca2943e5a0d3c3ed68d",
+      "comparison": "conflicts",
+      "tree": "0df0f3d2efa39f6e1a0ecfbffe7f5f0f153f4144",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs"
+      ]
+    },
+    "186": {
+      "title": "gsp/620: R620 queue framing, a GMCAPI GSP_INIT codec, and a parity oracle that runs",
+      "delta_base": "772fcf0a3c73f2511ea0235f1c0fe01ea238fddb",
+      "delta_head": "f5ccbce402af46b209b8b1e09c28f570b2878a74",
+      "comparison": "applies",
+      "tree": "7d0a53fd1e5b166e8bd797ff6ed33e042e7264c0",
+      "conflicting_files": []
+    },
+    "187": {
+      "title": "GA107M (RTX 3050 Mobile) live bring-up, GSP-RM control/hwmon parity, Linux 7.0 VFIO & C/Rust cleanliness",
+      "delta_base": "f45698fce0d026e51feea3d219f0b0ca4d4397fc",
+      "delta_head": "56341a6f4cea8664af90a6f44bd644c0d89518ad",
+      "comparison": "conflicts",
+      "tree": "6c5f511dbf8a7519a97630dca39814c2506f994c",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "190": {
+      "title": "tools/install: support bridges without CONFIG_MODVERSIONS (#180) and unload stock nvidia",
+      "delta_base": "ca1ee397eb1f50023dad28730220eb711c567505^1",
+      "delta_head": "ca1ee397eb1f50023dad28730220eb711c567505",
+      "comparison": "conflicts",
+      "tree": "ed6155007175632fe7afff6da27b77ee53e73ee7",
+      "conflicting_files": [
+        "tools/check_modeset_symbol_conformance.py",
+        "tools/check_uvm_symbol_conformance.py"
+      ]
+    },
+    "191": {
+      "title": "rmapi: architecture-aware CE_GET_ALL_CAPS for Pascal and Maxwell (#177, #245)",
+      "delta_base": "f817744f57a5fdf05883d47c5ab4581c37d3b45e",
+      "delta_head": "98eb3ec255b305377418b39f43b7f73656c07acd",
+      "comparison": "applies",
+      "tree": "993b7267d6943345fc0fb95997c47a3c734777c9",
+      "conflicting_files": []
+    },
+    "192": {
+      "title": "kernel/gpu_owner: prevent reopen deadlock under misc_mtx + rm_api_lock (#57)",
+      "delta_base": "f817744f57a5fdf05883d47c5ab4581c37d3b45e",
+      "delta_head": "de670d72103a6e9fb5fa9e2b5a8bdb03e46c6008",
+      "comparison": "applies",
+      "tree": "079d01324cd0b515ddfdeca6c3e3d3e38ef766f0",
+      "conflicting_files": []
+    },
+    "193": {
+      "title": "docs/gsp: fix 580.178.04 citation comments for _nv041332rm and _nv013893rm (#60)",
+      "delta_base": "f817744f57a5fdf05883d47c5ab4581c37d3b45e",
+      "delta_head": "150e0398b9d681447967223d1361d75a639bf66b",
+      "comparison": "applies",
+      "tree": "ef66dc311a37557ff11433cf3b5f18a9d894f359",
+      "conflicting_files": []
+    },
+    "194": {
+      "title": "tools/launcher: require --gpu-node unless --allow-no-gpu is passed (#57)",
+      "delta_base": "ac0c2aa757eda136cf0a19f0286fde5030229ae4^1",
+      "delta_head": "ac0c2aa757eda136cf0a19f0286fde5030229ae4",
+      "comparison": "applies",
+      "tree": "aff1765de20b0ea80c40f181f16ca730caa4c709",
+      "conflicting_files": []
+    },
+    "195": {
+      "title": "gsp/rmapi: register nvidia-caps chrdev, wire ga10x SET_REGISTRY unlocks/disable_ecc, and verify booter-unload (#83, #131, #132)",
+      "delta_base": "0bdd0f66959a9f73c21d78cfdd919fe28e1e190e^1",
+      "delta_head": "0bdd0f66959a9f73c21d78cfdd919fe28e1e190e",
+      "comparison": "conflicts",
+      "tree": "a5fe49475310db30cc6d16976d42fea66a7f4ade",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "196": {
+      "title": "drm/rmapi/hw: headless mining card 3D class mapping & per-GPU DRM PRIME render nodes (#172)",
+      "delta_base": "23f15e2f7201d233663c784b0b86a2c3fe48feeb^1",
+      "delta_head": "23f15e2f7201d233663c784b0b86a2c3fe48feeb",
+      "comparison": "conflicts",
+      "tree": "4716cabc5d88e992b257079ea33c4fc233584161",
+      "conflicting_files": [
+        "kernel-open/nvidia-drm/nvidia_rs_drm.c",
+        "src/nvidia/src/gpu/chip_arch.rs"
+      ]
+    },
+    "197": {
+      "title": "docs/github: add issue forms, PR template, and CONTRIBUTING.md (#138)",
+      "delta_base": "5d762d5605b920afb984b9ed2a7a8f5ac7302b91^1",
+      "delta_head": "5d762d5605b920afb984b9ed2a7a8f5ac7302b91",
+      "comparison": "applies",
+      "tree": "9a9d1d3436ebd1d2896107d81bd0fb9e557f290e",
+      "conflicting_files": []
+    },
+    "198": {
+      "title": "docs: add beginner-friendly distro-by-distro installation & rollback guide (#115, #133)",
+      "delta_base": "f817744f57a5fdf05883d47c5ab4581c37d3b45e",
+      "delta_head": "9159bc34185d27e8671a5acad7c968ab181e552d",
+      "comparison": "applies",
+      "tree": "f3e0611af905cd1294efa9d766c668b99b2f479b",
+      "conflicting_files": []
+    },
+    "199": {
+      "title": "pcie/bif: per-BDF force_pcie_gen_map, upstream LNKCAP clamping & GV100 wiring (#168)",
+      "delta_base": "78e04da214b3de465ccdbf6547dec57fcf6a7cf4^1",
+      "delta_head": "78e04da214b3de465ccdbf6547dec57fcf6a7cf4",
+      "comparison": "conflicts",
+      "tree": "f2bae84ca8aafd52fefc6e09c9d6f6c720c7aadd",
+      "conflicting_files": [
+        "kernel-open/nvidia/gpu_owner.h",
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs"
+      ]
+    },
+    "200": {
+      "title": "gpu/tensor: multi-gen SM Speed-Select FP32-acc unlock, real BAR0 offsets, pre-boot preservation, and PTX benchmark (#173)",
+      "delta_base": "e2641ec3139053924fdc933c44d8abb3da04734a^1",
+      "delta_head": "e2641ec3139053924fdc933c44d8abb3da04734a",
+      "comparison": "applies",
+      "tree": "7c077635eda345695ebf42006455d5aaceb4036c",
+      "conflicting_files": []
+    },
+    "201": {
+      "title": "rmapi/uvm: move sysmem page pool and UVM CPU-DMA table out of C into Rust (#142)",
+      "delta_base": "902f9acd5824716be13b8b3308ceec137c2f01ef^1",
+      "delta_head": "902f9acd5824716be13b8b3308ceec137c2f01ef",
+      "comparison": "conflicts",
+      "tree": "bf45820dd9aacd51ef447b940fadb13215553a3b",
+      "conflicting_files": [
+        "src/nvidia/Makefile",
+        "src/nvidia/src/rmapi/alloc_registry.rs"
+      ]
+    },
+    "202": {
+      "title": "gpu/fbpa: opt-in Pascal GP102/GP104 GDDR5X runtime memory-timing controller (#171)",
+      "delta_base": "558516355fd096b62233e7acc2a5166640c4c703^1",
+      "delta_head": "558516355fd096b62233e7acc2a5166640c4c703",
+      "comparison": "conflicts",
+      "tree": "7e34b2512fa559fbfb94e23c94e3998017516c2b",
+      "conflicting_files": [
+        "kernel-open/nvidia/gpu_owner.h",
+        "src/nvidia/src/gpu.rs"
+      ]
+    },
+    "203": {
+      "title": "pmu/power: fix GV100 power-cap sync, add activity-wake idle governor, idle_pstate_gpc_khz, and live procfs telemetry (#169, #136, #137)",
+      "delta_base": "482adcd2fa2d60081699251a7a8c916e34c13d8e^1",
+      "delta_head": "482adcd2fa2d60081699251a7a8c916e34c13d8e",
+      "comparison": "conflicts",
+      "tree": "b335975c08f88f1a4a8d95dd71cae4e995b55834",
+      "conflicting_files": [
+        "kernel-open/nvidia/gpu_owner.h",
+        "kernel-open/nvidia/rmapi_node.c",
+        "kernel-open/nvidia/rmapi_node.h"
+      ]
+    },
+    "204": {
+      "title": "ga10x: build the BAR1 window when BAR1 is shorter than one PD0",
+      "delta_base": "af6738be4836f0047e9b5d1665b88d7592d301e5^1",
+      "delta_head": "af6738be4836f0047e9b5d1665b88d7592d301e5",
+      "comparison": "conflicts",
+      "tree": "92e917fab9b5ca4b54be52f3549218fead07730c",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "205": {
+      "title": "ga10x: answer GET_PIDS and GET_PID_INFO on the kernel side",
+      "delta_base": "27bbba83d9878b186df9bd8a99a1f470da87616d^1",
+      "delta_head": "27bbba83d9878b186df9bd8a99a1f470da87616d",
+      "comparison": "conflicts",
+      "tree": "cabb48556c58e1cc78969a2335a8816f84756689",
+      "conflicting_files": [
+        "src/nvidia/kernel/gsp_route.rs"
+      ]
+    },
+    "207": {
+      "title": "gpu/hbm: multi-gen HBM2/HBM2e clock profiles (GP100/GV100/GA100) & hbm-gate verifier (#170, #1)",
+      "delta_base": "23f15e2f7201d233663c784b0b86a2c3fe48feeb",
+      "delta_head": "ca610d4d71b2b2533c3ca1e02660055f3815b98b",
+      "comparison": "conflicts",
+      "tree": "15d551cb839e1d63d5d79cc861c8a8047036b409",
+      "conflicting_files": [
+        "kernel-open/nvidia/gpu_owner.c",
+        "kernel-open/nvidia/gpu_owner.h",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/src/gpu/hbm_clock.rs",
+        "tools/vm/build_guest_test.sh"
+      ]
+    },
+    "208": {
+      "title": "tools: find modinfo outside ordinary user PATH",
+      "delta_base": "0791b857c6d54ef52d9d479232413de690109913^1",
+      "delta_head": "0791b857c6d54ef52d9d479232413de690109913",
+      "comparison": "applies",
+      "tree": "43393030a50774ccfa71e33458b44bf6215360a7",
+      "conflicting_files": []
+    },
+    "209": {
+      "title": "mmu/vram: per-BDF vram_limit_mb_map, WPR2-safe GSP client clamp & CMP 100-100/170HX IDs (#174)",
+      "delta_base": "23f15e2f7201d233663c784b0b86a2c3fe48feeb",
+      "delta_head": "1dd16b667ab0f73b1d67bb6df0df594355b33371",
+      "comparison": "conflicts",
+      "tree": "d5b165ecbf1d7e74e78328892460770be95dc4c7",
+      "conflicting_files": [
+        "kernel-open/nvidia/gpu_owner.c",
+        "kernel-open/nvidia/gpu_owner.h",
+        "src/nvidia/kernel/adapter_start.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/hardware.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs"
+      ]
+    },
+    "210": {
+      "title": "rmapi/telemetry: fail-safe unknown temperature, GP100 live HBM2/ECC/UUID & arch default clocks (#141)",
+      "delta_base": "f7c9cbca487f846c632d9329ae46334e18e388df^1",
+      "delta_head": "f7c9cbca487f846c632d9329ae46334e18e388df",
+      "comparison": "conflicts",
+      "tree": "3366b9da3ad73c563812e40a72aea46d175a2512",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/gpu_tests.rs"
+      ]
+    },
+    "211": {
+      "title": "gsp/pm: fix GA10x/AD10x S3/s2idle/RTD3/shutdown GSP-RM teardown & resume lifecycle",
+      "delta_base": "6b8001fcf02e8e25c63fe834a3af85df0587e3b0^1",
+      "delta_head": "6b8001fcf02e8e25c63fe834a3af85df0587e3b0",
+      "comparison": "conflicts",
+      "tree": "8b02588238397e7b537a8eb03f2ea4d9281851eb",
+      "conflicting_files": [
+        "kernel-open/nvidia/pci_adapter.c",
+        "src/nvidia/kernel/ga10x_gsp.rs"
+      ]
+    },
+    "212": {
+      "title": "tools/vfio: support multifunction GPUs, --rombar-off, active-holder safety guard & compressed kmods (#39)",
+      "delta_base": "0d652f897f81f38e1b2c7dd89bb3530977e63c67",
+      "delta_head": "f270db75f3412f032c93e129e4baf432452803e6",
+      "comparison": "conflicts",
+      "tree": "a36aaf4ecf771f4724ca59145f069a10ecc002d3",
+      "conflicting_files": [
+        "tools/vm/run_vfio_guest.py"
+      ]
+    },
+    "213": {
+      "title": "docs: add contributor GPU bring-up, VFIO testing & REA guide (#8)",
+      "delta_base": "f817744f57a5fdf05883d47c5ab4581c37d3b45e",
+      "delta_head": "e0c383ecd16877207db25366b03868d8d803119b",
+      "comparison": "applies",
+      "tree": "f8c61fc4586f36d79b7d74759b85dbb5ac13dee9",
+      "conflicting_files": []
+    },
+    "214": {
+      "title": "uvm/iface: track access-bits buffer slots, fail closed on dump & cascade device/session destroy (#45)",
+      "delta_base": "c471bc8688f0b288788210137a038152c7ca8f4d^1",
+      "delta_head": "c471bc8688f0b288788210137a038152c7ca8f4d",
+      "comparison": "applies",
+      "tree": "5f5ef316dbb94b8265a4ed7a5ee46aed92d44263",
+      "conflicting_files": []
+    },
+    "215": {
+      "title": "tools/vm: stage dynamic busybox/ELF libs in initramfs & match host kernel mitigations in EDU guest build (#45)",
+      "delta_base": "da357d542acf3bc89a4cec75bb0ca6078ab88c02^1",
+      "delta_head": "da357d542acf3bc89a4cec75bb0ca6078ab88c02",
+      "comparison": "applies",
+      "tree": "61e1d0dc9a5a9043182f4a4311c64a708d67d461",
+      "conflicting_files": []
+    },
+    "216": {
+      "title": "tools/rea: add zero-Ghidra 580.178.04 citation verifier & complete 11-symbol GSP audit (#60)",
+      "delta_base": "f817744f57a5fdf05883d47c5ab4581c37d3b45e",
+      "delta_head": "b17547a757661809c51aa2dea9a73490580d8b25",
+      "comparison": "applies",
+      "tree": "e3613e04f3587945e54a4d222229a9501577a98c",
+      "conflicting_files": []
+    },
+    "217": {
+      "title": "tools: add validate_all.sh --offline mode, portable modinfo & resolve_580_binary() across 73 oracles (#45, #74)",
+      "delta_base": "0647eec9ab44d86f0805de37c63e04f5caeacdd4",
+      "delta_head": "7bc8310fd71afe2e60f0b9457c0bba41c9b678b3",
+      "comparison": "conflicts",
+      "tree": "ac8659eac0f22fe96316106b19653b3ca53789cd",
+      "conflicting_files": [
+        "tools/check_gpu_acr_wpr_region_binary.py",
+        "tools/check_gpu_memory_placement_binary.py",
+        "tools/check_vram_size_binary.py",
+        "tools/gp106/bar2_setup.py",
+        "tools/oracle_gsp_620.py"
+      ]
+    },
+    "218": {
+      "title": "rmapi/gsp: fix mixed Pre-GSP + GSP-RM per-GPU PMU/MIG routing, broadcast TLB flush & root-object GPU ID (#127)",
+      "delta_base": "b96ea54ef7eaabefea5b2da13f34e3e6d561df3a^1",
+      "delta_head": "b96ea54ef7eaabefea5b2da13f34e3e6d561df3a",
+      "comparison": "applies",
+      "tree": "3407377547d370a95581e97c15720d053e51b5cb",
+      "conflicting_files": []
+    },
+    "219": {
+      "title": "rmapi/r620: fix kernel panic on 68B 0x20800110, 73-entry 0x20800102, 10264B 0x2080121b & 0x3d0f dispatch (#129)",
+      "delta_base": "ee935e18c401943bb84dc3dfee2afb62e79b841e",
+      "delta_head": "b3117195b2ac08788214ad593d39171f5ca57d11",
+      "comparison": "conflicts",
+      "tree": "8dc2f1b639b4df1db8b40ef8c5a12c01bef407fe",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/gpu_tests.rs"
+      ]
+    },
+    "220": {
+      "title": "uvm/gpu: fix 17+ NV_STATUS hex code mismatches against stock 580.178.04 nvstatuscodes.h",
+      "delta_base": "f645fb801d5e1c822d2e53dd07a91ba9bfd4e6e9^1",
+      "delta_head": "f645fb801d5e1c822d2e53dd07a91ba9bfd4e6e9",
+      "comparison": "applies",
+      "tree": "7a6e048feab2203bc5ac007b715df8b4cb45a74d",
+      "conflicting_files": []
+    },
+    "222": {
+      "title": "uvm/gpu: fix HMM read-duplication & slot recycling, sync timeline waiter drops, and allocator reclaim",
+      "delta_base": "405a232fefdfbccbc2e44712ab8f454187d396be",
+      "delta_head": "067ab5c0d78aeaa1adcb81bd5f9f7ca0d3a3e9af",
+      "comparison": "conflicts",
+      "tree": "d71f323be373eb11fe1a0fb0ee81ed31a36520dd",
+      "conflicting_files": [
+        "src/nvidia/src/uvm/hmm.rs"
+      ]
+    },
+    "223": {
+      "title": "gpu/preempt+dp_aux: fix CILP fallback hardware programming & error propagation, fix DP AUX poll race & add dp_aux_write",
+      "delta_base": "052aeb1846be2cca22c6a0d2469a15264aac2c06^1",
+      "delta_head": "052aeb1846be2cca22c6a0d2469a15264aac2c06",
+      "comparison": "applies",
+      "tree": "beb32614e7fd3a233caa59fcd5c1f2b593ce0cb7",
+      "conflicting_files": []
+    },
+    "224": {
+      "title": "arm64: fix PAC/BTI ABI flags, host WC flush, NEON/FP checker, ARM64 strip-unneeded, and LP64 guards",
+      "delta_base": "cbb456cb217aa47e4067ba1825c79cb58356fdfb^1",
+      "delta_head": "cbb456cb217aa47e4067ba1825c79cb58356fdfb",
+      "comparison": "conflicts",
+      "tree": "80061f2e39b6db20c4101b1215810d2ee3edd1d1",
+      "conflicting_files": [
+        "src/nvidia/Makefile",
+        "utils.mk"
+      ]
+    },
+    "225": {
+      "title": "uvm: fix non-replayable fault LO/HI & POISONED (0x0e), replay timeouts, peer unregister, DISCARD_UNMAP & KernelFile reset",
+      "delta_base": "e78942d3db500192929851ffedcabefac3514743^1",
+      "delta_head": "e78942d3db500192929851ffedcabefac3514743",
+      "comparison": "conflicts",
+      "tree": "a5f51e6b7cd39280197fc9d21ed6c7a79975bacf",
+      "conflicting_files": [
+        "src/nvidia/src/uvm/va_space_tests.rs"
+      ]
+    },
+    "226": {
+      "title": "fifo: service PFIFO stall interrupts during early-load preempt wait (#179)",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "dc1f0819b320e35556a3913f2eb19dc91e4311d8",
+      "comparison": "applies",
+      "tree": "da3a291aae135da2992a5ae51938044a11211330",
+      "conflicting_files": []
+    },
+    "227": {
+      "title": "gpu: fix video Falcon halt check, VBIOS/VOLT bounds, and GSP ring safety",
+      "delta_base": "ecac4e387920a0d0ff2ffa41990961004f243969^1",
+      "delta_head": "ecac4e387920a0d0ff2ffa41990961004f243969",
+      "comparison": "applies",
+      "tree": "7bedffb400a01b360d655068aa20cc6e2637fae4",
+      "conflicting_files": []
+    },
+    "228": {
+      "title": "gpu: fix NvDisplay core PUT offset, watchdog first-poll, I2C bus-loss, and subsystem safety",
+      "delta_base": "b117b7f3532999704eff167db2c903e826efba48^1",
+      "delta_head": "b117b7f3532999704eff167db2c903e826efba48",
+      "comparison": "conflicts",
+      "tree": "f977509de2160bf2ddaf22a3509b29740afa9bc7",
+      "conflicting_files": [
+        "src/nvidia/src/gpu/drm_peermem.rs"
+      ]
+    },
+    "229": {
+      "title": "gpu: fix MIG CI/IMEX teardown, NVLink 64-bit tearing, GSP bus-loss, and VBIOS bounds",
+      "delta_base": "c00938db4fcc763c0aec0aca6c781e448d336ab0^1",
+      "delta_head": "c00938db4fcc763c0aec0aca6c781e448d336ab0",
+      "comparison": "conflicts",
+      "tree": "06a38f7f7d9ce3a64939254d62d4d5d4b3ad6425",
+      "conflicting_files": [
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "230": {
+      "title": "ga10x/media: enable hardware NVENC/NVDEC encode, decode & zero-copy transcode on GSP-RM",
+      "delta_base": "07037e804a383135380b423e2ca302c8cd6e17d1^1",
+      "delta_head": "07037e804a383135380b423e2ca302c8cd6e17d1",
+      "comparison": "conflicts",
+      "tree": "24161e11f333025820add7177abfa053eeedf52b",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/memory.rs"
+      ]
+    },
+    "231": {
+      "title": "kernel-open: guard ReBAR on primary/framebuffer GPUs, remove fake hwmon defaults, harden probe/dmabuf",
+      "delta_base": "0d652f897f81f38e1b2c7dd89bb3530977e63c67^1",
+      "delta_head": "0d652f897f81f38e1b2c7dd89bb3530977e63c67",
+      "comparison": "conflicts",
+      "tree": "db35349459f5ff5f34936935d74763bf4bef83b6",
+      "conflicting_files": [
+        "kernel-open/nvidia/hwmon_adapter.c",
+        "kernel-open/nvidia/pci_adapter.c",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/gpu/hwmon_telemetry.rs"
+      ]
+    },
+    "232": {
+      "title": "rmapi: restore live InfoROM OBD reporting, harden BAR0/BAR1 & ledger bounds, fix cache panic and event serial wrap",
+      "delta_base": "52c9eef8f752bbe3a28c1c06bb1d173e1fd8ae64^1",
+      "delta_head": "52c9eef8f752bbe3a28c1c06bb1d173e1fd8ae64",
+      "comparison": "conflicts",
+      "tree": "89f5baaf127b3480382e691c1c647ab520aa0cd4",
+      "conflicting_files": [
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/alloc_registry.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/nvml_ctrl.rs"
+      ]
+    },
+    "233": {
+      "title": "gpu: fix DP-MST slot leak/corruption, dup DMA-BUF export, GSP ELF shstrtab & WPR2 bounds, NVSwitch FLA overflow",
+      "delta_base": "019cdda6250f77572d50d3b2f5d326d8dbbbd226^1",
+      "delta_head": "019cdda6250f77572d50d3b2f5d326d8dbbbd226",
+      "comparison": "applies",
+      "tree": "17fa4f5413c8a66d5d89180f891b53f5cc4ca188",
+      "conflicting_files": []
+    },
+    "234": {
+      "title": "uvm: fix MMU V2 ADDRESS_SYS 53:8 mask, eliminate RM/GPU lock & handle leaks, guard PTE range wrap",
+      "delta_base": "4843903cdb16e4101b643f8220c1bd2b11af9a33^1",
+      "delta_head": "4843903cdb16e4101b643f8220c1bd2b11af9a33",
+      "comparison": "applies",
+      "tree": "09870657cc06a79b5aea2e5352477909a5722340",
+      "conflicting_files": []
+    },
+    "235": {
+      "title": "fix(gpu,uvm): harden RC/MIG/RDMA lifecycle, thermal/power math, ctxsw GPU-lost, and UVM node checks",
+      "delta_base": "55722f9a84a5fdba066c9ee973f00fb524cda622^1",
+      "delta_head": "55722f9a84a5fdba066c9ee973f00fb524cda622",
+      "comparison": "applies",
+      "tree": "5c748a1b67f8bc731b26124b2548dd6ca4c6d377",
+      "conflicting_files": []
+    },
+    "237": {
+      "title": "fix(kernel-open): harden module init rollback, ACPI buffer guards, IRQ/owner NULL checks",
+      "delta_base": "8c2c9397fc97c12b11eee7f052082dd92017fbbd^1",
+      "delta_head": "8c2c9397fc97c12b11eee7f052082dd92017fbbd",
+      "comparison": "applies",
+      "tree": "047a512c9a400705ce6613d69566586141ec0028",
+      "conflicting_files": []
+    },
+    "238": {
+      "title": "fix(gpu): harden PROM alignment, EDID/L2/fan guards, and HDCP version checks",
+      "delta_base": "f6ebf6ecbd70d9ac6daaa82c5cc6a516bb7370bc^1",
+      "delta_head": "f6ebf6ecbd70d9ac6daaa82c5cc6a516bb7370bc",
+      "comparison": "conflicts",
+      "tree": "1d6bd66aa9bf7c55a1a084500d2c6faee7f213be",
+      "conflicting_files": [
+        "src/nvidia/src/gpu/display_kms.rs",
+        "src/nvidia/src/gpu/inforom_spi.rs",
+        "src/nvidia/src/gpu/l2_cache.rs"
+      ]
+    },
+    "239": {
+      "title": "fix(kernel): fix modeset GPU refcount/arch/lock races and UVM FFI bounds/aliasing safety",
+      "delta_base": "405a232fefdfbccbc2e44712ab8f454187d396be",
+      "delta_head": "6c50a5b5585b48549082964319c9baad91a8a723",
+      "comparison": "conflicts",
+      "tree": "1e2ee846251e4da151be3f8bc1c6147f2faf9e17",
+      "conflicting_files": [
+        "src/nvidia/kernel/uvm_interface_ffi.rs"
+      ]
+    },
+    "240": {
+      "title": "fix(tools): harden vbios_flash.sh, resize-bar1.sh, and bind_dev_nodes.sh safety",
+      "delta_base": "270d44c1107e9fe1c2d0c8560b45a376c3ba5a44^1",
+      "delta_head": "270d44c1107e9fe1c2d0c8560b45a376c3ba5a44",
+      "comparison": "applies",
+      "tree": "f3ea56848f9a90de75dfd8f9f6735e2d8a28683e",
+      "conflicting_files": []
+    },
+    "241": {
+      "title": "fix(rmapi): merge overlapping extents before reverse alloc, guard system/vaspace bounds",
+      "delta_base": "b29b947181323f9a5ad834ecb2cc8a5b8fe6fec5^1",
+      "delta_head": "b29b947181323f9a5ad834ecb2cc8a5b8fe6fec5",
+      "comparison": "conflicts",
+      "tree": "b1b9128b04fe5035a5e4df4e3d0238a9a503d511",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/memory.rs"
+      ]
+    },
+    "242": {
+      "title": "fix(uvm-bridge): guard GPU-lost BAR0 reads, PAGE_ALIGN overflows, and callback barriers",
+      "delta_base": "0602966c2fae33fb51966e064c683a474e39f30d^1",
+      "delta_head": "0602966c2fae33fb51966e064c683a474e39f30d",
+      "comparison": "conflicts",
+      "tree": "594a02f4a803ec5680d575bbad486f75ff945116",
+      "conflicting_files": [
+        "kernel-open/uvm_bridge/uvm_bridge.c"
+      ]
+    },
+    "244": {
+      "title": "fix(tools,docs): harden GSP boot ucode extractor and record RTX 4090 silicon parity (#236)",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "3cee2b58a832dd0ee958c9c754ff97a12cff02b5",
+      "comparison": "applies",
+      "tree": "0757945974dbcff1cca277d06a4ac63cfe499e9d",
+      "conflicting_files": []
+    },
+    "246": {
+      "title": "fix(kernel): guard GPU-lost BAR0 reads, DMA error paths, and GV100 event races",
+      "delta_base": "15d07924c49e879932de7e3e86160a60ca98db7a^1",
+      "delta_head": "15d07924c49e879932de7e3e86160a60ca98db7a",
+      "comparison": "conflicts",
+      "tree": "13a2c5719b36080608e9c572ad1856940f1319a9",
+      "conflicting_files": [
+        "src/nvidia/kernel/rmapi_engine.rs"
+      ]
+    },
+    "247": {
+      "title": "fix(gpu,kernel): guard GV100 P0 voltage/clock boost and GR reset against bus-loss",
+      "delta_base": "f73f72d3ee2ac5c3d32ee6ef4053ae520d9666b9^1",
+      "delta_head": "f73f72d3ee2ac5c3d32ee6ef4053ae520d9666b9",
+      "comparison": "applies",
+      "tree": "6b38e9cd39557c24e78398e803202723211bd1d5",
+      "conflicting_files": []
+    },
+    "248": {
+      "title": "fix(tools): harden ioctl capture shim thread/bounds safety and multi-GPU replay diff",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "623917c1be33dc63506a3d4f1f73bcb6972567fd",
+      "comparison": "conflicts",
+      "tree": "747038750080050abc641a93daac5111c08b2570",
+      "conflicting_files": [
+        "tools/ioctl_capture/nv_ioctl_capture.c"
+      ]
+    },
+    "249": {
+      "title": "fix(tools): fix mawk syntax errors, teardown leaks, and BDF/D-state checks in parity/binding tools",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "476655525889e3b1d5a44869913ae020e642023b",
+      "comparison": "applies",
+      "tree": "b7f8808b1a7cfcf28507b029566c3dd84c894a13",
+      "conflicting_files": []
+    },
+    "250": {
+      "title": "fix(tools): fail closed on first-open errors in post_reboot.sh and ensure sysrq enabled in emergency_reboot.sh",
+      "delta_base": "517b812c267b593045f23c66f2c9f2df2c6d1872^1",
+      "delta_head": "517b812c267b593045f23c66f2c9f2df2c6d1872",
+      "comparison": "applies",
+      "tree": "3326a5d83039f8d5a1533172d3c5e26fc05d5380",
+      "conflicting_files": []
+    },
+    "251": {
+      "title": "rmapi: bounds-check client/channel controls, make p2p matrix atomic, isolate promote/evict per client",
+      "delta_base": "c0c7958101b725d15ef48f53fb7c64fae30f58ec^1",
+      "delta_head": "c0c7958101b725d15ef48f53fb7c64fae30f58ec",
+      "comparison": "applies",
+      "tree": "2fde04b862d192f880f51b4a4377f932f1fa370c",
+      "conflicting_files": []
+    },
+    "252": {
+      "title": "tools: harden perf_bench, llama/pytorch parity, arch_gate, and register sampler",
+      "delta_base": "a256c82ba37c69fd846cb676fa935f746be1d92d^1",
+      "delta_head": "a256c82ba37c69fd846cb676fa935f746be1d92d",
+      "comparison": "applies",
+      "tree": "4992f4a9675566745daf18815603ad153daeec0d",
+      "conflicting_files": []
+    },
+    "253": {
+      "title": "kernel-open: fix registry 0-byte OOB write, hrtimer ktime overflow, and adapter NULL/context guards",
+      "delta_base": "493cac42040a26b0a9f7564646e3bb33ef8b25e4^1",
+      "delta_head": "493cac42040a26b0a9f7564646e3bb33ef8b25e4",
+      "comparison": "applies",
+      "tree": "d40f8b673e954840b32c5ae38ce1815ee8ecdf23",
+      "conflicting_files": []
+    },
+    "254": {
+      "title": "tests: restore broken test_rom_fw_bridge.sh and test_timer_init_bridge.sh host fixtures",
+      "delta_base": "4fb4b223a066b2b7fc42231fc2e635531cfeb944^1",
+      "delta_head": "4fb4b223a066b2b7fc42231fc2e635531cfeb944",
+      "comparison": "applies",
+      "tree": "a7dae0410b2f4a1ff0509c0888f51de4f6ad6ddf",
+      "conflicting_files": []
+    },
+    "255": {
+      "title": "tools: harden dev_mode/dev_health/dev_reload and honor --check/atomic writes in extract_gv100_firmware.py",
+      "delta_base": "6b583805be99a30574332b3ab011c9f803b1e48a^1",
+      "delta_head": "6b583805be99a30574332b3ab011c9f803b1e48a",
+      "comparison": "applies",
+      "tree": "c7ed5da4398c1cb411d23f7d4faa707176c8adf7",
+      "conflicting_files": []
+    },
+    "256": {
+      "title": "tools: harden capture_stock/replay_live, run_native_hello, and bringup_verdict",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "ff9634e1eba59bfc30d68fcd30cdb5ed5a47daca",
+      "comparison": "applies",
+      "tree": "6a5475a4117b2efa9956370a99a9afbac0cc66c0",
+      "conflicting_files": []
+    },
+    "258": {
+      "title": "tools: harden mmiotrace/register/summary/kprobe and QEMU EDU runner tools",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "4b119cc5ca022d4d8f128e30c2d39f98c882a289",
+      "comparison": "applies",
+      "tree": "d48fbad5978758301470f5f825777c12cd904368",
+      "conflicting_files": []
+    },
+    "259": {
+      "title": "run_hardware_first_open: find this run's kernel lines by a /dev/kmsg marker",
+      "delta_base": "147a6aa9ff4aa4d471e6e0c34a27bd7ec58145ea^1",
+      "delta_head": "147a6aa9ff4aa4d471e6e0c34a27bd7ec58145ea",
+      "comparison": "applies",
+      "tree": "414959190ef17e4fdd99fdcf39f6c31d26f8a4bc",
+      "conflicting_files": []
+    },
+    "261": {
+      "title": "uvm: fix 580.178.04 arch UVM class table, thrashing timestamp rewind, and pushbuffer capacity checks",
+      "delta_base": "aa1a4f8a8afb0b00650ed0efce9a7b8427eac282^1",
+      "delta_head": "aa1a4f8a8afb0b00650ed0efce9a7b8427eac282",
+      "comparison": "applies",
+      "tree": "f4156fc2beea9b22f86434103889e88f795a44cd",
+      "conflicting_files": []
+    },
+    "262": {
+      "title": "gv100: restrict HBM backoff to memory-subsystem signals, log reason at pr_warn, and allow sysfs re-apply (#260)",
+      "delta_base": "aac850cae3087b98f2f74322135d48125a2587e0^1",
+      "delta_head": "aac850cae3087b98f2f74322135d48125a2587e0",
+      "comparison": "conflicts",
+      "tree": "51e0a091cb8c433a9145f49936b15494bab93328",
+      "conflicting_files": [
+        "src/nvidia/kernel/pmu_bringup.rs"
+      ]
+    },
+    "263": {
+      "title": "tools,gpu: fix broken timer-state-load-test.sh and hardcoded toolchain/analysis paths",
+      "delta_base": "c36d8a2e179d553c63e027bf9efb25424cf7bdd0^1",
+      "delta_head": "c36d8a2e179d553c63e027bf9efb25424cf7bdd0",
+      "comparison": "applies",
+      "tree": "66281a4ab5855ee9f8281493fb8d541632228835",
+      "conflicting_files": []
+    },
+    "264": {
+      "title": "tools: guard unchecked host allocations, NUL-terminate NVRTC PTX, and replace sprintf in C parity suites",
+      "delta_base": "10a0636341dae6a27ffe6665f5dc8a2120ac2846^1",
+      "delta_head": "10a0636341dae6a27ffe6665f5dc8a2120ac2846",
+      "comparison": "applies",
+      "tree": "737b9c884df61df933251bb1161c8cfe89d40be9",
+      "conflicting_files": []
+    },
+    "265": {
+      "title": "gsp: finish the #60 name corrections in the oracle and bringup docs",
+      "delta_base": "f45698fce0d026e51feea3d219f0b0ca4d4397fc^1",
+      "delta_head": "f45698fce0d026e51feea3d219f0b0ca4d4397fc",
+      "comparison": "applies",
+      "tree": "941a3dc04c9c5f694b9826f404ed6587660b82a8",
+      "conflicting_files": []
+    },
+    "266": {
+      "title": "feat(ga10x,drm,rmapi): live Vulkan 1.4 compute/transfer + DRM/NVKMS UAPI parity (#148, #172)",
+      "delta_base": "23f15e2f7201d233663c784b0b86a2c3fe48feeb",
+      "delta_head": "11782f4a24b975b860209dea853e162e60336a88",
+      "comparison": "conflicts",
+      "tree": "3bb20fbcd75c75a0901e5423e8fbdf49d0c67eff",
+      "conflicting_files": [
+        "kernel-open/nvidia-drm/nvidia_rs_drm.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "tools/vm/build_guest_test.sh"
+      ]
+    },
+    "267": {
+      "title": "fix(gsp): boot Turing GSP-RM through FWSEC-FRTS and SEC2 Booter Load",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "06c7136bd469e870f4d9bc07fc699cf62b22a487",
+      "comparison": "conflicts",
+      "tree": "541f4a922a0b136480d190eee26583c7b104acf8",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "268": {
+      "title": "feat(gsp): boot GSP-RM 580.196.07 when userspace is 580.196.07",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "c2d50ffae58e2ed7317ba2917cbb9abe7f1fcab1",
+      "comparison": "conflicts",
+      "tree": "76c7b30a638392dd89b32e0dd3353e1359b2f9b2",
+      "conflicting_files": [
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs"
+      ]
+    },
+    "270": {
+      "title": "hardware: recognize the Tesla M10 PCI product",
+      "delta_base": "deac3e6c003c742d59c762210e449d3738dd8936^1",
+      "delta_head": "deac3e6c003c742d59c762210e449d3738dd8936",
+      "comparison": "applies",
+      "tree": "9b618942ccd8350aa1401b69579f634f80a442a8",
+      "conflicting_files": []
+    },
+    "271": {
+      "title": "feat(hwmon,ga10x): standalone TTL-cached GSP-RM telemetry polling & NVML mirroring (#169)",
+      "delta_base": "f6502f9809a44dd7ec007b23f7b45857fa7481c9^1",
+      "delta_head": "f6502f9809a44dd7ec007b23f7b45857fa7481c9",
+      "comparison": "conflicts",
+      "tree": "bdf3806cfa5426c4aa7bf458751b4d0406eb3789",
+      "conflicting_files": [
+        "kernel-open/nvidia/hwmon_adapter.c",
+        "kernel-open/nvidia/hwmon_adapter.h",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/gsp_route.rs"
+      ]
+    },
+    "272": {
+      "title": "tools: harden pthread, child-process, and CLI handling in CUDA stress and UVM harnesses",
+      "delta_base": "d59fbe9b779792f3087431e37c1ec37fa8177241^1",
+      "delta_head": "d59fbe9b779792f3087431e37c1ec37fa8177241",
+      "comparison": "applies",
+      "tree": "4c47cdf29703a7b3a248fb8cd7c8b5d708bd13ad",
+      "conflicting_files": []
+    },
+    "273": {
+      "title": "gsp: name the 580 WPR2 and bootstrap bodies correctly (#60)",
+      "delta_base": "36c35b1c8e3f9cf36f9acd62578cbc2ee875586b^1",
+      "delta_head": "36c35b1c8e3f9cf36f9acd62578cbc2ee875586b",
+      "comparison": "applies",
+      "tree": "ca958e0d1e710e99ef878b90b9323ee84ec8ee50",
+      "conflicting_files": []
+    },
+    "274": {
+      "title": "tools: harden mmiotrace capture, ACR/trace analysis paths, and kernel archive preparer",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "ffc4ee0757768d117c7ac1bedc28f723fd83c23f",
+      "comparison": "applies",
+      "tree": "14ed050eaf53dda1ee03cf6497ec4cb394e42fa7",
+      "conflicting_files": []
+    },
+    "275": {
+      "title": "tools,tests: fix broken test_timer_timeout_vgx and test_gpu_firmware_unpack runners",
+      "delta_base": "48aed492ffb3bcedbf69ed61e3d556774717399b^1",
+      "delta_head": "48aed492ffb3bcedbf69ed61e3d556774717399b",
+      "comparison": "applies",
+      "tree": "47a6c15b9f6af06551281d2f37db3f282f34d44d",
+      "conflicting_files": []
+    },
+    "276": {
+      "title": "tools: harden live_control runner/test and original-driver summary/reconcile scripts",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "1ee16390027c50f27256fd1e814831956431594c",
+      "comparison": "applies",
+      "tree": "5b45a05bae2aeb14df3a0d91dd77e7fc86ccb54f",
+      "conflicting_files": []
+    },
+    "277": {
+      "title": "tools: harden probe_original_* scripts against FD leaks, -O asserts, and missing sysfs/modinfo",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "4d6c67572f185f86f528b42aae0902bc717387e7",
+      "comparison": "applies",
+      "tree": "3d381a116a4096e95a9b7ae2532282c306d3d378",
+      "conflicting_files": []
+    },
+    "278": {
+      "title": "tools: fix bounded UUID parsing in stock_uvm_register_probe and harden P2P/fault harnesses",
+      "delta_base": "c7309bbcda12558f075ec3e57cdb956b034cfb33^1",
+      "delta_head": "c7309bbcda12558f075ec3e57cdb956b034cfb33",
+      "comparison": "applies",
+      "tree": "43ab2744111e0df294c80c6f045228f381f04778",
+      "conflicting_files": []
+    },
+    "279": {
+      "title": "uvm: fix Volta-Ada graphics_ve_id base and /dev/nvidia-uvm-tools ioctl routing",
+      "delta_base": "e8a728df9f1ec89cee1909baac2590c48f280164^1",
+      "delta_head": "e8a728df9f1ec89cee1909baac2590c48f280164",
+      "comparison": "applies",
+      "tree": "6928f5c0cafdcc3831cb2d37b8d97c4fc21d8eee",
+      "conflicting_files": []
+    },
+    "280": {
+      "title": "tools: harden NVDEC/NVENC, VMM P2P, and large-VRAM CUDA parity harnesses",
+      "delta_base": "9800e8698df071ea0d389cc934fc65a0e7d740bd^1",
+      "delta_head": "9800e8698df071ea0d389cc934fc65a0e7d740bd",
+      "comparison": "applies",
+      "tree": "4434eccd0a020355e7d241a828f7bc82fbe0a086",
+      "conflicting_files": []
+    },
+    "281": {
+      "title": "tools: make UVM/TLB/time C oracles portable and harden control compare/capture",
+      "delta_base": "b7ed8c5c2c3fd020d37c131615afc4752b30a81e^1",
+      "delta_head": "b7ed8c5c2c3fd020d37c131615afc4752b30a81e",
+      "comparison": "conflicts",
+      "tree": "5758ea6bdc79402d4150361d129a824354465398",
+      "conflicting_files": [
+        "tools/check_uvm_ioctl_layout.py"
+      ]
+    },
+    "282": {
+      "title": "Pascal P100 and P104 bring-up source and hardware results",
+      "delta_base": "ee935e18c401943bb84dc3dfee2afb62e79b841e",
+      "delta_head": "ee935e18c401943bb84dc3dfee2afb62e79b841e",
+      "comparison": "identical tree",
+      "tree": "1465302275f5f5dc51c3454ac45d8d5041c41121",
+      "conflicting_files": []
+    },
+    "283": {
+      "title": "fix(uvm): fix swapped UVM_SET_RANGE_GROUP ABI offsets, add non-migratable migration & live GA10x CUDA 12 workload matrix",
+      "delta_base": "059e91b2505f017250ce9ce71c803a17df9e0208^1",
+      "delta_head": "059e91b2505f017250ce9ce71c803a17df9e0208",
+      "comparison": "conflicts",
+      "tree": "3b78827b77536c247497977b83e7afe16bdf02dc",
+      "conflicting_files": [
+        "src/nvidia/src/uvm/va_space_tests.rs"
+      ]
+    },
+    "284": {
+      "title": "tools: harden PT decoder, UVM 620 export check, and MMU/compat/alarm oracle checks",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "512e1efa802e68c9348d47465fc885ce15c105cd",
+      "comparison": "applies",
+      "tree": "360fbae050ce358f8ffb5ca606ce67ad47250ce6",
+      "conflicting_files": []
+    },
+    "285": {
+      "title": "fix(tools): support CONFIG_MODVERSIONS=n kernels in bridge symbol conformance checks (#180)",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "ce7a0e7847a76fb8eba3b5ff639955d95ce76110",
+      "comparison": "conflicts",
+      "tree": "b1717500d585a32bd3930396b72cbf066b9c491f",
+      "conflicting_files": [
+        "tools/check_uvm_symbol_conformance.py"
+      ]
+    },
+    "286": {
+      "title": "fix(rmapi): decode Maxwell/Pascal CE topology and answer CE_GET_ALL_CAPS (0x20802a0a) (#177, #245)",
+      "delta_base": "f8ca4f6cfcd8375ae4762f84becf5013cc7197ea^1",
+      "delta_head": "f8ca4f6cfcd8375ae4762f84becf5013cc7197ea",
+      "comparison": "applies",
+      "tree": "82ca280880e314f08ff405bb1c464d8e4f5294f1",
+      "conflicting_files": []
+    },
+    "287": {
+      "title": "tools: add stdlib ELF64 fallback for check_native_shader and make ABI/RAMIN oracles portable",
+      "delta_base": "f1b46716e7cda5ea2a8dd7a6a76fcdd360301246^1",
+      "delta_head": "f1b46716e7cda5ea2a8dd7a6a76fcdd360301246",
+      "comparison": "applies",
+      "tree": "577a28010b7eb529f6149713a87e997aba63ee5f",
+      "conflicting_files": []
+    },
+    "288": {
+      "title": "tools: add stdlib ELF64 reader and harden 580.178.04 binary and workload extractors",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "5246897d027fd1b9a87226ad2edf835eaa4763d5",
+      "comparison": "applies",
+      "tree": "ead4f0e45b74b3f04a56ae53073f035f36e11bf8",
+      "conflicting_files": []
+    },
+    "290": {
+      "title": "tools: make table generators and LPWR/error-policy checks portable and -O-safe",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "98c22de38d3c8759c00de35c449ea4a43aa2bf43",
+      "comparison": "applies",
+      "tree": "f28bf5d0f620d26411757e73d619d312e5aca7e1",
+      "conflicting_files": []
+    },
+    "291": {
+      "title": "RTX 4090 (AD102): CUDA, PyTorch and nvidia-smi through the R620 Ada GSP-RM runtime",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "111b4dd0d5a8dbd322e49d51e817a25b5c50b293",
+      "comparison": "conflicts",
+      "tree": "0c220de59ada4f592a86fe5276b0f7b09c17e2cd",
+      "conflicting_files": [
+        "kernel-open/nvidia/pci_adapter.h",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "src/nvidia/src/uvm/ioctl.rs",
+        "src/nvidia/src/uvm/va_space.rs",
+        "src/nvidia/src/uvm/va_space_tests.rs",
+        "tools/check_uvm_ioctl_layout.py"
+      ]
+    },
+    "292": {
+      "title": "tools: make clock metadata, register-policy oracle, engine-set, and timer evidence tools portable and -O-safe",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "a5da54d3a2c057013dea3a281e379b262eb256aa",
+      "comparison": "applies",
+      "tree": "6e94bdd99377a059be3938beecb1441b6e5cfd28",
+      "conflicting_files": []
+    },
+    "293": {
+      "title": "tools: make trace, resource, policy, and class-db generators portable and -O-safe",
+      "delta_base": "6c27b92fe95f9a852dc3c54631f3ad68c136170a^1",
+      "delta_head": "6c27b92fe95f9a852dc3c54631f3ad68c136170a",
+      "comparison": "applies",
+      "tree": "116a80b96d7b4cc96a4a2c6b48181d8800a4a4a9",
+      "conflicting_files": []
+    },
+    "294": {
+      "title": "feat(rmapi,uvm): support non-contiguous VRAM allocation fallback and scatter-gather PTE mapping (#243)",
+      "delta_base": "7739b5dc85cb181d8df348789a0581ff26a53111^1",
+      "delta_head": "7739b5dc85cb181d8df348789a0581ff26a53111",
+      "comparison": "conflicts",
+      "tree": "03f584eae4cd0362bfbc4ec219582280ceb33806",
+      "conflicting_files": [
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/node.rs"
+      ]
+    },
+    "295": {
+      "title": "tools: harden native codegen, compat32 probe, GV100 table, LSF vector, and firmware scan scripts",
+      "delta_base": "99b7f7140ac804884f9e138246ebd959659a4ec0^1",
+      "delta_head": "99b7f7140ac804884f9e138246ebd959659a4ec0",
+      "comparison": "applies",
+      "tree": "38b52dffb6abeceb9e96e79db4d1819c04feaf53",
+      "conflicting_files": []
+    },
+    "296": {
+      "title": "tools: make Cargo owner and oracle test runners honor CARGO/CARGO_HOME and guard imports",
+      "delta_base": "77d2076fad21c3eb88f58237779dbb651c082823^1",
+      "delta_head": "77d2076fad21c3eb88f58237779dbb651c082823",
+      "comparison": "applies",
+      "tree": "03337a9a382ac656b92a05db220a5bc5a269f1b4",
+      "conflicting_files": []
+    },
+    "297": {
+      "title": "tools: resolve rustc via CARGO_HOME in host C/Rust bridge test scripts",
+      "delta_base": "8f35d38db887c0d0d43c30572ed91cfb2deeb254^1",
+      "delta_head": "8f35d38db887c0d0d43c30572ed91cfb2deeb254",
+      "comparison": "applies",
+      "tree": "b98a0367fba674d6069d96b3536acca4cf8ba7f2",
+      "conflicting_files": []
+    },
+    "298": {
+      "title": "tools: harden dynamic scale CUDA stress harnesses against leaks, null pointers, and bad CLI",
+      "delta_base": "414c1976b6f843cbc26c9e0f58c260377f407eba^1",
+      "delta_head": "414c1976b6f843cbc26c9e0f58c260377f407eba",
+      "comparison": "applies",
+      "tree": "3c73665372751c2677832904373c7e9df36abf92",
+      "conflicting_files": []
+    },
+    "299": {
+      "title": "fix(rmapi,gv100): fix swapped ECC SEC/DED fields, DRAM unit mapping, and session-volatile baselining (#289)",
+      "delta_base": "e7d0486b30c8733d634f024d903ebb36794097a0^1",
+      "delta_head": "e7d0486b30c8733d634f024d903ebb36794097a0",
+      "comparison": "applies",
+      "tree": "75a33f442989ac29c81bb4db7cb8476dffd880e6",
+      "conflicting_files": []
+    },
+    "300": {
+      "title": "tools: fix negative-offset slice in kcore inspector and harden engine analysis tools",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "2904b4551842209e3575394affacab457b496421",
+      "comparison": "applies",
+      "tree": "4fd929aaf1352ac304529a373f22a288cd1cdb90",
+      "conflicting_files": []
+    },
+    "301": {
+      "title": "tools: fix temp-file leak in build-product, empty-list crash in timer checker, and ELF portability",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "a5cde383de4a315d1d65f3845a6bad57a082e9d4",
+      "comparison": "applies",
+      "tree": "3d27eb3d192f6289e5133ca66e9e0ff5c20c0714",
+      "conflicting_files": []
+    },
+    "302": {
+      "title": "tools: harden ASPM and clock C-oracle generators under -O and concurrent runs",
+      "delta_base": "e6c416d477f54da0c309e38fb68a08d92d8ab4e6^1",
+      "delta_head": "e6c416d477f54da0c309e38fb68a08d92d8ab4e6",
+      "comparison": "applies",
+      "tree": "4c74d7bd2f06c6bcf9f5656abbf4ea4c0a395ce4",
+      "conflicting_files": []
+    },
+    "303": {
+      "title": "tools: make GPFIFO, host-time, runlist, and timeout C-oracle generators portable and -O safe",
+      "delta_base": "93aa1bf528640a00402c12f5e8d765b5766f47d1^1",
+      "delta_head": "93aa1bf528640a00402c12f5e8d765b5766f47d1",
+      "comparison": "applies",
+      "tree": "512ff51523cca5b1f104e77e71d54a0e9340e228",
+      "conflicting_files": []
+    },
+    "305": {
+      "title": "tools: remove pyelftools and -O asserts from rmapi_binary_emulator and display/GSP oracles",
+      "delta_base": "75176f3ddce9098166d0dc74cdd5a5851bb4e38a^1",
+      "delta_head": "75176f3ddce9098166d0dc74cdd5a5851bb4e38a",
+      "comparison": "applies",
+      "tree": "faa500a5cb3d2b01c145d1247bbc8706d9b3b78a",
+      "conflicting_files": []
+    },
+    "306": {
+      "title": "contrib/rhel-5.14-boot: fix takeover unload list, GPU node ordering, and initstate atomicity in nodes.sh",
+      "delta_base": "fc2abb3a06ea60a82fb5326a65161467d16282c9^1",
+      "delta_head": "fc2abb3a06ea60a82fb5326a65161467d16282c9",
+      "comparison": "applies",
+      "tree": "146a05f0e628c2ea248a0cca1e91cf271b984a8d",
+      "conflicting_files": []
+    },
+    "307": {
+      "title": "build/tools: fix rustc resolution in host-fixtures and false-green arch-codegen audit; drop stray long-type file",
+      "delta_base": "35fe3ce59fe467ed117a8cc433641d69531dd03c^1",
+      "delta_head": "35fe3ce59fe467ed117a8cc433641d69531dd03c",
+      "comparison": "applies",
+      "tree": "9032ab3f98599464bd7d45c479c25a906bc652b4",
+      "conflicting_files": []
+    },
+    "308": {
+      "title": "build: untrack generated Kbuild .o.d dependency files",
+      "delta_base": "37163081152b9746ce090edd07ee5dd714c2f358^1",
+      "delta_head": "37163081152b9746ce090edd07ee5dd714c2f358",
+      "comparison": "applies",
+      "tree": "1dc42506459517ec6708596cbbcec38344352722",
+      "conflicting_files": []
+    },
+    "309": {
+      "title": "tests/software-manager: fix false-green codegen.mk when rustc is missing and respect LD/OBJCOPY/CARGO_HOME",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "b21d3bc001cc5ace5ba36551b4ed183130ba3ffb",
+      "comparison": "applies",
+      "tree": "d08b596cf37260886832203eaf08ba9d161e1038",
+      "conflicting_files": []
+    },
+    "310": {
+      "title": "tools: make gpu_stage_engine_worklist.py portable, single-write, -O safe, and free of capstone/pyelftools",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "ed058fe20700939c601df6fc7d7a7253bad938a7",
+      "comparison": "applies",
+      "tree": "9943bc483ffe0ec860c37e3af953c8246ba95f3f",
+      "conflicting_files": []
+    },
+    "311": {
+      "title": "tools: make timer, host-time, GR HAL, and HAL-stub binary oracles portable, -O safe, and free of pyelftools",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "04360b18642ac23e29ef7f68b9d949afd68390fd",
+      "comparison": "applies",
+      "tree": "76c7b7b4e817dd990666ea1eaf95a472cafe8068",
+      "conflicting_files": []
+    },
+    "312": {
+      "title": "tools: fix ignored --check, hardcoded paths, pyelftools, and -O asserts in ACR/SEC2/LSF recovery oracles",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "db9784136e35e54139b7b7cef0a9adfadc494541",
+      "comparison": "applies",
+      "tree": "c4361b7290c99d733e86119d000c1775547994df",
+      "conflicting_files": []
+    },
+    "313": {
+      "title": "tools: fix ignored --check, hardcoded paths, pyelftools, and -O asserts in ACR/Falcon/WPR oracles",
+      "delta_base": "3c364bd861f6ad771d1e5cc85809e85448546f60^1",
+      "delta_head": "3c364bd861f6ad771d1e5cc85809e85448546f60",
+      "comparison": "applies",
+      "tree": "f0d04089094d69af1b3e79e9dc317ee16d40b563",
+      "conflicting_files": []
+    },
+    "314": {
+      "title": "tools: harden LSF oracle scripts with portable ELF64 loader and real --check",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "0888eeb5221976e1cc07aef41ee78e94bce46dec",
+      "comparison": "applies",
+      "tree": "61d14bb58bda81c077fa3dfbde9f48d3eec59108",
+      "conflicting_files": []
+    },
+    "315": {
+      "title": "tools: harden PF constructor, HAL bindings, and channel binary oracles",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "defcd7a70854d52dc1d80dd54e40fda87a9bac15",
+      "comparison": "applies",
+      "tree": "7a9943449f8bed357b3160ba647af7280870c5b2",
+      "conflicting_files": []
+    },
+    "316": {
+      "title": "tools: harden GR, FECS mailbox, and RM device-control oracle generators",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "882803c613d0bd4fa2f47b991ffcda128d5f6e34",
+      "comparison": "applies",
+      "tree": "ff0eda8547f666a4ca973cf950b0d2e5e9d50523",
+      "conflicting_files": []
+    },
+    "317": {
+      "title": "tools: harden native FIFO and CE method-size binary oracle generators",
+      "delta_base": "c3238e9efb159a850adbbbd11834918746f8b307^1",
+      "delta_head": "c3238e9efb159a850adbbbd11834918746f8b307",
+      "comparison": "applies",
+      "tree": "c9bfc50bdf342115ea09e516adbd898be7371ea0",
+      "conflicting_files": []
+    },
+    "318": {
+      "title": "tools: harden PF illumination, PCI-ROM, and SLI binary oracle generators",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "5c6016f9f1f12cbdcaa4c3c214289333da41b2e0",
+      "comparison": "applies",
+      "tree": "9e6d1a5dc8b4d6feea059dc7753bacf45f6f6313",
+      "conflicting_files": []
+    },
+    "319": {
+      "title": "tools: harden PF ROM BIT and DCB binary oracle generators",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "b4532731848489675fe4913ad0564c5854a7fa88",
+      "comparison": "applies",
+      "tree": "7e20467a1b95eb49b4e611d07138f69bfd3f62cf",
+      "conflicting_files": []
+    },
+    "320": {
+      "title": "docs: V100-SXM2 field report + VFIO harness improvements (.ko.zst, RAM/CPU knobs, virtio-blk)",
+      "delta_base": "e6675f240d72d87f60ab53682e7c2f70f3685dc9^1",
+      "delta_head": "e6675f240d72d87f60ab53682e7c2f70f3685dc9",
+      "comparison": "conflicts",
+      "tree": "1ef3052582c57c5c35fb3551a25654e5e9e31516",
+      "conflicting_files": [
+        "tools/vm/run_vfio_guest.py"
+      ]
+    },
+    "321": {
+      "title": "tools: harden PF ROM descriptor, normalize, patch, security-size, transform, and validation oracles",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "b9f9cf003917d1e0a5e8851927fc6aca302dfafd",
+      "comparison": "applies",
+      "tree": "de4f6a2d6015035282173ce2df49e23a9e5dcc2a",
+      "conflicting_files": []
+    },
+    "322": {
+      "title": "tools: harden PF ROM source, cache, cached-source, and ACPI oracle generators",
+      "delta_base": "e6ce3478ee784385af5fe5f4a3e750ccd4315b46^1",
+      "delta_head": "e6ce3478ee784385af5fe5f4a3e750ccd4315b46",
+      "comparison": "applies",
+      "tree": "38d4f2092a829cd966e905d9ef164c425ff2d5fa",
+      "conflicting_files": []
+    },
+    "323": {
+      "title": "tools: harden PF ROM fwcopy, PROM, supplied, and tail oracle generators",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "ca57e4ffa2cdb1be38372114cbdcfa1b75f594a8",
+      "comparison": "applies",
+      "tree": "a0d668c5db21001ef4c8482cb10814ff41269d27",
+      "conflicting_files": []
+    },
+    "324": {
+      "title": "tools: make --check mode -O-safe and read-only in RMAPI and UVM binary checkers",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "0ba3d54d06eff7b1efe80e302cf08aced6e7e4a8",
+      "comparison": "applies",
+      "tree": "6a10f465b8ccd6e4f74f52e51de361c2471c76ca",
+      "conflicting_files": []
+    },
+    "325": {
+      "title": "kernel: fix verify-object.py symbol, stack, GOT, and modinfo checks",
+      "delta_base": "31dc6417b73a98623ddb098ee204447168c99710^1",
+      "delta_head": "31dc6417b73a98623ddb098ee204447168c99710",
+      "comparison": "applies",
+      "tree": "3e3bf465ca9f990d211fcaeda1cc05ed95f85fc9",
+      "conflicting_files": []
+    },
+    "326": {
+      "title": "tools: fix oracle_maxwell_pascal.py dev_mmu.h discovery and offline checks",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "5542a29bd893c3197547fa4832a7a35dd921c3a6",
+      "comparison": "applies",
+      "tree": "2f641a6cdbe49c5faed35a95e9230cfa21bbfae3",
+      "conflicting_files": []
+    },
+    "327": {
+      "title": "tools: harden GPU graphics binary oracles with non-elidable checks and --check mode",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "e8dfdfc65291981c0f64bdd59cd5ad51aca0c8a6",
+      "comparison": "applies",
+      "tree": "316c22dc8ccfd745a3c47047a9f5a3f77f5097bb",
+      "conflicting_files": []
+    },
+    "328": {
+      "title": "tools: harden GPU PMU binary oracles with non-elidable checks and --check mode",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "7b68919e72851d525fec89643e9ce08c24aac404",
+      "comparison": "applies",
+      "tree": "1571bfa2cb7f435481c737007832b8f36c268b65",
+      "conflicting_files": []
+    },
+    "329": {
+      "title": "tools: harden ACR and Falcon binary oracles with non-elidable checks and --check mode",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "faa96bbccf577872f48a6221ca8d86cc1a86b465",
+      "comparison": "applies",
+      "tree": "edb9265822ab38853a24a785b0f0a337fcb25353",
+      "conflicting_files": []
+    },
+    "330": {
+      "title": "tools: harden BAR1 and engine binary oracles with non-elidable checks and --check mode",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "4ff9c269684c9059ee5a8dbe049775d0ee757573",
+      "comparison": "applies",
+      "tree": "0efad50add29dfc6cac8ffcf6d1e3b7cc1f81f63",
+      "conflicting_files": []
+    },
+    "331": {
+      "title": "tools: defer Unicorn import and add --check-offline to standalone oracle scripts",
+      "delta_base": "db720ba4a63275b30f604d574908a641638ff354",
+      "delta_head": "60f64446446677c07b71b259c9013018d8cb8154",
+      "comparison": "applies",
+      "tree": "1f767194e804acaf76df8c3dad0a60b0fdd88375",
+      "conflicting_files": []
+    },
+    "332": {
+      "title": "Enable GP107 CUDA runtime and automatic boost",
+      "delta_base": "8fc01286529a3e60db75ac8c3bb297444e05591e",
+      "delta_head": "562c8863a31965669475c3513e90a6509cd4819a",
+      "comparison": "conflicts",
+      "tree": "45cf245c18355bd18be99332d5eb3d6d521e6515",
+      "conflicting_files": [
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/uvm/interface_dispatch.rs"
+      ]
+    },
+    "333": {
+      "title": "rmapi: wrap fixed-alloc size math, check default-VA map range",
+      "delta_base": "eaca28de299a2d210f453969d797d0c40771a8f7^1",
+      "delta_head": "eaca28de299a2d210f453969d797d0c40771a8f7",
+      "comparison": "applies",
+      "tree": "75245ebc2f9de1c1a8e733e809ce578f5d36a3c5",
+      "conflicting_files": []
+    },
+    "334": {
+      "title": "uvm: check RM object access for VA space, external mapping and channel registration",
+      "delta_base": "7434560964d7b7269adaff9cbd77dccd31a0c7d2^1",
+      "delta_head": "7434560964d7b7269adaff9cbd77dccd31a0c7d2",
+      "comparison": "applies",
+      "tree": "2af89ce2aaa38237d80c84cfdc54f5120d762b1e",
+      "conflicting_files": []
+    },
+    "335": {
+      "title": "install: keep MODPROBE_ARGS across reboots, finish when stock nvidia stays loaded, add uninstall.sh",
+      "delta_base": "4accb991f718694329efc762e3e7dbab94af3982^1",
+      "delta_head": "4accb991f718694329efc762e3e7dbab94af3982",
+      "comparison": "applies",
+      "tree": "f39f97d10bc56fdbd6371242b71ad257915276ae",
+      "conflicting_files": []
+    },
+    "336": {
+      "title": "rmapi: refuse RM_MAP_MEMORY contexts on another GPU's device node",
+      "delta_base": "88908ba401f07289a332e58782f89e588a4128e3^1",
+      "delta_head": "88908ba401f07289a332e58782f89e588a4128e3",
+      "comparison": "conflicts",
+      "tree": "416d69b877ff4e3d9ebb844fad129aab501b0f9d",
+      "conflicting_files": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/rmapi_memory.rs"
+      ]
+    },
+    "337": {
+      "title": "rmapi: forward GSP-RM escapes and run PMU/MIG controls only for the caller's own clients",
+      "delta_base": "0a6bd755899a071b55c083c7441e2eabe2291dc6^1",
+      "delta_head": "0a6bd755899a071b55c083c7441e2eabe2291dc6",
+      "comparison": "conflicts",
+      "tree": "ed3f59d94eccd77e5bfd0ebb1d497b0087a5fa83",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/server.rs",
+        "src/nvidia/src/rmapi/server_tests.rs"
+      ]
+    },
+    "338": {
+      "title": "pre-gsp/gm206: serve the recorded silicon class list, CE caps, GR controls, and FIFO topology (106-class translation diverges from stock)",
+      "delta_base": "da357d542acf3bc89a4cec75bb0ca6078ab88c02",
+      "delta_head": "c30de4697e1fe021542ba58f0e7dbe7eace83997",
+      "comparison": "conflicts",
+      "tree": "b196b3bdb704689ee34ec123cc45207ab9493ee6",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/gpu.rs"
+      ]
+    },
+    "341": {
+      "title": "R580 milestone: AUR install and verified CUDA on RTX 4060 Laptop",
+      "delta_base": "c0c7958101b725d15ef48f53fb7c64fae30f58ec",
+      "delta_head": "a4449fc32eed7f1886722143c1d9c9c5ae379c65",
+      "comparison": "conflicts",
+      "tree": "48b473ab7e9b07836547f7cddb0a55db5b08fc5b",
+      "conflicting_files": [
+        "README.md",
+        "kernel-open/nvidia/gpu_owner.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "src/nvidia/src/uvm/interface_dispatch.rs",
+        "src/nvidia/src/uvm/va_space.rs",
+        "tools/ioctl_capture/nv_ioctl_capture.c"
+      ]
+    },
+    "342": {
+      "title": "hardware: unlock P102-100 via CMP_UNLOCK_PRODUCTS, restore 580.178.04 fixtures",
+      "delta_base": "cb2ae66c5f671844951d5982279237fd221389e9^1",
+      "delta_head": "cb2ae66c5f671844951d5982279237fd221389e9",
+      "comparison": "conflicts",
+      "tree": "ee1079684bd14870efe7f2007baaef3396adbc58",
+      "conflicting_files": [
+        "abi/hardware/product-matrix.json",
+        "abi/hardware/provenance.json",
+        "src/nvidia/src/hardware/generated.rs"
+      ]
+    },
+    "343": {
+      "title": "Add GP100 and GP104 Pascal BAR1 spans and firmware records",
+      "delta_base": "6793f9c3c3a94a5b577d559958b1a13ce0d5d358",
+      "delta_head": "eac917afa15f90c3c142793d63f40cb70f735061",
+      "comparison": "applies",
+      "tree": "afee144202b97b7572fa0d5d1780de3c4ae509ee",
+      "conflicting_files": []
+    },
+    "344": {
+      "title": "Synchronize P100 and P104 Pascal bring-up",
+      "delta_base": "ee935e18c401943bb84dc3dfee2afb62e79b841e",
+      "delta_head": "cd71d9a6bd3751b5b9508110c9858f12a8ee0cf9",
+      "comparison": "conflicts",
+      "tree": "146dd47de9d230ca73fb1648081cf3aa6ba4019d",
+      "conflicting_files": [
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/channel_tests.rs",
+        "src/nvidia/src/uvm/va_space_tests.rs"
+      ]
+    },
+    "346": {
+      "title": "chore: add .coderabbit.yaml to conserve OSS review quota",
+      "delta_base": "ee935e18c401943bb84dc3dfee2afb62e79b841e",
+      "delta_head": "f6d1923d620d4e3cb1ca96ef03afb2f43c1cd027",
+      "comparison": "applies",
+      "tree": "7fbc44871544233a07c5d953b41ba00406d10ed6",
+      "conflicting_files": []
+    },
+    "347": {
+      "title": "docs(agents): require CodeRabbit approval before merging code changes [skip-review]",
+      "delta_base": "c0c7958101b725d15ef48f53fb7c64fae30f58ec",
+      "delta_head": "373125bf635ee0631ea8ff004160c07e6a5f1fe9",
+      "comparison": "applies",
+      "tree": "ceb7b65916a3684077ab3db42db5ad1380e67378",
+      "conflicting_files": []
+    },
+    "348": {
+      "title": "style: cargo fmt rmapi/node.rs and uvm/interface_dispatch.rs (gate fmt step fails on master)",
+      "delta_base": "0a8600eb5eace574b142dde5b954610848e7eddb^1",
+      "delta_head": "0a8600eb5eace574b142dde5b954610848e7eddb",
+      "comparison": "conflicts",
+      "tree": "a56f18fb3f3f9942898141442f35ae6e70b75d5c",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/uvm/interface_dispatch.rs"
+      ]
+    },
+    "350": {
+      "title": "fix(security,uvm,gsp,kernel-open): Round 4 P0 security, 2M THP UAF, scatter DMA, GB20x & C-hardening fixes",
+      "delta_base": "9c5d74c469c867c877268751a3ff8531e75e5bd7",
+      "delta_head": "1d0e760c57ed8dd30f100ad0701896e7ee8c5e81",
+      "comparison": "conflicts",
+      "tree": "ef79b64b4b63955ded8e191987d24a1f018d1144",
+      "conflicting_files": [
+        "kernel-open/nvidia/hwmon_adapter.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server_tests.rs",
+        "src/nvidia/src/uvm/interface_dispatch.rs"
+      ]
+    },
+    "352": {
+      "title": "fix(gsp,rmapi,install): address CodeRabbit & live Tesla P100 follow-up findings (#204, #205, #267, #268, #286, #335)",
+      "delta_base": "b8575e739a022ad30b1c37f044fd123c2ead642f^1",
+      "delta_head": "b8575e739a022ad30b1c37f044fd123c2ead642f",
+      "comparison": "conflicts",
+      "tree": "0c0a97ce7fc68abc703a9487c97ab6c3520774f3",
+      "conflicting_files": [
+        "install.sh",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/ga10x_mem.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/src/gpu/ga10x_gsp.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "uninstall.sh"
+      ]
+    },
+    "355": {
+      "title": "gpu,mmu: add Tegra194 GV11B (0x15b) architecture profile, VoltaIntegrated MMU, and gv11b_fw parsers",
+      "delta_base": "2b08c29a6cd78d953d5925a04096dd8adc41106b^1",
+      "delta_head": "2b08c29a6cd78d953d5925a04096dd8adc41106b",
+      "comparison": "applies",
+      "tree": "2a1f2a8c4caae2b11152a6cf66325dd9a7793e4a",
+      "conflicting_files": []
+    },
+    "356": {
+      "title": "rmapi(gv11b): enable GV11B (0x15b) controls, VASPACE/classes, and unified sysmem USERD",
+      "delta_base": "973ada262858e582e3a7a1de138da7142c4e67b4^1",
+      "delta_head": "973ada262858e582e3a7a1de138da7142c4e67b4",
+      "comparison": "conflicts",
+      "tree": "4d8f45475f40001b840d400e97e6d358b9b4c045",
+      "conflicting_files": [
+        "src/nvidia/src/rmapi/channel.rs"
+      ]
+    },
+    "357": {
+      "title": "chore(review): configure Greptile fallback reviewer and rules",
+      "delta_base": "ec7c96acd80af1fa387ec6d543fda4049636d31e^1",
+      "delta_head": "ec7c96acd80af1fa387ec6d543fda4049636d31e",
+      "comparison": "conflicts",
+      "tree": "c83ac1e705192488609e55e9b615822e134560fb",
+      "conflicting_files": [
+        "AGENTS.md"
+      ]
+    },
+    "358": {
+      "title": "Extend the Pascal CUDA runtime to GP104 and GP106 (stacked on #332)",
+      "delta_base": "8fc01286529a3e60db75ac8c3bb297444e05591e",
+      "delta_head": "38e29d9fef9b89203b972c561431a4137b97424e",
+      "comparison": "conflicts",
+      "tree": "17bddb494b35567c52213daabbdcfce09534c065",
+      "conflicting_files": [
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/uvm/interface_dispatch.rs"
+      ]
+    },
+    "359": {
+      "title": "tools: make UVM/modeset bridge conformance gate version-aware",
+      "delta_base": "88952782780174daa483a6700ccaf6bbc0a1ba8f^1",
+      "delta_head": "88952782780174daa483a6700ccaf6bbc0a1ba8f",
+      "comparison": "conflicts",
+      "tree": "5a83564c81994ccf3f85601b425efa3d6e3598d4",
+      "conflicting_files": [
+        "tools/check_uvm_symbol_conformance.py"
+      ]
+    },
+    "360": {
+      "title": "rmapi: automatic per-file userspace driver version negotiation with opt-in strict mode",
+      "delta_base": "da357d542acf3bc89a4cec75bb0ca6078ab88c02",
+      "delta_head": "4dae64ee0f575b7afec8efc0c2bc1e76a282ac98",
+      "comparison": "conflicts",
+      "tree": "b20eacf0c930174c2afbecb65e8f5f68ab3d254a",
+      "conflicting_files": [
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/ga10x_gsp.rs",
+        "src/nvidia/kernel/modeset_ffi.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/client.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "tools/vm/build_guest_test.sh"
+      ]
+    },
+    "361": {
+      "title": "feat(gpu-nice): automatic Linux nice/renice and interactive desktop priority for GPU TSGs",
+      "delta_base": "da357d542acf3bc89a4cec75bb0ca6078ab88c02",
+      "delta_head": "48987ae29836ee60cd4f6e26230ff6df0abaf979",
+      "comparison": "conflicts",
+      "tree": "c3291ab87d12c22743d2f93c846b341ccbbcbbf7",
+      "conflicting_files": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/ga10x.rs",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "tools/vm/build_guest_test.sh"
+      ]
+    },
+    "362": {
+      "title": "docs: restore the field-report sections lost before #320 merged",
+      "delta_base": "0d652f897f81f38e1b2c7dd89bb3530977e63c67",
+      "delta_head": "d0d249fc130274c553d928a75f5af90030113216",
+      "comparison": "conflicts",
+      "tree": "51dc2a6aa95e338080ecfc034c1f59045ec32e4a",
+      "conflicting_files": [
+        "docs/FIELD-REPORT-v100-sxm2.md"
+      ]
+    },
+    "363": {
+      "title": "gsp/rmapi: add GA106 (RTX 3060) R620 GSP-RM host Vulkan and OpenGL support",
+      "delta_base": "da357d542acf3bc89a4cec75bb0ca6078ab88c02",
+      "delta_head": "18586ece06e0c1334c44a18c4671dd2990621fe5",
+      "comparison": "conflicts",
+      "tree": "944b69b76c5b951b3f49c16256d98d78d58a15c8",
+      "conflicting_files": [
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "tools/vm/build_guest_test.sh"
+      ]
+    },
+    "364": {
+      "title": "sriov/vgpu: GA106 SR-IOV reveal, Ampere VMMU, and VFIO-PCI vGPU mediator",
+      "delta_base": "da357d542acf3bc89a4cec75bb0ca6078ab88c02",
+      "delta_head": "1980b11b72622c3f86f92b383b8a9427f1e7d0c0",
+      "comparison": "conflicts",
+      "tree": "1ec27b28b9bcc2ec67afe98e8ea6084ca19e24ec",
+      "conflicting_files": [
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gsp_image.rs",
+        "src/nvidia/src/hypervisor.rs",
+        "src/nvidia/src/rmapi/channel.rs",
+        "src/nvidia/src/rmapi/gpu.rs",
+        "src/nvidia/src/rmapi/gpu_tests.rs",
+        "src/nvidia/src/rmapi/memory.rs",
+        "src/nvidia/src/rmapi/node.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "tools/vm/build_guest_test.sh"
+      ]
+    }
+  }
+}

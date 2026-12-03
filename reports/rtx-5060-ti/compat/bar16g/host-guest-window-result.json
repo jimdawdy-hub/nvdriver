@@ -1,0 +1,26 @@
+{
+  "outcome": "both host and guest expanded",
+  "source_boot": "<id>",
+  "new_boot": "<id>",
+  "verified_guest_bytes_per_gpu": 17179869184,
+  "requested_bytes_per_gpu": 17179869184,
+  "events": [
+    {
+      "card": "0000:03:00.0",
+      "previous_bytes": 268435456,
+      "requested_bytes": 17179869184,
+      "assigned_bytes": 17179869184
+    },
+    {
+      "card": "0000:05:00.0",
+      "previous_bytes": 268435456,
+      "requested_bytes": 17179869184,
+      "assigned_bytes": 17179869184
+    }
+  ],
+  "controller_sha256": "19362869b6bfd055f9f24f840780b2d50acbf3b72205665e366e650057ad348e",
+  "final_host_bytes": {
+    "0000:03:00.0": 17179869184,
+    "0000:05:00.0": 17179869184
+  }
+}
