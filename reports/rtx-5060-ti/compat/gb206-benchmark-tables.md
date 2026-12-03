@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 04:55:40 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 05:27:58 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -917,6 +917,12 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | boot8bar16g off | NVML 620.73.04 overlap | 620.73.04 then 615.71.09 | — | — | Initialization status 18 |
 | boot8bar16g off | NVML 615.71.09 overlap | 620.73.04 then 615.71.09 | — | 615.71.09 | Initialization status 0, version status 0, 2 GPUs (count status 0) |
 | boot8bar16g off | NVML 620.73.04 after second closes | 620.73.04 then 615.71.09 | — | — | Initialization status 18 |
+| PR294 build 9 | CPU lookup on the PR294 source | Desktop CPU | 32 | 18.44 | objects, median ns per lookup over seven runs |
+| PR294 build 9 | CPU lookup on the PR294 source | Desktop CPU | 256 | 125.38 | objects, median ns per lookup over seven runs |
+| PR383 on PR294 | CPU lookup on the PR294 source | Desktop CPU | 32 | 6.33 | objects, median ns per lookup over seven runs |
+| PR383 on PR294 | CPU lookup on the PR294 source | Desktop CPU | 256 | 6.85 | objects, median ns per lookup over seven runs |
+| PR383 upstream | CPU lookup on the PR294 source | Desktop CPU | 32 | 6.08 | objects, median ns per lookup over seven runs |
+| PR383 upstream | CPU lookup on the PR294 source | Desktop CPU | 256 | 6.57 | objects, median ns per lookup over seven runs |
 | Build 8 | 64 KiB R620 plaintext message and two empty entries | CPU fixture | 2 | 0 | Maximum-size element refused with BadLength. Both present empty entries were omitted. |
 | Updated PR186 | 64 KiB R620 plaintext message and two empty entries | CPU fixture | 2 | 2 | cases passed |
 | Updated PR186 | Firmware header comparison | 620.73.04 | 106 | 0 | differences across seven vendor headers |

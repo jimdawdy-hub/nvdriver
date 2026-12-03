@@ -1,0 +1,196 @@
+{
+  "sources": {
+    "build9": "20a68b03c04c1e235f597cb8e17551df052940b1",
+    "lookup_port": "97dba0d324900e2b6bd052fec62db83a50695124",
+    "upstream_performance_commit": "fdc8b7d0537b29c458697f901840a3a3759f46a1",
+    "complete_upstream_PR_tested": "d1596ff615e10055372cf44a740d960eb15c03c5",
+    "files_changed": [
+      "src/nvidia/src/rmapi/server.rs",
+      "src/nvidia/src/rmapi/server_tests.rs",
+      "src/nvidia/src/rmapi/slab.rs"
+    ],
+    "scope": "The upstream handle index and its insert, remove and lookup paths only. Retained the build 9 resource storage order, existing duplicate checks, GSP, DMA and P2P paths."
+  },
+  "measurement": {
+    "fixture_sha256": "3ba1c27d4852e3fe0670f6cd7a2c575e096e5bd48ac48ea4074c2d597247277a",
+    "runs_per_revision": 7,
+    "warmups_per_revision": 1,
+    "fixed_lookups_per_table": 262144,
+    "required_hits_per_table": 131072,
+    "protocol": "The same optimized Rust fixture in each build. Each round rotates the order of the three binaries on VM100. Elapsed time includes checking every successful lookup after removal and reuse. Sizes exclude the root and device. Times are in ns per lookup.",
+    "build_map": {
+      "b9": "20a68b03c04c1e235f597cb8e17551df052940b1",
+      "port": "97dba0d324900e2b6bd052fec62db83a50695124",
+      "upstream": "d1596ff615e10055372cf44a740d960eb15c03c5"
+    },
+    "timings": {
+      "b9": {
+        "32": {
+          "median_ns": 18.443279266357422,
+          "samples_ns": [
+            18.212810516357422,
+            18.31182861328125,
+            18.64950942993164,
+            18.787532806396484,
+            19.166580200195312,
+            18.31507110595703,
+            18.443279266357422
+          ]
+        },
+        "256": {
+          "median_ns": 125.38072967529297,
+          "samples_ns": [
+            124.04379653930664,
+            124.04632949829102,
+            126.84114074707031,
+            127.11338424682617,
+            125.38072967529297,
+            124.76181411743164,
+            125.60008239746094
+          ]
+        },
+        "scale_ratio": 6.798179860780033
+      },
+      "port": {
+        "32": {
+          "median_ns": 6.3299713134765625,
+          "samples_ns": [
+            6.390190124511719,
+            6.3299713134765625,
+            6.335243225097656,
+            6.369434356689453,
+            6.327548980712891,
+            6.317668914794922,
+            6.236209869384766
+          ]
+        },
+        "256": {
+          "median_ns": 6.846900939941406,
+          "samples_ns": [
+            6.846900939941406,
+            6.6973114013671875,
+            6.740451812744141,
+            6.852508544921875,
+            6.859905242919922,
+            6.924938201904297,
+            6.680667877197266
+          ]
+        },
+        "scale_ratio": 1.0816638181857627
+      },
+      "upstream": {
+        "32": {
+          "median_ns": 6.081165313720703,
+          "samples_ns": [
+            6.090167999267578,
+            5.853790283203125,
+            6.135261535644531,
+            5.997997283935547,
+            6.081165313720703,
+            6.069889068603516,
+            6.355140686035156
+          ]
+        },
+        "256": {
+          "median_ns": 6.5720672607421875,
+          "samples_ns": [
+            6.571895599365234,
+            6.426456451416016,
+            6.575305938720703,
+            6.571556091308594,
+            6.619579315185547,
+            6.5720672607421875,
+            6.599079132080078
+          ]
+        },
+        "scale_ratio": 1.0807249797853515
+      }
+    },
+    "scaling_criterion": "Eight times as many live test objects (32 to 256) should take less than twice as long per lookup. Used as a benchmark check on this CPU.",
+    "improvement_ratio_at_256": 18.312040845206962
+  },
+  "validation": {
+    "desktop_workspace": {
+      "command": "cargo test --workspace --locked --offline --release",
+      "passed": 1072,
+      "failed": 0,
+      "ignored": 130,
+      "stdout_sha256": "7dba951de025d44a947a1779f6a5427b8f484a7c88d85a00e1dbe4504f2e685f"
+    },
+    "allocation_failure_test": "A controlled failed allocation while growing the active index left prior and newly created handles usable, then free and reuse succeeded. Unmodified build 9 did not issue that index allocation.",
+    "initial_vm104_kernel_build": {
+      "kernel": "7.3.0-11-generic",
+      "passed": true,
+      "largest_stack_bytes": 1000,
+      "ibt_enforced": false,
+      "module_sha256": "6f9d73ad20341b5cab26d109333dc6d188cbb8fab7687468ea08ab6111c7863e"
+    }
+  },
+  "native_capture_context": {
+    "source": "Same-boot instrumented native CUDA calculation on stock and PR #294, per-card captures. Only the control node and the two GPU nodes were read. Captures are sorted by unique recorded sequence. Counts include user-visible successful explicit resource allocations and frees. A successful root free clears that root, and the root itself is excluded. Other creation, implicit destruction and the final process close are outside this count. These are counts at the API boundary, not the total kernel table or an inference profile.",
+    "allocation_format": "NVOS64: client, parent, output handle, class at offsets 0/4/8/12 and status at byte 40 for 48-byte records. NVOS21 status is byte 28 for 32-byte records. NVOS00 free handle is at byte 8 and status at 12. NVOS54 control status is at byte 28. Root classes 0, 1 and 0x41. Matched device-node names nvidiactl, nvidia0 and nvidia1. Published aggregates contain no handles or addresses.",
+    "captures": {
+      "nvdriver-0000:02:00.0": {
+        "successful_resource_allocations": 106,
+        "matched_explicit_frees": 87,
+        "unmatched_explicit_frees": 6,
+        "successful_root_allocations": 2,
+        "successful_root_frees": 1,
+        "cleared_at_root_free": 0,
+        "peak_outstanding_explicit_resources": 106,
+        "failed_controls": 5,
+        "successful_controls": 228,
+        "median_outstanding_at_successful_control": 17.0,
+        "maximum_outstanding_at_successful_control": 105,
+        "explicitly_outstanding_at_end": 19,
+        "capture_sha256": "4511c48f38e8935d19785354786f654cb8959164102f6a83c87339ecf9555f81"
+      },
+      "nvdriver-0000:03:00.0": {
+        "successful_resource_allocations": 97,
+        "matched_explicit_frees": 87,
+        "unmatched_explicit_frees": 5,
+        "successful_root_allocations": 2,
+        "successful_root_frees": 1,
+        "cleared_at_root_free": 0,
+        "peak_outstanding_explicit_resources": 97,
+        "failed_controls": 2,
+        "successful_controls": 167,
+        "median_outstanding_at_successful_control": 26,
+        "maximum_outstanding_at_successful_control": 96,
+        "explicitly_outstanding_at_end": 10,
+        "capture_sha256": "2c9b0ad0874b440288b49d78c5b376472a853aff340e72fb75de0b3aee95d69d"
+      },
+      "stock-0000:02:00.0": {
+        "successful_resource_allocations": 106,
+        "matched_explicit_frees": 87,
+        "unmatched_explicit_frees": 6,
+        "successful_root_allocations": 2,
+        "successful_root_frees": 1,
+        "cleared_at_root_free": 0,
+        "peak_outstanding_explicit_resources": 106,
+        "failed_controls": 3,
+        "successful_controls": 230,
+        "median_outstanding_at_successful_control": 16.0,
+        "maximum_outstanding_at_successful_control": 105,
+        "explicitly_outstanding_at_end": 19,
+        "capture_sha256": "3de28776de7a1824d81086277f0db754aff543d4d2b16d5d50bf33a95b1ae5bc"
+      },
+      "stock-0000:03:00.0": {
+        "successful_resource_allocations": 106,
+        "matched_explicit_frees": 87,
+        "unmatched_explicit_frees": 6,
+        "successful_root_allocations": 2,
+        "successful_root_frees": 1,
+        "cleared_at_root_free": 0,
+        "peak_outstanding_explicit_resources": 106,
+        "failed_controls": 3,
+        "successful_controls": 230,
+        "median_outstanding_at_successful_control": 16.0,
+        "maximum_outstanding_at_successful_control": 105,
+        "explicitly_outstanding_at_end": 19,
+        "capture_sha256": "f4800a6ee8423d16d6a5b2bd489b6ef738390bedcb88079aa81053139c0a979a"
+      }
+    }
+  },
+  "physical_stage": "pr383-off, after the R615/R620 client comparison. The native process timing includes CUDA startup, one 64-word calculation and teardown. Model controls are 27B llama-bench at 512, 4096 and 16384 input tokens and 128 generated tokens. CPU lookup timings do not measure model throughput."
+}
