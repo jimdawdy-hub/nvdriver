@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 02:37:06 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 03:13:34 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -148,6 +148,7 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | llama-historical-chat-no-draft | ran | 228 | 296.80 | 150 | 17.90 | 9.10 |
 | PR294 16G on | llama-historical-chat-no-draft-nccl-off | ran | 228 | 299.12 | 150 | 17.85 | 9.11 |
 | PR294 16G on | iq3-16k-02 | ran | 16384 | 1,694.35 | 256 | 43.78 | — |
+| PR294 16G on | qwen-64k-split-8192 | ran | 65536 | 1,665.40 | 256 | 57.12 | — |
 
 ## llama-bench
 

@@ -1,6 +1,6 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 02:37:06 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
+Results through 2026-12-03 03:13:34 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
 
@@ -33,6 +33,8 @@ The original instrumented run on build 7 identified a 2 MiB allocation at frameb
 In DeepSeek’s separate prefill tests, build 9 processed 15,435 tokens at 301.42 tokens/s and 61,665 at 384.12. Frozen build 8 processed the same inputs at 329.14 and 390.85. Each prefill setting had one timed run per driver. [DeepSeek results](compat/gb206-boot9bar16g-on-deepseek.json) · [61 matched model phases](compat/gb206-boot9-pr294-model-comparison.tsv)
 
 All 13 completed Qwen runs on #294 matched the frozen driver’s 256 tokens. Eleven attempts pinned the full model cache in system RAM, and all eleven succeeded. Of the thirteen attempts that pinned zero bytes, two succeeded. All thirteen logged driver mapping-table allocation failures. In the four original 64K cases, the layer-split error traced to a 1,280 MiB pinned system buffer and the peer-mode error traced to an approximately 88 MiB GPU allocation. The matched peer-off and stock runs follow this trial. [24 matched cases](compat/gb206-boot9bar16g-on-qwen-comparison.json) · [64K allocation paths](compat/gb206-boot9bar16g-on-64k-qwen.json)
+
+The #294 peer-on 64K Qwen layer split completed when prompt chunks were capped at 8,192 tokens. The original 32,768-token chunk failed while allocating a 1,280 MiB pinned host buffer. The capped configuration needs 320 MiB per buffer and generated 256 tokens at 57.12 tokens/s after processing the prompt at 1,665.40 tokens/s. Its output matched the successful uncapped build 8 run token for token. The capped replay also pinned all 49.47 GiB of its RAM cache. The original pinned 0.00 of 60.41 GiB. Both the chunk size and cache state differed. [Capped replay](compat/gb206-boot9bar16g-on-qwen-split-cap.json) · [Original allocation failures](compat/gb206-boot9bar16g-on-64k-qwen.json)
 
 The #294 candidate completed both 16K and both 64K DeepSeek prompts. Each produced 256 tokens. Generation measured 11.65 and 11.42 tokens/s at 16K, and 12.14 and 12.12 at 64K. All four still served 0% of expert lookups from the local GPU cache. The 4.81 GiB cache allocation reported out of memory on #294, compared with operation not supported on build 8. The generated text differed in every matched pair. [Four matched DeepSeek prompts](compat/gb206-boot9bar16g-on-deepseek-fixed-comparison.json)
 
