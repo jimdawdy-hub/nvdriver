@@ -1,0 +1,463 @@
+{
+  "scope": "Three independent processes per configuration with the same commands, model and fixtures after normalizing the verified weight location and output directory. Each process used both physical GPUs in the engine\u2019s peer layout. Per-fixture hit percentages use the engine\u2019s eligible lookup count. Session routing percentages use all routed expert lookups. These native benchmarks did not record output token sequences.",
+  "engine_commit": "400b411c58031d064812ea21a259b2381acdaa3e",
+  "runs": {
+    "stock_256MiB": {
+      "driver": "stock-615.71.09-restored",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+      "fixture_sha256": {
+        "conv.ids": "3a1936bc192f5ea182411e3ed7225b86eedda042af68db137ae131641d8e32d6",
+        "prefill.ids": "e9cbdd21ecfdba0b81e4c9dad5cfa127034379e42a615d6e0b93960b54ba2470",
+        "prose.ids": "bd33d16da4fe3cfc5545da76379091acc3a2e8fc9c3a33b58aed32b436ac086c",
+        "struct.ids": "dfbc1b254c016a356f2b23c1718772e1844d7c42715ad8a391cf4ef4a8c5aa4a"
+      },
+      "expected_pci_order": "0000:02:00.0,0000:03:00.0",
+      "source_summary_sha256": "135fa5645455c780234955fd8eb3de48fdfbc1a7a72ea143313684b230b57140",
+      "native": {
+        "deepseek-decode": {
+          "status": "ran",
+          "native_json_sha256": "5c32cff82e52ec60f4e4d24807eca3e7f48113eb69f076d71dd81ae42f50ed40",
+          "engine_log_sha256": "98a4d93ee640cb822255b47be5eafa6c37d4572dbc394ee7434e3b0e84bb286c",
+          "ready_free_vram_MiB": [
+            960
+          ],
+          "error": [],
+          "cache_reopen_warnings": [],
+          "total_routing": {
+            "all_lookups": 1514164,
+            "local_gpu_percent": 32.4,
+            "second_gpu_percent": 38.4,
+            "bus_copy_percent": 0.0,
+            "cpu_percent": 29.2
+          },
+          "fixtures": [
+            {
+              "test": "tg conv",
+              "tokens": 785,
+              "tok_s": 15.282,
+              "hits": 51942,
+              "lookups": 124471,
+              "hit_pct": 41.7302
+            },
+            {
+              "test": "tg struct",
+              "tokens": 6461,
+              "tok_s": 42.9402,
+              "hits": 368908,
+              "lookups": 651995,
+              "hit_pct": 56.5814
+            },
+            {
+              "test": "tg prose",
+              "tokens": 1136,
+              "tok_s": 17.8477,
+              "hits": 68868,
+              "lookups": 153826,
+              "hit_pct": 44.7701
+            }
+          ]
+        },
+        "deepseek-prefill-16k": {
+          "status": "ran",
+          "native_json_sha256": "b56f576b1270736b771e435d2ce0d625c100f113b948fc764f7dcff41e2c3005",
+          "engine_log_sha256": "93224f9f87eb92e12ccd32afe8e1548528f8ca805e4d98a02fb0f45a7321364e",
+          "ready_free_vram_MiB": [
+            960
+          ],
+          "error": [],
+          "cache_reopen_warnings": [],
+          "prefill": {
+            "prompt_tokens": 15435,
+            "prompt_ms": 45721,
+            "engine_tok_s": 337.591,
+            "reused_tokens": 0
+          }
+        },
+        "deepseek-prefill-64k": {
+          "status": "ran",
+          "native_json_sha256": "9fedfcdf48768fc4694a126457c01d0a90cf6e0ee3bca1e5a946d884dbe18e13",
+          "engine_log_sha256": "87cfe578d602b839d1bc11029b372483a7602490d2761cf1594d73b930a01b53",
+          "ready_free_vram_MiB": [
+            960
+          ],
+          "error": [],
+          "cache_reopen_warnings": [],
+          "prefill": {
+            "prompt_tokens": 61665,
+            "prompt_ms": 136887,
+            "engine_tok_s": 450.48,
+            "reused_tokens": 0
+          }
+        }
+      }
+    },
+    "boot8bar16g-off": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+      "fixture_sha256": {
+        "conv.ids": "3a1936bc192f5ea182411e3ed7225b86eedda042af68db137ae131641d8e32d6",
+        "prefill.ids": "e9cbdd21ecfdba0b81e4c9dad5cfa127034379e42a615d6e0b93960b54ba2470",
+        "prose.ids": "bd33d16da4fe3cfc5545da76379091acc3a2e8fc9c3a33b58aed32b436ac086c",
+        "struct.ids": "dfbc1b254c016a356f2b23c1718772e1844d7c42715ad8a391cf4ef4a8c5aa4a"
+      },
+      "expected_pci_order": "0000:02:00.0,0000:03:00.0",
+      "source_summary_sha256": "29976766309d620ba6b33e340edbac23ffebe011b09df34ba8c05c0572ff9653",
+      "native": {
+        "deepseek-decode": {
+          "status": "ran",
+          "native_json_sha256": "f779cb13d3b764e95ccfe08ffcdab474f0265333538b89d2e3ccc967f8e94f7b",
+          "engine_log_sha256": "d23cbb42a84a596588df27c18b709cf3ea839f73ebd10e096e8bab87257e4704",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: operation not supported"
+          ],
+          "total_routing": {
+            "all_lookups": 1485643,
+            "local_gpu_percent": 0.0,
+            "second_gpu_percent": 67.5,
+            "bus_copy_percent": 0.0,
+            "cpu_percent": 32.5
+          },
+          "fixtures": [
+            {
+              "test": "tg conv",
+              "tokens": 785,
+              "tok_s": 14.564,
+              "hits": 0,
+              "lookups": 79332,
+              "hit_pct": 0
+            },
+            {
+              "test": "tg struct",
+              "tokens": 6461,
+              "tok_s": 38.6498,
+              "hits": 0,
+              "lookups": 318599,
+              "hit_pct": 0
+            },
+            {
+              "test": "tg prose",
+              "tokens": 1004,
+              "tok_s": 16.14,
+              "hits": 0,
+              "lookups": 82249,
+              "hit_pct": 0
+            }
+          ]
+        },
+        "deepseek-prefill-16k": {
+          "status": "ran",
+          "native_json_sha256": "7290788bd7698484385a7e16c9cf4722bb886639036e7f0d1155821648939c34",
+          "engine_log_sha256": "41b9efa5e5031058baec68943eea7d9b9621427846cd9780f69f2e61660331ab",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: operation not supported"
+          ],
+          "prefill": {
+            "prompt_tokens": 15435,
+            "prompt_ms": 49401,
+            "engine_tok_s": 312.443,
+            "reused_tokens": 0
+          }
+        },
+        "deepseek-prefill-64k": {
+          "status": "ran",
+          "native_json_sha256": "c83609d85d4def9a057bbac84d2da0e7e103a501da1bc3d1be5e142779201834",
+          "engine_log_sha256": "815928d87e4e236082e11d9a8bc529fd63dbb620e6d9d44837aaf269d9a31db2",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: operation not supported"
+          ],
+          "prefill": {
+            "prompt_tokens": 61665,
+            "prompt_ms": 157102,
+            "engine_tok_s": 392.516,
+            "reused_tokens": 0
+          }
+        }
+      }
+    },
+    "boot8bar16g-on": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+      "fixture_sha256": {
+        "conv.ids": "3a1936bc192f5ea182411e3ed7225b86eedda042af68db137ae131641d8e32d6",
+        "prefill.ids": "e9cbdd21ecfdba0b81e4c9dad5cfa127034379e42a615d6e0b93960b54ba2470",
+        "prose.ids": "bd33d16da4fe3cfc5545da76379091acc3a2e8fc9c3a33b58aed32b436ac086c",
+        "struct.ids": "dfbc1b254c016a356f2b23c1718772e1844d7c42715ad8a391cf4ef4a8c5aa4a"
+      },
+      "expected_pci_order": "0000:02:00.0,0000:03:00.0",
+      "source_summary_sha256": "5aee5f905d52696746c520ecd13973e2a6dee47e176887ddfdd40cdce68fbe3a",
+      "native": {
+        "deepseek-decode": {
+          "status": "ran",
+          "native_json_sha256": "23dea63a45514ad20d4552342ed63a625ba546df92efcffef0944bc9bc2c351f",
+          "engine_log_sha256": "74f4fb7f87dad980e8753ba31894d28434a9d408197be82f69150113252b77fc",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: operation not supported"
+          ],
+          "total_routing": {
+            "all_lookups": 1535614,
+            "local_gpu_percent": 0.0,
+            "second_gpu_percent": 67.3,
+            "bus_copy_percent": 0.0,
+            "cpu_percent": 32.7
+          },
+          "fixtures": [
+            {
+              "test": "tg conv",
+              "tokens": 801,
+              "tok_s": 16.2315,
+              "hits": 0,
+              "lookups": 78275,
+              "hit_pct": 0
+            },
+            {
+              "test": "tg struct",
+              "tokens": 6461,
+              "tok_s": 39.014,
+              "hits": 0,
+              "lookups": 315935,
+              "hit_pct": 0
+            },
+            {
+              "test": "tg prose",
+              "tokens": 1200,
+              "tok_s": 15.8917,
+              "hits": 0,
+              "lookups": 106292,
+              "hit_pct": 0
+            }
+          ]
+        },
+        "deepseek-prefill-16k": {
+          "status": "ran",
+          "native_json_sha256": "e76521556381c94f118142adda2a845becb159dd8c6cc069f14efa01d1f100ff",
+          "engine_log_sha256": "3e9f330f83e1a887cab53317513cceba16ce8d446a5f4b43ca17814229612638",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: operation not supported"
+          ],
+          "prefill": {
+            "prompt_tokens": 15435,
+            "prompt_ms": 46895.4,
+            "engine_tok_s": 329.137,
+            "reused_tokens": 0
+          }
+        },
+        "deepseek-prefill-64k": {
+          "status": "ran",
+          "native_json_sha256": "45db3834561dcfaf8d267c477cc8c80dfa4d9974b833cf93aafdf91d524d5b06",
+          "engine_log_sha256": "84fd1fc37b3ce44a792f3f2b29c71e8351fe38fe63cd8f5cdea5afd6d32b6138",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: operation not supported"
+          ],
+          "prefill": {
+            "prompt_tokens": 61665,
+            "prompt_ms": 157772,
+            "engine_tok_s": 390.849,
+            "reused_tokens": 0
+          }
+        }
+      }
+    },
+    "boot9bar16g-off": {
+      "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+      "fixture_sha256": {
+        "conv.ids": "3a1936bc192f5ea182411e3ed7225b86eedda042af68db137ae131641d8e32d6",
+        "prefill.ids": "e9cbdd21ecfdba0b81e4c9dad5cfa127034379e42a615d6e0b93960b54ba2470",
+        "prose.ids": "bd33d16da4fe3cfc5545da76379091acc3a2e8fc9c3a33b58aed32b436ac086c",
+        "struct.ids": "dfbc1b254c016a356f2b23c1718772e1844d7c42715ad8a391cf4ef4a8c5aa4a"
+      },
+      "expected_pci_order": "0000:02:00.0,0000:03:00.0",
+      "source_summary_sha256": "fe2dd01aa89eb12673e22ede1f342f0d9111637757a64cf62842457167999961",
+      "native": {
+        "deepseek-decode": {
+          "status": "ran",
+          "native_json_sha256": "8d8c5c0f3053309dc68098bac1ce8b92573d28903e258a3227c4265b7d95ae9b",
+          "engine_log_sha256": "1d99df1d51cda213b725c2e242d5f613ddf8881ff97d490efd61f347530db06c",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [],
+          "total_routing": {
+            "all_lookups": 1589989,
+            "local_gpu_percent": 30.6,
+            "second_gpu_percent": 40.5,
+            "bus_copy_percent": 0.0,
+            "cpu_percent": 28.9
+          },
+          "fixtures": [
+            {
+              "test": "tg conv",
+              "tokens": 968,
+              "tok_s": 16.7922,
+              "hits": 59840,
+              "lookups": 150758,
+              "hit_pct": 39.6928
+            },
+            {
+              "test": "tg struct",
+              "tokens": 6461,
+              "tok_s": 43.4156,
+              "hits": 347565,
+              "lookups": 626936,
+              "hit_pct": 55.4387
+            },
+            {
+              "test": "tg prose",
+              "tokens": 1200,
+              "tok_s": 17.8424,
+              "hits": 78209,
+              "lookups": 166103,
+              "hit_pct": 47.0846
+            }
+          ]
+        },
+        "deepseek-prefill-16k": {
+          "status": "failed",
+          "native_json_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "engine_log_sha256": "f706c2f8883458214fdfaf5d520da30527859b8c5c17c9f1784ac7e5d9b9a31f",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [
+            "prefill mmq: iota: out of memory"
+          ],
+          "cache_reopen_warnings": []
+        },
+        "deepseek-prefill-64k": {
+          "status": "failed",
+          "native_json_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "engine_log_sha256": "72fe446d25453bbfc8c289b186223b134adbb1f2f311436e46be11bff19eb517",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [
+            "mmq: out of memory: cudaGetFuncBySymbol(&f, symbol)"
+          ],
+          "cache_reopen_warnings": []
+        }
+      }
+    },
+    "boot9bar16g-on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942",
+      "fixture_sha256": {
+        "conv.ids": "3a1936bc192f5ea182411e3ed7225b86eedda042af68db137ae131641d8e32d6",
+        "prefill.ids": "e9cbdd21ecfdba0b81e4c9dad5cfa127034379e42a615d6e0b93960b54ba2470",
+        "prose.ids": "bd33d16da4fe3cfc5545da76379091acc3a2e8fc9c3a33b58aed32b436ac086c",
+        "struct.ids": "dfbc1b254c016a356f2b23c1718772e1844d7c42715ad8a391cf4ef4a8c5aa4a"
+      },
+      "expected_pci_order": "0000:02:00.0,0000:03:00.0",
+      "source_summary_sha256": "49291bfebcec173eef71af7b22aa217eeffa41369fde76abb3dab7463f272fa9",
+      "native": {
+        "deepseek-decode": {
+          "status": "ran",
+          "native_json_sha256": "127226d8c68bdefa2efa9cfeb2a111ae67efecf53e63bc0313af98c0630c808c",
+          "engine_log_sha256": "a30a427cf13824b838edfd476f8da9898b7fa6d7d94bbace5ff45f19bf28adf5",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: out of memory"
+          ],
+          "total_routing": {
+            "all_lookups": 1530340,
+            "local_gpu_percent": 3.1,
+            "second_gpu_percent": 64.8,
+            "bus_copy_percent": 0.0,
+            "cpu_percent": 32.1
+          },
+          "fixtures": [
+            {
+              "test": "tg conv",
+              "tokens": 738,
+              "tok_s": 15.2138,
+              "hits": 47660,
+              "lookups": 119542,
+              "hit_pct": 39.8688
+            },
+            {
+              "test": "tg struct",
+              "tokens": 6461,
+              "tok_s": 39.7603,
+              "hits": 0,
+              "lookups": 317774,
+              "hit_pct": 0
+            },
+            {
+              "test": "tg prose",
+              "tokens": 1200,
+              "tok_s": 17.1802,
+              "hits": 0,
+              "lookups": 99789,
+              "hit_pct": 0
+            }
+          ]
+        },
+        "deepseek-prefill-16k": {
+          "status": "ran",
+          "native_json_sha256": "6a1212d5f3d2c278794768b6edbab51c27c8ca2a389ba345043065a73e9882f8",
+          "engine_log_sha256": "31f5e853f24f4347a47e81b0524aeefe883c75903f25becdfe48419251352e51",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [
+            "cudaMalloc(4.81 GiB) failed: out of memory"
+          ],
+          "prefill": {
+            "prompt_tokens": 15435,
+            "prompt_ms": 51207.1,
+            "engine_tok_s": 301.423,
+            "reused_tokens": 0
+          }
+        },
+        "deepseek-prefill-64k": {
+          "status": "ran",
+          "native_json_sha256": "aa7f9002c4f407bbd1cbfb5ec2396b1fc6ac331430d772293eea2398c1471937",
+          "engine_log_sha256": "a7c9bbd4c156541700299f64849ba27cbac89ae182da429e3e7bac1014523d77",
+          "ready_free_vram_MiB": [
+            1040
+          ],
+          "error": [],
+          "cache_reopen_warnings": [],
+          "prefill": {
+            "prompt_tokens": 61665,
+            "prompt_ms": 160537,
+            "engine_tok_s": 384.116,
+            "reused_tokens": 0
+          }
+        }
+      }
+    }
+  },
+  "reported_error_sites": {
+    "deepseek-prefill-16k": "src/prefill/moe_mmq.cu:359 checks cudaGetLastError after iota_kernel. The original out-of-memory request was not traced.",
+    "deepseek-prefill-64k": "src/prefill/mmq/mmq_host.cu:38 returned out of memory during cudaGetFuncBySymbol, before calling cuFuncLoad."
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "scope": "The four fixed prompts with two 16 GiB BAR1 windows, on the frozen driver and #294. Commands match at each prompt length after normalizing the verified model staging path.",
+  "engine_binary_sha256": "8e04772ccfa597c2aff7fb404063f8d13b8e0d87132dcfac92a3379a69e17d5f",
+  "runs": {
+    "boot8bar16g-off": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+    },
+    "boot8bar16g-on": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+    },
+    "boot9bar16g-on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+    },
+    "boot9bar16g-off": {
+      "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "verified_weight_sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+    }
+  },
+  "cases": {
+    "deepseek-matched-16384-1-peer": {
+      "prompt_tokens": 16384,
+      "prompt_tokens_sha256": "f832121d8481a44c7f32b7711a063b53388a052afee958af083128704e807ad4",
+      "settings": {
+        "boot8bar16g-off": {
+          "status": "failed",
+          "stderr_sha256": "e25d06c54261a8945b4a2093065abdcf61aa9533553eaf00a0301e9628177d93",
+          "protocol_sha256": "64ee96145f2cdf1c0db2af70e17d172b45c7b6f55ed8301826020f2f494a0d3d",
+          "result_line_sha256": "99e28dd15a5232f05b75234a9ca7cfbcc99935983b0ba41ba4e49628375f465a"
+        },
+        "boot8bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "edefef06c5ba5a764135adc28f521bf31cc95662a90e7824a69ef296b61d9d9c",
+          "protocol_sha256": "8aa75c086a6c91bee5b9b2326031e991224c1a58519e5765946094a671ef526c",
+          "result_line_sha256": "61d505db04879a6ec21ed158cef6cc26b9eaaff7b1d8d01304427316a4c3ad9f",
+          "prompt_tokens": 16384,
+          "generated_tokens": 256,
+          "prefill_tps": 303.72012664892,
+          "decode_tps": 13.131235413300505,
+          "output_tokens_sha256": "896342e9e089676e5070fbbba127ba21ad321c5d4a184b793620efef9719785e",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "d7e29047b12ee67e2c2c39b03aebc92d755d7767daa07b013fa5073f1c27b51d",
+          "protocol_sha256": "e328cab58ca46cd421b116b0ef5453696e3f7916aa032bf52e13a97c27adc609",
+          "result_line_sha256": "464db81f57b8b159c6a24301a508db0cbc5f899364defd23b4f4f6c55730dabe",
+          "prompt_tokens": 16384,
+          "generated_tokens": 256,
+          "prefill_tps": 288.5040368377957,
+          "decode_tps": 11.65357915101855,
+          "output_tokens_sha256": "bf8c415098ccecd0bf1f18887dd8cfd2180de55eaf4e5db4e8edb0f184fce21d",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-off": {
+          "status": "failed",
+          "stderr_sha256": "7b2dd0ea614db122105cc0b2798df5848854dc7b1377e1929c033b87d44888dd",
+          "protocol_sha256": "e0543070c7159595e7e6c333f4e262b7a805b795f5cf1a6cc0c74aed1439588e",
+          "result_line_sha256": "5eed20e66dc5f94e00fcc472c5d2a695714981df92ebf12b51b94394e6aae1d9",
+          "ready_free_vram_MiB": 1044,
+          "ram_experts_MiB": 80119,
+          "spill_experts": 3880,
+          "unregistered_layers": 14,
+          "total_layers": 40,
+          "protocol_prompt_progress_records": 0,
+          "generated_token_records": 0,
+          "error": "prefill mmq: iota: out of memory",
+          "local_expert_reopen_error": null,
+          "routing": null,
+          "logged_4_KiB_external_mapping_allocation_failures": 1,
+          "lowest_sampled_dma32": {
+            "samples": 13,
+            "lowest_free_sample": {
+              "unix_us": 1796298012381686,
+              "zone_free_KiB": 1496,
+              "zone_min_KiB": 9900,
+              "zone_managed_KiB": 2015052,
+              "zone_anon_KiB": 1745064,
+              "zone_file_KiB": 0,
+              "guest_available_KiB": 8390100,
+              "service_anon_bytes": 84728840192,
+              "service_file_bytes": 3510824960
+            }
+          }
+        }
+      }
+    },
+    "deepseek-matched-16384-2-peer": {
+      "prompt_tokens": 16384,
+      "prompt_tokens_sha256": "f832121d8481a44c7f32b7711a063b53388a052afee958af083128704e807ad4",
+      "settings": {
+        "boot8bar16g-off": {
+          "status": "failed",
+          "stderr_sha256": "8c3005797d0127ae051eba106f5e7839854a6b43019e9900156f62cd2f7f9a25",
+          "protocol_sha256": "82629a3bc6488a4521252c732023e92c91898a1bf8b03abf924235ecea1da4ac",
+          "result_line_sha256": "79570a387a4f2087f5bda3c0d393b3d761c207ef700f05c0ce9c65fc13ab69ba"
+        },
+        "boot8bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "8972b21256338b9ea72326670b6a0a0fe68fa41f101b72cc4d0ae5a6ce890a36",
+          "protocol_sha256": "8a6659aedd07bb43b623e30297a0aa370f41a17c021a365a3ad7d0ae35235d0f",
+          "result_line_sha256": "f442a32fb9377122bab66134e8516eafb5769ae1e9ad0fda4a40db7741bc829e",
+          "prompt_tokens": 16384,
+          "generated_tokens": 256,
+          "prefill_tps": 243.66665972629144,
+          "decode_tps": 12.240487324401602,
+          "output_tokens_sha256": "eb2a90de4faec51bf278d82c04cd05460f88257427b3c6133dae1881a41e2b45",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "33034f3ae962b4733ffd7d657277803c9c1368902e181ebb4f7292791cf56f56",
+          "protocol_sha256": "ba6d957bd5b6429721c320835485269d5894b1bce2bf76db91a3943eba84dec0",
+          "result_line_sha256": "9849a697bc98d992256653f3d692fb9a84e1def770e159c622397e31296ab50a",
+          "prompt_tokens": 16384,
+          "generated_tokens": 256,
+          "prefill_tps": 276.66749410240953,
+          "decode_tps": 11.42342068977827,
+          "output_tokens_sha256": "1e1fe9b215fa5966d2878834780cb77891440c3b9f4dd2586c0548a227ce842d",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-off": {
+          "status": "failed",
+          "stderr_sha256": "41b8065d941121cb2423e1732da21859ac846bd374bae35e488e0d23a92ab07b",
+          "protocol_sha256": "e0543070c7159595e7e6c333f4e262b7a805b795f5cf1a6cc0c74aed1439588e",
+          "result_line_sha256": "124d5c4f0d61331dd68eb2a6cf883b27faf24f04b9691947f029e9798b8620fc",
+          "ready_free_vram_MiB": 1044,
+          "ram_experts_MiB": 80119,
+          "spill_experts": 3880,
+          "unregistered_layers": 11,
+          "total_layers": 40,
+          "protocol_prompt_progress_records": 0,
+          "generated_token_records": 0,
+          "error": "prefill mmq: iota: out of memory",
+          "local_expert_reopen_error": null,
+          "routing": null,
+          "logged_4_KiB_external_mapping_allocation_failures": 1,
+          "lowest_sampled_dma32": {
+            "samples": 14,
+            "lowest_free_sample": {
+              "unix_us": 1796298082427259,
+              "zone_free_KiB": 5840,
+              "zone_min_KiB": 1656,
+              "zone_managed_KiB": 2015052,
+              "zone_anon_KiB": 1721892,
+              "zone_file_KiB": 0,
+              "guest_available_KiB": 8311428,
+              "service_anon_bytes": 84740173824,
+              "service_file_bytes": 3598049280
+            }
+          }
+        }
+      }
+    },
+    "deepseek-matched-65536-1-peer": {
+      "prompt_tokens": 65536,
+      "prompt_tokens_sha256": "fe1c198debe56e60581d4536c4bfa54b6c80439a7b03e82891cdb8ca284c8c7d",
+      "settings": {
+        "boot8bar16g-off": {
+          "status": "failed",
+          "stderr_sha256": "0f92b6bc1d1fb7335f3a0d88c85634ba5209723dcb66e73e87aaf710c7321fea",
+          "protocol_sha256": "2e1fe701834189edfdd18fb5706f438643c36280d1b4bd65f580f594f2214fdb",
+          "result_line_sha256": "fc33ab0e9b79124fa08d1caa91901dca2a6039edd2f09320b362a4d8813e0843"
+        },
+        "boot8bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "af57be11ecd54578cbcd1ee92f7735a0f408f21e24f8b7b2600abdb305be35d9",
+          "protocol_sha256": "9ef5045264e30a9ed5b57ac53d8fee6bb027ee21fa715d9c0692dd150405d408",
+          "result_line_sha256": "4cb0f18d82becab4f04b49c8f17b12931d9ffd63d50514c3fb994fe2ddb85370",
+          "prompt_tokens": 65536,
+          "generated_tokens": 256,
+          "prefill_tps": 388.7568039559042,
+          "decode_tps": 12.848696559962256,
+          "output_tokens_sha256": "0a2dc2c8557753408ec542732665355d48d344f9d6a3dff14f3a67784641585b",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "8cded2eaf48e5194843af6a0016855088865cff461f54fb2197a23e039a20000",
+          "protocol_sha256": "20cc5a458988b0f58189f018704e10c82007912735984bb8040ccd5527513183",
+          "result_line_sha256": "ef10ff0c26d11e00e8bb0172c64f9a56c608cb119b7e6a6419fe118371427153",
+          "prompt_tokens": 65536,
+          "generated_tokens": 256,
+          "prefill_tps": 374.93149101860126,
+          "decode_tps": 12.13574973808587,
+          "output_tokens_sha256": "0c6839a2412c464d0459bbf3e8cdd5087920bbb061136d4b9d0dc7de0c372c84",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-off": {
+          "status": "failed",
+          "stderr_sha256": "a38e981efa10a002421c3d600c9389069cab7fef0065d02b05d1933c11644002",
+          "protocol_sha256": "346d3e4a3af09db1f54571a4d37988ec9b744c200d0d675d949b123cc54ae56a",
+          "result_line_sha256": "a9955eb461ceb40391eb9b6c01f3997197ee91be720f4a3090ab269bc12d2b3a",
+          "ready_free_vram_MiB": 1040,
+          "ram_experts_MiB": 80119,
+          "spill_experts": 3880,
+          "unregistered_layers": 10,
+          "total_layers": 40,
+          "protocol_prompt_progress_records": 0,
+          "generated_token_records": 0,
+          "error": "prefill mmq: iota: out of memory",
+          "local_expert_reopen_error": null,
+          "routing": null,
+          "logged_4_KiB_external_mapping_allocation_failures": 1,
+          "lowest_sampled_dma32": {
+            "samples": 14,
+            "lowest_free_sample": {
+              "unix_us": 1796298152473264,
+              "zone_free_KiB": 4216,
+              "zone_min_KiB": 9900,
+              "zone_managed_KiB": 2015052,
+              "zone_anon_KiB": 1709060,
+              "zone_file_KiB": 0,
+              "guest_available_KiB": 8160720,
+              "service_anon_bytes": 84784300032,
+              "service_file_bytes": 3647905792
+            }
+          }
+        }
+      }
+    },
+    "deepseek-matched-65536-2-peer": {
+      "prompt_tokens": 65536,
+      "prompt_tokens_sha256": "fe1c198debe56e60581d4536c4bfa54b6c80439a7b03e82891cdb8ca284c8c7d",
+      "settings": {
+        "boot8bar16g-off": {
+          "status": "failed",
+          "stderr_sha256": "0a93b2aefa669c1948573c9b9a666dbff3159cb7ba3bd87df6d20132320142b0",
+          "protocol_sha256": "2e1fe701834189edfdd18fb5706f438643c36280d1b4bd65f580f594f2214fdb",
+          "result_line_sha256": "59ae4584d3767070ff2bb00f9b0a8e468fee62fa5104b13293108904a44f6028"
+        },
+        "boot8bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "aa6fdaa4701b2de5b99ccc51528d05b34ff1b9545933022f5edec1b4b9527756",
+          "protocol_sha256": "d372293650c9c329ac85fee9eb92da197577f00d4892309b949f6d1d1c4c9274",
+          "result_line_sha256": "f2b739b361eb38b51dc32b0f5900b0a7ffb0b844b348f100e4a27efdbbe0c9b4",
+          "prompt_tokens": 65536,
+          "generated_tokens": 256,
+          "prefill_tps": 379.30952655184046,
+          "decode_tps": 12.180905479028382,
+          "output_tokens_sha256": "0a2dc2c8557753408ec542732665355d48d344f9d6a3dff14f3a67784641585b",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-on": {
+          "status": "ran",
+          "stderr_sha256": "957f52eac1ca85bd4b73debfe37c95f49fe2afbb2f097993284fd3ca2f9ad2a9",
+          "protocol_sha256": "2a44a8102cdec0745f3a29d7173b121c0a9aa8030ee224e691be8d79a4d72028",
+          "result_line_sha256": "2366ae73ada2ef702f6678105da42b591d686ca8aa8d2cadf9a0ebe6a2f497a3",
+          "prompt_tokens": 65536,
+          "generated_tokens": 256,
+          "prefill_tps": 377.2970091313291,
+          "decode_tps": 12.116966593144447,
+          "output_tokens_sha256": "6e0f05028ac52bf0ae6fa20e474160c71a4b0e1a307c7b9c20bef2a78f4883ce",
+          "matches_historical_stock_tokens": false
+        },
+        "boot9bar16g-off": {
+          "status": "ran",
+          "stderr_sha256": "41ac5ca3cfd267de181b131618e8dea9338f6d31a6bcb36a75c8e2d05065e28c",
+          "protocol_sha256": "2f9b20c97a29ce6182c16e3f34f0607387784b1b7500d6b74f1fab543e4704c1",
+          "result_line_sha256": "e4df4300eaeabb3f9f0d255bc3f0c3aff1b2c5a0514498a45af30451c0e08d64",
+          "prompt_tokens": 65536,
+          "generated_tokens": 256,
+          "prefill_tps": 370.75506495681236,
+          "decode_tps": 12.77776668596642,
+          "output_tokens_sha256": "5518d3d9d1043ee16495ac8235cdcc2140ff3b519a7715978aff8e431a9c2ebd",
+          "matches_historical_stock_tokens": false,
+          "ready_free_vram_MiB": 1040,
+          "ram_experts_MiB": 80448,
+          "spill_experts": 3840,
+          "unregistered_layers": 12,
+          "total_layers": 40,
+          "protocol_prompt_progress_records": 17,
+          "generated_token_records": 256,
+          "error": null,
+          "local_expert_reopen_error": "cudaMalloc(4.81 GiB) failed: out of memory",
+          "routing": "57289 lookups: 0.0% VRAM, 44.2% second card, 0.0% bus copy, 55.8% CPU (file 1.8%); promoted 529, dropped 4",
+          "logged_4_KiB_external_mapping_allocation_failures": 2,
+          "lowest_sampled_dma32": {
+            "samples": 52,
+            "lowest_free_sample": {
+              "unix_us": 1796298222519593,
+              "zone_free_KiB": 1076,
+              "zone_min_KiB": 1656,
+              "zone_managed_KiB": 2015052,
+              "zone_anon_KiB": 1715840,
+              "zone_file_KiB": 0,
+              "guest_available_KiB": 7800760,
+              "service_anon_bytes": 85211885568,
+              "service_file_bytes": 3599405056
+            }
+          }
+        }
+      }
+    }
+  },
+  "interpretation": "The first #294 peer-off 64K attempt reported an out-of-memory error during prefill. The repeat generated through the same application peer mode with its local expert cache closed. The engine selected different RAM and spill capacities. Its logs do not identify the first failed CUDA allocation. Kernel counts cover logged failures. Five-second zone measurements are guest-wide."
+}

@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 05:32:30 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 06:08:04 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -23,7 +23,7 @@ Snapshot taken 2026-12-03 05:32:30 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. 
 | PR294 16G on | qwen | 24 | 24 | 13 | 11 | 0 |
 | PR294 16G on | deepseek | 7 | 7 | 7 | 0 | 0 |
 | PR294 16G off | qwen | 24 | 24 | 13 | 11 | 0 |
-| PR294 16G off | deepseek | 7 | 0 | 0 | 0 | 7 |
+| PR294 16G off | deepseek | 7 | 7 | 2 | 5 | 0 |
 | Stock 16G | qwen | 24 | 0 | 0 | 0 | 24 |
 | Stock 16G | deepseek | 7 | 0 | 0 | 0 | 7 |
 
@@ -81,19 +81,19 @@ Each driver column is tokens per second. Prefill measures reading the prompt. De
 | qwen-iq3-iq3-65536-1 | decode | 256 | 100.38 | 94.03 | Failed | 91.31 | Failed | 91.72 | 92.49 | 91.27 | 92.73 | Pending |
 | qwen-iq3-iq3-65536-2 | prefill | 65536 | 2,632.34 | 2,650.59 | Failed | 2,620.01 | Failed | 2,608.28 | 2,584.41 | 2,603.89 | 2,619.06 | Pending |
 | qwen-iq3-iq3-65536-2 | decode | 256 | 100.37 | 96.35 | Failed | 90.69 | Failed | 92.67 | 92.47 | 89.72 | 92.31 | Pending |
-| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | 288.50 | Pending | Pending |
-| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | 11.65 | Pending | Pending |
-| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | 276.67 | Pending | Pending |
-| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | 11.42 | Pending | Pending |
-| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | 374.93 | Pending | Pending |
-| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | 12.14 | Pending | Pending |
-| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | 377.30 | Pending | Pending |
-| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | 12.12 | Pending | Pending |
-| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | 15.21 | Pending | Pending |
-| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | 39.76 | Pending | Pending |
-| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | 17.18 | Pending | Pending |
-| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | 301.42 | Pending | Pending |
-| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | 384.12 | Pending | Pending |
+| deepseek-matched-16384-1-peer | prefill | 16384 | 496.09 | 325.05 | Failed | Failed | Failed | 303.72 | Failed | 288.50 | Failed | Pending |
+| deepseek-matched-16384-1-peer | decode | 256 | 17.00 | 12.47 | Failed | Failed | Failed | 13.13 | Failed | 11.65 | Failed | Pending |
+| deepseek-matched-16384-2-peer | prefill | 16384 | 504.85 | 342.94 | Failed | 317.91 | Failed | 243.67 | Failed | 276.67 | Failed | Pending |
+| deepseek-matched-16384-2-peer | decode | 256 | 16.64 | 11.70 | Failed | 12.02 | Failed | 12.24 | Failed | 11.42 | Failed | Pending |
+| deepseek-matched-65536-1-peer | prefill | 65536 | 567.55 | 410.59 | Failed | 383.07 | Failed | 388.76 | Failed | 374.93 | Failed | Pending |
+| deepseek-matched-65536-1-peer | decode | 256 | 16.23 | 11.55 | Failed | 10.93 | Failed | 12.85 | Failed | 12.14 | Failed | Pending |
+| deepseek-matched-65536-2-peer | prefill | 65536 | 564.49 | 411.47 | Failed | 383.25 | Failed | 379.31 | Failed | 377.30 | 370.76 | Pending |
+| deepseek-matched-65536-2-peer | decode | 256 | 16.51 | 11.32 | Failed | 11.11 | Failed | 12.18 | Failed | 12.12 | 12.78 | Pending |
+| deepseek-decode | tg conv | 853 | 19.31 | 15.28 | Failed | 15.86 | Failed | 16.23 | 14.56 | 15.21 | 16.79 | Pending |
+| deepseek-decode | tg struct | 6461 | 31.09 | 42.94 | Failed | 41.60 | Failed | 39.01 | 38.65 | 39.76 | 43.42 | Pending |
+| deepseek-decode | tg prose | 1174 | 22.67 | 17.85 | Failed | 17.55 | Failed | 15.89 | 16.14 | 17.18 | 17.84 | Pending |
+| deepseek-prefill-16k | pp16384 | 15435 | 505.99 | 337.59 | Failed | 324.33 | Failed | 329.14 | 312.44 | 301.42 | Failed | Pending |
+| deepseek-prefill-64k | pp65536 | 61665 | 581.25 | 450.48 | Failed | 386.92 | Failed | 390.85 | 392.52 | 384.12 | Failed | Pending |
 
 ## DeepSeek cache hits
 
@@ -119,6 +119,9 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | tg conv | 738 | 47660 | 119542 | 39.87 |
 | PR294 16G on | tg struct | 6461 | 0 | 317774 | 0 |
 | PR294 16G on | tg prose | 1200 | 0 | 99789 | 0 |
+| PR294 16G off | tg conv | 968 | 59840 | 150758 | 39.69 |
+| PR294 16G off | tg struct | 6461 | 347565 | 626936 | 55.44 |
+| PR294 16G off | tg prose | 1200 | 78209 | 166103 | 47.08 |
 
 ## Additional model runs
 
@@ -154,6 +157,7 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G off | llama-historical-chat | failed | — | — | — | — | — |
 | PR294 16G off | llama-historical-chat-no-draft | ran | 228 | 290.40 | 150 | 17.82 | 9.15 |
 | PR294 16G off | llama-historical-chat-no-draft-nccl-off | ran | 228 | 293.11 | 150 | 17.90 | 9.11 |
+| PR294 16G off | iq3-16k-02 | ran | 16384 | 1,673.89 | 256 | 45.27 | — |
 
 ## llama-bench
 
@@ -272,6 +276,8 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | generation | 128 | 5 | 18.26 | — |
 | PR294 16G on | llama-scratch-mapping | qwen | default | passed | 29 | prompt | 512 | 3 | 11,528.24 | — |
 | PR294 16G on | llama-scratch-mapping | qwen | default | passed | 29 | generation | 128 | 3 | 314.99 | — |
+| PR294 16G off | llama-27b-long-prefill | qwen-27b-pp4096 | default | passed | 66 | prompt | 4096 | 5 | 1,523.20 | — |
+| PR294 16G off | llama-27b-long-prefill | qwen-27b-pp16384 | default | passed | 66 | prompt | 16384 | 5 | 1,549.44 | — |
 | PR294 16G off | llama-matrix | qwen | default | passed | 29 | prompt | 512 | 3 | 10,874.57 | — |
 | PR294 16G off | llama-matrix | qwen | default | passed | 29 | generation | 128 | 3 | 315.34 | — |
 | PR294 16G off | llama-matrix | qwen | requested | passed | 29 | prompt | 512 | 3 | 12,810.14 | — |
@@ -447,6 +453,42 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | PR294 16G on | phb | P2P/direct | passed | 67108864 | in_place | 13,132.92 | 5.11 | 5.11 | 0.00 | nccl-phb |
 | PR294 16G on | phb | P2P/direct | passed | 268435456 | out_of_place | 52,305.49 | 5.13 | 5.13 | 0.00 | nccl-phb |
 | PR294 16G on | phb | P2P/direct | passed | 268435456 | in_place | 52,303.84 | 5.13 | 5.13 | 0.00 | nccl-phb |
+| PR294 16G off | automatic | SHM/direct | passed | 262144 | out_of_place | 99.36 | 2.64 | 2.64 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 262144 | in_place | 98.13 | 2.67 | 2.67 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 1048576 | out_of_place | 310.21 | 3.38 | 3.38 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 1048576 | in_place | 312.21 | 3.36 | 3.36 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 4194304 | out_of_place | 1,208.56 | 3.47 | 3.47 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 4194304 | in_place | 1,275.16 | 3.29 | 3.29 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 16777216 | out_of_place | 4,820.21 | 3.48 | 3.48 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 16777216 | in_place | 4,867.87 | 3.45 | 3.45 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 67108864 | out_of_place | 18,906.18 | 3.55 | 3.55 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 67108864 | in_place | 18,700.67 | 3.59 | 3.59 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 268435456 | out_of_place | 74,682.68 | 3.59 | 3.59 | 0.00 | nccl |
+| PR294 16G off | automatic | SHM/direct | passed | 268435456 | in_place | 75,308.13 | 3.56 | 3.56 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 262144 | out_of_place | 101.76 | 2.58 | 2.58 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 262144 | in_place | 100.88 | 2.60 | 2.60 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 1048576 | out_of_place | 324.25 | 3.23 | 3.23 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 1048576 | in_place | 307.38 | 3.41 | 3.41 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 4194304 | out_of_place | 1,204.15 | 3.48 | 3.48 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 4194304 | in_place | 1,218.07 | 3.44 | 3.44 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 16777216 | out_of_place | 4,780.78 | 3.51 | 3.51 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 16777216 | in_place | 4,705.20 | 3.57 | 3.57 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 67108864 | out_of_place | 18,984.02 | 3.54 | 3.54 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 67108864 | in_place | 18,815.45 | 3.57 | 3.57 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 268435456 | out_of_place | 75,444.14 | 3.56 | 3.56 | 0.00 | nccl |
+| PR294 16G off | disabled | SHM/direct | passed | 268435456 | in_place | 74,966.01 | 3.58 | 3.58 | 0.00 | nccl |
+| PR294 16G off | phb | SHM/direct | passed | 262144 | out_of_place | 102.64 | 2.55 | 2.55 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 262144 | in_place | 106.71 | 2.46 | 2.46 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 1048576 | out_of_place | 318.84 | 3.29 | 3.29 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 1048576 | in_place | 320.00 | 3.28 | 3.28 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 4194304 | out_of_place | 1,209.76 | 3.47 | 3.47 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 4194304 | in_place | 1,191.02 | 3.52 | 3.52 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 16777216 | out_of_place | 4,951.76 | 3.39 | 3.39 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 16777216 | in_place | 4,783.34 | 3.51 | 3.51 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 67108864 | out_of_place | 18,818.03 | 3.57 | 3.57 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 67108864 | in_place | 18,693.26 | 3.59 | 3.59 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 268435456 | out_of_place | 76,079.19 | 3.53 | 3.53 | 0.00 | nccl-phb |
+| PR294 16G off | phb | SHM/direct | passed | 268435456 | in_place | 74,163.51 | 3.62 | 3.62 | 0.00 | nccl-phb |
 
 ## Handoff latency
 
@@ -943,6 +985,8 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | boot8bar16g-off | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | failed | MiB requested. cuMemAlloc scatter, CUDA status 801 |
 | boot8bar16g-on | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | failed | MiB requested. cuMemAlloc scatter, CUDA status 801 |
 | boot8bar16g-on | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | failed | MiB requested. cuMemAlloc scatter, CUDA status 801 |
+| boot9bar16g-off | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | passed | MiB requested. CUDA and VMM checks passed |
+| boot9bar16g-off | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | passed | MiB requested. CUDA and VMM checks passed |
 | boot9bar16g-on | Fragmented cuMemAlloc | 0000:02:00.0 | 5630 | passed | MiB requested. CUDA and VMM checks passed |
 | boot9bar16g-on | Fragmented cuMemAlloc | 0000:03:00.0 | 5630 | passed | MiB requested. CUDA and VMM checks passed |
 | gb206-boot8bar16g-off-peer-offsets | Sparse remote read/write | 0000:03:00.0 to 0000:02:00.0 | — | unavailable | Peer capability 0 |
@@ -963,6 +1007,8 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 | gb206-boot8bar16g-on-peer-offsets | Sparse write | 0000:02:00.0 to 0000:03:00.0 | 8589934592 | passed | Byte offset, 4096 bytes verified |
 | gb206-boot8bar16g-on-peer-offsets | Sparse read | 0000:02:00.0 to 0000:03:00.0 | 12884901888 | passed | Byte offset, 4096 bytes verified |
 | gb206-boot8bar16g-on-peer-offsets | Sparse write | 0000:02:00.0 to 0000:03:00.0 | 12884901888 | passed | Byte offset, 4096 bytes verified |
+| gb206-boot9bar16g-off-peer-offsets | Sparse remote read/write | 0000:03:00.0 to 0000:02:00.0 | — | unavailable | Peer capability 0 |
+| gb206-boot9bar16g-off-peer-offsets | Sparse remote read/write | 0000:02:00.0 to 0000:03:00.0 | — | unavailable | Peer capability 0 |
 | gb206-boot9bar16g-on-peer-offsets | Sparse read | 0000:03:00.0 to 0000:02:00.0 | 0 | passed | Byte offset, 4096 bytes verified |
 | gb206-boot9bar16g-on-peer-offsets | Sparse write | 0000:03:00.0 to 0000:02:00.0 | 0 | passed | Byte offset, 4096 bytes verified |
 | gb206-boot9bar16g-on-peer-offsets | Sparse read | 0000:03:00.0 to 0000:02:00.0 | 4294967296 | passed | Byte offset, 4096 bytes verified |
