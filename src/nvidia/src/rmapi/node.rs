@@ -678,6 +678,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                         bytes: 0x1000,
                         page: 0x1000,
                         pte_kind: 0,
+                        scatter_id: 0,
                     },
                     p2p: 0,
                     duped: false,
@@ -755,10 +756,13 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             }
             Backing::Video { .. } | Backing::UsermodeBar1 => {
                 let (address, caching) = match object.backing {
-                    Backing::Video { offset: base, .. } => {
-                        let Some(start) = base.checked_add(offset) else {
+                    Backing::Video { .. } => {
+                        let Some((start, available)) = self.classes.memory.video_phys_at(&object, offset) else {
                             return status::INVALID_BASE;
                         };
+                        if length > available {
+                            return status::NOT_SUPPORTED;
+                        }
                         (os.map_video(object.gpu, start, length, descriptor), 2)
                     }
                     _ => (
@@ -936,16 +940,57 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                         map_len.div_ceil(0x1000),
                     );
                 }
-                Backing::Video {
-                    offset, pte_kind, ..
-                } => {
-                    return engine.map_default_vram(
-                        gpu,
-                        va,
-                        offset.saturating_add(mem_offset),
+                Backing::Video { pte_kind, .. } => {
+                    if (va & 0xfff) != 0 || (mem_offset & 0xfff) != 0 || (map_len & 0xfff) != 0 {
+                        return status::INVALID_ARGUMENT;
+                    }
+                    if map_len != 0 && va.checked_add(map_len - 1).is_none() {
+                        return status::NO_MEMORY;
+                    }
+                    if let Err(st) = self.classes.memory.visit_video_range(
+                        &mem,
+                        mem_offset,
                         map_len,
-                        pte_kind,
-                    );
+                        |cur, phys, chunk| {
+                            if (cur & 0xfff) != 0 || (phys & 0xfff) != 0 || (chunk & 0xfff) != 0 {
+                                Err(status::INVALID_ARGUMENT)
+                            } else {
+                                Ok(())
+                            }
+                        },
+                    ) {
+                        return st;
+                    }
+                    let mut mapped_bytes = 0u64;
+                    return match self.classes.memory.visit_video_range(
+                        &mem,
+                        mem_offset,
+                        map_len,
+                        |cur, phys, chunk| {
+                            let dst_va = va.checked_add(cur).ok_or(status::NO_MEMORY)?;
+                            let st = engine.map_default_vram(
+                                gpu,
+                                dst_va,
+                                phys,
+                                chunk,
+                                pte_kind,
+                            );
+                            if st == status::OK {
+                                mapped_bytes = mapped_bytes.saturating_add(chunk);
+                                Ok(())
+                            } else {
+                                Err(st)
+                            }
+                        },
+                    ) {
+                        Ok(()) => status::OK,
+                        Err(st) => {
+                            if mapped_bytes > 0 {
+                                engine.unmap_default_vram(gpu, va, mapped_bytes);
+                            }
+                            st
+                        }
+                    };
                 }
                 _ => {}
             }
@@ -1679,6 +1724,13 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 self.classes
                     .memory
                     .unpin_export(old_mem.gpu, old_mem.backing);
+                if !self
+                    .classes
+                    .memory
+                    .has_backing_ref(old_mem.gpu, old_mem.backing)
+                {
+                    self.classes.memory.release_video_scatter(old_mem.backing);
+                }
             }
         }
         self.exports.slots[slot_idx] = Some(ExportedObject {
@@ -1996,6 +2048,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                     if let Some(mem) = exp.mem {
                         self.classes.memory.unpin_export(mem.gpu, mem.backing);
                         if !self.classes.memory.has_backing_ref(mem.gpu, mem.backing) {
+                            self.classes.memory.release_video_scatter(mem.backing);
                             memory::release(&mem, os);
                         }
                     }
