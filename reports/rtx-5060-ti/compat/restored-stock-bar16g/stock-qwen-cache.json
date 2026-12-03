@@ -1,0 +1,524 @@
+{
+  "driver": "stock-615.71.09-bar16g",
+  "cases": {
+    "qwen-control-16384-1-peer": {
+      "outcome": "ran",
+      "stderr_sha256": "fee1c4508d67adffa5e5c9eccb3990ca3cbada0f1d583ea89f83a9ad8458aa1a",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 7.1,
+      "resident_GiB": 59.78,
+      "pinned_GiB": 59.78,
+      "cache_ready_seconds": 42,
+      "pin": "all",
+      "decode_tps": 68.02721088435375,
+      "prefill_tps": 1439.2255729583007,
+      "gpu_experts": [
+        3630,
+        5667
+      ],
+      "output_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-control-16384-2-split": {
+      "outcome": "ran",
+      "stderr_sha256": "69f74ab181fbb38b73fbd8b1a804d1e165dbf471b18d84820d5997b70023feb8",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 5.3,
+      "resident_GiB": 52.54,
+      "pinned_GiB": 52.54,
+      "cache_ready_seconds": 36,
+      "pin": "all",
+      "decode_tps": 52.887098440243776,
+      "prefill_tps": 1495.067845638625,
+      "gpu_experts": [
+        4036,
+        4295
+      ],
+      "output_sha256": "73f22dcd1a7cc477667a4918fcdf162a54aa61a3a31c2934887f2a547c1976ad",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-control-16384-3-split": {
+      "outcome": "ran",
+      "stderr_sha256": "d6e114d2e799520ba2f8ccedac4ba0e9680b32a163de120e3469115546877d1a",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 5.2,
+      "resident_GiB": 52.54,
+      "pinned_GiB": 52.54,
+      "cache_ready_seconds": 36,
+      "pin": "all",
+      "decode_tps": 54.16384563303995,
+      "prefill_tps": 1489.9557123759812,
+      "gpu_experts": [
+        4036,
+        4295
+      ],
+      "output_sha256": "73f22dcd1a7cc477667a4918fcdf162a54aa61a3a31c2934887f2a547c1976ad",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-control-16384-4-peer": {
+      "outcome": "ran",
+      "stderr_sha256": "b65eb98e9fe5ddb6b8977cb097822b5c246edb87e6e0aad9b928ce815a552975",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 6.0,
+      "resident_GiB": 59.78,
+      "pinned_GiB": 59.78,
+      "cache_ready_seconds": 36,
+      "pin": "all",
+      "decode_tps": 67.07013545023449,
+      "prefill_tps": 1452.18616771403,
+      "gpu_experts": [
+        3630,
+        5667
+      ],
+      "output_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-control-65536-1-peer": {
+      "outcome": "ran",
+      "stderr_sha256": "147532bed1564a7738d4ecae38b40e03facf3cede45d055b03394a17892036fb",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 7.5,
+      "resident_GiB": 63.39,
+      "pinned_GiB": 63.39,
+      "cache_ready_seconds": 40,
+      "pin": "all",
+      "decode_tps": 66.18920805646768,
+      "prefill_tps": 2612.265722781591,
+      "gpu_experts": [
+        3515,
+        5665
+      ],
+      "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-control-65536-2-split": {
+      "outcome": "ran",
+      "stderr_sha256": "0365c594ef7f6641307d0dfb0aeca8c758d0e227572e091d2e1b3ec4777efccf",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 5.7,
+      "resident_GiB": 59.72,
+      "pinned_GiB": 59.72,
+      "cache_ready_seconds": 38,
+      "pin": "all",
+      "decode_tps": 57.030832293708784,
+      "prefill_tps": 2866.340097970609,
+      "gpu_experts": [
+        3902,
+        4144
+      ],
+      "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-control-65536-3-split": {
+      "outcome": "ran",
+      "stderr_sha256": "011cc88f9d13e2c58bb8d17c5726f9090739b9ea125b49a134f9c2230375b102",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 5.6,
+      "resident_GiB": 59.72,
+      "pinned_GiB": 59.72,
+      "cache_ready_seconds": 40,
+      "pin": "all",
+      "decode_tps": 56.16375244070994,
+      "prefill_tps": 2835.6323231623946,
+      "gpu_experts": [
+        3902,
+        4144
+      ],
+      "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-control-65536-4-peer": {
+      "outcome": "ran",
+      "stderr_sha256": "3e2d283f4736381f315856ec1b208e3110d9a85d6d43fb0bb1d6c79cfe36f8f4",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 6.2,
+      "resident_GiB": 63.39,
+      "pinned_GiB": 63.39,
+      "cache_ready_seconds": 39,
+      "pin": "all",
+      "decode_tps": 68.54633571638954,
+      "prefill_tps": 2606.095310809951,
+      "gpu_experts": [
+        3515,
+        5665
+      ],
+      "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-16384-1-peer-exclusive": {
+      "outcome": "ran",
+      "stderr_sha256": "c51d342e49afc31fe81ba70e95d6d22144f618bb97526dabbcc9a5b748d9af16",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 5.2,
+      "resident_GiB": 45.32,
+      "pinned_GiB": 45.32,
+      "cache_ready_seconds": 34,
+      "pin": "all",
+      "decode_tps": 56.94203478802437,
+      "prefill_tps": 1446.531996044639,
+      "gpu_experts": [
+        3630,
+        5713
+      ],
+      "output_sha256": "6aa11dacea7e90687114bae549ef1eafbe2dd3d7bd5ee7d9ef1865be5adbb8fb",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-16384-2-prefill8192": {
+      "outcome": "ran",
+      "stderr_sha256": "5386e41b86560e43b1f0c1fe12ecf3391a02137f0adcc9b928fd0fb765c23167",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 5.8,
+      "resident_GiB": 57.53,
+      "pinned_GiB": 57.53,
+      "cache_ready_seconds": 37,
+      "pin": "all",
+      "decode_tps": 64.08812116660408,
+      "prefill_tps": 1036.693010041698,
+      "gpu_experts": [
+        3630,
+        5669
+      ],
+      "output_sha256": "f978e94111f868be49333595ba8ae1620fe343ed5083f5c04a0756032189cf7e",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-16384-3-prefill8192": {
+      "outcome": "ran",
+      "stderr_sha256": "98500606450175c93f4509abc52c3a2b95d45ae73aca16dd2ee28cc22fefeef4",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 5.5,
+      "resident_GiB": 57.53,
+      "pinned_GiB": 57.53,
+      "cache_ready_seconds": 36,
+      "pin": "all",
+      "decode_tps": 64.43331403689814,
+      "prefill_tps": 1035.8868010419565,
+      "gpu_experts": [
+        3630,
+        5669
+      ],
+      "output_sha256": "f978e94111f868be49333595ba8ae1620fe343ed5083f5c04a0756032189cf7e",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-16384-4-peer-exclusive": {
+      "outcome": "ran",
+      "stderr_sha256": "7428861aa31affbdb8890e4636b7e886a5c385c2e435c47911b05998742cf6d7",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 5.6,
+      "resident_GiB": 45.32,
+      "pinned_GiB": 45.32,
+      "cache_ready_seconds": 33,
+      "pin": "all",
+      "decode_tps": 59.757236227824464,
+      "prefill_tps": 1454.790847177702,
+      "gpu_experts": [
+        3630,
+        5713
+      ],
+      "output_sha256": "6aa11dacea7e90687114bae549ef1eafbe2dd3d7bd5ee7d9ef1865be5adbb8fb",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-1-peer": {
+      "outcome": "ran",
+      "stderr_sha256": "cb0eda56988986ec09969b3d043946c7f01bca0d4acc48e53ecaf57f3b9acc7e",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 5.9,
+      "resident_GiB": 63.39,
+      "pinned_GiB": 63.39,
+      "cache_ready_seconds": 39,
+      "pin": "all",
+      "decode_tps": 68.32861794693856,
+      "prefill_tps": 2605.5876050111124,
+      "gpu_experts": [
+        3515,
+        5665
+      ],
+      "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-2-split": {
+      "outcome": "ran",
+      "stderr_sha256": "e70fdda7d042f64abb2bbe010411f99e5a6d307c450a29dcd1361441028a7375",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 6.1,
+      "resident_GiB": 59.72,
+      "pinned_GiB": 59.72,
+      "cache_ready_seconds": 39,
+      "pin": "all",
+      "decode_tps": 57.24252045972899,
+      "prefill_tps": 2853.087913905843,
+      "gpu_experts": [
+        3902,
+        4144
+      ],
+      "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-3-split": {
+      "outcome": "ran",
+      "stderr_sha256": "361745ffa159e31a3d99e9a342fb63477c990c6fd0374fd7f7bed1b356b35f62",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 6.0,
+      "resident_GiB": 59.72,
+      "pinned_GiB": 59.72,
+      "cache_ready_seconds": 38,
+      "pin": "all",
+      "decode_tps": 56.14281328128426,
+      "prefill_tps": 2852.5042546431105,
+      "gpu_experts": [
+        3902,
+        4144
+      ],
+      "output_sha256": "dfb984dbba14ccc8322714fc072327fdcac15be1f13080e03e7d6379fdcd31bb",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-4-peer": {
+      "outcome": "ran",
+      "stderr_sha256": "70ed2202b6e89ab420b935b539369d311ad7d307cddd4b79df394d00dff4e6be",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 6.3,
+      "resident_GiB": 63.39,
+      "pinned_GiB": 63.39,
+      "cache_ready_seconds": 40,
+      "pin": "all",
+      "decode_tps": 68.96551724137932,
+      "prefill_tps": 2597.707345689778,
+      "gpu_experts": [
+        3515,
+        5665
+      ],
+      "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-5-peer-exclusive": {
+      "outcome": "ran",
+      "stderr_sha256": "c36448581207d6d67d569ff102a7f95aed188d39ffd6c72fe9e4cab8e184229c",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 5.3,
+      "resident_GiB": 48.93,
+      "pinned_GiB": 48.93,
+      "cache_ready_seconds": 34,
+      "pin": "all",
+      "decode_tps": 55.14270328486807,
+      "prefill_tps": 1867.984653885839,
+      "gpu_experts": [
+        3515,
+        5713
+      ],
+      "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-6-prefill8192": {
+      "outcome": "ran",
+      "stderr_sha256": "5e2dcfdbf97f8e7eb75a1c8bf47ca227c5d36e044fd1bec84b4af748b1035e35",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 5.8,
+      "resident_GiB": 58.35,
+      "pinned_GiB": 58.35,
+      "cache_ready_seconds": 36,
+      "pin": "all",
+      "decode_tps": 65.67470497691123,
+      "prefill_tps": 841.6629315648001,
+      "gpu_experts": [
+        3515,
+        5669
+      ],
+      "output_sha256": "296be9dc7f792b5515f8d0dcb785c4c6ba55bdd20c75d6f384c6fa28ac0cfcbb",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-7-prefill8192": {
+      "outcome": "ran",
+      "stderr_sha256": "6c7029cf7200b3b77d89c3556bad2fb9d1db1dad98b17b8ffe662e1d1a7c7675",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 5.6,
+      "resident_GiB": 58.35,
+      "pinned_GiB": 58.35,
+      "cache_ready_seconds": 35,
+      "pin": "all",
+      "decode_tps": 64.0432291796963,
+      "prefill_tps": 841.827264588046,
+      "gpu_experts": [
+        3515,
+        5669
+      ],
+      "output_sha256": "296be9dc7f792b5515f8d0dcb785c4c6ba55bdd20c75d6f384c6fa28ac0cfcbb",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-followup-followup-65536-8-peer-exclusive": {
+      "outcome": "ran",
+      "stderr_sha256": "18adceb32bf8896acae3b3fbc7b94649f3da5b58e9e955caf1bcb49a9642d8dd",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 5.7,
+      "resident_GiB": 48.93,
+      "pinned_GiB": 48.93,
+      "cache_ready_seconds": 35,
+      "pin": "all",
+      "decode_tps": 61.997481352320065,
+      "prefill_tps": 1863.242079884912,
+      "gpu_experts": [
+        3515,
+        5713
+      ],
+      "output_sha256": "4737c4ab0453b6a62ed51d3c1dac5de017f604cf918147c7de9ea1c6b869f30c",
+      "head_placement_messages": [
+        "vocabulary split"
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-iq3-iq3-16384-1": {
+      "outcome": "ran",
+      "stderr_sha256": "86c32701851633e740fef837597ffd8ab8d41674628b7842982449352cd53d55",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 4.3,
+      "resident_GiB": 42.98,
+      "pinned_GiB": 42.98,
+      "cache_ready_seconds": 31,
+      "pin": "all",
+      "decode_tps": 95.31610693275746,
+      "prefill_tps": 1712.6609800970064,
+      "gpu_experts": [
+        4883,
+        7743
+      ],
+      "output_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-iq3-iq3-16384-2": {
+      "outcome": "ran",
+      "stderr_sha256": "87ac23a109010291fb78b2c8c6d185fb928dd8817b1e286e4bbb4b473f657b3b",
+      "prompt_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+      "registration_seconds": 4.0,
+      "resident_GiB": 42.98,
+      "pinned_GiB": 42.98,
+      "cache_ready_seconds": 30,
+      "pin": "all",
+      "decode_tps": 101.91488514670169,
+      "prefill_tps": 1712.9116570831154,
+      "gpu_experts": [
+        4883,
+        7743
+      ],
+      "output_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+      "head_placement_messages": [],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-iq3-iq3-65536-1": {
+      "outcome": "ran",
+      "stderr_sha256": "bfe3b8b2da729e738e7ea33befc783d2679162cfd121ce2971b0425a7945572b",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 4.5,
+      "resident_GiB": 46.71,
+      "pinned_GiB": 46.71,
+      "cache_ready_seconds": 33,
+      "pin": "all",
+      "decode_tps": 96.39643031968973,
+      "prefill_tps": 2655.849182002018,
+      "gpu_experts": [
+        4730,
+        7737
+      ],
+      "output_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+      "head_placement_messages": [],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    },
+    "qwen-iq3-iq3-65536-2": {
+      "outcome": "ran",
+      "stderr_sha256": "a3f1dedae3d20e04386abdade2252e0e8a6b55a653f1538c7b0200accb202096",
+      "prompt_sha256": "c79f680f7435e03d805baae95b355f7d8769a5133991b8f5c663c0d1f13cf238",
+      "registration_seconds": 4.9,
+      "resident_GiB": 46.71,
+      "pinned_GiB": 46.71,
+      "cache_ready_seconds": 34,
+      "pin": "all",
+      "decode_tps": 75.03590585338688,
+      "prefill_tps": 2603.0210232395566,
+      "gpu_experts": [
+        4730,
+        7737
+      ],
+      "output_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+      "head_placement_messages": [],
+      "prompt_gpu1_layers": [
+        24,
+        47
+      ],
+      "prompt_staged_buffer_failure_logged": false
+    }
+  },
+  "outcomes_by_cache": {
+    "all / ran": 24
+  }
+}

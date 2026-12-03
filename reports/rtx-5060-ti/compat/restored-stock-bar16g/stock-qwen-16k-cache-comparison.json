@@ -1,0 +1,102 @@
+{
+  "scope": "Same 16,384 input tokens and 256-token generation. Both commands repeat the same DQ6 peer-mode prompt. Output hashes were recalculated from the actual token IDs. The stock and build 8 output sequences differ from each other.",
+  "prompt_tokens_sha256": "34fd3247adafbf44a360134665e66f7120463c7e362692a61bfa861ac855070b",
+  "replicates": {
+    "Stock 256 MiB": [
+      {
+        "case": "qwen-control-16384-1-peer",
+        "prefill_tokens_per_second": 1443.3970575279711,
+        "generation_tokens_per_second": 70.13122209133496,
+        "output_tokens_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+        "registration_seconds": 5.8,
+        "resident_GiB": 59.78,
+        "pinned_GiB": 59.78,
+        "cache_ready_seconds": 38,
+        "pin": "all"
+      },
+      {
+        "case": "qwen-control-16384-4-peer",
+        "prefill_tokens_per_second": 1452.3792638819943,
+        "generation_tokens_per_second": 69.02129954165544,
+        "output_tokens_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+        "registration_seconds": 5.6,
+        "resident_GiB": 59.78,
+        "pinned_GiB": 59.78,
+        "cache_ready_seconds": 40,
+        "pin": "all"
+      }
+    ],
+    "Stock 16 GiB": [
+      {
+        "case": "qwen-control-16384-1-peer",
+        "prefill_tokens_per_second": 1439.2255729583007,
+        "generation_tokens_per_second": 68.02721088435375,
+        "output_tokens_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+        "registration_seconds": 7.1,
+        "resident_GiB": 59.78,
+        "pinned_GiB": 59.78,
+        "cache_ready_seconds": 42,
+        "pin": "all"
+      },
+      {
+        "case": "qwen-control-16384-4-peer",
+        "prefill_tokens_per_second": 1452.18616771403,
+        "generation_tokens_per_second": 67.07013545023449,
+        "output_tokens_sha256": "8b5ff025fd87e0fc744b5c635c07c53460d4220f1715052fa1adbda9b4339dd3",
+        "registration_seconds": 6.0,
+        "resident_GiB": 59.78,
+        "pinned_GiB": 59.78,
+        "cache_ready_seconds": 36,
+        "pin": "all"
+      }
+    ],
+    "Build 8 16 GiB on": [
+      {
+        "case": "qwen-control-16384-1-peer",
+        "prefill_tokens_per_second": 1343.809976870458,
+        "generation_tokens_per_second": 35.631272008573774,
+        "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "registration_seconds": 161.6,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 199,
+        "pin": "none"
+      },
+      {
+        "case": "qwen-control-16384-4-peer",
+        "prefill_tokens_per_second": 1440.5542757662618,
+        "generation_tokens_per_second": 64.57308613948796,
+        "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "registration_seconds": 15.0,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 60.08,
+        "cache_ready_seconds": 41,
+        "pin": "all"
+      }
+    ],
+    "Build 8 16 GiB off": [
+      {
+        "case": "qwen-control-16384-1-peer",
+        "prefill_tokens_per_second": 1299.8119778816174,
+        "generation_tokens_per_second": 33.161480867379986,
+        "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "registration_seconds": 32.1,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 0.0,
+        "cache_ready_seconds": 65,
+        "pin": "none"
+      },
+      {
+        "case": "qwen-control-16384-4-peer",
+        "prefill_tokens_per_second": 1428.4468778880191,
+        "generation_tokens_per_second": 64.50637504409616,
+        "output_tokens_sha256": "394d60a0958bc879809247e7a2bb3c238f344e939043bc505f7c7142ea91f332",
+        "registration_seconds": 15.4,
+        "resident_GiB": 60.08,
+        "pinned_GiB": 60.08,
+        "cache_ready_seconds": 41,
+        "pin": "all"
+      }
+    ]
+  }
+}

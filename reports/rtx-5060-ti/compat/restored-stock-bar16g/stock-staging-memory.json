@@ -1,0 +1,32 @@
+{
+  "configuration": "stock-615.71.09-bar16g",
+  "scope": "Guest-wide DMA32 zone counters sampled before the first Qwen workload. Zone file and anonymous counts are Linux active plus inactive pages. The service file charge covers all guest zones. The weight checker was the only benchmark Python worker at the second observation.",
+  "first_stock_sample": {
+    "utc": "2026-12-03T12:55:32.990049+00:00",
+    "dma32_free_MiB": 1962.03125,
+    "dma32_file_MiB": 0.0,
+    "dma32_anonymous_MiB": 0.0,
+    "dma32_managed_MiB": 1967.82421875,
+    "dma32_min_MiB": 1.6171875,
+    "dma32_boost_MiB": 0.0,
+    "guest_free_GiB": 82.94063568115234,
+    "guest_available_GiB": 89.52946090698242,
+    "service_file_GiB": 0.016139984130859375
+  },
+  "while_verifying_qwen_weights": {
+    "utc": "2026-12-03T13:14:12.183621+00:00",
+    "dma32_free_MiB": 193.40625,
+    "dma32_file_MiB": 1747.375,
+    "dma32_anonymous_MiB": 0.0,
+    "dma32_managed_MiB": 1967.82421875,
+    "dma32_min_MiB": 1.6171875,
+    "dma32_boost_MiB": 0.0,
+    "guest_free_GiB": 0.6233558654785156,
+    "guest_available_GiB": 89.65316772460938,
+    "service_file_GiB": 83.86737823486328
+  },
+  "weight_file_open": "Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+  "case_directory_created": false,
+  "raw_prefix_samples": 224,
+  "samples_prefix_sha256": "68bd5ba61b615bd9c021b2e20d0c032ce6e38620bf77799e15884a08cc4dcc72"
+}

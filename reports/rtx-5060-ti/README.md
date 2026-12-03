@@ -1,6 +1,6 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 06:56:07 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Evidence archive](github-evidence.zip)
+Results through 2026-12-03 08:05:37 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Evidence archive](github-evidence.zip)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
 
@@ -17,6 +17,17 @@ The cards are `10de:2d04` devices passed through to a Proxmox Q35 guest. NVIDIA 
 | nvdriver 256 MiB transfer | Peer setup returned `NV_ERR_NOT_SUPPORTED` | Verified reads at 5.21 GB/s and writes at 5.23 GB/s in both directions |
 | Standard Qwen2.5 1.5B llama-bench, both GPUs | Loaded 29 layers, then failed at `cuMemSetAccess` | Loaded 29 layers and completed three prompt and three generation samples |
 
+With 16 GiB assigned to each card, the same two GPUs gave these results. Each timing cell lists GPU 0 → GPU 1 first and GPU 1 → GPU 0 second.
+
+| Check | NVIDIA 615.71.09 | Local #186 build 8 with sharing on |
+| --- | --- | --- |
+| NVIDIA read/write status | NS in both directions | OK in both directions |
+| CUDA direct access and 256 KiB data check | CUDA reported no peer access in either direction | Copy, kernel read and kernel write matched every word in both directions |
+| 256 KiB handoff, host RAM | 96.85 / 99.03 µs | 99.37 / 98.35 µs |
+| 256 KiB handoff, direct PCIe | Unavailable | 65.34 / 65.92 µs |
+
+Each timing is the median of six batches of 200 handoffs. [Stock driver and card measurements](compat/restored-stock-bar16g/stock-physical.json) · [nvdriver with sharing enabled](compat/gb206-boot8bar16g-on-physical.json)
+
 On the #294 peer-off boot, the stock driver stopped at probe because one physical card’s programmed PCI addresses read zero. With the guest shut down, a rescan of that GPU’s bus restored its windows. Both drivers then passed four CUDA calculations and the peer-off controls behaved as requested. The physical host stayed up. [PCI readbacks and native controls](compat/gb206-boot9bar16g-off-stock-startup.json)
 
 On the CPU, upstream #383 reduced a 256-object driver lookup from 124.57 to 6.55 ns. Our build 9 measured 126.21 ns on the same test. Each value is a seven-run median. [PR test results and scope](compat/gb206-boot9-pr-upstream-cpu-controls.json) · [Reproducible CPU fixture](compat/gb206-boot9-pr383-resource-lookup.rs)
@@ -27,13 +38,14 @@ On the two 5060 Tis, adding #383 to #294 changed Qwen 27B generation from 18.265
 
 PR #400 applied cleanly to the measured #294 source and passed 1,072 software tests. A mixed resource-control cache lookup fell from 36.20 to 21.58 ns over nine paired CPU runs. A lookup for a missing entry rose from 29.22 to 30.01 ns. All twelve reviewed PRs through #408 retained the same function that requests a 4 KiB GPU page-table allocation. Two still change relevant work. PR #387 indexes existing table children, and #394 changes how the driver pins an application’s host pages. Their effect on the low-address memory pool remains unmeasured. [Twelve PR comparisons, software tests and CPU timings](compat/gb206-boot9-upstream-pr387-408.json) · [Tested #400 source](https://github.com/jimdawdy-hub/nvdriver/compare/20a68b03c04c1e235f597cb8e17551df052940b1...af17c01c721dc50b1d3ee5c90d23c85fb16d1c7f)
 
-PR #360 let NVIDIA’s 615.71.09 and 620.73.04 monitoring libraries open both GPUs at the same time. Each process reported its own version, in either opening order. On frozen build 8 the 620 monitoring library had returned error 18. With #360 the 615 CUDA library still passed four calculations, two on each card. All four attempts with the 620 CUDA library returned 803 during initialization. [#360 results on both cards](compat/gb206-boot10bar16g-off-pr360-clients.json) · [Frozen build 8 comparison](compat/gb206-boot8bar16g-off-pr360-clients.json)
+PR #360 let NVIDIA’s 615.71.09 and 620.73.04 monitoring libraries open both GPUs at the same time. Each process reported its own version, in either opening order. On frozen build 8 the 620 monitoring library had returned error 18. With #360 the 615 CUDA library still passed four calculations, two on each card. All four attempts with the 620 CUDA library returned 803 during initialization. Both monitoring clients printed `[N/A]` for the cards’ PCI bus IDs on #360. NVIDIA’s installed 615 client printed both PCI addresses on stock. [#360 results on both cards](compat/gb206-boot10bar16g-off-pr360-clients.json) · [Frozen build 8 comparison](compat/gb206-boot8bar16g-off-pr360-clients.json)
 
 The original instrumented run on build 7 identified a 2 MiB allocation at framebuffer offset 685,768,704 on the first GPU. The owner mapped it successfully and the second GPU returned `0x56`. With the larger windows on build 8, both GPUs returned success for that same owner, offset and length. The unchanged build 8 also reproduced the small-window benchmark failure. With the guest shut down, Linux on the physical host assigned both 16 GiB resources. The guest then read back 17,179,869,184 bytes per GPU. nvdriver mapped 17,102,209,024 bytes of each card’s firmware-reported framebuffer.
 
 | Driver and BAR1 per card | Direct GPU access | Qwen cases passed | DeepSeek cases passed |
 | --- | --- | ---: | ---: |
 | Stock 615.71.09, 256 MiB | Off | 24/24 | 7/7 |
+| Stock 615.71.09, 16 GiB | Off | 24/24 | In progress |
 | Build 8, 256 MiB | Off | 17/24 | 6/7 |
 | Build 8, 256 MiB | On | 0/24 | 0/7 |
 | Build 8, 16 GiB | Off | 23/24 | 3/7 |
@@ -42,6 +54,8 @@ The original instrumented run on build 7 identified a 2 MiB allocation at frameb
 | Build 9 with #294, 16 GiB | Off | 13/24 | 2/7 |
 
 With #294, DeepSeek passed 7/7 cases with sharing on and 2/7 off. Off, a repeated 64K prompt generated 256 tokens and the three-part native generation test completed. Both standalone prefill tests failed. The native structured workload reached 43.42 tokens/s off versus 39.76 on, once per setting. [Four fixed prompts on both builds and settings](compat/gb206-boot9bar16g-off-deepseek-fixed-comparison.json) · [Native processing and cache counters](compat/gb206-boot9bar16g-deepseek-native-comparison.json)
+
+NVIDIA 615.71.09 completed all 24 Qwen runs with a 16 GiB window on each card. Each of the 24 generated outputs matched its 256 MiB NVIDIA control token for token. Every run locked the full host cache, and the kernel recorded zero failed 4 KiB DMA32 page allocations attributed to the model processes during those attempts. [Matched commands, rates and output checks](compat/restored-stock-bar16g/stock-qwen-comparison.json) · [Cache registration by attempt](compat/restored-stock-bar16g/stock-qwen-cache.json) · [Kernel warning counts](compat/restored-stock-bar16g/stock-qwen-dma32.json) On the 64K IQ3 stock prompt, the two generations measured 96.40 and 75.04 tokens/s with identical output and full cache registration.
 
 Both GPUs take part with direct access on or off. “On” lets one GPU read or write the other card’s memory over PCIe. With it off, the application can still move data through system RAM. The setting describes what the driver allows. The model or NCCL chooses which route to use.
 
@@ -69,7 +83,7 @@ With direct access on, the short native DeepSeek conversation recovered some loc
 
 Linux had also raised its usual free-memory threshold during 19 of the 24 driver mapping-table warnings. In 18 cases the available low-address RAM lay between the ordinary minimum and the raised minimum. A separate replay on frozen build 8 showed the same behavior. This narrows the memory conditions under which the failures occurred. [Kernel counters at each warning](compat/gb206-boot9bar16g-qwen-dma32-watermarks.json)
 
-With direct access enabled on #294, the 27B llama-bench loaded all 66 layers on the two GPUs. Its median prompt-processing rate was 1,520.50 tokens/s at 4,096 prompt tokens and 1,554.01 at 16,384, with five prompt-only samples at each length. The matched peer-off and stock long-prompt measurements are scheduled separately. [llama-bench results and samples](compat/gb206-benchmark-tables.md)
+With direct access enabled on #294, the 27B llama-bench loaded all 66 layers on the two GPUs. Its median prompt-processing rate was 1,520.50 tokens/s at 4,096 prompt tokens and 1,554.01 at 16,384, with five prompt-only samples at each length. With #294 peer access disabled, the corresponding medians were 1,523.20 and 1,549.44 tokens/s. [llama-bench results and samples](compat/gb206-benchmark-tables.md)
 
 On the 27B llama-bench, #294 generated 18.26 tokens/s with direct access off and 18.25 with it on. The 512-token prompt medians were 938.29 and 952.06 tokens/s, respectively. Each median covers five samples. Compiling out NCCL gave 18.26 generated tokens/s in both settings. Across build 8 and #294, all eight draft-disabled chats produced the same 150-token reply. All four draft-enabled chats failed on the same 614,465,536-byte allocation on the second GPU. [Matched llama-bench and chat measurements](compat/gb206-boot9bar16g-off-llama.json)
 

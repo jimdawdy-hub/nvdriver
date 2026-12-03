@@ -1,0 +1,401 @@
+{
+  "family": "qwen",
+  "reference": "stock_16GiB",
+  "scope": "Same two cards, kernel, model hashes and launch arguments. Model paths and the native log destination were normalized. Fixed inputs matched by token digest. Each average uses only completed repetitions at that prompt length. Native DeepSeek phases record rates and token counts. Native text hashes were unavailable.",
+  "configurations": {
+    "stock_256MiB": {
+      "driver": "stock-615.71.09-restored",
+      "source_summary_sha256": "8302f3f9c8331197b771d27d830e8138698f5d905072d8323bc8e496306b6d9c",
+      "attempted": 24,
+      "completed": 24,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "same": 24
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 1705.3751251233614,
+          "mean_decode_tps": 99.9616304756407,
+          "individual_runs": [
+            {
+              "prefill_tps": 1710.283203023059,
+              "decode_tps": 97.22749715153817,
+              "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+              "case": "qwen-iq3-iq3-16384-1"
+            },
+            {
+              "prefill_tps": 1700.4670472236637,
+              "decode_tps": 102.69576379974325,
+              "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+              "case": "qwen-iq3-iq3-16384-2"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 2648.242264692336,
+          "mean_decode_tps": 95.18670377927631,
+          "individual_runs": [
+            {
+              "prefill_tps": 2645.8986874669445,
+              "decode_tps": 94.02776757511202,
+              "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+              "case": "qwen-iq3-iq3-65536-1"
+            },
+            {
+              "prefill_tps": 2650.5858419177275,
+              "decode_tps": 96.34563998344059,
+              "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+              "case": "qwen-iq3-iq3-65536-2"
+            }
+          ]
+        }
+      }
+    },
+    "build8_256MiB_off": {
+      "driver": "boot8-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "5a0998ced623e027e2a40156290637cf0ac8685a82aa61656b019ec3fad6f31d",
+      "attempted": 24,
+      "completed": 17,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "different": 17,
+        "one_or_both_failed": 7
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 1675.4562952430042,
+          "mean_decode_tps": 87.09062895425657,
+          "individual_runs": [
+            {
+              "prefill_tps": 1669.5538753133471,
+              "decode_tps": 87.38394320043692,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-1"
+            },
+            {
+              "prefill_tps": 1681.3587151726615,
+              "decode_tps": 86.79731470807621,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-2"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 2611.8229374214034,
+          "mean_decode_tps": 91.00061118366963,
+          "individual_runs": [
+            {
+              "prefill_tps": 2603.6311628461326,
+              "decode_tps": 91.30791454149875,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-1"
+            },
+            {
+              "prefill_tps": 2620.014711996674,
+              "decode_tps": 90.6933078258405,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-2"
+            }
+          ]
+        }
+      }
+    },
+    "build8_256MiB_on": {
+      "driver": "boot8-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "2c471713d546d5df1078ace1b8d99ac6e620ba09acfed8aa8c4fd78d0fc8c2d8",
+      "attempted": 24,
+      "completed": 0,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "one_or_both_failed": 24
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 0,
+          "mean_prefill_tps": null,
+          "mean_decode_tps": null,
+          "individual_runs": []
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 0,
+          "mean_prefill_tps": null,
+          "mean_decode_tps": null,
+          "individual_runs": []
+        }
+      }
+    },
+    "build8_16GiB_off": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "25e4d7e4c712f4772dfc5b1789f37fe7b2d40849e2412e6420e8a1c0a984a7b5",
+      "attempted": 24,
+      "completed": 23,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "different": 23,
+        "one_or_both_failed": 1
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 1672.6139089108106,
+          "mean_decode_tps": 90.23124359760634,
+          "individual_runs": [
+            {
+              "prefill_tps": 1668.70365843722,
+              "decode_tps": 89.23591745677635,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-1"
+            },
+            {
+              "prefill_tps": 1676.5241593844012,
+              "decode_tps": 91.22656973843632,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-2"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 2591.234024037388,
+          "mean_decode_tps": 92.47719826326414,
+          "individual_runs": [
+            {
+              "prefill_tps": 2598.057482656095,
+              "decode_tps": 92.48889049459879,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-1"
+            },
+            {
+              "prefill_tps": 2584.410565418681,
+              "decode_tps": 92.4655060319295,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-2"
+            }
+          ]
+        }
+      }
+    },
+    "build8_16GiB_on": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "source_summary_sha256": "98b2d651054f2e0ff12d088af78c98c3978884c20a2364736b9a5b0586e545f7",
+      "attempted": 24,
+      "completed": 24,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "different": 24
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 1676.6187501117647,
+          "mean_decode_tps": 89.02498355703352,
+          "individual_runs": [
+            {
+              "prefill_tps": 1672.775537291337,
+              "decode_tps": 89.11166805903648,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-1"
+            },
+            {
+              "prefill_tps": 1680.4619629321926,
+              "decode_tps": 88.93829905503057,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-2"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 2605.9781775132724,
+          "mean_decode_tps": 92.19486272635385,
+          "individual_runs": [
+            {
+              "prefill_tps": 2603.672538596617,
+              "decode_tps": 91.72339663203152,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-1"
+            },
+            {
+              "prefill_tps": 2608.283816429928,
+              "decode_tps": 92.66632882067617,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-2"
+            }
+          ]
+        }
+      }
+    },
+    "pr294_16GiB_off": {
+      "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "source_summary_sha256": "d7da7e1b80e065962cab6b13073ef2a7a71e5ebea8e36fea1b07512800742cf2",
+      "attempted": 24,
+      "completed": 13,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "different": 13,
+        "one_or_both_failed": 11
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 1687.0498621406982,
+          "mean_decode_tps": 88.28091425787724,
+          "individual_runs": [
+            {
+              "prefill_tps": 1684.487580194111,
+              "decode_tps": 89.76157082748948,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-1"
+            },
+            {
+              "prefill_tps": 1689.6121440872857,
+              "decode_tps": 86.800257688265,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-2"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 2617.326714562395,
+          "mean_decode_tps": 92.51777382962256,
+          "individual_runs": [
+            {
+              "prefill_tps": 2615.5915373225466,
+              "decode_tps": 92.72674587076209,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-1"
+            },
+            {
+              "prefill_tps": 2619.0618918022433,
+              "decode_tps": 92.30880178848302,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-2"
+            }
+          ]
+        }
+      }
+    },
+    "pr294_16GiB_on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "source_summary_sha256": "d691ca34f1a4a6c3a55332d131e55a42c39abbfa1c4183cd59012d5b9631b6d9",
+      "attempted": 24,
+      "completed": 13,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "different": 13,
+        "one_or_both_failed": 11
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 1679.945414593184,
+          "mean_decode_tps": 87.19016358548002,
+          "individual_runs": [
+            {
+              "prefill_tps": 1679.1530443872794,
+              "decode_tps": 88.12695789872285,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-1"
+            },
+            {
+              "prefill_tps": 1680.737784799089,
+              "decode_tps": 86.2533692722372,
+              "output_tokens_sha256": "1e69be3522d3a38c02e03ca4835571eeaabd8142a5e1b8f8f7596970a67ce4b8",
+              "case": "qwen-iq3-iq3-16384-2"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 2603.6518722962446,
+          "mean_decode_tps": 90.49313572744646,
+          "individual_runs": [
+            {
+              "prefill_tps": 2603.413961728989,
+              "decode_tps": 91.26559714795009,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-1"
+            },
+            {
+              "prefill_tps": 2603.8897828635,
+              "decode_tps": 89.72067430694283,
+              "output_tokens_sha256": "a2dee982d5be1107195758983ec1d559725b0980949fe9a1406bd0b8a8e56108",
+              "case": "qwen-iq3-iq3-65536-2"
+            }
+          ]
+        }
+      }
+    },
+    "stock_16GiB": {
+      "driver": "stock-615.71.09-bar16g",
+      "source_summary_sha256": "ecb3af55f3004ce430c0ea6a31b753572b441b59249785c969afed295da71510",
+      "attempted": 24,
+      "completed": 24,
+      "fixed_prompt_inputs_verified": 24,
+      "fixed_output_against_reference": {
+        "same": 24
+      },
+      "iq3_or_deepseek_fixed": {
+        "16384": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 1712.786318590061,
+          "mean_decode_tps": 98.61549603972958,
+          "individual_runs": [
+            {
+              "prefill_tps": 1712.6609800970064,
+              "decode_tps": 95.31610693275746,
+              "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+              "case": "qwen-iq3-iq3-16384-1"
+            },
+            {
+              "prefill_tps": 1712.9116570831154,
+              "decode_tps": 101.91488514670169,
+              "output_tokens_sha256": "a69f220a1bd32cf5d67de49e9911464d19af536a566fecc6cd2649bdf6c7428a",
+              "case": "qwen-iq3-iq3-16384-2"
+            }
+          ]
+        },
+        "65536": {
+          "planned_repetitions": 2,
+          "completed": 2,
+          "mean_prefill_tps": 2629.4351026207873,
+          "mean_decode_tps": 85.7161680865383,
+          "individual_runs": [
+            {
+              "prefill_tps": 2655.849182002018,
+              "decode_tps": 96.39643031968973,
+              "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+              "case": "qwen-iq3-iq3-65536-1"
+            },
+            {
+              "prefill_tps": 2603.0210232395566,
+              "decode_tps": 75.03590585338688,
+              "output_tokens_sha256": "bfd34fe4766635be4975f943b91eb0d69c4668c155cc89e614fabde7b30e5c5c",
+              "case": "qwen-iq3-iq3-65536-2"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

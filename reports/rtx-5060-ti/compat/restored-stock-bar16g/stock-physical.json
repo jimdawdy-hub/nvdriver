@@ -1,0 +1,107 @@
+{
+  "configuration": "stock-615.71.09-bar16g",
+  "kernel": "7.3.0-11-generic",
+  "topology": "PHB",
+  "cuda_devices": [
+    "0000:02:00.0",
+    "0000:03:00.0"
+  ],
+  "guest_windows": {
+    "0000:02:00.0": {
+      "owner": "nvidia",
+      "bar1_bytes": 17179869184,
+      "streaming_dma_bits": 52,
+      "coherent_dma_bits": 52
+    },
+    "0000:03:00.0": {
+      "owner": "nvidia",
+      "bar1_bytes": 17179869184,
+      "streaming_dma_bits": 52,
+      "coherent_dma_bits": 52
+    }
+  },
+  "native_calculations": [
+    {
+      "pci": "0000:02:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 305419896,
+      "verified_words": 64,
+      "context_destroyed": true
+    },
+    {
+      "pci": "0000:02:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 2718281828,
+      "verified_words": 64,
+      "context_destroyed": true
+    },
+    {
+      "pci": "0000:03:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 305419896,
+      "verified_words": 64,
+      "context_destroyed": true
+    },
+    {
+      "pci": "0000:03:00.0",
+      "passed": true,
+      "driver_api_version": 13040,
+      "seed": 2718281828,
+      "verified_words": 64,
+      "context_destroyed": true
+    }
+  ],
+  "nvml_read": {
+    "0->1": "NS",
+    "1->0": "NS"
+  },
+  "nvml_write": {
+    "0->1": "NS",
+    "1->0": "NS"
+  },
+  "cuda_peer": {
+    "0->1": {
+      "can_access": 0,
+      "verified_bytes_per_operation": null
+    },
+    "1->0": {
+      "can_access": 0,
+      "verified_bytes_per_operation": null
+    }
+  },
+  "host_handoffs": [
+    {
+      "writer": 0,
+      "reader": 1,
+      "route": "host",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 96.85228,
+      "min_us": 96.408455,
+      "max_us": 98.09164,
+      "correct": true
+    },
+    {
+      "writer": 1,
+      "reader": 0,
+      "route": "host",
+      "bytes": 262144,
+      "handoffs_per_batch": 200,
+      "measured_batches": 6,
+      "median_us": 99.034648,
+      "min_us": 97.720005,
+      "max_us": 99.660785,
+      "correct": true
+    }
+  ],
+  "benchmark_inputs_sha256": {
+    "native-hello-gb206": "2b3877418a4bfb776b5eec6977b3602f7853960d65198ba268a8dec32e7e8a89",
+    "native-hello-sm120.cubin": "8d7d7bee0a351c3d1e530325868e1b20139bcace95d738913f70a85e5bf13983",
+    "vm104-peer-probe": "2941592eac79c4ef844038fb9f694c49846e062c3009d8cbb39f690de9d42745",
+    "vm104-handoff-latency": "97a437b8276429b665fa722645b7f4e852eba5b96ae6d17043cb8cf1f30da8e8"
+  }
+}
