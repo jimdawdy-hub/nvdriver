@@ -1,0 +1,226 @@
+{
+  "scope": "PR #294 on identical two-GPU 16 GiB BAR1 hardware. All non-timing fields emitted by llama-bench matched per prompt length. Each prefill median uses five samples. NCCL performed 5 warmups and 20 measured reductions per size. SHM/direct is the shared-host-memory transport. The independent one-card Qwen case ran once per setting.",
+  "runs": {
+    "off": {
+      "driver": "boot9bar16g-off-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "long_llama_prefill": {
+        "qwen-27b-pp4096": {
+          "prompt_tokens": 4096,
+          "median_tokens_per_second": 1523.200811,
+          "samples_ns": [
+            2681758477,
+            2655224820,
+            2689074198,
+            2690861359,
+            2714347662
+          ],
+          "build": "0ce7f213b",
+          "gpu_model_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_sha256": "9e43d7a15fb16e941e8c830f8351a009ea92f70dfb47406a8ee16fa2a10069d4"
+        },
+        "qwen-27b-pp16384": {
+          "prompt_tokens": 16384,
+          "median_tokens_per_second": 1549.440574,
+          "samples_ns": [
+            10472705622,
+            10518761271,
+            10574139001,
+            10656201562,
+            10632188819
+          ],
+          "build": "0ce7f213b",
+          "gpu_model_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_sha256": "0c398e14b59b77a07f405a257d29785ed2137bf3c7c10cf1b1a3a3d628d9d93b"
+        }
+      },
+      "nccl": {
+        "automatic": {
+          "observed_transport": [
+            "SHM/direct"
+          ],
+          "size_bytes": 268435456,
+          "out_of_place_bus_GB_per_s": 3.594347,
+          "in_place_bus_GB_per_s": 3.564495,
+          "all_sizes_checked": [
+            262144,
+            1048576,
+            4194304,
+            16777216,
+            67108864,
+            268435456
+          ],
+          "result_sha256": "87610cb44138c806d01d32558e68f7858c8a2b6869377fe4685bb66b51581da2"
+        },
+        "disabled": {
+          "observed_transport": [
+            "SHM/direct"
+          ],
+          "size_bytes": 268435456,
+          "out_of_place_bus_GB_per_s": 3.558069,
+          "in_place_bus_GB_per_s": 3.580762,
+          "all_sizes_checked": [
+            262144,
+            1048576,
+            4194304,
+            16777216,
+            67108864,
+            268435456
+          ],
+          "result_sha256": "87610cb44138c806d01d32558e68f7858c8a2b6869377fe4685bb66b51581da2"
+        },
+        "phb": {
+          "observed_transport": [
+            "SHM/direct"
+          ],
+          "size_bytes": 268435456,
+          "out_of_place_bus_GB_per_s": 3.528369,
+          "in_place_bus_GB_per_s": 3.619509,
+          "all_sizes_checked": [
+            262144,
+            1048576,
+            4194304,
+            16777216,
+            67108864,
+            268435456
+          ],
+          "result_sha256": "e4e4330488947ba70930bc6ad73f9a71f8e42084292da7098d88445744217243"
+        }
+      },
+      "individual_qwen": {
+        "target": "0000:02:00.0",
+        "case": "qwen-iq3-iq3-16384-1",
+        "prefill_tps": 1673.8863914997958,
+        "decode_tps": 45.27447651386531,
+        "output_sha256": "924a6335614f04c976396282aae20e7b0f7683ee236e85c3f5df958745e54457",
+        "result_sha256": "2b9033bcadde6832f9b5247b5e68b8a564d10c8cd3bdd373244d1523d71d2855"
+      }
+    },
+    "on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "long_llama_prefill": {
+        "qwen-27b-pp4096": {
+          "prompt_tokens": 4096,
+          "median_tokens_per_second": 1520.496123,
+          "samples_ns": [
+            2681111465,
+            2713416472,
+            2675300870,
+            2704115469,
+            2693857575
+          ],
+          "build": "0ce7f213b",
+          "gpu_model_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_sha256": "517ffa4a7d9f3e8b4256b4780a783dcc7390be90e1377bab10af7990a9a75522"
+        },
+        "qwen-27b-pp16384": {
+          "prompt_tokens": 16384,
+          "median_tokens_per_second": 1554.011544,
+          "samples_ns": [
+            10491468377,
+            10488395695,
+            10547250878,
+            10543036225,
+            10610665798
+          ],
+          "build": "0ce7f213b",
+          "gpu_model_buffers_MiB": {
+            "CUDA0": 9616.28,
+            "CUDA1": 11062.68
+          },
+          "raw_sha256": "47012d7915df1a21c1160b36ab3212b0ca474f86004b4daaaa28539edd7cb403"
+        }
+      },
+      "nccl": {
+        "automatic": {
+          "observed_transport": [
+            "SHM/direct"
+          ],
+          "size_bytes": 268435456,
+          "out_of_place_bus_GB_per_s": 3.479293,
+          "in_place_bus_GB_per_s": 3.520865,
+          "all_sizes_checked": [
+            262144,
+            1048576,
+            4194304,
+            16777216,
+            67108864,
+            268435456
+          ],
+          "result_sha256": "7b6a217049bd3cb5a5d6b6b681dbbd893ad3669fcf24d6c1afdbec51d25e7036"
+        },
+        "disabled": {
+          "observed_transport": [
+            "SHM/direct"
+          ],
+          "size_bytes": 268435456,
+          "out_of_place_bus_GB_per_s": 3.572302,
+          "in_place_bus_GB_per_s": 3.587831,
+          "all_sizes_checked": [
+            262144,
+            1048576,
+            4194304,
+            16777216,
+            67108864,
+            268435456
+          ],
+          "result_sha256": "7b6a217049bd3cb5a5d6b6b681dbbd893ad3669fcf24d6c1afdbec51d25e7036"
+        },
+        "phb": {
+          "observed_transport": [
+            "P2P/direct"
+          ],
+          "size_bytes": 268435456,
+          "out_of_place_bus_GB_per_s": 5.132071,
+          "in_place_bus_GB_per_s": 5.132232,
+          "all_sizes_checked": [
+            262144,
+            1048576,
+            4194304,
+            16777216,
+            67108864,
+            268435456
+          ],
+          "result_sha256": "9fdc19c5c4b4fab8b48a8832a28c4f9f0452f9d2a85343fe3f46b6054a8fe18e"
+        }
+      },
+      "individual_qwen": {
+        "target": "0000:02:00.0",
+        "case": "qwen-iq3-iq3-16384-1",
+        "prefill_tps": 1694.3473494798238,
+        "decode_tps": 43.783136651274155,
+        "output_sha256": "924a6335614f04c976396282aae20e7b0f7683ee236e85c3f5df958745e54457",
+        "result_sha256": "896613be3b3459fec3e9fbe95e4c7c39fb3289d92c86880e1d0a4e5a53273b4b"
+      }
+    }
+  },
+  "nccl_upstream_revision": "826b3e67e00e479cba37196806a5e310bf1adb20",
+  "nccl_options": [
+    "-g",
+    "2",
+    "-b",
+    "256K",
+    "-e",
+    "256M",
+    "-f",
+    "4",
+    "-d",
+    "float",
+    "-o",
+    "sum",
+    "-w",
+    "5",
+    "-n",
+    "20",
+    "-c",
+    "1"
+  ]
+}

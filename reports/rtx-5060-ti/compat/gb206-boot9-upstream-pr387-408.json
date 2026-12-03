@@ -1,0 +1,1648 @@
+{
+  "reviewed_through_PR": 408,
+  "reviewed_utc": "2026-12-03T12:19:15.413605+00:00",
+  "scope": "Desktop software tests on unprivileged checkouts. Twelve PR diffs were applied independently to both measured source trees using a disposable Git index. A conflict is a source-integration result. Every portable test names the exact checkout it used. Only #400 in this group was measured after a full clean application to build 9. This group has no physical model measurements.",
+  "sources": {
+    "build9": "20a68b03c04c1e235f597cb8e17551df052940b1",
+    "build10": "61f2fbaff2dc17498c21d8fd4e75ccbbdd25eb88",
+    "PR400_on_build9": "af17c01c721dc50b1d3ee5c90d23c85fb16d1c7f",
+    "vendor_620": "a4b95f6a2db0bba10ccaccef79190a3c18dcf14a"
+  },
+  "prs": [
+    {
+      "number": 387,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/387",
+      "title": "uvm_node: index sysmem page-table children per directory slot, as stock's entries[]",
+      "state_at_review": "OPEN",
+      "upstream_head": "91ab866a583158a8748aba3def0ab9c1db4ec6dc",
+      "change_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "files": [
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/uvm/mmu_v2.rs"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/uvm/mmu_v2.rs"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/uvm/mmu_v2.rs"
+          ]
+        }
+      },
+      "scope": "Adds a per-directory child index for system-memory GPU page tables. The hardware table still calls the device-coherent allocator."
+    },
+    {
+      "number": 388,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/388",
+      "title": "rmapi_node: scatterlist DMA mapping and UC/WC memtypes for RM API system memory",
+      "state_at_review": "OPEN",
+      "upstream_head": "48c126a6afbe76ea3a459199f13510de2493a601",
+      "change_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "files": [
+        "docs/KERNEL_COMPAT.md",
+        "kernel-open/compat_probes.mk",
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/pci_mock.h",
+        "src/nvidia/kernel/rmapi_memory.rs",
+        "src/nvidia/src/rmapi/alloc_registry.rs",
+        "tests/vm/edu_adapter_test.c",
+        "tools/vm/build_guest_test.sh"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "kernel-open/nvidia/rmapi_node.c",
+            "src/nvidia/Makefile",
+            "src/nvidia/kernel/rmapi_memory.rs",
+            "src/nvidia/src/rmapi/alloc_registry.rs",
+            "tools/vm/build_guest_test.sh"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "kernel-open/nvidia/rmapi_node.c",
+            "src/nvidia/Makefile",
+            "src/nvidia/kernel/rmapi_memory.rs",
+            "src/nvidia/src/rmapi/alloc_registry.rs",
+            "tools/vm/build_guest_test.sh"
+          ]
+        }
+      },
+      "scope": "Groups host system-memory DMA segments and handles memory cache types. The PCI change raises the maximum segment length."
+    },
+    {
+      "number": 389,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/389",
+      "title": "uvm: send stock's bImmediate in GA10x STOP_CHANNEL (0 from the UVM node)",
+      "state_at_review": "OPEN",
+      "upstream_head": "1bb0f6df369c3841a5e5a3cc979032e05211a25e",
+      "change_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "files": [
+        "src/nvidia/kernel/ga10x_objects.rs",
+        "src/nvidia/kernel/gsp_route.rs",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/kernel/uvm_interface_ffi.rs",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/uvm/channel_stop.rs",
+        "src/nvidia/src/uvm/mod.rs",
+        "src/nvidia/src/uvm/va_space.rs",
+        "src/nvidia/src/uvm/va_space_tests.rs"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/kernel/ga10x_objects.rs",
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/uvm/va_space.rs",
+            "src/nvidia/src/uvm/va_space_tests.rs"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/kernel/ga10x_objects.rs",
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/uvm/va_space.rs",
+            "src/nvidia/src/uvm/va_space_tests.rs"
+          ]
+        }
+      },
+      "scope": "Changes channel-stop handling during UVM teardown."
+    },
+    {
+      "number": 390,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/390",
+      "title": "uvm: split a valid 2 MiB PTE before a 4 KiB write inside its window",
+      "state_at_review": "OPEN",
+      "upstream_head": "fe7289d45ee7f1dcff457f2415f43a142097fb45",
+      "change_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "files": [
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/uvm/mmu_v2.rs",
+        "src/nvidia/src/uvm/mod.rs",
+        "src/nvidia/src/uvm/pde0_split.rs",
+        "src/nvidia/src/uvm/pde0_split_tests.rs"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/uvm/mod.rs"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/kernel/uvm_node.rs",
+            "src/nvidia/src/uvm/mod.rs"
+          ]
+        }
+      },
+      "scope": "Changes the transition between 2 MiB and 4 KiB GPU page-table entries."
+    },
+    {
+      "number": 391,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/391",
+      "title": "uvm: route the 620.73.04 parameter blocks when the RM node reports 620",
+      "state_at_review": "OPEN",
+      "upstream_head": "ac094ebb015170a65df3e9ee2de5de0c2340bc15",
+      "change_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "files": [
+        "kernel-open/nvidia/uvm_node.c",
+        "src/nvidia/kernel/uvm_node.rs",
+        "src/nvidia/src/uvm/ioctl.rs",
+        "src/nvidia/src/uvm/va_space.rs",
+        "src/nvidia/src/uvm/va_space_tests.rs",
+        "tests/offline/test_oracle_portability_and_capture.py",
+        "tools/check_uvm_ioctl_layout.py"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [],
+          "apply_errors": [
+            "error: tests/offline/test_oracle_portability_and_capture.py: does not exist in index"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [],
+          "apply_errors": [
+            "error: tests/offline/test_oracle_portability_and_capture.py: does not exist in index"
+          ]
+        }
+      },
+      "scope": "Selects the 620 UVM structure layout from the reported global driver version when a file opens. Our simultaneous 615/620 client test uses a driver presenting 615.71.09 by default."
+    },
+    {
+      "number": 392,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/392",
+      "title": "gsp_bringup: forward NvP64 controls to GSP-RM flat only where stock does",
+      "state_at_review": "OPEN",
+      "upstream_head": "5c244c748793b1aedf338e57f5dc6862a4bfdd0e",
+      "change_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "files": [
+        "docs/REPLAY_TESTING.md",
+        "src/nvidia/kernel/gsp_bringup.rs",
+        "src/nvidia/src/gpu.rs",
+        "src/nvidia/src/gpu/gsp_pointer_controls.rs",
+        "src/nvidia/src/gpu/gsp_pointer_controls_tests.rs",
+        "tools/check_pointer_controls.py"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/src/gpu.rs"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/src/gpu.rs"
+          ]
+        }
+      },
+      "scope": "Controls which pointer-bearing resource-manager requests can be forwarded flat to GSP firmware."
+    },
+    {
+      "number": 394,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/394",
+      "title": "rmapi_node: pin OS descriptors in one pin_user_pages call and walk the fd table only for device allocations",
+      "state_at_review": "OPEN",
+      "upstream_head": "6fa39ae3b072b03f1ff8f6cdacd26d511e0ae39f",
+      "change_base": "23db150755ebfcadb52f4cab0256f51d3b937aff",
+      "files": [
+        "docs/KERNEL_COMPAT.md",
+        "kernel-open/compat_probes.mk",
+        "kernel-open/nvidia/rmapi_node.c",
+        "src/nvidia/Makefile",
+        "src/nvidia/kernel/rmapi_node.rs",
+        "src/nvidia/src/rmapi/escape.rs",
+        "tools/vm/build_guest_test.sh"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "kernel-open/nvidia/rmapi_node.c",
+            "src/nvidia/Makefile",
+            "tools/vm/build_guest_test.sh"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/Makefile",
+            "tools/vm/build_guest_test.sh"
+          ]
+        }
+      },
+      "scope": "Replaces the old OS-descriptor user-page pin loop, which requested at most 1,024 pages per call on build 9. It also narrows an fd-table walk."
+    },
+    {
+      "number": 395,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/395",
+      "title": "fix(kernel,tools): add BAR0 0xffff_ffff bus-loss guards to all MMIO poll loops + 8-domain parity ledger",
+      "state_at_review": "MERGED",
+      "upstream_head": "7fafb9c3214b549720f9f6249a2995ec3182a3fd",
+      "change_base": "6a8a0bc12fd8386edbee97f6a955fa6c10c98fa7",
+      "files": [
+        "docs/GOAL_100_PARITY_PROMPT.md",
+        "docs/PARITY_LEDGER.md",
+        "kernel-open/nvidia-modeset/nvidia_rs_modeset.c",
+        "src/nvidia/kernel/pmu_bringup.rs",
+        "src/nvidia/kernel/rmapi_engine.rs",
+        "tools/build_parity_ledger.py"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [],
+          "apply_errors": [
+            "error: docs/PARITY_LEDGER.md: does not exist in index",
+            "error: tools/build_parity_ledger.py: does not exist in index"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [],
+          "apply_errors": [
+            "error: docs/PARITY_LEDGER.md: does not exist in index",
+            "error: tools/build_parity_ledger.py: does not exist in index"
+          ]
+        }
+      },
+      "scope": "The polling changes recognize all-one register reads. The lost VM104 card returned zero before nvdriver loaded."
+    },
+    {
+      "number": 398,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/398",
+      "title": "rmapi: allocate default-VA-space DMA mappings from per-client extents (NVENC on Ada)",
+      "state_at_review": "OPEN",
+      "upstream_head": "988be6c1a048b2da5f1e4e4c1d084b88af9b7640",
+      "change_base": "f546f3d3f886165f24103d01853d626582514a75",
+      "files": [
+        "src/nvidia/src/rmapi/node.rs"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/src/rmapi/node.rs"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/src/rmapi/node.rs"
+          ]
+        }
+      },
+      "scope": "Reserves nonoverlapping default address-space extents per client for DMA mappings. The upstream use case is Ada video encoding."
+    },
+    {
+      "number": 400,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/400",
+      "title": "perf(rmapi): eliminate redundant control-cache lookup with reproducible paired benchmark",
+      "state_at_review": "OPEN",
+      "upstream_head": "eca2015fa11dbb84d1f9e8701e464b7cd8cfcda1",
+      "change_base": "6a8a0bc12fd8386edbee97f6a955fa6c10c98fa7",
+      "files": [
+        "src/nvidia/src/rmapi/cache.rs",
+        "tools/bench_rmapi_cache.py"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": true,
+          "conflicts": [],
+          "tree": "222084349f9153eaabef64e98fb6671087619181"
+        },
+        "b10": {
+          "clean": true,
+          "conflicts": [],
+          "tree": "bdcb1adf87710add935d484df3fc81e23c9e5e22"
+        }
+      },
+      "scope": "Removes a second table lookup on a resource-control cache hit. Tested directly on our build 9 source."
+    },
+    {
+      "number": 403,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/403",
+      "title": "perf(rmapi): compile-time index for global fallback control lookup",
+      "state_at_review": "OPEN",
+      "upstream_head": "b555d5eb25e529f5a0a02fd208c765743d65e0c9",
+      "change_base": "f983e916f70311a1de6dcc215885957e5dcf1b07",
+      "files": [
+        "src/nvidia/src/rmapi/control_lookup.rs",
+        "src/nvidia/src/rmapi/mod.rs",
+        "src/nvidia/src/rmapi/server.rs",
+        "src/nvidia/src/rmapi/server_tests.rs",
+        "tools/bench_control_lookup.py"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/src/rmapi/mod.rs",
+            "src/nvidia/src/rmapi/server_tests.rs"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [
+            "src/nvidia/src/rmapi/mod.rs",
+            "src/nvidia/src/rmapi/server_tests.rs"
+          ]
+        }
+      },
+      "scope": "Indexes a separate global fallback control table. Its timing comparison used the upstream base."
+    },
+    {
+      "number": 404,
+      "url": "https://github.com/QuixiAI/nvdriver/pull/404",
+      "title": "fix(rmapi): preserve existing memory controls in table generator",
+      "state_at_review": "OPEN",
+      "upstream_head": "f56b1f68bc03d8c32ae3f28b8b450cba9eb3c096",
+      "change_base": "f983e916f70311a1de6dcc215885957e5dcf1b07",
+      "files": [
+        "tests/offline/test_table_generators_and_lpwr_check.py",
+        "tools/generate_rmapi_tables.py"
+      ],
+      "applications_to_tested_sources": {
+        "b9": {
+          "clean": false,
+          "conflicts": [],
+          "apply_errors": [
+            "error: tests/offline/test_table_generators_and_lpwr_check.py: does not exist in index"
+          ]
+        },
+        "b10": {
+          "clean": false,
+          "conflicts": [],
+          "apply_errors": [
+            "error: tests/offline/test_table_generators_and_lpwr_check.py: does not exist in index"
+          ]
+        }
+      },
+      "scope": "Preserves supplemental memory-control descriptors when regenerating the table."
+    }
+  ],
+  "other_titles_in_review_window": {
+    "408": "feat(tools): read-only installation preflight for build and GPU ownership diagnostics",
+    "407": "fix(install): preserve stock NVIDIA services and device aliases during coexistence",
+    "405": "gv100: live board power from the PMU, groups built from the VBIOS (#136)",
+    "402": "feat(drm): real GEM alloc/userptr/DMA-BUF import + Rust DRM validation (15/24 PORTED)",
+    "393": "Offline tests: RM control fuzz/property tests and a fake GSP model of the page-ring transport"
+  },
+  "software_tests": {
+    "cache-tests-b9-base": {
+      "tree": "b9-base",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "rmapi::cache::"
+      ],
+      "exit": 0,
+      "log_sha256": "66777c25f5eff2ab1fc798326f98724c9e0d62759d3173e4c2de9e00e7d05389",
+      "passed": 3,
+      "failed": 0
+    },
+    "cache-tests-b9-400": {
+      "tree": "b9-400",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "rmapi::cache::"
+      ],
+      "exit": 0,
+      "log_sha256": "34bcb5c51be2b0a2dbc70983c135fbf144e9069584adbaa8939e25e3844203c8",
+      "passed": 4,
+      "failed": 0
+    },
+    "cache-perf-b9-400": {
+      "tree": "b9-400",
+      "command": [
+        "python3",
+        "tools/bench_rmapi_cache.py",
+        "20a68b03c04c1e235f597cb8e17551df052940b1"
+      ],
+      "exit": 0,
+      "log_sha256": "d672a0963b46c3fe05bdc676b16e2a0c3cb340882f29fa09140de1a1f6fdfe72"
+    },
+    "b9-base-uvm-mmu_v2": {
+      "tree": "b9-base",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "uvm::mmu_v2::"
+      ],
+      "exit": 0,
+      "log_sha256": "9601670cc3b39d55c617413a9d7403c8cc90b6416c4583611588c67fa4fdfdd0",
+      "passed": 2,
+      "failed": 0
+    },
+    "pr387-uvm-mmu_v2": {
+      "tree": "pr387",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "uvm::mmu_v2::"
+      ],
+      "exit": 0,
+      "log_sha256": "4e1d4aab4848edb6bb4c6ffe8bff82fb09c6b1c3213098317c402e9b978b66a2",
+      "passed": 6,
+      "failed": 0
+    },
+    "b9-base-rmapi-alloc_registry": {
+      "tree": "b9-base",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "rmapi::alloc_registry::"
+      ],
+      "exit": 0,
+      "log_sha256": "9c13b81efb25dbbaff95ddbb9ddc2f576f68ad5fe0dec9ab85222a6cb53d6201",
+      "passed": 5,
+      "failed": 0
+    },
+    "pr388-rmapi-alloc_registry": {
+      "tree": "pr388",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "rmapi::alloc_registry::"
+      ],
+      "exit": 0,
+      "log_sha256": "c037729af4e24b277c44bbb9ace4eb58e3f660949d6b706bca998f66b4977074",
+      "passed": 18,
+      "failed": 0
+    },
+    "pr389-channel_stop": {
+      "tree": "pr389",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "channel_stop"
+      ],
+      "exit": 0,
+      "log_sha256": "f1b68ce1ec1fa9335ceb826a78cd5795adacaf8b91f24a629fd2a3114a68e813",
+      "passed": 5,
+      "failed": 0
+    },
+    "pr390-uvm-pde0_split": {
+      "tree": "pr390",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "uvm::pde0_split"
+      ],
+      "exit": 0,
+      "log_sha256": "b6c9eebe9f2525ecf535daed5a763cb916e81536082ff7b0d23b54eb60f8d623",
+      "passed": 16,
+      "failed": 0
+    },
+    "b10-base-uvm-va_space": {
+      "tree": "b10-base",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "uvm::va_space"
+      ],
+      "exit": 0,
+      "log_sha256": "bf876ba2e001746b17c4844a6c8fd68b9c6e45e5ebfb0703e44466f257639ed9",
+      "passed": 19,
+      "failed": 0
+    },
+    "pr391-uvm-va_space": {
+      "tree": "pr391",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "uvm::va_space"
+      ],
+      "exit": 0,
+      "log_sha256": "ff9b1edbf2c8a918a848c8ad871a1e2a80b6344ba70050f6c785152958f43e4b",
+      "passed": 28,
+      "failed": 0
+    },
+    "pr391-uvm-ioctl": {
+      "tree": "pr391",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "uvm::ioctl"
+      ],
+      "exit": 0,
+      "log_sha256": "afcc9243c95524d118da9a9b3c1285098a4671b6ea9eb6c2e35e0d0058978175",
+      "passed": 4,
+      "failed": 0
+    },
+    "pr392-gsp_pointer_controls": {
+      "tree": "pr392",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "gsp_pointer_controls"
+      ],
+      "exit": 0,
+      "log_sha256": "fecff33f204d21d6967aee5641a6042c17dfafa6b056ce4ed931e03e8f80e05c",
+      "passed": 6,
+      "failed": 0
+    },
+    "pr394-gpu_access_only_for_device_alloc": {
+      "tree": "pr394",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "gpu_access_only_for_device_alloc"
+      ],
+      "exit": 0,
+      "log_sha256": "af133f1ba087bb389194ed270d62101043cac28a1ef578474b7870e5bc42818b",
+      "passed": 1,
+      "failed": 0
+    },
+    "pr398-default_dma_": {
+      "tree": "pr398",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "default_dma_"
+      ],
+      "exit": 0,
+      "log_sha256": "4c33e9b94c100ceb36895893308919eb1771bc895bf3ce3921ed7894b548fc8a",
+      "passed": 4,
+      "failed": 0
+    },
+    "pr403-global_control_index": {
+      "tree": "pr403",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "nv-rs-core",
+        "--lib",
+        "global_control_index"
+      ],
+      "exit": 0,
+      "log_sha256": "123178e4a2d59c785e44ee9e2d7cef9de5844d8ab150dbdd6d123e5a5d9f2fcf",
+      "passed": 1,
+      "failed": 0
+    },
+    "vendor-layout-620": {
+      "tree": "pr391",
+      "command": [
+        "python3",
+        "tools/check_uvm_ioctl_layout.py",
+        "--abi",
+        "620"
+      ],
+      "exit": 0,
+      "log_sha256": "f0bf6cc36f3b049e01e7d4b10ec3961702f002015ac7ad07cd8e2d84d2f4f036"
+    },
+    "vendor-layout-620-check": {
+      "tree": "pr391",
+      "command": [
+        "python3",
+        "tools/check_uvm_ioctl_layout.py",
+        "--abi",
+        "620",
+        "--check"
+      ],
+      "exit": 0,
+      "log_sha256": "f0bf6cc36f3b049e01e7d4b10ec3961702f002015ac7ad07cd8e2d84d2f4f036"
+    },
+    "generator-preserves-controls": {
+      "tree": "pr404",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/offline",
+        "-p",
+        "test_table_generators_and_lpwr_check.py",
+        "-k",
+        "preserves_existing_memory_controls"
+      ],
+      "exit": 0,
+      "log_sha256": "26a2157691aecf52871e13521306b611618cafe5bfc90d41154d52b360a51897"
+    },
+    "global-lookup-perf-upstream": {
+      "tree": "pr403",
+      "command": [
+        "python3",
+        "tools/bench_control_lookup.py",
+        "f983e916f70311a1de6dcc215885957e5dcf1b07"
+      ],
+      "exit": 0,
+      "log_sha256": "f2915a9ed60a6dea256a9fdd1e6f3caa50f109f5e9288cd553bba413e63085b7"
+    }
+  },
+  "PR400_on_build9_workspace": {
+    "passed": 1072,
+    "failed": 0,
+    "ignored": 130,
+    "log_sha256": "cedc3372cdc029633852cf08e80dbb22061414f1a5ef314eae3146e80e923a22"
+  },
+  "uvm_620_layout": {
+    "record": "target/uvm/ioctl-layout-620.txt",
+    "trees": [
+      "ogkm-620.73.04"
+    ],
+    "sha256": "409820fb4d8d93b04b20e27962cd36ca681e726f820d3ea24304bdbc1d8d4e7e",
+    "ioctls": 42,
+    "tools": 7,
+    "fields": 103
+  },
+  "PR391_production_paths_against_build10": {
+    "target": "61f2fbaff2dc17498c21d8fd4e75ccbbdd25eb88",
+    "pr_head": "ac094ebb015170a65df3e9ee2de5de0c2340bc15",
+    "files": [
+      "kernel-open/nvidia/uvm_node.c",
+      "src/nvidia/kernel/uvm_node.rs",
+      "src/nvidia/src/uvm/ioctl.rs",
+      "src/nvidia/src/uvm/va_space.rs",
+      "src/nvidia/src/uvm/va_space_tests.rs"
+    ],
+    "clean": false,
+    "conflicts": [
+      "kernel-open/nvidia/uvm_node.c",
+      "src/nvidia/kernel/uvm_node.rs",
+      "src/nvidia/src/uvm/ioctl.rs",
+      "src/nvidia/src/uvm/va_space.rs"
+    ]
+  },
+  "page_table_allocator": {
+    "b9_function_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+    "prs": {
+      "387": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "388": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "389": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "390": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "391": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "392": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "394": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "395": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "398": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "400": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "403": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      },
+      "404": {
+        "allocator_bytes_identical_to_own_base": true,
+        "allocator_sha256": "932bf520016ad32be500a0868668c4915017d9016daef73160436fbef01b7df7",
+        "uses_device_coherent_page": true
+      }
+    }
+  },
+  "interpretation": "All twelve pairs kept the complete nv_rs_uvm_alloc_pt_page_for_dev C function byte-identical to build 9. It requests one coherent page for the selected device. Changes to lookup, registration or batching can still change how often it is called or the pressure it encounters. This check measures neither effect.",
+  "timings": {
+    "PR400_on_build9": {
+      "baseline": "20a68b03c04c1e235f597cb8e17551df052940b1",
+      "candidate_cache_sha256": "38c8b60ae1c78531a29380858f92647e9f1b0f1565e310234c36299217bf2756",
+      "control_table_sha256": "e94a6bf6895732df69010e119ef2e6859305d63b1aadda59fea59dea3afd5624",
+      "harness_sha256": "657ea2f994bb01f03aa16d8b17d4fb676176ebb3727ff86f7d2d978e6254d654",
+      "benchmark_script_sha256": "080785f9a1fa4d0d3f437e519bfd334f336fabf9377a389f98dfcdc0e36932dc",
+      "rustc_flags": [
+        "--edition",
+        "2024",
+        "-C",
+        "opt-level=2",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "codegen-units=1"
+      ],
+      "architecture": "x86_64",
+      "cpu_model": "Genuine Intel(R) CPU 0000%@",
+      "cpu_affinity": 0,
+      "kernel_release": "7.1.5-arch1-2",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "operations_per_sample": 2000000,
+      "results": {
+        "first": {
+          "baseline_median_ns": 10.7218,
+          "candidate_median_ns": 9.5917,
+          "candidate_latency_change_pct": -10.540207800928957,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 10.8873,
+              "candidate_ns": 9.8329,
+              "checksum": 2000000
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 10.6379,
+              "candidate_ns": 9.5823,
+              "checksum": 2000000
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 10.666,
+              "candidate_ns": 9.5884,
+              "checksum": 2000000
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 10.7218,
+              "candidate_ns": 9.5936,
+              "checksum": 2000000
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 10.765,
+              "candidate_ns": 9.5797,
+              "checksum": 2000000
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 10.7614,
+              "candidate_ns": 9.8022,
+              "checksum": 2000000
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 10.7777,
+              "candidate_ns": 9.6281,
+              "checksum": 2000000
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 10.63,
+              "candidate_ns": 9.5917,
+              "checksum": 2000000
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 10.7076,
+              "candidate_ns": 9.5878,
+              "checksum": 2000000
+            }
+          ]
+        },
+        "middle": {
+          "baseline_median_ns": 35.8393,
+          "candidate_median_ns": 21.1458,
+          "candidate_latency_change_pct": -40.99828958712921,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 35.7975,
+              "candidate_ns": 21.1008,
+              "checksum": 48000000
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 35.8326,
+              "candidate_ns": 21.2729,
+              "checksum": 48000000
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 35.9267,
+              "candidate_ns": 21.1631,
+              "checksum": 48000000
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 36.3921,
+              "candidate_ns": 21.4605,
+              "checksum": 48000000
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 35.6889,
+              "candidate_ns": 21.3119,
+              "checksum": 48000000
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 36.1475,
+              "candidate_ns": 21.0655,
+              "checksum": 48000000
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 36.6908,
+              "candidate_ns": 21.1458,
+              "checksum": 48000000
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 35.6867,
+              "candidate_ns": 21.1391,
+              "checksum": 48000000
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 35.8393,
+              "candidate_ns": 21.0058,
+              "checksum": 48000000
+            }
+          ]
+        },
+        "last": {
+          "baseline_median_ns": 62.4976,
+          "candidate_median_ns": 34.2189,
+          "candidate_latency_change_pct": -45.24765751004839,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 62.4976,
+              "candidate_ns": 33.3963,
+              "checksum": 96000000
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 62.3915,
+              "candidate_ns": 33.5983,
+              "checksum": 96000000
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 62.2606,
+              "candidate_ns": 33.7938,
+              "checksum": 96000000
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 62.4747,
+              "candidate_ns": 33.8755,
+              "checksum": 96000000
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 62.7525,
+              "candidate_ns": 35.095,
+              "checksum": 96000000
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 63.1182,
+              "candidate_ns": 34.5877,
+              "checksum": 96000000
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 62.7488,
+              "candidate_ns": 34.6996,
+              "checksum": 96000000
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 62.6705,
+              "candidate_ns": 34.2189,
+              "checksum": 96000000
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 62.4805,
+              "candidate_ns": 34.307,
+              "checksum": 96000000
+            }
+          ]
+        },
+        "miss": {
+          "baseline_median_ns": 29.2208,
+          "candidate_median_ns": 30.0058,
+          "candidate_latency_change_pct": 2.6864425340853204,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 29.3598,
+              "candidate_ns": 30.0824,
+              "checksum": 0
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 29.4573,
+              "candidate_ns": 30.0679,
+              "checksum": 0
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 29.1487,
+              "candidate_ns": 29.9222,
+              "checksum": 0
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 29.7048,
+              "candidate_ns": 30.3285,
+              "checksum": 0
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 29.2208,
+              "candidate_ns": 30.0058,
+              "checksum": 0
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 29.1471,
+              "candidate_ns": 30.241,
+              "checksum": 0
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 29.1226,
+              "candidate_ns": 28.3659,
+              "checksum": 0
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 29.4601,
+              "candidate_ns": 27.6869,
+              "checksum": 0
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 29.211,
+              "candidate_ns": 29.3623,
+              "checksum": 0
+            }
+          ]
+        },
+        "mixed": {
+          "baseline_median_ns": 36.2012,
+          "candidate_median_ns": 21.5836,
+          "candidate_latency_change_pct": -40.37877197440969,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 37.0268,
+              "candidate_ns": 22.6938,
+              "checksum": 47999957
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 36.3677,
+              "candidate_ns": 22.2206,
+              "checksum": 47999957
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 36.5141,
+              "candidate_ns": 21.5465,
+              "checksum": 47999957
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 37.1547,
+              "candidate_ns": 21.566,
+              "checksum": 47999957
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 36.1008,
+              "candidate_ns": 21.5836,
+              "checksum": 47999957
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 36.1694,
+              "candidate_ns": 21.699,
+              "checksum": 47999957
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 36.1954,
+              "candidate_ns": 21.553,
+              "checksum": 47999957
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 36.1426,
+              "candidate_ns": 21.5466,
+              "checksum": 47999957
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 36.2012,
+              "candidate_ns": 21.6017,
+              "checksum": 47999957
+            }
+          ]
+        }
+      },
+      "raw_log_sha256": "d672a0963b46c3fe05bdc676b16e2a0c3cb340882f29fa09140de1a1f6fdfe72"
+    },
+    "PR403_on_upstream": {
+      "baseline": "f983e916f70311a1de6dcc215885957e5dcf1b07",
+      "table_sha256": "e94a6bf6895732df69010e119ef2e6859305d63b1aadda59fea59dea3afd5624",
+      "candidate_sha256": "e7875cebe8c9956875e899d5002b14f669e6ee59407094f233ca98f82b96d995",
+      "architecture": "x86_64",
+      "cpu_model": "Genuine Intel(R) CPU 0000%@",
+      "cpu_affinity": 0,
+      "kernel_release": "7.1.5-arch1-2",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "operations_per_sample": 250000,
+      "results": {
+        "first": {
+          "baseline_median_ns": 2.5559,
+          "candidate_median_ns": 3.352,
+          "candidate_latency_change_pct": 31.147540983606568,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 2.5476,
+              "candidate_ns": 3.5347,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 2.3131,
+              "candidate_ns": 3.2692,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 2.4885,
+              "candidate_ns": 3.5118,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 2.6729,
+              "candidate_ns": 3.2123,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 2.6193,
+              "candidate_ns": 3.352,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 2.5584,
+              "candidate_ns": 3.1921,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 2.6076,
+              "candidate_ns": 3.5061,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 2.3326,
+              "candidate_ns": 3.1749,
+              "checksum": 15251570361146948384
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 2.5559,
+              "candidate_ns": 3.48,
+              "checksum": 15251570361146948384
+            }
+          ]
+        },
+        "early_7": {
+          "baseline_median_ns": 4.0146,
+          "candidate_median_ns": 2.8813,
+          "candidate_latency_change_pct": -28.229462462013643,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 4.0146,
+              "candidate_ns": 2.8953,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 3.9468,
+              "candidate_ns": 2.911,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 4.11,
+              "candidate_ns": 2.871,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 4.0368,
+              "candidate_ns": 2.88,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 4.3965,
+              "candidate_ns": 2.8827,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 4.0291,
+              "candidate_ns": 2.9013,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 3.995,
+              "candidate_ns": 2.8813,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 3.9835,
+              "candidate_ns": 2.8785,
+              "checksum": 7415433817196386880
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 3.723,
+              "candidate_ns": 2.803,
+              "checksum": 7415433817196386880
+            }
+          ]
+        },
+        "early_15": {
+          "baseline_median_ns": 5.5496,
+          "candidate_median_ns": 5.9732,
+          "candidate_latency_change_pct": 7.6329825573014265,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 5.5514,
+              "candidate_ns": 5.968,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 5.5656,
+              "candidate_ns": 5.9536,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 5.6675,
+              "candidate_ns": 5.9768,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 5.5037,
+              "candidate_ns": 5.9711,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 5.5077,
+              "candidate_ns": 6.0409,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 5.5514,
+              "candidate_ns": 5.9759,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 5.4742,
+              "candidate_ns": 5.9732,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 5.3282,
+              "candidate_ns": 5.9551,
+              "checksum": 9407505907866033648
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 5.5496,
+              "candidate_ns": 5.9822,
+              "checksum": 9407505907866033648
+            }
+          ]
+        },
+        "early_31": {
+          "baseline_median_ns": 8.8066,
+          "candidate_median_ns": 6.1105,
+          "candidate_latency_change_pct": -30.61453909567824,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 8.8051,
+              "candidate_ns": 6.1105,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 8.8066,
+              "candidate_ns": 6.1206,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 8.9217,
+              "candidate_ns": 6.1224,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 8.7683,
+              "candidate_ns": 6.1077,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 8.7018,
+              "candidate_ns": 6.1056,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 8.8214,
+              "candidate_ns": 6.1066,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 8.9397,
+              "candidate_ns": 6.1022,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 8.7166,
+              "candidate_ns": 6.1207,
+              "checksum": 10412355788869556080
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 8.8345,
+              "candidate_ns": 6.2941,
+              "checksum": 10412355788869556080
+            }
+          ]
+        },
+        "middle": {
+          "baseline_median_ns": 233.2645,
+          "candidate_median_ns": 9.7331,
+          "candidate_latency_change_pct": -95.82744052352587,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 232.7744,
+              "candidate_ns": 9.6716,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 231.4869,
+              "candidate_ns": 9.6756,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 234.0108,
+              "candidate_ns": 9.9546,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 232.2457,
+              "candidate_ns": 9.9523,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 231.78,
+              "candidate_ns": 9.6878,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 233.4016,
+              "candidate_ns": 9.6923,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 236.4158,
+              "candidate_ns": 9.8293,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 234.3574,
+              "candidate_ns": 9.7331,
+              "checksum": 2354222268085237824
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 233.2645,
+              "candidate_ns": 9.9671,
+              "checksum": 2354222268085237824
+            }
+          ]
+        },
+        "last": {
+          "baseline_median_ns": 474.7346,
+          "candidate_median_ns": 6.2755,
+          "candidate_latency_change_pct": -98.67810351299443,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 476.8096,
+              "candidate_ns": 6.2963,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 473.8016,
+              "candidate_ns": 6.2856,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 474.5336,
+              "candidate_ns": 6.2405,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 481.3266,
+              "candidate_ns": 6.2755,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 474.7346,
+              "candidate_ns": 6.1215,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 471.0193,
+              "candidate_ns": 6.1096,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 477.7851,
+              "candidate_ns": 6.2935,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 476.428,
+              "candidate_ns": 6.2372,
+              "checksum": 10159251494893543792
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 470.0147,
+              "candidate_ns": 6.302,
+              "checksum": 10159251494893543792
+            }
+          ]
+        },
+        "miss": {
+          "baseline_median_ns": 472.6726,
+          "candidate_median_ns": 4.2317,
+          "candidate_latency_change_pct": -99.10472915079063,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 471.1969,
+              "candidate_ns": 4.2291,
+              "checksum": 0
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 472.7256,
+              "candidate_ns": 4.2261,
+              "checksum": 0
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 472.6726,
+              "candidate_ns": 4.3553,
+              "checksum": 0
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 470.9223,
+              "candidate_ns": 4.2729,
+              "checksum": 0
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 474.6653,
+              "candidate_ns": 4.2212,
+              "checksum": 0
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 475.9043,
+              "candidate_ns": 4.2206,
+              "checksum": 0
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 472.1731,
+              "candidate_ns": 4.3899,
+              "checksum": 0
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 473.6794,
+              "candidate_ns": 4.5979,
+              "checksum": 0
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 471.7891,
+              "candidate_ns": 4.2317,
+              "checksum": 0
+            }
+          ]
+        },
+        "mixed": {
+          "baseline_median_ns": 237.097,
+          "candidate_median_ns": 6.9965,
+          "candidate_latency_change_pct": -97.04909804847804,
+          "pairs": [
+            {
+              "pair": 0,
+              "baseline_ns": 234.1786,
+              "candidate_ns": 6.9959,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 1,
+              "baseline_ns": 236.9062,
+              "candidate_ns": 6.824,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 2,
+              "baseline_ns": 237.6754,
+              "candidate_ns": 6.9887,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 3,
+              "baseline_ns": 237.097,
+              "candidate_ns": 7.0421,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 4,
+              "baseline_ns": 236.8824,
+              "candidate_ns": 7.0173,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 5,
+              "baseline_ns": 236.9081,
+              "candidate_ns": 6.9965,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 6,
+              "baseline_ns": 237.1687,
+              "candidate_ns": 6.9847,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 7,
+              "baseline_ns": 237.3041,
+              "candidate_ns": 7.0013,
+              "checksum": 6857857261407819066
+            },
+            {
+              "pair": 8,
+              "baseline_ns": 237.6914,
+              "candidate_ns": 6.9989,
+              "checksum": 6857857261407819066
+            }
+          ]
+        }
+      },
+      "raw_log_sha256": "f2915a9ed60a6dea256a9fdd1e6f3caa50f109f5e9288cd553bba413e63085b7"
+    }
+  }
+}

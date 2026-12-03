@@ -1,10 +1,10 @@
 {
   "fork": "https://github.com/jimdawdy-hub/nvdriver",
   "upstream": "QuixiAI/nvdriver",
-  "verification": "All 23 recorded branches and 26 comparison tags matched both the Git remote and GitHub API. An empty repository restored and checked all 49 refs from the standalone bundle on the desktop. The VM104 and VM100 copies of the complete bundle matched SHA-256.",
-  "source_bundle_sha256": "c7e1beeb8e9bcbae6dd019b26d5f7a0ee1405ca612bb41cafa7efb429048d51e",
-  "source_bundle_bytes": 72862704,
-  "verified_utc": "2026-12-03T11:19:34.386389+00:00",
+  "verification": "All 23 driver branches and 27 comparison tags matched Git and the GitHub API. A fresh desktop repository restored all 50 source refs from the independent bundle and passed a connectivity check. The guest and desktop bundle copies matched SHA-256.",
+  "source_bundle_sha256": "17bf3534a1342fb4cf1f48109a32a72a9e289fcbb727ca76b75ad5a678999b28",
+  "source_bundle_bytes": 72866706,
+  "verified_utc": "2026-12-03T12:16:51.331470+00:00",
   "guest_worktrees_verified": 29,
   "desktop_worktrees_verified": 25,
   "driver_branches": {
@@ -58,12 +58,14 @@
     "vm104-lab/pr370": "b75c7c3b0dbb7a6a0bf456520c4baec22f528b54",
     "vm104-lab/pr186-driver-name-local": "04cf0953804087506930fe9f21b1aee7e52a5050",
     "vm104-lab/pr186-driver-name-upstream": "5010bd5afb399a6679597c7a169421c7f3150db8",
-    "vm104-lab/pr361-final": "2ce3e73eb8fec448392f15a9cffdb2611feca762"
+    "vm104-lab/pr361-final": "2ce3e73eb8fec448392f15a9cffdb2611feca762",
+    "vm104-lab/pr400-on-pr294": "af17c01c721dc50b1d3ee5c90d23c85fb16d1c7f"
   },
   "latest_addition": {
-    "branch": "vm104-pr383-resource-lookup",
-    "commit": "97dba0d324900e2b6bd052fec62db83a50695124",
+    "tag": "vm104-lab/pr400-on-pr294",
+    "commit": "af17c01c721dc50b1d3ee5c90d23c85fb16d1c7f",
     "parent": "20a68b03c04c1e235f597cb8e17551df052940b1",
-    "scope": "PR #383 resource lookup from the upstream performance commit ported to build 9. Desktop CPU measurements are separate from physical GPU testing."
+    "upstream": "eca2015fa11dbb84d1f9e8701e464b7cd8cfcda1",
+    "scope": "The PR #400 cache lookup and its paired performance fixture on the measured #294 source. CPU comparison."
   }
 }

@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 06:08:04 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 06:20:45 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -933,6 +933,32 @@ Each row covers one generation fixture. The engine excludes experts served by bu
 
 | Configuration | Test | Device or route | Input | Result | Units or observation |
 | --- | --- | --- | --- | --- | --- |
+| PR294 build 9 | CPU control cache lookup | Desktop CPU | first | 10.72 | median ns per lookup over 9 paired runs |
+| PR400 on PR294 | CPU control cache lookup | Desktop CPU | first | 9.59 | median ns per lookup over 9 paired runs |
+| PR294 build 9 | CPU control cache lookup | Desktop CPU | middle | 35.84 | median ns per lookup over 9 paired runs |
+| PR400 on PR294 | CPU control cache lookup | Desktop CPU | middle | 21.15 | median ns per lookup over 9 paired runs |
+| PR294 build 9 | CPU control cache lookup | Desktop CPU | last | 62.50 | median ns per lookup over 9 paired runs |
+| PR400 on PR294 | CPU control cache lookup | Desktop CPU | last | 34.22 | median ns per lookup over 9 paired runs |
+| PR294 build 9 | CPU control cache lookup | Desktop CPU | miss | 29.22 | median ns per lookup over 9 paired runs |
+| PR400 on PR294 | CPU control cache lookup | Desktop CPU | miss | 30.01 | median ns per lookup over 9 paired runs |
+| PR294 build 9 | CPU control cache lookup | Desktop CPU | mixed | 36.20 | median ns per lookup over 9 paired runs |
+| PR400 on PR294 | CPU control cache lookup | Desktop CPU | mixed | 21.58 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | first | 2.56 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | first | 3.35 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | early_7 | 4.01 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | early_7 | 2.88 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | early_15 | 5.55 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | early_15 | 5.97 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | early_31 | 8.81 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | early_31 | 6.11 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | middle | 233.26 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | middle | 9.73 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | last | 474.73 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | last | 6.28 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | miss | 472.67 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | miss | 4.23 | median ns per lookup over 9 paired runs |
+| Upstream before #403 | CPU global fallback lookup | Desktop CPU | mixed | 237.10 | median ns per lookup over 9 paired runs |
+| PR403 | CPU global fallback lookup | Desktop CPU | mixed | 7.00 | median ns per lookup over 9 paired runs |
 | PR294 build 9 | CPU resource handle lookup | Desktop CPU | 32 | 18.89 | objects, median ns per lookup over 7 runs |
 | PR294 build 9 | CPU resource handle lookup | Desktop CPU | 256 | 126.21 | objects, median ns per lookup over 7 runs |
 | Upstream before #383 | CPU resource handle lookup | Desktop CPU | 32 | 18.70 | objects, median ns per lookup over 7 runs |
