@@ -926,48 +926,6 @@ impl Backend for KernelUvmBackend {
         if is_peer_vram && rmapi_node::pcie_peer_denied(tree.gpu_id, mem_gpu_id) {
             return Ok(status::NOT_SUPPORTED);
         }
-        // a peer pair with a GA10x GPU: the owner's video memory through its BAR1 window, system-memory PTEs
-        // (uncached, no atomics, pitch): a PCIe write to the peer's BAR; no mailbox
-        #[cfg(not(nv_rs_edu_guest))]
-        if is_peer_vram {
-            let Some(vram_off) = token_or_vram.checked_add(offset) else {
-                return Ok(status::INVALID_ADDRESS);
-            };
-            if let Some(resource) =
-                crate::gsp_route::ga10x_peer_bar1(tree.gpu_id, mem_gpu_id, vram_off, length)
-            {
-                let Some(dma) = tree.peer_dma(mem_gpu_id, base, resource, length) else {
-                    return Ok(status::NOT_SUPPORTED);
-                };
-                let st = map_peer_bar1(tree, base, dma, length, attributes);
-                if st != status::OK && !tree.unmap_range(base, length) {
-                    return Ok(status::NO_MEMORY);
-                }
-                if !tree.flush() {
-                    return Ok(status::INVALID_STATE);
-                }
-                if st != status::OK {
-                    tree.release_peer_mappings(base, length);
-                }
-                return Ok(st);
-            }
-            // GB20x has no GV100 peer mailbox fallback outside its mapped BAR1.
-            if tree.format == PageTableFormat::V3
-                || crate::ga10x::get(mem_gpu_id)
-                    .is_some_and(|g| g.mem.format == PageTableFormat::V3)
-            {
-                return Ok(status::NOT_SUPPORTED);
-            }
-        }
-        let peer_id = if is_peer_vram {
-            let Some(pid) = (unsafe { rmapi_node::ensure_p2p_peer_id(tree.gpu_id, mem_gpu_id) })
-            else {
-                return Ok(status::INVALID_STATE);
-            };
-            pid
-        } else {
-            0
-        };
         let pte_is_video = is_video && !is_peer_vram;
         let (mut prot, mut cached) = mmu_v2::decode_external_attrs(
             attributes.mapping_type,
@@ -992,57 +950,163 @@ impl Backend for KernelUvmBackend {
         } else {
             u64::from(obj_pte_kind)
         };
+        if is_video {
+            if base.checked_add(length).is_none()
+                || (base & (PAGE_4K - 1)) != 0
+                || (offset & (PAGE_4K - 1)) != 0
+                || (length & (PAGE_4K - 1)) != 0
+            {
+                return Ok(status::INVALID_ARGUMENT);
+            }
+            let mut peer_id: Option<u8> = None;
+            // Preflight all segments before writing any PTE: reject unaligned segments and
+            // resolve non-BAR1 peer-ID eligibility up front so a failing later segment cannot
+            // leave an earlier BAR1/P2P prefix mapped on this GPU.
+            let preflight = unsafe {
+                rmapi_node::visit_video_range(
+                    memory.client,
+                    memory.object,
+                    offset,
+                    length,
+                    |cur, seg_phys, seg_len| {
+                        if (cur & (PAGE_4K - 1)) != 0
+                            || (seg_phys & (PAGE_4K - 1)) != 0
+                            || (seg_len & (PAGE_4K - 1)) != 0
+                        {
+                            return Err(status::INVALID_ARGUMENT);
+                        }
+                        if is_peer_vram {
+                            #[cfg(not(nv_rs_edu_guest))]
+                            if crate::gsp_route::ga10x_peer_bar1(
+                                tree.gpu_id,
+                                mem_gpu_id,
+                                seg_phys,
+                                seg_len,
+                            )
+                            .is_some()
+                            {
+                                return Ok(());
+                            }
+                            #[cfg(not(nv_rs_edu_guest))]
+                            if tree.format == PageTableFormat::V3
+                                || crate::ga10x::get(mem_gpu_id)
+                                    .is_some_and(|gpu| gpu.mem.format == PageTableFormat::V3)
+                            {
+                                return Err(status::NOT_SUPPORTED);
+                            }
+                            if peer_id.is_none() {
+                                let Some(pid) =
+                                    rmapi_node::ensure_p2p_peer_id(tree.gpu_id, mem_gpu_id)
+                                else {
+                                    return Err(status::INVALID_STATE);
+                                };
+                                peer_id = Some(pid);
+                            }
+                        }
+                        Ok(())
+                    },
+                )
+            };
+            if let Err(st) = preflight {
+                return Ok(st);
+            }
+            let mut mapped_bytes = 0u64;
+            let map_res = unsafe {
+                rmapi_node::visit_video_range(
+                    memory.client,
+                    memory.object,
+                    offset,
+                    length,
+                    |cur, seg_phys, seg_len| {
+                        // a peer pair with a GA10x GPU: the owner's video memory through its BAR1 window,
+                        // system-memory PTEs (uncached, no atomics, pitch): a PCIe write to the peer's BAR; no mailbox
+                        #[cfg(not(nv_rs_edu_guest))]
+                        if is_peer_vram {
+                            if let Some(resource) = crate::gsp_route::ga10x_peer_bar1(
+                                tree.gpu_id,
+                                mem_gpu_id,
+                                seg_phys,
+                                seg_len,
+                            ) {
+                                let va = base + cur;
+                                let dma = tree.peer_dma(mem_gpu_id, va, resource, seg_len)
+                                    .ok_or(status::NOT_SUPPORTED)?;
+                                // A failed BAR mapping can already have installed part of this segment.
+                                mapped_bytes = cur + seg_len;
+                                let st = map_peer_bar1(tree, va, dma, seg_len, attributes);
+                                return if st == status::OK { Ok(()) } else { Err(st) };
+                            }
+                        }
+                        let aperture = if is_peer_vram {
+                            Aperture::Peer(peer_id.ok_or(status::INVALID_STATE)?)
+                        } else {
+                            Aperture::Video
+                        };
+                        let mut seg_off = 0u64;
+                        while seg_off < seg_len {
+                            let va = base + cur + seg_off;
+                            let phys = seg_phys + seg_off;
+                            if (va & (PAGE_2M - 1)) == 0
+                                && (phys & (PAGE_2M - 1)) == 0
+                                && (seg_len - seg_off) >= PAGE_2M
+                            {
+                                let pte = tree.pte(phys, aperture, prot, cached, kind)
+                                    .ok_or(status::INVALID_ARGUMENT)?;
+                                match tree.write_pte_2m(va, pte) {
+                                    HugeMapResult::Mapped => {
+                                        seg_off += PAGE_2M;
+                                        mapped_bytes = mapped_bytes.saturating_add(PAGE_2M);
+                                        continue;
+                                    }
+                                    HugeMapResult::NoMemory => return Err(status::NO_MEMORY),
+                                    HugeMapResult::HasSubtable => {}
+                                }
+                            }
+                            let pte = tree.pte(phys, aperture, prot, cached, kind)
+                                .ok_or(status::INVALID_ARGUMENT)?;
+                            if !tree.write_pte_4k(va, pte) {
+                                return Err(status::NO_MEMORY);
+                            }
+                            seg_off += PAGE_4K;
+                            mapped_bytes = mapped_bytes.saturating_add(PAGE_4K);
+                        }
+                        Ok(())
+                    },
+                )
+            };
+            if let Err(st) = map_res {
+                if mapped_bytes > 0 {
+                    if !tree.unmap_range(base, mapped_bytes) {
+                        return Ok(status::NO_MEMORY);
+                    }
+                    if !tree.flush() {
+                        return Ok(status::INVALID_STATE);
+                    }
+                    #[cfg(not(nv_rs_edu_guest))]
+                    tree.release_peer_mappings(base, mapped_bytes);
+                }
+                return Ok(st);
+            }
+            return Ok(if tree.flush() { status::OK } else { status::INVALID_STATE });
+        }
         let start_page = offset / PAGE_4K;
         let mut cur = 0u64;
         while cur < length {
             let va = base + cur;
-            if is_video && (va & (PAGE_2M - 1)) == 0 && (length - cur) >= PAGE_2M {
-                let phys = token_or_vram + offset + cur;
-                if (phys & (PAGE_2M - 1)) == 0 {
-                    let aperture = if is_peer_vram {
-                        Aperture::Peer(peer_id)
-                    } else {
-                        Aperture::Video
-                    };
-                    let Some(pte) = tree.pte(phys, aperture, prot, cached, kind) else {
-                        return Ok(status::INVALID_ARGUMENT);
-                    };
-                    match tree.write_pte_2m(va, pte) {
-                        HugeMapResult::Mapped => {
-                            cur += PAGE_2M;
-                            continue;
-                        }
-                        HugeMapResult::NoMemory => return Ok(status::NO_MEMORY),
-                        HugeMapResult::HasSubtable => {}
-                    }
-                }
-            }
             let page_idx = cur / PAGE_4K;
-            let mapped = if is_peer_vram {
-                let phys = token_or_vram + offset + cur;
-                let Some(pte) = tree.pte(phys, Aperture::Peer(peer_id), prot, cached, kind) else {
-                    return Ok(status::INVALID_ARGUMENT);
-                };
-                tree.write_pte_4k(va, pte)
-            } else if is_video {
-                let phys = token_or_vram + offset + cur;
-                tree.map_page_4k_kind(va, phys, true, prot, cached, kind)
-            } else {
-                let mut p = 0u64;
-                if unsafe {
-                    nv_rs_rmapi_os_page_dma(
-                        tree.gpu_id,
-                        token_or_vram,
-                        start_page + page_idx,
-                        &mut p,
-                    )
-                } != 0
-                {
-                    return Ok(status::INVALID_ARGUMENT);
-                }
-                tree.map_page_4k_kind(va, p, false, prot, cached, kind)
-            };
-            if !mapped {
+            let mut p = 0u64;
+            if unsafe {
+                nv_rs_rmapi_os_page_dma(
+                    tree.gpu_id,
+                    token_or_vram,
+                    start_page + page_idx,
+                    &mut p,
+                )
+            } != 0
+            {
+                return Ok(status::INVALID_ARGUMENT);
+            }
+            if !tree.map_page_4k_kind(va, p, false, prot, cached, kind) {
                 return Ok(status::NO_MEMORY);
             }
             cur += PAGE_4K;
