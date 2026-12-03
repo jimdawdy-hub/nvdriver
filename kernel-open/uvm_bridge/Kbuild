@@ -4,3 +4,7 @@
 # EXPORT_SYMBOL(nvUvmInterface*) namespace.
 obj-m += nvidia_rs_uvm_bridge.o
 nvidia_rs_uvm_bridge-y := uvm_bridge.o
+
+ifeq ($(NV_RS_UVM_ABI),615)
+ccflags-y += -DNV_RS_UVM_R615
+endif
