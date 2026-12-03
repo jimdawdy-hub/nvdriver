@@ -1,6 +1,6 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 01:04:30 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
+Results through 2026-12-03 01:20:40 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report, runbook and measurement files](github-evidence.zip)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
 
@@ -27,6 +27,10 @@ The original instrumented run on build 7 identified a 2 MiB allocation at frameb
 | Build 9 with #294, 16 GiB | On | 13/24 | Pending |
 
 The #294 candidate completed 13 of 24 Qwen attempts on the same full-window setup where build 8 completed all 24. Every completed candidate output matched the frozen driver’s 256 tokens. Eleven attempts pinned the full model cache in system RAM, and all eleven succeeded. Of the thirteen attempts that pinned zero bytes, two succeeded. All thirteen logged driver mapping-table allocation failures. In the four original 64K cases, the layer-split error traced to a 1,280 MiB pinned system buffer and the peer-mode error traced to an approximately 88 MiB GPU allocation. DeepSeek, the dedicated fragmentation probe and the remaining candidate and stock comparisons were pending at this snapshot. [24 matched cases](compat/gb206-boot9bar16g-on-qwen-comparison.json) · [64K allocation paths](compat/gb206-boot9bar16g-on-64k-qwen.json)
+
+Linux had also raised its usual free-memory threshold during 19 of the 24 driver mapping-table warnings. In 18 cases the available low-address RAM lay between the ordinary minimum and the raised minimum. A separate replay on frozen build 8 showed the same behavior. This narrows the memory conditions under which the failures occurred. [Kernel counters at each warning](compat/gb206-boot9bar16g-qwen-dma32-watermarks.json)
+
+With #294, the 27B llama-bench median was 18.25 generated tokens/s versus 18.23 on frozen build 8. Each measured five samples. The 512-token prompt medians were 952.06 and 941.38 tokens/s, with overlapping ranges. Both draft-disabled chat commands matched the frozen driver’s 150-token reply. [llama-bench and chat comparison](compat/gb206-boot9bar16g-on-llama.json)
 
 On the small window, one DeepSeek routing-weight allocation reported "out of device memory". The actual 7.5 MiB CUDA request returned 801, `cudaErrorNotSupported`. On the full window, direct GPU reads and writes verified up to 1 GiB per transfer. Qwen IQ3 averaged 89.02 and 92.19 generated tokens/s at 16K and 64K with direct access on, and 90.23 and 92.48 with it off. All 23 common Qwen outputs matched. On the 65,536-token IQ3 prompt, prefill averaged 25.15 s with P2P on and 25.29 s off. The 27B llama-bench default measured 18.23 tokens/s on and 18.26 off. Explicitly allowing the host bridge in NCCL changed 256 MiB all-reduce from 3.52 to 5.13 GB/s. [Benchmark tables](compat/gb206-benchmark-tables.md)
 

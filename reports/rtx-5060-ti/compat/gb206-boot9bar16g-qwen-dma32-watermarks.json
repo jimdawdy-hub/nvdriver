@@ -1,0 +1,365 @@
+{
+  "scope": "Each warning was matched by its exact microsecond to the original guest kernel journal and verified against the archived DMA32 count and call stack. The totals count printed driver warnings, not allocations without a warning.",
+  "kernel": "7.3.0-11-generic",
+  "page_bytes": 4096,
+  "watermarks": "The kernel adds watermark_boost to the base minimum. A zone can have free pages above its base minimum but below its boosted minimum. A warning is a snapshot. Other reclaim and allocation rules also apply; these results do not establish that changing the boost would make the request succeed.",
+  "kernel_documentation": "https://docs.kernel.org/admin-guide/sysctl/vm.html#watermark-boost-factor",
+  "comparisons": {
+    "frozen_on": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "archived_warning_receipt": "gb206-boot8bar16g-on-qwen-dma32.json",
+      "archived_receipt_sha256": "2fdfd3e67df5101b03ffd62223eb6987933e0dc3fc2d2e8977b6e1eb969fba6c",
+      "summary": {
+        "warnings": 2,
+        "affected_cases": 1,
+        "boosted": 0,
+        "free_between_base_and_boosted_min": 0,
+        "below_base": 2,
+        "at_or_above_reported_min": 0,
+        "boost_kib_histogram": {
+          "0": 2
+        }
+      },
+      "warnings": [
+        {
+          "case": "qwen-control-16384-1-peer",
+          "outcome": "ran",
+          "free_kib": 1476,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 0,
+          "reported_min_kib": 1656,
+          "free_between_base_and_boosted_min": false
+        },
+        {
+          "case": "qwen-control-16384-1-peer",
+          "outcome": "ran",
+          "free_kib": 1476,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 0,
+          "reported_min_kib": 1656,
+          "free_between_base_and_boosted_min": false
+        }
+      ]
+    },
+    "frozen_on_untimed_ownership_replay": {
+      "driver": "boot8bar16g-on-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "archived_warning_receipt": "gb206-boot8bar16g-qwen-replay-dma32.json",
+      "archived_receipt_sha256": "0ec561062974ccb4052802f86098f78ff0515b997eebbf5b774af66bb0ffd7f7",
+      "summary": {
+        "warnings": 1,
+        "affected_cases": 1,
+        "boosted": 1,
+        "free_between_base_and_boosted_min": 1,
+        "below_base": 0,
+        "at_or_above_reported_min": 0,
+        "boost_kib_histogram": {
+          "8244": 1
+        }
+      },
+      "warnings": [
+        {
+          "case": "qwen-control-16384-1-peer",
+          "outcome": "ran",
+          "free_kib": 4464,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        }
+      ]
+    },
+    "frozen_off": {
+      "driver": "boot8bar16g-off-0c3a4514b13f45f6f343fb89d540206cb25afc2050dfcf7e3003b0443140a431",
+      "archived_warning_receipt": "gb206-boot8bar16g-off-qwen-dma32.json",
+      "archived_receipt_sha256": "af4d53d9251687c594818431fc5ad3df60725a3949553c2ff556fbb8f7fe0bdc",
+      "summary": {
+        "warnings": 4,
+        "affected_cases": 2,
+        "boosted": 4,
+        "free_between_base_and_boosted_min": 4,
+        "below_base": 0,
+        "at_or_above_reported_min": 0,
+        "boost_kib_histogram": {
+          "8192": 1,
+          "8244": 3
+        }
+      },
+      "warnings": [
+        {
+          "case": "qwen-control-16384-1-peer",
+          "outcome": "ran",
+          "free_kib": 4124,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8192,
+          "reported_min_kib": 9848,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 3584,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 4580,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 4580,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        }
+      ]
+    },
+    "PR294_on": {
+      "driver": "boot9bar16g-on-0a8e170e48d566f6a9006a6262899ca602bdb45998c3b2ed347cc523d239b9d9",
+      "archived_warning_receipt": "gb206-boot9bar16g-on-qwen-dma32.json",
+      "archived_receipt_sha256": "3a1538782d4b277f89dff618e0be5d46a95cdf4ba24aa5f517ab92ec03eda76a",
+      "summary": {
+        "warnings": 24,
+        "affected_cases": 13,
+        "boosted": 19,
+        "free_between_base_and_boosted_min": 18,
+        "below_base": 6,
+        "at_or_above_reported_min": 0,
+        "boost_kib_histogram": {
+          "0": 5,
+          "2048": 1,
+          "4096": 2,
+          "8192": 2,
+          "8244": 14
+        }
+      },
+      "warnings": [
+        {
+          "case": "qwen-control-16384-1-peer",
+          "outcome": "ran",
+          "free_kib": 1964,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-16384-4-peer",
+          "outcome": "failed",
+          "free_kib": 1856,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-16384-4-peer",
+          "outcome": "failed",
+          "free_kib": 1972,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 4036,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 4096,
+          "reported_min_kib": 5752,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 2008,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 2288,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-2-split",
+          "outcome": "failed",
+          "free_kib": 9576,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-2-split",
+          "outcome": "failed",
+          "free_kib": 9576,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-3-split",
+          "outcome": "failed",
+          "free_kib": 4536,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-3-split",
+          "outcome": "failed",
+          "free_kib": 1412,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": false
+        },
+        {
+          "case": "qwen-control-65536-4-peer",
+          "outcome": "failed",
+          "free_kib": 9072,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-control-65536-4-peer",
+          "outcome": "failed",
+          "free_kib": 8640,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-followup-followup-16384-2-prefill8192",
+          "outcome": "failed",
+          "free_kib": 1436,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 0,
+          "reported_min_kib": 1656,
+          "free_between_base_and_boosted_min": false
+        },
+        {
+          "case": "qwen-followup-followup-16384-2-prefill8192",
+          "outcome": "failed",
+          "free_kib": 1436,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 0,
+          "reported_min_kib": 1656,
+          "free_between_base_and_boosted_min": false
+        },
+        {
+          "case": "qwen-followup-followup-16384-3-prefill8192",
+          "outcome": "failed",
+          "free_kib": 2372,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8192,
+          "reported_min_kib": 9848,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-followup-followup-16384-3-prefill8192",
+          "outcome": "failed",
+          "free_kib": 3092,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8192,
+          "reported_min_kib": 9848,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-followup-followup-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 9240,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-followup-followup-65536-1-peer",
+          "outcome": "failed",
+          "free_kib": 1564,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 0,
+          "reported_min_kib": 1656,
+          "free_between_base_and_boosted_min": false
+        },
+        {
+          "case": "qwen-followup-followup-65536-2-split",
+          "outcome": "failed",
+          "free_kib": 5348,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 4096,
+          "reported_min_kib": 5752,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-followup-followup-65536-3-split",
+          "outcome": "failed",
+          "free_kib": 9560,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-followup-followup-65536-3-split",
+          "outcome": "failed",
+          "free_kib": 3304,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 2048,
+          "reported_min_kib": 3704,
+          "free_between_base_and_boosted_min": true
+        },
+        {
+          "case": "qwen-followup-followup-65536-4-peer",
+          "outcome": "failed",
+          "free_kib": 1084,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 0,
+          "reported_min_kib": 1656,
+          "free_between_base_and_boosted_min": false
+        },
+        {
+          "case": "qwen-followup-followup-65536-4-peer",
+          "outcome": "failed",
+          "free_kib": 1084,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 0,
+          "reported_min_kib": 1656,
+          "free_between_base_and_boosted_min": false
+        },
+        {
+          "case": "qwen-followup-followup-65536-6-prefill8192",
+          "outcome": "ran",
+          "free_kib": 9532,
+          "unboosted_min_kib": 1656,
+          "boost_kib": 8244,
+          "reported_min_kib": 9900,
+          "free_between_base_and_boosted_min": true
+        }
+      ]
+    }
+  }
+}

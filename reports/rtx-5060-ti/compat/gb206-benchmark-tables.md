@@ -1,6 +1,6 @@
 # VM104 benchmark tables
 
-Snapshot taken 2026-12-03 01:04:30 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
+Snapshot taken 2026-12-03 01:20:40 CST. Both cards are 16 GiB RTX 5060 Ti GPUs. The window sizes below refer to BAR1. Stock is NVIDIA 615.71.09. Build 7 advertised peer access with its two switches off. Build 8 made off disable peer access. On/off in the column headings means **direct GPU access (P2P)**. When enabled, each GPU can read or write the other card’s memory over PCIe. Both cards can run a model with P2P off, using host RAM for transfers. The window is the portion of each card’s memory its neighbor can address. A pending cell had no completed attempt at the snapshot. A failed cell has no token rate. Native DeepSeek workloads retain timing and token counts. The fixed-prompt runs also retain an output hash.
 
 ## Model totals
 
@@ -119,6 +119,9 @@ Each driver column is tokens per second. Prefill measures reading the prompt. De
 | B8 16G off | llama-historical-chat-no-draft | ran | 228 | 293.42 | 150 | 17.85 | 9.13 |
 | B8 16G off | llama-historical-chat-no-draft-nccl-off | ran | 228 | 280.16 | 150 | 17.87 | 9.16 |
 | B8 16G off | iq3-16k-02 | ran | 16384 | 1,676.47 | 256 | 44.66 | — |
+| PR294 16G on | llama-historical-chat | failed | — | — | — | — | — |
+| PR294 16G on | llama-historical-chat-no-draft | ran | 228 | 296.80 | 150 | 17.90 | 9.10 |
+| PR294 16G on | llama-historical-chat-no-draft-nccl-off | ran | 228 | 299.12 | 150 | 17.85 | 9.11 |
 
 ## llama-bench
 
@@ -227,6 +230,12 @@ Each driver column is tokens per second. Prefill measures reading the prompt. De
 | PR294 16G on | llama-matrix | stories-text | requested | passed | — | — | — | 0 | — | 31 decode evaluations |
 | PR294 16G on | llama-nccl-off | qwen-nccl-off | default | passed | 29 | prompt | 512 | 3 | 11,672.79 | — |
 | PR294 16G on | llama-nccl-off | qwen-nccl-off | default | passed | 29 | generation | 128 | 3 | 312.49 | — |
+| PR294 16G on | llama-qwen-27b | qwen-27b | default | passed | 66 | prompt | 512 | 5 | 952.06 | — |
+| PR294 16G on | llama-qwen-27b | qwen-27b | default | passed | 66 | generation | 128 | 5 | 18.25 | — |
+| PR294 16G on | llama-qwen-27b | qwen-27b | requested | passed | 66 | prompt | 512 | 5 | 933.45 | — |
+| PR294 16G on | llama-qwen-27b | qwen-27b | requested | passed | 66 | generation | 128 | 5 | 18.24 | — |
+| PR294 16G on | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | prompt | 512 | 5 | 927.67 | — |
+| PR294 16G on | llama-qwen-27b-nccl-off | qwen-27b-nccl-off | default | passed | 66 | generation | 128 | 5 | 18.26 | — |
 | PR294 16G on | llama-scratch-mapping | qwen | default | passed | 29 | prompt | 512 | 3 | 11,528.24 | — |
 | PR294 16G on | llama-scratch-mapping | qwen | default | passed | 29 | generation | 128 | 3 | 314.99 | — |
 | B7 256M | llama-split | qwen | requested | failed | — | — | — | 0 | — | No completed llama-bench sample |

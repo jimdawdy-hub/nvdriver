@@ -1,0 +1,242 @@
+{
+  "scope": "Two RTX 5060 Ti GPUs, 16 GiB BAR1 and driver P2P on. Matching llama-bench and prior chat runs on the frozen driver and the #294 candidate. Sample ranges describe these workloads on these guest boots.",
+  "llama_bench": [
+    {
+      "model": "Qwen2.5 1.5B",
+      "application_peer_policy": "default",
+      "build8": {
+        "record_sha256": "f556563377a39342605952edd9595960e2b1c98f531c7b315650deadb268a45e",
+        "tests": [
+          {
+            "phase": "prefill",
+            "tokens": 512,
+            "repetitions": 3,
+            "median_tps": 12936.250737,
+            "min_tps": 10775.066983245992,
+            "max_tps": 13274.013357753716
+          },
+          {
+            "phase": "generation",
+            "tokens": 128,
+            "repetitions": 3,
+            "median_tps": 316.046452,
+            "min_tps": 312.5557968564989,
+            "max_tps": 316.53046760430226
+          }
+        ]
+      },
+      "PR294": {
+        "record_sha256": "b45f5a49303adfebfe270aedbe59f60e00af396d8af599731fd6e5629f2bb5c2",
+        "tests": [
+          {
+            "phase": "prefill",
+            "tokens": 512,
+            "repetitions": 3,
+            "median_tps": 11951.486861,
+            "min_tps": 10847.047185884026,
+            "max_tps": 12908.93592851354
+          },
+          {
+            "phase": "generation",
+            "tokens": 128,
+            "repetitions": 3,
+            "median_tps": 312.754823,
+            "min_tps": 309.3266155325605,
+            "max_tps": 315.1980615476814
+          }
+        ]
+      }
+    },
+    {
+      "model": "Qwen 27B",
+      "application_peer_policy": "default",
+      "build8": {
+        "record_sha256": "c3c1a1da8ba5f09eccda94b9c0e0342e68cadc578850c8ce92cf2c6b3b05087a",
+        "tests": [
+          {
+            "phase": "prefill",
+            "tokens": 512,
+            "repetitions": 5,
+            "median_tps": 941.375044,
+            "min_tps": 925.2499091872636,
+            "max_tps": 950.8830409718063
+          },
+          {
+            "phase": "generation",
+            "tokens": 128,
+            "repetitions": 5,
+            "median_tps": 18.227921,
+            "min_tps": 18.191872180970343,
+            "max_tps": 18.253959996790353
+          }
+        ]
+      },
+      "PR294": {
+        "record_sha256": "2a6d1978415b2f0bdaa2df2c57f305905cabfc61063f0c20fd8927e70d7ed916",
+        "tests": [
+          {
+            "phase": "prefill",
+            "tokens": 512,
+            "repetitions": 5,
+            "median_tps": 952.062622,
+            "min_tps": 927.4604926375233,
+            "max_tps": 952.5835163597595
+          },
+          {
+            "phase": "generation",
+            "tokens": 128,
+            "repetitions": 5,
+            "median_tps": 18.245703,
+            "min_tps": 18.233911786610882,
+            "max_tps": 18.260750139415265
+          }
+        ]
+      }
+    },
+    {
+      "model": "Qwen 27B, NCCL-disabled build",
+      "application_peer_policy": "default",
+      "build8": {
+        "record_sha256": "5ba4578e97d951378f22d51ac0aba0b28c21c4528b34431d36f70d4ad7c18a4d",
+        "tests": [
+          {
+            "phase": "prefill",
+            "tokens": 512,
+            "repetitions": 5,
+            "median_tps": 938.056942,
+            "min_tps": 928.6565247579739,
+            "max_tps": 939.5973425324318
+          },
+          {
+            "phase": "generation",
+            "tokens": 128,
+            "repetitions": 5,
+            "median_tps": 18.237029,
+            "min_tps": 18.21195583595986,
+            "max_tps": 18.25914175671574
+          }
+        ]
+      },
+      "PR294": {
+        "record_sha256": "e24fc9e1761feb8d760068b041d2080480bbef5155827407e151247f9728c25c",
+        "tests": [
+          {
+            "phase": "prefill",
+            "tokens": 512,
+            "repetitions": 5,
+            "median_tps": 927.668841,
+            "min_tps": 914.0330412768664,
+            "max_tps": 931.3143396442462
+          },
+          {
+            "phase": "generation",
+            "tokens": 128,
+            "repetitions": 5,
+            "median_tps": 18.25518,
+            "min_tps": 18.249443300767755,
+            "max_tps": 18.265406222583017
+          }
+        ]
+      }
+    }
+  ],
+  "historical_chat": [
+    {
+      "run": "llama-historical-chat",
+      "build8": {
+        "status": "failed",
+        "measured": null,
+        "output_text_sha256": null,
+        "allocation_failure": {
+          "device": "CUDA1",
+          "allocation_bytes": 614465536,
+          "kv_cache": true,
+          "mtp_context": true
+        },
+        "record_sha256": "5963a6dd5802909dc3e928350249f5986346c2e34b9e46b235bf02bb0f0c2a83"
+      },
+      "PR294": {
+        "status": "failed",
+        "measured": null,
+        "output_text_sha256": null,
+        "allocation_failure": {
+          "device": "CUDA1",
+          "allocation_bytes": 614465536,
+          "kv_cache": true,
+          "mtp_context": true
+        },
+        "record_sha256": "e801bd7bc23bc2d6d1115fb028b048ba4e6b63e947aa9d061fdb7a2c6edba9bf"
+      }
+    },
+    {
+      "run": "llama-historical-chat-no-draft",
+      "build8": {
+        "status": "ran",
+        "measured": {
+          "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+          "prompt_tokens": 228,
+          "prefill_tps": 299.92,
+          "gen_tokens": 150,
+          "decode_tps": 17.9,
+          "draft_accept_rate": null,
+          "draft_mean_len": null,
+          "total_elapsed_s": 9.09
+        },
+        "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+        "allocation_failure": null,
+        "record_sha256": "0e243de9fd398f1d7a806f9551dff1aeb2ad8a8c2b9a4365f31357c325a80679"
+      },
+      "PR294": {
+        "status": "ran",
+        "measured": {
+          "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+          "prompt_tokens": 228,
+          "prefill_tps": 296.8,
+          "gen_tokens": 150,
+          "decode_tps": 17.9,
+          "draft_accept_rate": null,
+          "draft_mean_len": null,
+          "total_elapsed_s": 9.1
+        },
+        "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+        "allocation_failure": null,
+        "record_sha256": "d39ad027daeaf54d5f8fef01c6aeff0ca27b8157ef0453b6e1d72f89ecb85248"
+      }
+    },
+    {
+      "run": "llama-historical-chat-no-draft-nccl-off",
+      "build8": {
+        "status": "ran",
+        "measured": {
+          "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+          "prompt_tokens": 228,
+          "prefill_tps": 288.64,
+          "gen_tokens": 150,
+          "decode_tps": 17.85,
+          "draft_accept_rate": null,
+          "draft_mean_len": null,
+          "total_elapsed_s": 9.14
+        },
+        "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+        "allocation_failure": null,
+        "record_sha256": "ff9117ab94345bb0c2a33cd11f7d2e6df6ffd418d35997132bd7f27702689496"
+      },
+      "PR294": {
+        "status": "ran",
+        "measured": {
+          "name": "2gpu_blackwell_only_q4_ubatch1024_spec5",
+          "prompt_tokens": 228,
+          "prefill_tps": 299.12,
+          "gen_tokens": 150,
+          "decode_tps": 17.85,
+          "draft_accept_rate": null,
+          "draft_mean_len": null,
+          "total_elapsed_s": 9.11
+        },
+        "output_text_sha256": "74078c551c3ee3eebc98ef6ab9205a4d0a5a0da31b9d48354e96f5900dc99b7f",
+        "allocation_failure": null,
+        "record_sha256": "6d67564caceb77be4c8b01c999f01de4316652892467ded7e088be3731fcbae3"
+      }
+    }
+  ]
+}
