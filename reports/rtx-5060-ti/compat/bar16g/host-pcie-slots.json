@@ -1,0 +1,71 @@
+{
+  "observed_utc": "2026-12-04T14:23:25+00:00",
+  "platform": {
+    "sys_vendor": "Supermicro",
+    "product_name": "SYS-6028U-TRT+",
+    "board_vendor": "Supermicro",
+    "board_name": "X10DRU-i+",
+    "board_version": "1.02B"
+  },
+  "gpu_slots": [
+    {
+      "host_gpu": "0000:03:00.0",
+      "host_root_port": "0000:00:02.0",
+      "numa_node": 0,
+      "root_port_max_speed": "8.0 GT/s PCIe",
+      "root_port_max_lanes": 8,
+      "smbios_type_9": {
+        "Designation": "AOC-2UR68-i2XT SLOT1 PCI-E 3.0 X8 (IN X16)",
+        "Type": "PCI Express 3 x16",
+        "Data Bus Width": "8x or x8",
+        "Current Usage": "In Use",
+        "Bus Address": "0000:03:00.0"
+      },
+      "guest_gpu": "0000:02:00.0",
+      "chassis_position_from_manual_by_wiring": 2,
+      "observed_under_stock_qwen_load": {
+        "speed_per_lane": "8.0 GT/s",
+        "generation": 3,
+        "lanes": 8,
+        "samples": 4
+      }
+    },
+    {
+      "host_gpu": "0000:05:00.0",
+      "host_root_port": "0000:00:03.0",
+      "numa_node": 0,
+      "root_port_max_speed": "8.0 GT/s PCIe",
+      "root_port_max_lanes": 16,
+      "smbios_type_9": {
+        "Designation": "AOC-2UR68-i2XT SLOT2 PCI-E 3.0 X16",
+        "Type": "PCI Express 3 x16",
+        "Data Bus Width": "16x or x16",
+        "Current Usage": "In Use",
+        "Bus Address": "0000:05:00.0"
+      },
+      "guest_gpu": "0000:03:00.0",
+      "chassis_position_from_manual_by_wiring": 1,
+      "observed_under_stock_qwen_load": {
+        "speed_per_lane": "8.0 GT/s",
+        "generation": 3,
+        "lanes": 8,
+        "samples": 4
+      }
+    }
+  ],
+  "sources": {
+    "host": "Proxmox DMI board identification, SMBIOS Type 9, PCI endpoint sysfs paths and root-port max_link_width / max_link_speed.",
+    "chassis": "Supermicro chassis positions follow the electrical widths in the 6028U-T manual, section 6-5, figure 6-7 and its expansion table. The riser slot labels below are verbatim SMBIOS fields.",
+    "manual": "https://www.supermicro.com/manuals/superserver/2U/MNL-1641.pdf#page=81",
+    "riser_specification": "https://www.supermicro.com/en/products/system/2u/6028/SYS-6028U-TRT_.php",
+    "under_load": {
+      "file": "stock-pcie-links.json",
+      "sha256": "a6e31007658e217cd8bb3f174a612ea655ce53bfb27f5d4527bd9574d0ffe37b",
+      "scope": "Four physical sysfs samples during the 256 MiB NVIDIA stock Qwen suite.",
+      "benchmark_case": "qwen-followup-followup-65536-2-split",
+      "samples": 4,
+      "first_sample": "2026-12-02T15:29:43.534511-06:00",
+      "last_sample": "2026-12-02T15:29:46.543487-06:00"
+    }
+  }
+}

@@ -33,6 +33,15 @@ For code review, the source index identifies all 23 driver branches and 27 compa
 
 The two `10de:2d04` cards are passed through with VFIO to a single Q35/SeaBIOS guest on Proxmox VE 9.2. The guest has 52 vCPUs and 104,000 MiB RAM. NVIDIA reports a shared host bridge (`PHB`). The guest ran Linux `7.3.0-11-generic`, NVIDIA 615.71.09 userspace and signed GSP/FSP firmware 620.73.04. The patch takes PR commit `772fcf0a` to the tested build `a7d6b73b`. The two window sizes used the same module and the same peer-on parameters, `force_p2p=0x11` and `dyn_bar1_p2p=1`. [Hardware and software configuration](compat/restored-stock-bar16g/stock-system-configuration.json)
 
+The Supermicro `SYS-6028U-TRT+` uses an `X10DRU-i+` motherboard (rev. `1.02B`). Both RTX 5060 Ti cards occupied ×16 connectors on the `AOC-2UR68-i2XT` riser.
+
+| Chassis position | Riser label in host firmware | GPU address on Proxmox | Electrical slot width | Link under Qwen load |
+| --- | --- | --- | --- | --- |
+| 1 | `SLOT2` | `0000:05:00.0` | PCIe Gen3 ×16 | PCIe Gen3 ×8 |
+| 2 | `SLOT1` | `0000:03:00.0` | PCIe Gen3 ×8 | PCIe Gen3 ×8 |
+
+Supermicro’s chassis diagram and the host firmware number these two slots in opposite order. The host root-port capabilities confirm the electrical widths. Four readings during a stock-driver 64K Qwen run showed **8.0 GT/s per lane on eight lanes** at both GPUs and their root ports. [Host slot records](compat/bar16g/host-pcie-slots.json) · [Four under-load readings](compat/bar16g/stock-pcie-links.json) · [Supermicro chassis diagram and electrical widths](https://www.supermicro.com/manuals/superserver/2U/MNL-1641.pdf#page=81)
+
 | Observation | 256 MiB per GPU | 16 GiB per GPU |
 | --- | --- | --- |
 | Stock NVIDIA peer capability | Unsupported both ways | Unsupported both ways |
