@@ -820,6 +820,18 @@ struct KernelUvmBackend {
 }
 
 impl Backend for KernelUvmBackend {
+    fn peer_access_supported(&self, gpu_a: u8, gpu_b: u8) -> bool {
+        match unsafe {
+            (
+                rmapi_node::gpu_id_of_minor(gpu_a),
+                rmapi_node::gpu_id_of_minor(gpu_b),
+            )
+        } {
+            (Some(local), Some(remote)) => !rmapi_node::pcie_peer_denied(local, remote),
+            _ => false,
+        }
+    }
+
     fn retain_gpu(
         &mut self,
         uuid: &[u8; 16],
@@ -947,6 +959,9 @@ impl Backend for KernelUvmBackend {
             return Ok(status::INVALID_STATE);
         };
         let is_peer_vram = is_video && tree.gpu_id != 0 && mem_gpu_id != tree.gpu_id;
+        if is_peer_vram && rmapi_node::pcie_peer_denied(tree.gpu_id, mem_gpu_id) {
+            return Ok(status::NOT_SUPPORTED);
+        }
         let pte_is_video = is_video && !is_peer_vram;
         let (mut prot, mut cached) = mmu_v2::decode_external_attrs(
             attributes.mapping_type,
