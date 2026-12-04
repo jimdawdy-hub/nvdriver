@@ -1,10 +1,14 @@
 # RTX 5060 Ti peer access on PR #186 with 256 MiB and 16 GiB BAR1 windows
 
-Results through 2026-12-03 10:09:42 CST. [Results spreadsheet](benchmark-results.xlsx) · [Full report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Evidence archive](github-evidence.zip)
+Original campaign through 2026-12-03 10:09 CST. The Nanbeige follow-up finished at 19:43 CST. [Original results spreadsheet](benchmark-results.xlsx) · [Original report](github-report.md) · [Runbook](VM104-RUNBOOK.md) · [Driver code review handoff](claude-driver-review-update.md) · [Original evidence archive](github-evidence.zip) · [Nanbeige results](compat/nanbeige-tp-20261203/RESULTS.md)
 
 The physical campaign finished on December 3, 2026. We filed the upstream bring-up report while the final stock controls were running. This report includes those controls and the additional IQ3 repetitions. [QuixiAI/nvdriver #430](https://github.com/QuixiAI/nvdriver/issues/430)
 
 Two 16 GiB GB206 cards passed verified cross-GPU reads, writes and copies on a local build of #186. Expanding BAR1 to 16 GiB on each card fixed a previously rejected 2 MiB peer mapping and let the standard NCCL-enabled Qwen2.5 1.5B llama-bench finish.
+
+## Nanbeige4.3-33B tensor-parallel follow-up
+
+On December 3, we ran Nanbeige4.3-33B Q5_K_M on both 5060 Tis with the same 16 GiB windows. With the driver held fixed, switching NCCL from system RAM to the direct GPU link raised 4,096-token prompt processing from 989.41 to 1,107.57 tokens/s (+11.94%). A 16,384-token prompt finished 1.75 seconds sooner. Generating 128 tokens improved from 29.71 to 30.14 tokens/s (+1.44%). Each median uses five samples. All four route checks returned the same answer and confirmed the selected transport from the model process. This supplement includes the stock and driver-disabled controls, layer-split results and all 125 timed samples. [Nanbeige benchmark and evidence](compat/nanbeige-tp-20261203/RESULTS.md)
 
 ## Historical model completion
 

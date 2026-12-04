@@ -1,0 +1,64 @@
+{
+  "host_boot_unchanged": true,
+  "stock_driver": "615.71.09",
+  "cards": {
+    "0000:02:00.0": {
+      "driver": "nvidia",
+      "bar1_bytes": 17179869184,
+      "native_verified_words": 64
+    },
+    "0000:03:00.0": {
+      "driver": "nvidia",
+      "bar1_bytes": 17179869184,
+      "native_verified_words": 64
+    }
+  },
+  "services": {
+    "ssh.socket": "active",
+    "xrdp": "active",
+    "sddm": "active",
+    "qemu-guest-agent": "active",
+    "basalt-flash-next": "inactive",
+    "basalt-lan-proxy": "inactive",
+    "basalt-tailnet-proxy": "inactive"
+  },
+  "guest_agent_ping": "pass",
+  "ssh_and_rdp_responded_from_second_machine": true,
+  "headless_reconnected": true,
+  "interrupted_transition": [
+    {
+      "operation": "qmshutdown",
+      "start": "2026-12-03T19:13:31-06:00",
+      "end": "2026-12-03T19:13:43-06:00",
+      "result": "OK"
+    },
+    {
+      "operation": "qmstart",
+      "start": "2026-12-03T19:13:47-06:00",
+      "end": "2026-12-03T19:13:49-06:00",
+      "result": "start failed: QEMU exited with code 1"
+    },
+    {
+      "operation": "qmstart",
+      "start": "2026-12-03T19:19:21-06:00",
+      "end": "2026-12-03T19:19:54-06:00",
+      "result": "OK"
+    }
+  ],
+  "qemu_gpu_start_error": "VFIO GPU open returned Device or resource busy",
+  "final_transition": [
+    {
+      "operation": "qmshutdown",
+      "start": "2026-12-03T19:40:11-06:00",
+      "end": "2026-12-03T19:40:21-06:00",
+      "result": "OK"
+    },
+    {
+      "operation": "qmstart",
+      "start": "2026-12-03T19:40:26-06:00",
+      "end": "2026-12-03T19:40:57-06:00",
+      "result": "OK"
+    }
+  ],
+  "verified_at_utc": "2026-12-04T01:43:05Z"
+}
