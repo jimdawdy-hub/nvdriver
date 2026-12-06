@@ -99,6 +99,7 @@ fn free_children(children: *mut u32) {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum PeerLeaseState {
     Prepared,
+    Installing,
     Mapped,
     AwaitingInvalidate,
 }
@@ -380,7 +381,7 @@ impl SysmemPageTree {
                 && m.window.bar_phys == resource
                 && m.window.bytes == bytes
         }).ok_or(status::INVALID_STATE)?;
-        mapping.state = PeerLeaseState::Mapped;
+        mapping.state = PeerLeaseState::Installing;
         Ok(mapping.window.dma)
     }
 
@@ -393,13 +394,12 @@ impl SysmemPageTree {
         }
     }
 
-    fn defer_failed_peer_map(&mut self, base: u64, end: u64) {
+    fn finish_installing_peer_leases(&mut self, state: PeerLeaseState) {
         for mapping in self.peer_mappings.iter_mut().flatten() {
-            if mapping.state == PeerLeaseState::Mapped && !mapping.overlap(base, end).is_empty() {
-                mapping.state = PeerLeaseState::AwaitingInvalidate;
+            if mapping.state == PeerLeaseState::Installing {
+                mapping.state = state;
             }
         }
-        unsafe { nv_rs_uvm_schedule_deferred_drain() };
     }
 
     /// A partial external unmap must leave both neighbors of a large leaf reachable.
@@ -1441,14 +1441,17 @@ impl Backend for KernelUvmBackend {
                     tree.unmap_range(base, mapped_bytes);
                     // The lease stays pinned if the cleanup invalidate times out too.
                     if unsafe { rmapi_node::flush_one_gpu_tlb(tree.gpu_id, tree.root_phys) } {
-                        tree.retire_peer_range(base, base + length);
+                        tree.release_peer_leases(PeerLeaseState::Installing);
                     } else {
-                        tree.defer_failed_peer_map(base, base + length);
+                        tree.finish_installing_peer_leases(PeerLeaseState::AwaitingInvalidate);
+                        unsafe { nv_rs_uvm_schedule_deferred_drain() };
                     }
                     return Ok(status::INVALID_STATE);
                 }
                 if map_res.is_err() {
-                    tree.retire_peer_range(base, base + length);
+                    tree.release_peer_leases(PeerLeaseState::Installing);
+                } else {
+                    tree.finish_installing_peer_leases(PeerLeaseState::Mapped);
                 }
             } else if mapped_bytes != 0 {
                 if map_res.is_err() {
