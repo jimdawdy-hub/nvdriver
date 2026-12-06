@@ -297,6 +297,19 @@ pub trait Backend {
     ) -> NvStatus {
         status::OK
     }
+    /// Prepare requester resources without modifying the current page tables.
+    fn prepare_external_map(
+        &mut self,
+        _gpu_va_space: u64,
+        _memory: &RmUserObject,
+        _base: u64,
+        _length: u64,
+        _offset: u64,
+    ) -> NvStatus {
+        status::OK
+    }
+    /// Release preparation that did not become visible to a requester.
+    fn finish_external_maps(&mut self) {}
     /// `uvm_map_external_allocation_on_gpu` after its two address checks and the removal
     /// of overlapping mappings: `DupMemory`, placement and size checks,
     /// `GetExternalAllocPtes`, page-table writes and the TLB invalidate.
@@ -1474,20 +1487,33 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
         if !covered {
             return Ok(status::INVALID_ADDRESS);
         }
-        for index in 0..count as usize {
-            let attributes = MappingAttributes::read(block, 0x18 + ioctl::ATTRIBUTES_SIZE * index);
-            let Ok((_, token)) = self.external_mapping_gpu(environment, &attributes, base, length)
-            else {
-                break;
-            };
-            let policy = backend.check_external_peer_policy(token, &memory);
-            if policy != status::OK {
-                return Ok(policy);
-            }
-        }
-
         let mut mapped = 0u32;
         let result = (|| {
+            let mut replaces_mapping = false;
+            for index in 0..count as usize {
+                let attributes =
+                    MappingAttributes::read(block, 0x18 + ioctl::ATTRIBUTES_SIZE * index);
+                let (gpu, token) =
+                    match self.external_mapping_gpu(environment, &attributes, base, length) {
+                        Ok(eligible) => eligible,
+                        Err(st) if replaces_mapping => return Ok(st),
+                        Err(_) => break,
+                    };
+                if count > 1 && !replaces_mapping {
+                    let slot = self.map_lower(gpu.id, base);
+                    replaces_mapping = slot < self.map_count
+                        && self.maps[slot].gpu == gpu.id
+                        && self.maps[slot].start <= end;
+                }
+                let policy = backend.check_external_peer_policy(token, &memory);
+                if policy != status::OK {
+                    return Ok(policy);
+                }
+                let st = backend.prepare_external_map(token, &memory, base, length, offset);
+                if st != status::OK {
+                    return Ok(st);
+                }
+            }
             for index in 0..count as usize {
                 let attributes =
                     MappingAttributes::read(block, 0x18 + ioctl::ATTRIBUTES_SIZE * index);
@@ -1532,6 +1558,7 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
             }
             Ok(status::OK)
         })();
+        backend.finish_external_maps();
         if !matches!(result, Ok(status::OK)) {
             // A failed invalidation leaves that requester's mapping in the ledger
             // for retry. Continue unwinding the other requesters independently.

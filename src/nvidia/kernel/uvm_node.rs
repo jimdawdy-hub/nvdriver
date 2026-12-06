@@ -96,12 +96,20 @@ fn free_children(children: *mut u32) {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PeerLeaseState {
+    Prepared,
+    Mapped,
+    AwaitingInvalidate,
+}
+
 struct PeerMapping {
     va: u64,
     window: PeerDmaWindow,
     owner: *mut c_void,
     remaining: usize,
     retired: KernelVec<usize>,
+    state: PeerLeaseState,
 }
 
 impl PeerMapping {
@@ -115,6 +123,13 @@ impl PeerMapping {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RootTeardown {
+    Attached,
+    AwaitingInvalidate,
+    AwaitingQuiescence,
+}
+
 /// Dynamically scaled 5-level GV100 sysmem GPU page-table tree (PDE3 -> PDE2 -> PDE1 -> PDE0 -> 4K PTE). In MMU format
 /// version 3 (`v3`) a PDE4 page is the root.
 struct SysmemPageTree {
@@ -125,7 +140,7 @@ struct SysmemPageTree {
     /// allocated; once kept (`keep_gpu_va_space`) it has token 0, is never destroyed before module unload, and gets or
     /// loses no file-wide mapping (`TreeHold`).
     hold: TreeHold,
-    detached: bool,
+    teardown: RootTeardown,
     token: u64,
     owner: usize,
     gpu_id: u32,
@@ -144,7 +159,7 @@ impl SysmemPageTree {
             v3: false,
             globals_mapped: false,
             hold: TreeHold::Normal,
-            detached: false,
+            teardown: RootTeardown::Attached,
             token: 0,
             owner: 0,
             gpu_id: 0,
@@ -258,6 +273,9 @@ impl SysmemPageTree {
     fn keep(&mut self) {
         self.token = 0;
         self.hold = TreeHold::Kept;
+        if self.teardown == RootTeardown::Attached {
+            self.teardown = RootTeardown::AwaitingQuiescence;
+        }
     }
 
     fn destroy(&mut self) {
@@ -283,16 +301,16 @@ impl SysmemPageTree {
         self.active = false;
         self.globals_mapped = false;
         self.hold = TreeHold::Normal;
-        self.detached = false;
+        self.teardown = RootTeardown::Attached;
     }
 
-    fn map_peer_dma(
+    fn prepare_peer_dma(
         &mut self,
         owner_gpu: u32,
         va: u64,
         resource: u64,
         bytes: u64,
-    ) -> Result<u64, NvStatus> {
+    ) -> Result<(), NvStatus> {
         let pages = usize::try_from(bytes / PAGE_4K).map_err(|_| status::INVALID_ADDRESS)?;
         if pages == 0 || va.checked_add(bytes).is_none() {
             return Err(status::INVALID_ADDRESS);
@@ -316,21 +334,22 @@ impl SysmemPageTree {
             bytes,
         };
         let address_bits = if self.v3 { 52 } else { 58 };
-        let Some(address) = window.address(resource, bytes).filter(|address| {
+        if !window.address(resource, bytes).is_some_and(|address| {
             address & (PAGE_4K - 1) == 0 && (address + (bytes - 1)) >> address_bits == 0
-        }) else {
+        }) {
             unsafe { nv_rs_uvm_peer_unmap(self.dev, owner, dma, bytes) };
             retired.clear_and_free();
             return Err(status::INVALID_ADDRESS);
-        };
+        }
         self.peer_mappings.as_mut_slice()[slot] = Some(PeerMapping {
             va,
             window,
             owner,
             remaining: pages,
             retired,
+            state: PeerLeaseState::Prepared,
         });
-        Ok(address)
+        Ok(())
     }
 
     /// The PTEs are clear and this requester's TLB invalidate completed.
@@ -338,7 +357,7 @@ impl SysmemPageTree {
         for slot in self.peer_mappings.iter_mut() {
             let Some(m) = slot.as_mut() else { continue };
             let overlap = m.overlap(base, end);
-            if overlap.is_empty() {
+            if m.state == PeerLeaseState::Prepared || overlap.is_empty() {
                 continue;
             }
             if overlap.start != m.va || overlap.end != m.va + m.window.bytes {
@@ -352,6 +371,35 @@ impl SysmemPageTree {
             m.release(self.dev);
             *slot = None;
         }
+    }
+
+    fn take_prepared_peer_dma(&mut self, va: u64, resource: u64, bytes: u64) -> Result<u64, NvStatus> {
+        let mapping = self.peer_mappings.iter_mut().flatten().find(|m| {
+            m.state == PeerLeaseState::Prepared
+                && m.va == va
+                && m.window.bar_phys == resource
+                && m.window.bytes == bytes
+        }).ok_or(status::INVALID_STATE)?;
+        mapping.state = PeerLeaseState::Mapped;
+        Ok(mapping.window.dma)
+    }
+
+    fn release_peer_leases(&mut self, state: PeerLeaseState) {
+        for slot in self.peer_mappings.iter_mut() {
+            if let Some(mapping) = slot.as_mut().filter(|m| m.state == state) {
+                mapping.release(self.dev);
+                *slot = None;
+            }
+        }
+    }
+
+    fn defer_failed_peer_map(&mut self, base: u64, end: u64) {
+        for mapping in self.peer_mappings.iter_mut().flatten() {
+            if mapping.state == PeerLeaseState::Mapped && !mapping.overlap(base, end).is_empty() {
+                mapping.state = PeerLeaseState::AwaitingInvalidate;
+            }
+        }
+        unsafe { nv_rs_uvm_schedule_deferred_drain() };
     }
 
     /// A partial external unmap must leave both neighbors of a large leaf reachable.
@@ -637,7 +685,7 @@ fn keeps_memory(owner: usize) -> bool {
 
 fn has_detached_tree(owner: usize) -> bool {
     let trees = unsafe { &*ptr::addr_of!(PAGE_TREES) };
-    trees.iter().any(|t| t.active && t.detached && t.owner == owner)
+    trees.iter().any(|t| t.active && t.teardown == RootTeardown::AwaitingInvalidate && t.owner == owner)
 }
 
 /// A tree that a mapping made for every GPU VA space of `owner` at once goes into, and its rollback comes out of: not a
@@ -977,6 +1025,7 @@ pub struct ExternalMapDiagnostic {
 struct KernelUvmBackend {
     diagnostic: ExternalMapDiagnostic,
     closing: bool,
+    prepared_peer_dma: bool,
 }
 
 impl Backend for KernelUvmBackend {
@@ -1052,13 +1101,16 @@ impl Backend for KernelUvmBackend {
             // UNSET can fail while a channel still uses the root. Even after UNSET,
             // stale translations can still reference DMA leases outside the file's map ledger.
             if st != status::OK {
+                // RM may still use this root. After the file closes, that
+                // RM handle can be recycled, so only device shutdown can
+                // establish quiescence for the retained root.
                 tree.keep();
             } else if tree.peer_mappings.iter().any(Option::is_some) {
                 if unsafe { rmapi_node::flush_one_gpu_tlb(tree.gpu_id, tree.root_phys) } {
                     tree.destroy();
                 } else {
                     tree.keep();
-                    tree.detached = true;
+                    tree.teardown = RootTeardown::AwaitingInvalidate;
                     unsafe { nv_rs_uvm_schedule_deferred_drain() };
                 }
             } else {
@@ -1121,6 +1173,77 @@ impl Backend for KernelUvmBackend {
             return status::NOT_SUPPORTED;
         }
         status::OK
+    }
+
+    fn prepare_external_map(
+        &mut self,
+        gpu_va_space: u64,
+        memory: &RmUserObject,
+        base: u64,
+        length: u64,
+        offset: u64,
+    ) -> NvStatus {
+        // EDU has no BAR1 peer transport.
+        #[cfg(nv_rs_edu_guest)]
+        let _ = (gpu_va_space, memory, base, length, offset);
+
+        #[cfg(not(nv_rs_edu_guest))]
+        {
+            let Some(tree) = find_tree_mut(gpu_va_space) else {
+                return status::INVALID_STATE;
+            };
+            if rmapi_node::pcie_peers_forced_off() {
+                return status::OK;
+            }
+            let st = unsafe {
+                rmapi_node::uvm_may_use_rm_object(memory.control_fd, memory.client, memory.object)
+            };
+            if st != status::OK {
+                return st;
+            }
+            let Some((is_video, owner, _, size, _)) =
+                (unsafe { rmapi_node::lookup_memory(memory.client, memory.object) })
+            else {
+                return status::INVALID_ARGUMENT;
+            };
+            if !is_video || tree.gpu_id == 0 || tree.gpu_id == owner {
+                return status::OK;
+            }
+            if offset.checked_add(length).is_none_or(|end| end > size) {
+                return status::INVALID_ARGUMENT;
+            }
+            let result = unsafe {
+                rmapi_node::visit_video_range(
+                    memory.client, memory.object, offset, length, |cur, phys, bytes| {
+                        if let Some(resource) = crate::gsp_route::ga10x_peer_bar1_resource(
+                            tree.gpu_id, owner, phys, bytes,
+                        ) {
+                            if (cur | phys | bytes) & (PAGE_4K - 1) != 0 {
+                                return Err(status::INVALID_ARGUMENT);
+                            }
+                            let va = base.checked_add(cur).ok_or(status::INVALID_ADDRESS)?;
+                            tree.prepare_peer_dma(owner, va, resource, bytes)?;
+                            self.prepared_peer_dma = true;
+                        }
+                        Ok(())
+                    }
+                )
+            };
+            if let Err(st) = result {
+                return st;
+            }
+        }
+        status::OK
+    }
+
+    fn finish_external_maps(&mut self) {
+        if self.prepared_peer_dma {
+            let trees = unsafe { &mut *ptr::addr_of_mut!(PAGE_TREES) };
+            for tree in trees.iter_mut() {
+                tree.release_peer_leases(PeerLeaseState::Prepared);
+            }
+            self.prepared_peer_dma = false;
+        }
     }
 
     fn map_external(
@@ -1254,7 +1377,7 @@ impl Backend for KernelUvmBackend {
                                 seg_len,
                             ) {
                                 let va = base.checked_add(cur).ok_or(status::INVALID_ADDRESS)?;
-                                let dma = tree.map_peer_dma(mem_gpu_id, va, resource, seg_len)?;
+                                let dma = tree.take_prepared_peer_dma(va, resource, seg_len)?;
                                 used_peer_dma = true;
                                 let st = map_peer_bar1(tree, va, dma, seg_len, attributes);
                                 return if st == status::OK {
@@ -1319,6 +1442,8 @@ impl Backend for KernelUvmBackend {
                     // The lease stays pinned if the cleanup invalidate times out too.
                     if unsafe { rmapi_node::flush_one_gpu_tlb(tree.gpu_id, tree.root_phys) } {
                         tree.retire_peer_range(base, base + length);
+                    } else {
+                        tree.defer_failed_peer_map(base, base + length);
                     }
                     return Ok(status::INVALID_STATE);
                 }
@@ -1971,14 +2096,23 @@ fn free_managed_backing_pages(pages: usize, ptr_array: *mut *mut c_void) {
 
 /// Retry detached roots under the RM and UVM locks. A deferred work item
 /// tries once, and later ioctls can recover from a longer requester stall.
-fn retry_detached_trees() {
+fn retry_peer_cleanup() {
     let trees = unsafe { &mut *ptr::addr_of_mut!(PAGE_TREES) };
     for index in 0..trees.len() {
         let tree = &mut trees.as_mut_slice()[index];
-        if !tree.active
-            || !tree.detached
+        if !tree.active {
+            continue;
+        }
+        let pending_lease = tree.peer_mappings.iter().flatten()
+            .any(|m| m.state == PeerLeaseState::AwaitingInvalidate);
+        let detached = tree.teardown == RootTeardown::AwaitingInvalidate;
+        if (!detached && !pending_lease)
             || !unsafe { rmapi_node::flush_one_gpu_tlb(tree.gpu_id, tree.root_phys) }
         {
+            continue;
+        }
+        if !detached {
+            tree.release_peer_leases(PeerLeaseState::AwaitingInvalidate);
             continue;
         }
         let owner = tree.owner;
@@ -2331,7 +2465,7 @@ pub unsafe extern "C" fn nv_rs_uvm_file_ioctl(
         if !valid(file) || (block.is_null() && length != 0) {
             return EINVAL;
         }
-        retry_detached_trees();
+        retry_peer_cleanup();
         drain_deferred_tlb_and_frees(true);
         let slice = if length == 0 {
             &mut []
@@ -2469,7 +2603,7 @@ pub unsafe extern "C" fn nv_rs_uvm_file_release(file: *mut UvmFile) {
         if !valid(file) {
             return;
         }
-        retry_detached_trees();
+        retry_peer_cleanup();
         let owner = file as usize;
         *ptr::addr_of_mut!(CURRENT_UVM_FILE) = owner;
         let mut backend = KernelUvmBackend {
@@ -2520,7 +2654,7 @@ pub unsafe extern "C" fn nv_rs_uvm_file_release(file: *mut UvmFile) {
 /// Caller holds `nv_rs_rmapi_node_lock` followed by `nv_rs_uvm_lock`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn nv_rs_uvm_drain_deferred_frees() {
-    retry_detached_trees();
+    retry_peer_cleanup();
     drain_deferred_tlb_and_frees(true);
 }
 
@@ -2532,15 +2666,8 @@ pub unsafe extern "C" fn nv_rs_uvm_drain_deferred_frees() {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn nv_rs_uvm_node_cleanup() {
     unsafe {
-        let ranges = &mut *ptr::addr_of_mut!(MANAGED_RANGES);
-        for slot in ranges.iter_mut() {
-            free_managed_range_slot(slot, true);
-        }
-        drain_deferred_tlb_and_frees(true);
-        ranges.clear_and_free();
-
-        (&mut *ptr::addr_of_mut!(SEM_POOLS)).destroy_all();
-
+        // Module exit unregisters the PCI driver before UVM cleanup. Free
+        // retired and still-mapped backing only after dropping the roots.
         let trees = &mut *ptr::addr_of_mut!(PAGE_TREES);
         for tree in trees.iter_mut() {
             if tree.active {
@@ -2553,5 +2680,12 @@ pub unsafe extern "C" fn nv_rs_uvm_node_cleanup() {
             }
         }
         trees.clear_and_free();
+
+        let ranges = &mut *ptr::addr_of_mut!(MANAGED_RANGES);
+        for slot in ranges.iter_mut().filter(|s| s.active || s.pending_free) {
+            free_managed_backing_pages(slot.pages as usize, slot.cpu_pages);
+        }
+        ranges.clear_and_free();
+        (&mut *ptr::addr_of_mut!(SEM_POOLS)).destroy_all();
     }
 }

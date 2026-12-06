@@ -37,6 +37,7 @@ struct Mock {
     next_token: u64,
     deny_pcie_peers: bool,
     denied_external_gpu: Option<u64>,
+    fail_external_prepare: Option<u64>,
     fail_external_map: Option<u64>,
     fail_external_unmap: Option<u64>,
     /// Resources `retain_channel` reports, by channel object handle.
@@ -168,6 +169,20 @@ impl Backend for Mock {
     }
     fn check_external_peer_policy(&mut self, token: u64, _: &RmUserObject) -> NvStatus {
         if self.denied_external_gpu == Some(token) {
+            status::NOT_SUPPORTED
+        } else {
+            status::OK
+        }
+    }
+    fn prepare_external_map(
+        &mut self,
+        token: u64,
+        _: &RmUserObject,
+        _: u64,
+        _: u64,
+        _: u64,
+    ) -> NvStatus {
+        if self.fail_external_prepare == Some(token) {
             status::NOT_SUPPORTED
         } else {
             status::OK
@@ -4238,6 +4253,29 @@ fn denied_external_replacement_keeps_existing_mapping() {
     );
     assert_eq!(mock.mapped(0x101), [(base, base + length)]);
     assert!(file.external_object(base, length).is_some());
+
+    mock.denied_external_gpu = None;
+    mock.fail_external_prepare = Some(0x101);
+    assert_eq!(
+        map(&mut file, &mut mock, base + 0x1000, 0x1000, &attrs, 1),
+        status::NOT_SUPPORTED.0
+    );
+    assert_eq!(mock.mapped(0x101), [(base, base + length)]);
+
+    mock.fail_external_prepare = None;
+    let with_unknown = [attrs[0].clone(), attributes(&UUID_B, [1, 0, 0, 0, 0])];
+    assert_eq!(
+        map(
+            &mut file,
+            &mut mock,
+            base + 0x1000,
+            0x1000,
+            &with_unknown,
+            2
+        ),
+        status::INVALID_DEVICE.0
+    );
+    assert_eq!(mock.mapped(0x101), [(base, base + length)]);
 }
 
 #[test]
