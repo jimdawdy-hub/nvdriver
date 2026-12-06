@@ -125,6 +125,7 @@ struct SysmemPageTree {
     /// allocated; once kept (`keep_gpu_va_space`) it has token 0, is never destroyed before module unload, and gets or
     /// loses no file-wide mapping (`TreeHold`).
     hold: TreeHold,
+    detached: bool,
     token: u64,
     owner: usize,
     gpu_id: u32,
@@ -143,6 +144,7 @@ impl SysmemPageTree {
             v3: false,
             globals_mapped: false,
             hold: TreeHold::Normal,
+            detached: false,
             token: 0,
             owner: 0,
             gpu_id: 0,
@@ -281,6 +283,7 @@ impl SysmemPageTree {
         self.active = false;
         self.globals_mapped = false;
         self.hold = TreeHold::Normal;
+        self.detached = false;
     }
 
     fn map_peer_dma(
@@ -611,6 +614,18 @@ static mut PAGE_TREES: KernelVec<SysmemPageTree> = KernelVec::new();
 /// address, so nothing a later file does finds or reuses them.
 const KEPT_OWNER: usize = usize::MAX;
 
+// UVM file pointers are aligned. Odd IDs distinguish closed files so backing
+// shared by several retained trees can be freed once the last tree is gone.
+static mut NEXT_KEPT_OWNER: usize = 1;
+const _: () = assert!(mem::align_of::<UvmFile>() >= 2);
+
+fn allocate_kept_owner() -> usize {
+    let next = unsafe { &mut *ptr::addr_of_mut!(NEXT_KEPT_OWNER) };
+    let owner = *next;
+    *next = owner.saturating_add(2);
+    owner
+}
+
 /// True when a page tree of `owner` is held or kept (`hold_gpu_va_space`, `keep_gpu_va_space`): its semaphore pools
 /// stay allocated with it.
 fn keeps_memory(owner: usize) -> bool {
@@ -618,6 +633,11 @@ fn keeps_memory(owner: usize) -> bool {
     trees
         .iter()
         .any(|t| t.active && t.hold.keeps_memory() && t.owner == owner)
+}
+
+fn has_detached_tree(owner: usize) -> bool {
+    let trees = unsafe { &*ptr::addr_of!(PAGE_TREES) };
+    trees.iter().any(|t| t.active && t.detached && t.owner == owner)
 }
 
 /// A tree that a mapping made for every GPU VA space of `owner` at once goes into, and its rollback comes out of: not a
@@ -904,10 +924,10 @@ impl SemaphorePoolTable {
         }
     }
 
-    fn disown_all_for_owner(&mut self, owner: usize) {
+    fn reassign_all_for_owner(&mut self, owner: usize, new_owner: usize) {
         for pool in self.pools.iter_mut() {
             if pool.active && pool.owner == owner {
-                pool.owner = KEPT_OWNER;
+                pool.owner = new_owner;
             }
         }
     }
@@ -1038,6 +1058,8 @@ impl Backend for KernelUvmBackend {
                     tree.destroy();
                 } else {
                     tree.keep();
+                    tree.detached = true;
+                    unsafe { nv_rs_uvm_schedule_deferred_drain() };
                 }
             } else {
                 unsafe { rmapi_node::flush_gpu_tlb(tree.gpu_id, tree.root_phys) };
@@ -1075,6 +1097,30 @@ impl Backend for KernelUvmBackend {
             gpu_minor: i32::from(gpu),
             mapped_bytes: 0,
         };
+    }
+
+    fn check_external_peer_policy(&mut self, gpu_va_space: u64, memory: &RmUserObject) -> NvStatus {
+        if !rmapi_node::pcie_peers_forced_off() {
+            return status::OK;
+        }
+        let st = unsafe {
+            rmapi_node::uvm_may_use_rm_object(memory.control_fd, memory.client, memory.object)
+        };
+        if st != status::OK {
+            return st;
+        }
+        let Some((is_video, owner, ..)) =
+            (unsafe { rmapi_node::lookup_memory(memory.client, memory.object) })
+        else {
+            return status::INVALID_ARGUMENT;
+        };
+        let Some(tree) = find_tree(gpu_va_space) else {
+            return status::INVALID_STATE;
+        };
+        if is_video && rmapi_node::pcie_peer_denied(tree.gpu_id, owner) {
+            return status::NOT_SUPPORTED;
+        }
+        status::OK
     }
 
     fn map_external(
@@ -1158,7 +1204,7 @@ impl Backend for KernelUvmBackend {
                         }
                         if is_peer_vram {
                             #[cfg(not(nv_rs_edu_guest))]
-                            if crate::gsp_route::ga10x_peer_bar1(
+                            if crate::gsp_route::ga10x_peer_bar1_resource(
                                 tree.gpu_id,
                                 mem_gpu_id,
                                 seg_phys,
@@ -1201,7 +1247,7 @@ impl Backend for KernelUvmBackend {
                         // system-memory PTEs (uncached, no atomics, pitch): a PCIe write to the peer's BAR; no mailbox
                         #[cfg(not(nv_rs_edu_guest))]
                         if is_peer_vram {
-                            if let Some(resource) = crate::gsp_route::ga10x_peer_bar1(
+                            if let Some(resource) = crate::gsp_route::ga10x_peer_bar1_resource(
                                 tree.gpu_id,
                                 mem_gpu_id,
                                 seg_phys,
@@ -1596,7 +1642,13 @@ impl Backend for KernelUvmBackend {
     }
 
     fn semaphore_pool_free(&mut self, base: u64) -> Result<(), Unavailable> {
+        if self.closing {
+            return Ok(());
+        }
         let owner = unsafe { *ptr::addr_of!(CURRENT_UVM_FILE) };
+        if has_detached_tree(owner) {
+            return Err(Unavailable("GPU page-table invalidation pending"));
+        }
         let table = unsafe { &mut *ptr::addr_of_mut!(SEM_POOLS) };
         // a held or kept page tree (`hold_gpu_va_space`, `keep_gpu_va_space`) may still map the pool for a channel
         // that was not confirmed stopped
@@ -1917,6 +1969,33 @@ fn free_managed_backing_pages(pages: usize, ptr_array: *mut *mut c_void) {
     }
 }
 
+/// Retry detached roots under the RM and UVM locks. A deferred work item
+/// tries once, and later ioctls can recover from a longer requester stall.
+fn retry_detached_trees() {
+    let trees = unsafe { &mut *ptr::addr_of_mut!(PAGE_TREES) };
+    for index in 0..trees.len() {
+        let tree = &mut trees.as_mut_slice()[index];
+        if !tree.active
+            || !tree.detached
+            || !unsafe { rmapi_node::flush_one_gpu_tlb(tree.gpu_id, tree.root_phys) }
+        {
+            continue;
+        }
+        let owner = tree.owner;
+        tree.destroy();
+        if owner & 1 == 0 || owner == KEPT_OWNER || trees.iter().any(|t| t.active && t.owner == owner) {
+            continue;
+        }
+        // All requesters for that closed file are now unreachable.
+        unsafe { (&mut *ptr::addr_of_mut!(SEM_POOLS)).free_all_for_owner(owner) };
+        let ranges = unsafe { &mut *ptr::addr_of_mut!(MANAGED_RANGES) };
+        for slot in ranges.iter_mut().filter(|s| (s.active || s.pending_free) && s.owner == owner) {
+            free_managed_backing_pages(slot.pages as usize, slot.cpu_pages);
+            *slot = ManagedRange::empty();
+        }
+    }
+}
+
 fn drain_deferred_tlb_and_frees(rmapi_lock_held: bool) {
     let ranges = unsafe { &mut *ptr::addr_of_mut!(MANAGED_RANGES) };
     let has_pending_free = ranges.iter().any(|s| s.pending_free);
@@ -1942,7 +2021,7 @@ fn drain_deferred_tlb_and_frees(rmapi_lock_held: bool) {
     }
     TLB_FLUSH_PENDING.store(false, core::sync::atomic::Ordering::Release);
     for slot in ranges.iter_mut() {
-        if slot.pending_free {
+        if slot.pending_free && !has_detached_tree(slot.owner) {
             free_managed_backing_pages(slot.pages as usize, slot.cpu_pages);
             *slot = ManagedRange::empty();
         }
@@ -1954,6 +2033,7 @@ fn free_managed_range_slot(slot: &mut ManagedRange, rmapi_lock_held: bool) {
         return;
     }
     let owner = slot.owner;
+    let pending_detach = !rmapi_lock_held && has_detached_tree(owner);
     let pages = slot.pages as usize;
     let ptr_array = slot.cpu_pages;
     let base = slot.base;
@@ -1979,14 +2059,16 @@ fn free_managed_range_slot(slot: &mut ManagedRange, rmapi_lock_held: bool) {
     // 3. Free backing host pages only after GPU TLB invalidation has completed.
     //    If trylock contended under mmap_lock, keep ownership in-place in this
     //    slot (allocation-free) marked `pending_free` until the next TLB flush.
-    if all_flushed || ptr_array.is_null() {
+    if (all_flushed && !pending_detach) || ptr_array.is_null() {
         free_managed_backing_pages(pages, ptr_array);
         *slot = ManagedRange::empty();
     } else {
         TLB_FLUSH_PENDING.store(true, core::sync::atomic::Ordering::Release);
         slot.active = false;
         slot.pending_free = true;
-        slot.owner = 0;
+        if !pending_detach {
+            slot.owner = 0;
+        }
         slot.base = 0;
         unsafe { nv_rs_uvm_schedule_deferred_drain() };
     }
@@ -2018,7 +2100,7 @@ impl FaultPageMapper for ManagedFaultMapper {
         let trees_ro = unsafe { &*ptr::addr_of!(PAGE_TREES) };
         let Some(range) = table.iter().find(|r| {
             r.active
-                && r.owner != KEPT_OWNER
+                && r.owner & 1 == 0
                 && va >= r.base
                 && va < r.base.saturating_add(u64::from(r.pages) * PAGE_4K)
                 && trees_ro.iter().any(|t| {
@@ -2249,6 +2331,7 @@ pub unsafe extern "C" fn nv_rs_uvm_file_ioctl(
         if !valid(file) || (block.is_null() && length != 0) {
             return EINVAL;
         }
+        retry_detached_trees();
         drain_deferred_tlb_and_frees(true);
         let slice = if length == 0 {
             &mut []
@@ -2386,6 +2469,7 @@ pub unsafe extern "C" fn nv_rs_uvm_file_release(file: *mut UvmFile) {
         if !valid(file) {
             return;
         }
+        retry_detached_trees();
         let owner = file as usize;
         *ptr::addr_of_mut!(CURRENT_UVM_FILE) = owner;
         let mut backend = KernelUvmBackend {
@@ -2404,16 +2488,17 @@ pub unsafe extern "C" fn nv_rs_uvm_file_release(file: *mut UvmFile) {
             kept = true;
             kept_peer |= tree.peer_mappings.iter().any(Option::is_some);
         }
+        let kept_owner = if kept_peer { allocate_kept_owner() } else { KEPT_OWNER };
         let pools = &mut *ptr::addr_of_mut!(SEM_POOLS);
         if kept {
-            pools.disown_all_for_owner(owner);
+            pools.reassign_all_for_owner(owner, kept_owner);
         } else {
             pools.free_all_for_owner(owner);
         }
         if kept_peer {
             let ranges = &mut *ptr::addr_of_mut!(MANAGED_RANGES);
-            for slot in ranges.iter_mut().filter(|s| s.active && s.owner == owner) {
-                slot.owner = KEPT_OWNER;
+            for slot in ranges.iter_mut().filter(|s| (s.active || s.pending_free) && s.owner == owner) {
+                slot.owner = kept_owner;
             }
         } else {
             // Clear managed mappings while these trees still have their original owner.
@@ -2421,7 +2506,7 @@ pub unsafe extern "C" fn nv_rs_uvm_file_release(file: *mut UvmFile) {
         }
         let trees = &mut *ptr::addr_of_mut!(PAGE_TREES);
         for tree in trees.iter_mut().filter(|t| t.active && t.owner == owner) {
-            tree.owner = KEPT_OWNER;
+            tree.owner = kept_owner;
         }
         drain_deferred_tlb_and_frees(true);
         *ptr::addr_of_mut!(CURRENT_UVM_FILE) = 0;
@@ -2435,6 +2520,7 @@ pub unsafe extern "C" fn nv_rs_uvm_file_release(file: *mut UvmFile) {
 /// Caller holds `nv_rs_rmapi_node_lock` followed by `nv_rs_uvm_lock`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn nv_rs_uvm_drain_deferred_frees() {
+    retry_detached_trees();
     drain_deferred_tlb_and_frees(true);
 }
 

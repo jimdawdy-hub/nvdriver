@@ -36,6 +36,9 @@ struct Mock {
     known: Vec<[u8; 16]>,
     next_token: u64,
     deny_pcie_peers: bool,
+    denied_external_gpu: Option<u64>,
+    fail_external_map: Option<u64>,
+    fail_external_unmap: Option<u64>,
     /// Resources `retain_channel` reports, by channel object handle.
     channels: Vec<(u32, Option<u32>, Vec<ChannelResource>)>,
     /// Optional `NV2080_CTRL_MC_ARCH_INFO_ARCHITECTURE_*` override (0 = Volta default).
@@ -163,6 +166,13 @@ impl Backend for Mock {
     fn external_map_table_full(&mut self, gpu: u8) {
         self.log.push(format!("external map table full gpu={gpu}"));
     }
+    fn check_external_peer_policy(&mut self, token: u64, _: &RmUserObject) -> NvStatus {
+        if self.denied_external_gpu == Some(token) {
+            status::NOT_SUPPORTED
+        } else {
+            status::OK
+        }
+    }
     fn map_external(
         &mut self,
         token: u64,
@@ -179,6 +189,9 @@ impl Backend for Mock {
                 memory.object, attributes.mapping_type
             ),
         );
+        if self.fail_external_map == Some(token) {
+            return Err(Unavailable("external map failed"));
+        }
         if result == status::OK {
             if let Some(tree) = self.tree(token) {
                 tree.mapped.push((base, base + length));
@@ -189,6 +202,9 @@ impl Backend for Mock {
     fn unmap_external(&mut self, token: u64, base: u64, length: u64) -> Result<(), Unavailable> {
         self.log
             .push(format!("unmap_external {token:x} {base:x} {length:x}"));
+        if self.fail_external_unmap == Some(token) {
+            return Err(Unavailable("external unmap failed"));
+        }
         if let Some(tree) = self.tree(token) {
             tree.mapped
                 .retain(|&(start, end)| end <= base || start >= base + length);
@@ -454,6 +470,17 @@ fn map<const R: usize, const C: usize>(
     entries: &[Vec<u8>],
     count: u64,
 ) -> u32 {
+    map_result(file, mock, base, length, entries, count).unwrap()
+}
+
+fn map_result<const R: usize, const C: usize>(
+    file: &mut File<R, C>,
+    mock: &mut Mock,
+    base: u64,
+    length: u64,
+    entries: &[Vec<u8>],
+    count: u64,
+) -> Result<u32, Unavailable> {
     let route = ioctl::route_of(ioctl::UVM_MAP_EXTERNAL_ALLOCATION).unwrap();
     let mut block = vec![0u8; route.size];
     put64(&mut block, 0, base);
@@ -466,10 +493,10 @@ fn map<const R: usize, const C: usize>(
     put32(&mut block, 0x2424, 0xc1d0_0001);
     put32(&mut block, 0x2428, 0x5c00_0052);
     assert_eq!(
-        file.ioctl(&ENV, mock, route.command, &mut block, MmTarget::NotUvm),
-        Ok(0)
+        file.ioctl(&ENV, mock, route.command, &mut block, MmTarget::NotUvm)?,
+        0
     );
-    ioctl::get32(&block, route.status)
+    Ok(ioctl::get32(&block, route.status))
 }
 
 fn pool(
@@ -4184,6 +4211,70 @@ fn gv11b_dma_bits_and_volta_properties() {
     assert_eq!(props.max_channel_va, 1 << 40);
     assert!(props.scoped_atomics_supported);
     assert!(props.replayable_faults_supported);
+}
+
+#[test]
+fn denied_external_replacement_keeps_existing_mapping() {
+    let (mut file, mut mock) = ready();
+    let base = 0x2_0000_0000;
+    let length = 0x4000;
+    let attrs = [attributes(&UUID_A, [1, 0, 0, 0, 0])];
+    assert_eq!(
+        range(
+            &mut file,
+            &mut mock,
+            ioctl::UVM_CREATE_EXTERNAL_RANGE,
+            base,
+            length
+        ),
+        0
+    );
+    assert_eq!(map(&mut file, &mut mock, base, length, &attrs, 1), 0);
+
+    mock.denied_external_gpu = Some(0x101);
+    assert_eq!(
+        map(&mut file, &mut mock, base + 0x1000, 0x1000, &attrs, 1),
+        status::NOT_SUPPORTED.0
+    );
+    assert_eq!(mock.mapped(0x101), [(base, base + length)]);
+    assert!(file.external_object(base, length).is_some());
+}
+
+#[test]
+fn external_rollback_continues_after_one_requester_fails_to_unmap() {
+    let (mut file, mut mock) = ready();
+    for uuid in [&UUID_B, &UUID_C] {
+        assert_eq!(register_gpu(&mut file, &mut mock, uuid).0, 0);
+        assert_eq!(register_va_space(&mut file, &mut mock, uuid), 0);
+    }
+    let base = 0x2_0000_0000;
+    let length = 0x4000;
+    let attrs = [&UUID_A, &UUID_B, &UUID_C].map(|uuid| attributes(uuid, [1, 0, 0, 0, 0]));
+    assert_eq!(
+        range(
+            &mut file,
+            &mut mock,
+            ioctl::UVM_CREATE_EXTERNAL_RANGE,
+            base,
+            length
+        ),
+        0
+    );
+
+    mock.fail_external_map = Some(0x103);
+    mock.fail_external_unmap = Some(0x101);
+    assert!(map_result(&mut file, &mut mock, base, length, &attrs, 3).is_err());
+    assert_eq!(mock.mapped(0x101), [(base, base + length)]);
+    assert!(mock.mapped(0x102).is_empty());
+    assert!(mock.mapped(0x103).is_empty());
+
+    mock.fail_external_unmap = None;
+    assert_eq!(
+        unmap_external(&mut file, &mut mock, base, length, &UUID_A),
+        0
+    );
+    assert!(mock.mapped(0x101).is_empty());
+    assert!(file.external_object(base, length).is_none());
 }
 
 /// nvidia_rs dma-buf export by GPU address: an external mapping remembers the RM memory object behind it.

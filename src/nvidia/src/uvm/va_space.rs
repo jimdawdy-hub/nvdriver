@@ -289,6 +289,14 @@ pub trait Backend {
     fn keep_gpu_va_space(&mut self, gpu_va_space: u64) -> Result<(), Unavailable>;
     /// The external map request needs a free bookkeeping slot on this GPU.
     fn external_map_table_full(&mut self, _gpu: u8) {}
+    /// Check transport policy before replacing any incumbent mappings in the request.
+    fn check_external_peer_policy(
+        &mut self,
+        _gpu_va_space: u64,
+        _memory: &RmUserObject,
+    ) -> NvStatus {
+        status::OK
+    }
     /// `uvm_map_external_allocation_on_gpu` after its two address checks and the removal
     /// of overlapping mappings: `DupMemory`, placement and size checks,
     /// `GetExternalAllocPtes`, page-table writes and the TLB invalidate.
@@ -1466,74 +1474,105 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
         if !covered {
             return Ok(status::INVALID_ADDRESS);
         }
-        let mut mapped = 0u32;
-        let mut result = status::OK;
         for index in 0..count as usize {
             let attributes = MappingAttributes::read(block, 0x18 + ioctl::ATTRIBUTES_SIZE * index);
-            if mapping_type_invalid(attributes.mapping_type)
-                || caching_type_invalid(attributes.caching_type)
-                || kind_type_invalid(&attributes)
-            {
-                result = status::INVALID_ARGUMENT;
-                break;
-            }
-            let Some((gpu, token)) = self.gpu_with_va_space(&attributes.gpu_uuid) else {
-                result = status::INVALID_DEVICE;
+            let Ok((_, token)) = self.external_mapping_gpu(environment, &attributes, base, length)
+            else {
                 break;
             };
-            // uvm_map_external_allocation_on_gpu.
-            if attributes.compression_type == COMPRESSION_ENABLED_NO_PLC && !gpu.plc_supported {
-                result = status::INVALID_DEVICE;
-                break;
+            let policy = backend.check_external_peer_policy(token, &memory);
+            if policy != status::OK {
+                return Ok(policy);
             }
-            if !can_address(environment, &gpu, base, length) {
-                result = status::OUT_OF_RANGE;
-                break;
-            }
-            // uvm_unmap_external_in_range: unmap or split any existing mappings of this GPU
-            // overlapping [base, end] (matches `uvm_ext_gpu_map_split` in `uvm_map_external.c`).
-            let split_status = self.unmap_external_in_range(backend, gpu.id, token, base, end)?;
-            if split_status != status::OK {
-                if split_status == status::NO_MEMORY {
-                    backend.external_map_table_full(gpu.id);
-                }
-                result = split_status;
-                break;
-            }
-            if self.map_count == R {
-                backend.external_map_table_full(gpu.id);
-                result = status::NO_MEMORY;
-                break;
-            }
-            result = backend.map_external(token, &memory, base, length, offset, &attributes)?;
-            if result != status::OK {
-                break;
-            }
-            // `[base, end]` of this GPU is free now, so this keeps the order.
-            let index = self.map_lower(gpu.id, base);
-            self.insert_map(
-                index,
-                ExternalMap {
-                    gpu: gpu.id,
-                    start: base,
-                    end,
-                    client: memory.client,
-                    object: memory.object,
-                    offset,
-                },
-            );
-            mapped |= 1 << gpu.id;
         }
-        if result != status::OK {
-            // Tear down only the mappings this call created.
+
+        let mut mapped = 0u32;
+        let result = (|| {
+            for index in 0..count as usize {
+                let attributes =
+                    MappingAttributes::read(block, 0x18 + ioctl::ATTRIBUTES_SIZE * index);
+                let (gpu, token) =
+                    match self.external_mapping_gpu(environment, &attributes, base, length) {
+                        Ok(eligible) => eligible,
+                        Err(st) => return Ok(st),
+                    };
+                // uvm_unmap_external_in_range: unmap or split any existing mappings of this GPU
+                // overlapping [base, end] (matches `uvm_ext_gpu_map_split` in `uvm_map_external.c`).
+                let split_status =
+                    self.unmap_external_in_range(backend, gpu.id, token, base, end)?;
+                if split_status != status::OK {
+                    if split_status == status::NO_MEMORY {
+                        backend.external_map_table_full(gpu.id);
+                    }
+                    return Ok(split_status);
+                }
+                if self.map_count == R {
+                    backend.external_map_table_full(gpu.id);
+                    return Ok(status::NO_MEMORY);
+                }
+                let result =
+                    backend.map_external(token, &memory, base, length, offset, &attributes)?;
+                if result != status::OK {
+                    return Ok(result);
+                }
+                // `[base, end]` of this GPU is free now, so this keeps the order.
+                let index = self.map_lower(gpu.id, base);
+                self.insert_map(
+                    index,
+                    ExternalMap {
+                        gpu: gpu.id,
+                        start: base,
+                        end,
+                        client: memory.client,
+                        object: memory.object,
+                        offset,
+                    },
+                );
+                mapped |= 1 << gpu.id;
+            }
+            Ok(status::OK)
+        })();
+        if !matches!(result, Ok(status::OK)) {
+            // A failed invalidation leaves that requester's mapping in the ledger
+            // for retry. Continue unwinding the other requesters independently.
+            let mut rollback = Ok(());
             for gpu in 0..MAX_GPUS as u8 {
                 if mapped >> gpu & 1 != 0 {
                     let token = self.gpu_va_space(gpu);
-                    self.unmap_maps_within(backend, gpu, token, base, end)?;
+                    let cleanup = self.unmap_maps_within(backend, gpu, token, base, end);
+                    rollback = rollback.and(cleanup);
                 }
             }
+            let status = result?;
+            rollback?;
+            return Ok(status);
         }
-        Ok(result)
+        result
+    }
+
+    fn external_mapping_gpu(
+        &self,
+        environment: &Environment,
+        attributes: &MappingAttributes,
+        base: u64,
+        length: u64,
+    ) -> Result<(GpuProperties, u64), NvStatus> {
+        if mapping_type_invalid(attributes.mapping_type)
+            || caching_type_invalid(attributes.caching_type)
+            || kind_type_invalid(&attributes)
+        {
+            return Err(status::INVALID_ARGUMENT);
+        }
+        let Some((gpu, token)) = self.gpu_with_va_space(&attributes.gpu_uuid) else {
+            return Err(status::INVALID_DEVICE);
+        };
+        if attributes.compression_type == COMPRESSION_ENABLED_NO_PLC && !gpu.plc_supported {
+            return Err(status::INVALID_DEVICE);
+        }
+        if !can_address(environment, &gpu, base, length) {
+            return Err(status::OUT_OF_RANGE);
+        }
+        Ok((gpu, token))
     }
 
     /// `uvm_api_free` -> `uvm_free`.

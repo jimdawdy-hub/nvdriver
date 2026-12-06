@@ -84,7 +84,7 @@ static const struct file_operations nv_rs_uvm_fops;
 
 /* Coherent zeroed 4 KiB sysmem page helpers for the 5-level GV100 GPU page-table tree
  * and UVM semaphore pools, plus 16 KiB contiguous ring for GV100 replayable faults. */
-int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 resource, u64 bytes,
+int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 cpu_resource, u64 bytes,
                        u64 *dma_out, void **owner_out);
 void nv_rs_uvm_peer_unmap(void *local_dev, void *owner_dev, u64 dma, u64 bytes);
 void *nv_rs_uvm_dev_get(u32 gpu_id);
@@ -195,7 +195,7 @@ void *nv_rs_uvm_dev_get(u32 gpu_id)
 
 /* nv_dma_map_peer / nv_dma_map_mmio: the DMA address belongs to the requester,
  * and is valid only until its matching unmap. Keep the owner's PCI device alive. */
-int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 resource, u64 bytes,
+int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 cpu_resource, u64 bytes,
                        u64 *dma_out, void **owner_out)
 {
     struct device *dev = local_dev, *owner;
@@ -205,7 +205,7 @@ int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 resource, u64 bytes,
     int ret = -ERANGE;
 
     if (!dev || !dma_out || !owner_out || !bytes || bytes > SIZE_MAX ||
-        !IS_ALIGNED(resource, PAGE_SIZE) || !IS_ALIGNED(bytes, PAGE_SIZE))
+        !IS_ALIGNED(cpu_resource, PAGE_SIZE) || !IS_ALIGNED(bytes, PAGE_SIZE))
         return -EINVAL;
     owner = nv_rs_rmapi_gpu_device_get(owner_gpu);
     if (!owner)
@@ -216,10 +216,10 @@ int nv_rs_uvm_peer_map(void *local_dev, u32 owner_gpu, u64 resource, u64 bytes,
     start = pci_resource_start(pdev, 1);
     end = pci_resource_end(pdev, 1);
     if (!(pci_resource_flags(pdev, 1) & IORESOURCE_MEM) || !start ||
-        resource < start || resource > end || bytes - 1 > end - resource)
+        cpu_resource < start || cpu_resource > end || bytes - 1 > end - cpu_resource)
         goto out_put;
 
-    dma = dma_map_resource(dev, resource, bytes, DMA_BIDIRECTIONAL, 0);
+    dma = dma_map_resource(dev, cpu_resource, bytes, DMA_BIDIRECTIONAL, 0);
     if (dma_mapping_error(dev, dma)) {
         ret = -EIO;
         goto out_put;

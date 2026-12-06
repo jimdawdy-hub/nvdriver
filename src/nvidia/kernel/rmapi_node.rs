@@ -401,11 +401,11 @@ pub(crate) fn bar1_identity_base(gpu_id: u32) -> u64 {
     }
 }
 
-/// Returns the PCIe bus physical base of `gpu_id`'s BAR1 identity window
-/// (`bar1_phys + bar1_identity_base`) for direct hardware PCIe BAR1 P2P mappings.
+/// CPU resource address of the BAR1 identity window. The PCI registration
+/// records `pci_resource_start(pdev, 1)` as `bar1_phys`.
 #[cfg(not(nv_rs_edu_guest))]
 #[allow(dead_code)]
-pub(crate) unsafe fn bar1_p2p_bus_base(gpu_id: u32) -> Option<u64> {
+pub(crate) unsafe fn bar1_identity_resource_start(gpu_id: u32) -> Option<u64> {
     unsafe {
         let ptr = RMAPI_NODE_PTR;
         if ptr.is_null() {
