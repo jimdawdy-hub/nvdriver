@@ -1559,7 +1559,7 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
     ) -> Result<(GpuProperties, u64), NvStatus> {
         if mapping_type_invalid(attributes.mapping_type)
             || caching_type_invalid(attributes.caching_type)
-            || kind_type_invalid(&attributes)
+            || kind_type_invalid(attributes)
         {
             return Err(status::INVALID_ARGUMENT);
         }
