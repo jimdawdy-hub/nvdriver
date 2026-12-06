@@ -471,17 +471,19 @@ pub(crate) unsafe fn p2p_peer_ids(_gpu_a: u32, _gpu_b: u32) -> Option<(u8, u8)> 
     None
 }
 
-pub(crate) fn pcie_peer_denied(local: u32, remote: u32) -> bool {
+pub(crate) fn pcie_peers_forced_off() -> bool {
     unsafe extern "C" {
         fn nv_rs_pcie_peers_forced_off() -> bool;
     }
-    unsafe {
-        local != 0
-            && remote != 0
-            && local != remote
-            && nv_rs_pcie_peers_forced_off()
-            && nvlink_link_count(local, remote) == 0
-    }
+    unsafe { nv_rs_pcie_peers_forced_off() }
+}
+
+pub(crate) fn pcie_peer_denied(local: u32, remote: u32) -> bool {
+    local != 0
+        && remote != 0
+        && local != remote
+        && pcie_peers_forced_off()
+        && unsafe { nvlink_link_count(local, remote) == 0 || nvlink_link_count(remote, local) == 0 }
 }
 
 /// Returns the number of ACTIVE NVLink 2.0 links from `gpu_a` to `gpu_b` (0 if PCIe-only).

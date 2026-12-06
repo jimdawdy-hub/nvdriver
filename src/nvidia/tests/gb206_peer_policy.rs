@@ -6,7 +6,7 @@ use nv_rs_core::rmapi::status;
 
 struct Pair {
     force: u32,
-    nvlink: u8,
+    nvlink: [u8; 2],
 }
 
 impl SystemView for Pair {
@@ -31,8 +31,8 @@ impl SystemView for Pair {
     fn force_p2p(&self) -> u32 {
         self.force
     }
-    fn nvlink_link_mask(&self, _: u32, _: u32) -> u8 {
-        self.nvlink
+    fn nvlink_link_mask(&self, local: u32, _: u32) -> u8 {
+        self.nvlink[usize::from(local == 0x300)]
     }
 }
 
@@ -45,7 +45,13 @@ fn read(buf: &[u8], offset: usize) -> u32 {
 
 #[test]
 fn explicit_off_matches_the_released_pcie_override_in_both_user_queries() {
-    for (force, nvlink, expected) in [(0, 0, 0), (0x11, 0, 0x47), (0, 1, 0x1b)] {
+    for (force, nvlink, expected) in [
+        (0, [0, 0], 0),
+        (0x11, [0, 0], 0x47),
+        (0, [1, 1], 0x1b),
+        (0, [1, 0], 0),
+        (0, [0, 1], 0),
+    ] {
         let pair = Pair { force, nvlink };
         for size in [176, 8348] {
             let mut query = vec![0; size];

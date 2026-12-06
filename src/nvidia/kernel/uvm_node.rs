@@ -253,6 +253,11 @@ impl SysmemPageTree {
         }
     }
 
+    fn keep(&mut self) {
+        self.token = 0;
+        self.hold = TreeHold::Kept;
+    }
+
     fn destroy(&mut self) {
         let dev = self.dev;
         for page in self.pages.iter() {
@@ -951,6 +956,7 @@ pub struct ExternalMapDiagnostic {
 #[derive(Default)]
 struct KernelUvmBackend {
     diagnostic: ExternalMapDiagnostic,
+    closing: bool,
 }
 
 impl Backend for KernelUvmBackend {
@@ -1022,15 +1028,21 @@ impl Backend for KernelUvmBackend {
         let client = (gpu_va_space >> 32) as u32;
         let handle = gpu_va_space as u32;
         let st = unsafe { rmapi_node::set_vaspace_page_directory(client, handle, None) };
-        // When UNSET fails on any build (not only GA10x), GPU channels or deferred
-        // `vma_closed` drains may still rely on this tree to flush pending translations
-        // before freeing host backing pages — keep the tree (leak, never UAF/reuse).
-        if st != status::OK {
-            return Ok(());
-        }
         if let Some(tree) = find_tree_mut(gpu_va_space) {
-            unsafe { rmapi_node::flush_gpu_tlb(tree.gpu_id, tree.root_phys) };
-            tree.destroy();
+            // UNSET can fail while a channel still uses the root. Even after UNSET,
+            // stale translations can still reference DMA leases outside the file's map ledger.
+            if st != status::OK {
+                tree.keep();
+            } else if tree.peer_mappings.iter().any(Option::is_some) {
+                if unsafe { rmapi_node::flush_one_gpu_tlb(tree.gpu_id, tree.root_phys) } {
+                    tree.destroy();
+                } else {
+                    tree.keep();
+                }
+            } else {
+                unsafe { rmapi_node::flush_gpu_tlb(tree.gpu_id, tree.root_phys) };
+                tree.destroy();
+            }
         }
         Ok(())
     }
@@ -1052,8 +1064,7 @@ impl Backend for KernelUvmBackend {
         // lookup or `alloc_tree` from finding it again; `Kept` keeps the file's semaphore pools and every file-wide
         // mapping out of it.
         if let Some(tree) = find_tree_mut(gpu_va_space) {
-            tree.token = 0;
-            tree.hold = TreeHold::Kept;
+            tree.keep();
         }
         Ok(())
     }
@@ -1329,6 +1340,11 @@ impl Backend for KernelUvmBackend {
                 .iter()
                 .flatten()
                 .any(|m| !m.overlap(base, end).is_empty());
+            // Close stops channels and detaches the root below. Defer peer lease
+            // release to that path so one timeout cannot abort the rest of close.
+            if self.closing && peer {
+                return Ok(());
+            }
             if peer
                 && ((base & (PAGE_2M - 1) != 0 && !tree.prepare_peer_unmap(base))
                     || (end & (PAGE_2M - 1) != 0 && !tree.prepare_peer_unmap(end - 1)))
@@ -1740,6 +1756,9 @@ impl Backend for KernelUvmBackend {
     }
 
     fn managed_unmap(&mut self, base: u64) -> Result<(), Unavailable> {
+        if self.closing {
+            return Ok(());
+        }
         let owner = unsafe { *ptr::addr_of!(CURRENT_UVM_FILE) };
         let table = unsafe { &mut *ptr::addr_of_mut!(MANAGED_RANGES) };
         if let Some(slot) = table
@@ -1999,6 +2018,7 @@ impl FaultPageMapper for ManagedFaultMapper {
         let trees_ro = unsafe { &*ptr::addr_of!(PAGE_TREES) };
         let Some(range) = table.iter().find(|r| {
             r.active
+                && r.owner != KEPT_OWNER
                 && va >= r.base
                 && va < r.base.saturating_add(u64::from(r.pages) * PAGE_4K)
                 && trees_ro.iter().any(|t| {
@@ -2368,25 +2388,40 @@ pub unsafe extern "C" fn nv_rs_uvm_file_release(file: *mut UvmFile) {
         }
         let owner = file as usize;
         *ptr::addr_of_mut!(CURRENT_UVM_FILE) = owner;
-        let mut backend = KernelUvmBackend::default();
+        let mut backend = KernelUvmBackend {
+            closing: true,
+            ..KernelUvmBackend::default()
+        };
         let _ = (&mut *file).release(&mut backend);
+
+        // A residual tree belongs to the module until teardown, even if release
+        // returned early. Remove its file identity before the address can be reused.
+        let trees = &mut *ptr::addr_of_mut!(PAGE_TREES);
+        let mut kept = false;
+        let mut kept_peer = false;
+        for tree in trees.iter_mut().filter(|t| t.active && t.owner == owner) {
+            tree.keep();
+            kept = true;
+            kept_peer |= tree.peer_mappings.iter().any(Option::is_some);
+        }
         let pools = &mut *ptr::addr_of_mut!(SEM_POOLS);
-        let kept = keeps_memory(owner);
         if kept {
-            // a held or kept page tree may still map them (`hold_gpu_va_space`, `keep_gpu_va_space`)
             pools.disown_all_for_owner(owner);
         } else {
             pools.free_all_for_owner(owner);
         }
-        // managed pages go only once unmapped from every tree of the file, a kept one included
-        free_managed_ranges_for_owner(owner, true);
-        if kept {
-            let trees = &mut *ptr::addr_of_mut!(PAGE_TREES);
-            for tree in trees.iter_mut() {
-                if tree.active && tree.hold == TreeHold::Kept && tree.owner == owner {
-                    tree.owner = KEPT_OWNER;
-                }
+        if kept_peer {
+            let ranges = &mut *ptr::addr_of_mut!(MANAGED_RANGES);
+            for slot in ranges.iter_mut().filter(|s| s.active && s.owner == owner) {
+                slot.owner = KEPT_OWNER;
             }
+        } else {
+            // Clear managed mappings while these trees still have their original owner.
+            free_managed_ranges_for_owner(owner, true);
+        }
+        let trees = &mut *ptr::addr_of_mut!(PAGE_TREES);
+        for tree in trees.iter_mut().filter(|t| t.active && t.owner == owner) {
+            tree.owner = KEPT_OWNER;
         }
         drain_deferred_tlb_and_frees(true);
         *ptr::addr_of_mut!(CURRENT_UVM_FILE) = 0;

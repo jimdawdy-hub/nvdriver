@@ -700,7 +700,10 @@ pub trait SystemView {
         FORCE_P2P_DEFAULT
     }
     fn pcie_peer_denied(&self, local: u32, remote: u32) -> bool {
-        self.force_p2p() == 0 && local != remote && self.nvlink_link_mask(local, remote) == 0
+        self.force_p2p() == 0
+            && local != remote
+            && (self.nvlink_link_mask(local, remote) == 0
+                || self.nvlink_link_mask(remote, local) == 0)
     }
     /// 6-bit mask of active NVLink links from `local_gpu` to `remote_gpu` (0 if PCIe-only).
     fn nvlink_link_mask(&self, _local_gpu: u32, _remote_gpu: u32) -> u8 {
@@ -1227,7 +1230,7 @@ pub fn p2p_caps_matrix(system: &dyn SystemView, params: &mut [u8]) -> NvStatus {
                 put(params, 72 + 4 * idx, 0x67);
             } else {
                 let nvl_mask = system.nvlink_link_mask(id_a, id_b);
-                if nvl_mask != 0 {
+                if nvl_mask != 0 && !system.pcie_peer_denied(id_a, id_b) {
                     // Active GV100 NVLink 2.0 peer: READ | WRITE | NVLINK | ATOMICS (0x1b).
                     // Dual-V100 NV6 (6 links to 1 peer, #165): LCE 4 has 5 PCEs (`0x10`).
                     // Multi-peer SXM2 mesh (2 links/peer): LCE 4 + LCE 5 (`0x30`).
